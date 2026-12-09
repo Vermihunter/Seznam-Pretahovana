@@ -1,4 +1,5 @@
 #include <core/tournament.hpp>
+#include <core/tournament_statistics.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -35,6 +36,36 @@ TEST(TournamentTest, RejectsOddCountsBeforePlayAndAllowsEmptySchedule) {
     EXPECT_TRUE(run_paired_tournament(a, b, 0, 42).empty());
     EXPECT_TRUE(a.starts.empty());
     EXPECT_TRUE(b.starts.empty());
+}
+
+TEST(TournamentTest, SummarizesSixGamesByPlayerAndSide) {
+    std::vector<GameResult<CompetitionGeometry>> games;
+    for (int first_count : {12, 30, 8, 27, 5, 26}) {
+        const auto first = (Bitboard{1} << first_count) - 1;
+        games.push_back({Board<>::from_stones(first, valid_cell_mask ^ first).value(), {}, {}, {}, {}});
+    }
+    const auto stats = summarize_tournament(games);
+    EXPECT_EQ(stats.a.total().stones, 53u);
+    EXPECT_EQ(stats.a.total().wins, 0u);
+    EXPECT_EQ(stats.b.total().stones, 169u);
+    EXPECT_EQ(stats.b.total().wins, 6u);
+    EXPECT_EQ(stats.b.as_first.stones, 83u);
+    EXPECT_EQ(stats.b.as_second.stones, 86u);
+    EXPECT_EQ(stats.b.as_first.wins, 3u);
+    EXPECT_EQ(stats.b.total().timeouts, 0u);
+}
+
+TEST(TournamentTest, AwardsZeroStonesForTimeoutAfterSidesSwap) {
+    const auto board = Board<>::from_stones(1, 6).value();
+    const std::vector<GameResult<CompetitionGeometry>> games{
+        {board, {}, {}, {}, {}}, {board, {}, {}, {}, Side::second}};
+    const auto stats = summarize_tournament(games);
+    EXPECT_EQ(stats.a.as_second.stones, 0u);
+    EXPECT_EQ(stats.a.as_second.timeouts, 1u);
+    EXPECT_EQ(stats.a.total().timeouts, 1u);
+    EXPECT_EQ(stats.b.total().timeouts, 0u);
+    EXPECT_EQ(stats.b.total().wins, 2u);
+    EXPECT_EQ(stats.b.total().stones, 3u);
 }
 
 } // namespace
