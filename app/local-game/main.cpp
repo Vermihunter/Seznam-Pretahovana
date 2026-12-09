@@ -17,6 +17,6 @@ int main() {
         return 1;
     }
     std::cout << render_board(game.board, Side::first)
-              << "RandomPlayer (first, x): " << game.board.stone_count(Side::first) << '\n'
-              << "GreedyPlayer (second, o): " << game.board.stone_count(Side::second) << '\n';
+              << "RandomPlayer (first, x): " << game.awarded_stones(Side::first) << '\n'
+              << "GreedyPlayer (second, o): " << game.awarded_stones(Side::second) << '\n';
 }

@@ -22,3 +22,5 @@ Play a reproducible local game with RandomPlayer first and GreedyPlayer second, 
 ```sh
 ./build/app/local-game/local-game
 ```
+
+Local games are untimed by default. Pass a per-move budget as the fifth argument to `run_game` to give each turn a fresh deadline. Players must check their deadline and return cooperatively. The runner waits for `choose_move` to return, so a player that never returns will stall the game. A late move ends the game before it changes the board or history. Use `awarded_stones(side)` for the result: the late player receives zero stones and the opponent keeps their current count.
