@@ -1,4 +1,5 @@
 #include <core/tournament.hpp>
+#include <core/parallel_tournament.hpp>
 #include <core/tournament_statistics.hpp>
 #include <gtest/gtest.h>
 
@@ -66,6 +67,39 @@ TEST(TournamentTest, AwardsZeroStonesForTimeoutAfterSidesSwap) {
     EXPECT_EQ(stats.b.total().timeouts, 0u);
     EXPECT_EQ(stats.b.total().wins, 2u);
     EXPECT_EQ(stats.b.total().stones, 3u);
+}
+
+TEST(TournamentTest, ParallelWorkersPreserveSeededMovesAndPairOrder) {
+    auto make_a = [](std::uint32_t seed) { return RandomPlayer<>(seed + 17); };
+    auto make_b = [](std::uint32_t seed) { return RandomPlayer<>(seed + 29); };
+    for (auto workers : {1u, 2u, 20u}) {
+        const auto games = run_parallel_tournament(make_a, make_b, 8, 42, workers);
+        ASSERT_EQ(games.size(), 8u);
+        for (unsigned pair = 0; pair < 4; ++pair) {
+            const auto seed = 42 + pair;
+            auto a = make_a(seed);
+            auto b = make_b(seed);
+            const auto expected = run_paired_tournament(a, b, 2, seed);
+            for (unsigned seat = 0; seat < 2; ++seat) {
+                const auto& actual = games[2 * pair + seat];
+                ASSERT_EQ(actual.history.size(), expected[seat].history.size());
+                for (std::size_t turn = 0; turn < actual.history.size(); ++turn) {
+                    EXPECT_EQ(actual.history[turn].move, expected[seat].history[turn].move);
+                }
+                EXPECT_EQ(actual.board.first_stones(), expected[seat].board.first_stones());
+                EXPECT_EQ(actual.board.second_stones(), expected[seat].board.second_stones());
+            }
+        }
+    }
+}
+
+TEST(TournamentTest, ParallelRunnerValidatesCountsAndPropagatesPlayerErrors) {
+    auto make = [](std::uint32_t seed) { return RandomPlayer<>(seed); };
+    auto fail = [](std::uint32_t) -> RandomPlayer<> { throw std::runtime_error("factory failed"); };
+    EXPECT_THROW(run_parallel_tournament(make, make, 2, 42, 0), std::invalid_argument);
+    EXPECT_THROW(run_parallel_tournament(make, make, 3, 42, 2), std::invalid_argument);
+    EXPECT_TRUE(run_parallel_tournament(make, make, 0, 42, 2).empty());
+    EXPECT_THROW(run_parallel_tournament(fail, make, 4, 42, 2), std::runtime_error);
 }
 
 } // namespace
