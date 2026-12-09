@@ -33,5 +33,27 @@ TYPED_TEST(BoardTest, RejectsOverlapAndOffBoardBitsForEitherPlayer) {
     EXPECT_FALSE(Board<TypeParam>::from_stones(1, outside));
 }
 
+TYPED_TEST(BoardTest, EmptyBoardAllowsEveryHole) {
+    const Board<TypeParam> board;
+    EXPECT_EQ(board.legal_moves(), TypeParam::valid_cell_mask);
+}
+
+TYPED_TEST(BoardTest, OnlyVacantHoleIsLegalRegardlessOfOtherStones) {
+    constexpr Bitboard alternating = 0x5555555555555555ULL;
+    for (int hole = 0; hole < TypeParam::board_size; ++hole) {
+        const Bitboard vacant = Bitboard{1} << hole;
+        const Bitboard occupied = TypeParam::valid_cell_mask ^ vacant;
+        const auto board = Board<TypeParam>::from_stones(occupied & alternating, occupied & ~alternating);
+        ASSERT_TRUE(board);
+        EXPECT_EQ(board->legal_moves(), vacant) << "hole " << hole;
+    }
+}
+
+TYPED_TEST(BoardTest, FullBoardHasNoLegalMoves) {
+    const auto board = Board<TypeParam>::from_stones(1, TypeParam::valid_cell_mask ^ 1);
+    ASSERT_TRUE(board);
+    EXPECT_EQ(board->legal_moves(), 0u);
+}
+
 } // namespace
 } // namespace pretahovana

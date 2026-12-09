@@ -22,6 +22,7 @@ public:
     constexpr Bitboard first_stones() const { return first_; }
     constexpr Bitboard second_stones() const { return second_; }
     constexpr Bitboard occupancy() const { return first_ | second_; }
+    constexpr Bitboard legal_moves() const { return Geometry::valid_cell_mask & ~occupancy(); }
 
 private:
     constexpr Board(Bitboard first, Bitboard second) : first_(first), second_(second) {}
