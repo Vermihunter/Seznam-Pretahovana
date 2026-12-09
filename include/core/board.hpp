@@ -35,6 +35,20 @@ public:
     // Return the empty holes available for placement.
     constexpr Bitboard legal_moves() const { return Geometry::valid_cell_mask & ~occupancy(); }
 
+    // The game ends when every playable hole is occupied.
+    constexpr bool is_terminal() const { return legal_moves() == 0; }
+
+    // Count the stones currently owned by the given side.
+    constexpr int stone_count(Side side) const {
+        return std::popcount(side == Side::first ? first_ : second_);
+    }
+
+    // Return the given side's stone count minus its opponent's, at any point in the game.
+    constexpr int score(Side side) const {
+        const int difference = stone_count(Side::first) - stone_count(Side::second);
+        return side == Side::first ? difference : -difference;
+    }
+
     // Return the opponent stones this move would flip, or zero for an illegal move.
     constexpr Bitboard captures(Side side, Move move) const {
         return is_legal(move) ? captures_unchecked(side, move) : 0;
