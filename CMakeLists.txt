@@ -6,6 +6,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_subdirectory(src/core)
 add_subdirectory(app/pretahovana)
 add_subdirectory(app/render-board)
+add_subdirectory(app/local-game)
 
 include(CTest)
 if(BUILD_TESTING)
