@@ -6,6 +6,8 @@
 
 namespace pretahovana {
 
+enum class Side { first, second };
+
 struct Move {
     std::uint8_t hole; // Zero-based hole index in row order.
     bool operator==(const Move&) const = default;
