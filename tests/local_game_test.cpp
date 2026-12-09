@@ -2,6 +2,7 @@
 #include <core/local_game.hpp>
 #include <core/opening.hpp>
 #include <gtest/gtest.h>
+#include <thread>
 
 namespace pretahovana {
 namespace {
@@ -90,6 +91,26 @@ TEST(LocalGameTest, RecordsOnlyAcceptedMovesWhenAPlayerFails) {
     ASSERT_EQ(game.history.size(), 1u);
     EXPECT_EQ(game.history.front().mover, Side::second);
     EXPECT_EQ(game.history.front().board_after.second_stones(), game.board.second_stones());
+}
+
+TEST(LocalGameTest, LateResponseForfeitsStonesAndPreservesPosition) {
+    class SlowPlayer final : public IPlayer<> {
+        SearchResult choose_move(const Board<>&, Side, SearchLimits limits) override {
+            EXPECT_NE(limits.deadline, std::chrono::steady_clock::time_point::max());
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            return {Move{2}};
+        }
+    } slow;
+    FixedPlayer first(Move{2});
+    const auto start = Board<>::from_stones(1, 2).value();
+    const auto game = run_game(first, slow, start, Side::second, std::chrono::milliseconds(1));
+    EXPECT_EQ(game.timed_out_by, Side::second);
+    EXPECT_FALSE(game.illegal_move_by);
+    EXPECT_TRUE(game.history.empty());
+    EXPECT_EQ(first.calls, 0);
+    EXPECT_EQ(game.board.second_stones(), 2u);
+    EXPECT_EQ(game.awarded_stones(Side::second), 0);
+    EXPECT_EQ(game.awarded_stones(Side::first), 1);
 }
 
 } // namespace
