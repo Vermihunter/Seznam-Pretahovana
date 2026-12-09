@@ -5,3 +5,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_subdirectory(src/core)
 add_subdirectory(app/pretahovana)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
