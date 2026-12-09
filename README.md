@@ -24,3 +24,11 @@ Play a reproducible local game with RandomPlayer first and GreedyPlayer second, 
 ```
 
 Local games are untimed by default. Pass a per-move budget as the fifth argument to `run_game` to give each turn a fresh deadline. Players must check their deadline and return cooperatively. The runner waits for `choose_move` to return, so a player that never returns will stall the game. A late move ends the game before it changes the board or history. Use `awarded_stones(side)` for the result: the late player receives zero stones and the opponent keeps their current count.
+
+Run an offline tournament from the project root and save the JSON report:
+
+```sh
+./build/app/tournament/tournament --player-a random --player-b greedy --games 10 --seed 42 --threads 2 --output results.json
+```
+
+Games come in pairs with swapped sides. Omit `--output` to print JSON to standard output. Add `--move-time-ms 100` for a 100 ms budget per move.

@@ -7,6 +7,7 @@ add_subdirectory(src/core)
 add_subdirectory(app/pretahovana)
 add_subdirectory(app/render-board)
 add_subdirectory(app/local-game)
+add_subdirectory(app/tournament)
 
 include(CTest)
 if(BUILD_TESTING)
