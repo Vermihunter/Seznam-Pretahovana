@@ -55,5 +55,31 @@ TYPED_TEST(BoardTest, FullBoardHasNoLegalMoves) {
     EXPECT_EQ(board->legal_moves(), 0u);
 }
 
+TYPED_TEST(BoardTest, EmptyBoardHasZeroScoreAndIsNotTerminal) {
+    const Board<TypeParam> board;
+    EXPECT_FALSE(board.is_terminal());
+    for (Side side : {Side::first, Side::second}) {
+        EXPECT_EQ(board.stone_count(side), 0);
+        EXPECT_EQ(board.score(side), 0);
+    }
+}
+
+TYPED_TEST(BoardTest, FinalPlacementUpdatesTerminalStateAndBothScores) {
+    // Hole 0 is vacant. First owns all but one of the occupied cells.
+    auto board = Board<TypeParam>::from_stones(TypeParam::valid_cell_mask ^ 3, 2).value();
+    EXPECT_FALSE(board.is_terminal());
+    EXPECT_EQ(board.stone_count(Side::first), TypeParam::board_size - 2);
+    EXPECT_EQ(board.stone_count(Side::second), 1);
+    EXPECT_EQ(board.score(Side::first), TypeParam::board_size - 3);
+    EXPECT_EQ(board.score(Side::second), 3 - TypeParam::board_size);
+
+    ASSERT_TRUE(board.play(Side::second, Move{0}));
+    EXPECT_TRUE(board.is_terminal());
+    EXPECT_EQ(board.stone_count(Side::first), TypeParam::board_size - 2);
+    EXPECT_EQ(board.stone_count(Side::second), 2);
+    EXPECT_EQ(board.score(Side::first), TypeParam::board_size - 4);
+    EXPECT_EQ(board.score(Side::second), 4 - TypeParam::board_size);
+}
+
 } // namespace
 } // namespace pretahovana
