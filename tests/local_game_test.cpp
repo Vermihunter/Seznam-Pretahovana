@@ -58,5 +58,39 @@ TEST(LocalGameTest, RejectsOccupiedOutOfRangeAndMissingMoves) {
     }
 }
 
+TEST(LocalGameTest, ReplaysEveryRecordedTurnFromTheOpening) {
+    const auto opening = generate_opening(42);
+    RandomPlayer<> first(17);
+    GreedyPlayer<> second;
+    const auto game = run_game(first, second, opening.board);
+    ASSERT_FALSE(game.illegal_move_by);
+    ASSERT_EQ(game.history.size(), board_size - opening.moves.size());
+    auto replay = game.initial_board;
+    ASSERT_EQ(replay.first_stones(), opening.board.first_stones());
+    ASSERT_EQ(replay.second_stones(), opening.board.second_stones());
+    Side side = Side::first;
+    for (const auto& turn : game.history) {
+        ASSERT_EQ(turn.mover, side);
+        EXPECT_EQ(turn.flipped, replay.captures(side, turn.move));
+        EXPECT_GE(turn.thinking_time, std::chrono::steady_clock::duration::zero());
+        const auto next = replay.play(side, turn.move);
+        ASSERT_TRUE(next);
+        EXPECT_EQ(replay.first_stones(), turn.board_after.first_stones());
+        EXPECT_EQ(replay.second_stones(), turn.board_after.second_stones());
+        side = *next;
+    }
+    EXPECT_EQ(replay.first_stones(), game.board.first_stones());
+    EXPECT_EQ(replay.second_stones(), game.board.second_stones());
+}
+
+TEST(LocalGameTest, RecordsOnlyAcceptedMovesWhenAPlayerFails) {
+    FixedPlayer first(Move{0}), second(Move{0});
+    const auto game = run_game(first, second, Board<>{}, Side::second);
+    ASSERT_EQ(game.illegal_move_by, Side::first);
+    ASSERT_EQ(game.history.size(), 1u);
+    EXPECT_EQ(game.history.front().mover, Side::second);
+    EXPECT_EQ(game.history.front().board_after.second_stones(), game.board.second_stones());
+}
+
 } // namespace
 } // namespace pretahovana
