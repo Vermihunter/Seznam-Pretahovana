@@ -10,3 +10,9 @@ cmake --build build
 ./build/app/pretahovana/pretahovana
 ./build/app/pretahovana/pretahovana 18
 ```
+
+Render a 37-cell board string as a hexagon:
+
+```sh
+./build/app/render-board/render-board 'x....x.....oo....oo...........x...o..'
+```
