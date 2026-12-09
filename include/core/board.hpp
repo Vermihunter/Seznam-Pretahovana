@@ -11,8 +11,10 @@ namespace pretahovana {
 template<class Geometry = CompetitionGeometry>
 class Board {
 public:
+    // Create an empty board.
     constexpr Board() = default;
 
+    // Build a position from two masks, returning nullopt for overlapping or off-board stones.
     static constexpr std::optional<Board> from_stones(Bitboard first, Bitboard second) {
         const Bitboard occupied = first | second;
         if ((first & second) != 0 || (occupied & ~Geometry::valid_cell_mask) != 0) {
@@ -21,20 +23,55 @@ public:
         return Board(first, second);
     }
 
+    // Return the holes occupied by the first player.
     constexpr Bitboard first_stones() const { return first_; }
+
+    // Return the holes occupied by the second player.
     constexpr Bitboard second_stones() const { return second_; }
+
+    // Return the holes occupied by either player.
     constexpr Bitboard occupancy() const { return first_ | second_; }
+
+    // Return the empty holes available for placement.
     constexpr Bitboard legal_moves() const { return Geometry::valid_cell_mask & ~occupancy(); }
 
-    // Evaluate a placement without changing ownership until every candidate is checked.
+    // Return the opponent stones this move would flip, or zero for an illegal move.
     constexpr Bitboard captures(Side side, Move move) const {
-        if (move.hole >= Geometry::board_size) {
-            return 0;
+        return is_legal(move) ? captures_unchecked(side, move) : 0;
+    }
+
+    // Apply a legal move and return the side to play next. Invalid moves leave the board unchanged.
+    constexpr std::optional<Side> play(Side side, Move move) {
+        if (!is_legal(move)) {
+            return std::nullopt;
         }
+        return play_unchecked(side, move);
+    }
+
+    // Place the stone, flip captures, and return the next side.
+    // Precondition: move.hole is in range and empty on this board (a bit in legal_moves()).
+    constexpr Side play_unchecked(Side side, Move move) {
+        const Bitboard flipped = captures_unchecked(side, move);
+        const Bitboard gained = flipped | (Bitboard{1} << move.hole);
+        if (side == Side::first) {
+            first_ |= gained;
+            second_ &= ~flipped;
+            return Side::second;
+        }
+        second_ |= gained;
+        first_ &= ~flipped;
+        return Side::first;
+    }
+
+private:
+    // Check whether the destination is on the board and empty.
+    constexpr bool is_legal(Move move) const {
+        return move.hole < Geometry::board_size && (legal_moves() & (Bitboard{1} << move.hole)) != 0;
+    }
+
+    // For a legal placement, collect all flips using the same pre-flip position.
+    constexpr Bitboard captures_unchecked(Side side, Move move) const {
         const Bitboard placed = Bitboard{1} << move.hole;
-        if ((occupancy() & placed) != 0) {
-            return 0;
-        }
         const Bitboard friendly = (side == Side::first ? first_ : second_) | placed;
         const Bitboard enemy = side == Side::first ? second_ : first_;
         Bitboard candidates = Geometry::neighbour_masks[move.hole] & enemy;
@@ -49,7 +86,7 @@ public:
         return result;
     }
 
-private:
+    // Store masks already validated by from_stones.
     constexpr Board(Bitboard first, Bitboard second) : first_(first), second_(second) {}
 
     Bitboard first_{};
