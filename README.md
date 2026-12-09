@@ -16,3 +16,9 @@ Render a 37-cell board string as a hexagon:
 ```sh
 ./build/app/render-board/render-board 'x....x.....oo....oo...........x...o..'
 ```
+
+Play a reproducible local game with RandomPlayer first and GreedyPlayer second, then display the final board and stone counts:
+
+```sh
+./build/app/local-game/local-game
+```
