@@ -1,5 +1,7 @@
 #pragma once
 
+#include <core/geometry.hpp>
+
 #include <cstdint>
 
 namespace pretahovana {
@@ -9,9 +11,7 @@ struct Move {
     bool operator==(const Move&) const = default;
 };
 
-using Bitboard = std::uint64_t;
-
-inline constexpr int board_size = 37;
-inline constexpr Bitboard valid_cell_mask = (Bitboard{1} << board_size) - 1;
+inline constexpr int board_size = CompetitionGeometry::board_size;
+inline constexpr Bitboard valid_cell_mask = CompetitionGeometry::valid_cell_mask;
 
 } // namespace pretahovana
