@@ -1,5 +1,7 @@
 #pragma once
 
+#include "alpha_beta_options.hpp"
+#include <core/alpha_beta_player.hpp>
 #include <core/greedy_player.hpp>
 #include <core/random_player.hpp>
 #include <http/game_scheduler.hpp>
@@ -21,11 +23,13 @@ inline int positive_integer(std::string_view option, std::string_view text, int 
 
 // Both remote executables accept the same connection and player options.
 inline bool parse_remote_option(std::string_view key, std::string_view value,
-                                http::ClientConfig& client, std::string& player) {
+                                http::ClientConfig& client, std::string& player, AlphaBetaOptions& search) {
+    if (parse_alpha_beta_option(key, value, search)) return true;
     if (key == "--url") client.base_url = value;
     else if (key == "--concurrency") client.concurrency = positive_integer(key, value, 20);
     else if (key == "--player") {
-        if (value != "greedy" && value != "random") throw std::invalid_argument("Expected --player greedy or random");
+        if (value != "greedy" && value != "random" && value != "alpha-beta")
+            throw std::invalid_argument("Expected --player greedy, random or alpha-beta");
         player = value;
     } else {
         return false;
@@ -33,7 +37,8 @@ inline bool parse_remote_option(std::string_view key, std::string_view value,
     return true;
 }
 
-inline http::PlayerFactory player_factory(std::string_view player) {
+inline http::PlayerFactory player_factory(std::string_view player, AlphaBetaOptions search) {
+    if (player == "alpha-beta") return [search] { return std::make_unique<AlphaBetaPlayer<>>(search); };
     if (player == "random") return [] { return std::make_unique<RandomPlayer<>>(std::random_device{}()); };
     return [] { return std::make_unique<GreedyPlayer<>>(); };
 }

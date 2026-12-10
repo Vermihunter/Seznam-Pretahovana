@@ -20,6 +20,8 @@ struct SearchResult {
     std::optional<Move> move; // Empty if the board has no legal moves.
     std::uint64_t nodes_visited{};
     std::chrono::steady_clock::duration elapsed{};
+    std::uint64_t cutoffs{};
+    int completed_depth{};
 };
 
 template<class Geometry = CompetitionGeometry>

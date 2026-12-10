@@ -26,7 +26,7 @@ nlohmann::json train_games(train::Options options) {
         }
     };
 
-    const auto games = http::run_remote_games(options.client, cli::player_factory(options.player), next_game);
+    const auto games = http::run_remote_games(options.client, cli::player_factory(options.player, options.search), next_game);
     int won = 0, lost = 0, lost_on_time = 0;
     for (const auto& game : games) {
         switch (game.status) {

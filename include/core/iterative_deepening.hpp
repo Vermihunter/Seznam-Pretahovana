@@ -16,7 +16,8 @@ struct IterativeDeepeningResult {
 // Search one ply deeper per iteration, sharing one deadline and one node budget.
 template<class Geometry>
 IterativeDeepeningResult iterative_deepening(const Board<Geometry>& board, Side side,
-                                            const IEvaluator<Geometry>& evaluator, SearchLimits limits) {
+                                            const IEvaluator<Geometry>& evaluator, SearchLimits limits,
+                                            int max_depth = Geometry::board_size) {
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
     IterativeDeepeningResult result;
@@ -27,8 +28,8 @@ IterativeDeepeningResult iterative_deepening(const Board<Geometry>& board, Side 
         return result;
     }
     result.move = Move{static_cast<std::uint8_t>(std::countr_zero(legal))};
-    const int terminal_depth = std::popcount(legal);
-    for (int depth = 1; depth <= terminal_depth && limits.node_limit > 0; ++depth) {
+    const int target_depth = std::min(max_depth, std::popcount(legal));
+    for (int depth = 1; depth <= target_depth && limits.node_limit > 0; ++depth) {
         const auto iteration = alpha_beta_negamax(board, side, depth, evaluator, limits);
         if (const auto* aborted = std::get_if<AbortedSearch>(&iteration)) {
             result.nodes_visited += aborted->nodes_visited;

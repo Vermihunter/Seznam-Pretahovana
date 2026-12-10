@@ -26,7 +26,7 @@ Options parse_options(int argc, char** argv) {
             throw std::invalid_argument("Missing training option value");
         }
         const std::string_view value = argv[i];
-        if (cli::parse_remote_option(key, value, options.client, options.player)) continue;
+        if (cli::parse_remote_option(key, value, options.client, options.player, options.search)) continue;
         if (key == "--level") options.request.level = cli::positive_integer(key, value, 13);
         else if (key == "--side") options.request.side = parse_side(value);
         else if (key == "--games") options.games = cli::positive_integer(key, value, std::numeric_limits<int>::max());

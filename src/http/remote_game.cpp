@@ -36,7 +36,8 @@ protocol::Game run_remote_game(Client& client, IPlayer<>& player, protocol::Game
         }
 
         log.write("move_chosen", {{"ply", game.ply}, {"hole", move.hole}, {"fallback", fallback},
-                                  {"nodes_visited", choice.nodes_visited},
+                                  {"nodes_visited", choice.nodes_visited}, {"cutoffs", choice.cutoffs},
+                                  {"completed_depth", choice.completed_depth},
                                   {"search_us", duration_cast<microseconds>(choice.elapsed).count()}});
         const auto started = steady_clock::now();
         auto next = submit_turn(client, game, move, &log);
