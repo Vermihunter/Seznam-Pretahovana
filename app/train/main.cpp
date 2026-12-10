@@ -1,7 +1,6 @@
 #include "options.hpp"
 
-#include <core/greedy_player.hpp>
-#include <core/random_player.hpp>
+#include "../remote_player_options.hpp"
 #include <http/game_scheduler.hpp>
 
 #include <algorithm>
@@ -12,10 +11,6 @@ using namespace pretahovana;
 
 nlohmann::json train_games(train::Options options) {
     options.client.concurrency = std::min(options.client.concurrency, options.games);
-    auto make_player = [&]() -> std::unique_ptr<IPlayer<>> {
-        if (options.player == "random") return std::make_unique<RandomPlayer<>>(std::random_device{}());
-        return std::make_unique<GreedyPlayer<>>();
-    };
     int remaining = options.games;
     auto next_game = [&](http::Client& client) -> http::GameRequest {
         if (!remaining) return std::nullopt;
@@ -31,7 +26,7 @@ nlohmann::json train_games(train::Options options) {
         }
     };
 
-    const auto games = http::run_remote_games(options.client, make_player, next_game);
+    const auto games = http::run_remote_games(options.client, cli::player_factory(options.player), next_game);
     int won = 0, lost = 0, lost_on_time = 0;
     for (const auto& game : games) {
         switch (game.status) {

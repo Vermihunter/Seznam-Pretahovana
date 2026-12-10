@@ -22,6 +22,7 @@ add_subdirectory(app/render-board)
 add_subdirectory(app/local-game)
 add_subdirectory(app/tournament)
 add_subdirectory(app/train)
+add_subdirectory(app/compete)
 add_subdirectory(app/mock_server)
 
 include(CTest)
