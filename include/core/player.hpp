@@ -5,12 +5,15 @@
 #include <chrono>
 #include <cstdint>
 #include <optional>
+#include <limits>
 
 namespace pretahovana {
 
 struct SearchLimits {
     // Absolute stop time. The default allows an untimed local search.
     std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::time_point::max();
+    // Maximum nodes an alpha-beta search may enter, including its root.
+    std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max();
 };
 
 struct SearchResult {

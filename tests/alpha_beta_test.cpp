@@ -88,6 +88,45 @@ TEST(AlphaBetaTest, FinishingTheLastMoveDoesNotCountAsACutoff) {
     EXPECT_EQ(result.completed_depth, 1);
 }
 
+TEST(AlphaBetaTest, ExpiredDeadlineStopsBeforeTheRoot) {
+    SearchLimits limits;
+    limits.deadline = std::chrono::steady_clock::now();
+    const auto result = alpha_beta_negamax(SmallBoard{}, Side::first, 3, MaterialEvaluator<Geometry>{}, limits);
+    ASSERT_TRUE(std::holds_alternative<AbortedSearch>(result));
+    EXPECT_EQ(std::get<AbortedSearch>(result).nodes_visited, 0u);
+    EXPECT_EQ(std::get<AbortedSearch>(result).cutoffs, 0u);
+}
+
+TEST(AlphaBetaTest, NodeBudgetAbortsEvenAfterSomeRootMovesWereScored) {
+    const SmallBoard board;
+    const MaterialEvaluator<Geometry> evaluator;
+    for (std::uint64_t budget : {0u, 1u, 3u}) {
+        const auto result = alpha_beta_negamax(board, Side::first, 1, evaluator, SearchLimits{.node_limit = budget});
+        ASSERT_TRUE(std::holds_alternative<AbortedSearch>(result));
+        EXPECT_EQ(std::get<AbortedSearch>(result).nodes_visited, budget);
+    }
+}
+
+TEST(AlphaBetaTest, ExactBudgetCompletesAndOneNodeLessAborts) {
+    const SmallBoard board;
+    const MaterialEvaluator<Geometry> evaluator;
+    const auto reference = alpha_beta_negamax(board, Side::second, 3, evaluator);
+    SearchLimits limits{.node_limit = reference.nodes_visited - 1};
+    const auto partial = alpha_beta_negamax(board, Side::second, 3, evaluator, limits);
+    ASSERT_TRUE(std::holds_alternative<AbortedSearch>(partial));
+    EXPECT_EQ(std::get<AbortedSearch>(partial).nodes_visited, limits.node_limit);
+    EXPECT_GT(std::get<AbortedSearch>(partial).cutoffs, 0u);
+
+    ++limits.node_limit;
+    const auto complete = alpha_beta_negamax(board, Side::second, 3, evaluator, limits);
+    ASSERT_TRUE(std::holds_alternative<AlphaBetaResult>(complete));
+    const auto& result = std::get<AlphaBetaResult>(complete);
+    EXPECT_EQ(result.move, reference.move);
+    EXPECT_EQ(result.score, reference.score);
+    EXPECT_EQ(result.bound, ScoreBound::exact);
+    EXPECT_EQ(result.nodes_visited, limits.node_limit);
+}
+
 TEST(AlphaBetaTest, RejectsInvalidDepthOrWindow) {
     const MaterialEvaluator<Geometry> evaluator;
     EXPECT_THROW(alpha_beta_negamax(SmallBoard{}, Side::first, -1, evaluator), std::invalid_argument);

@@ -2,10 +2,12 @@
 
 #include <core/evaluator.hpp>
 #include <core/negamax.hpp>
+#include <core/player.hpp>
 
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
+#include <variant>
 #include <stdexcept>
 
 namespace pretahovana {
@@ -22,16 +24,35 @@ struct AlphaBetaResult {
     std::chrono::steady_clock::duration elapsed;
 };
 
+// An interrupted search reports work performed, but has no move, score or bound.
+struct AbortedSearch {
+    std::uint64_t nodes_visited;
+    std::uint64_t cutoffs;
+    std::chrono::steady_clock::duration elapsed;
+};
+
 namespace detail {
 
+struct SearchContext {
+    SearchLimits limits;
+    std::uint64_t nodes{};
+    std::uint64_t cutoffs{};
+
+    bool deadline_reached() const {
+        using Clock = std::chrono::steady_clock;
+        return limits.deadline != Clock::time_point::max() && Clock::now() >= limits.deadline;
+    }
+};
+
 template<class Geometry>
-NegamaxResult alpha_beta_search(const Board<Geometry>& board, Side side, int depth,
+std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Side side, int depth,
                                 const IEvaluator<Geometry>& evaluator, std::int64_t alpha,
-                                std::int64_t beta, std::uint64_t& nodes, std::uint64_t& cutoffs) {
-    ++nodes;
+                                std::int64_t beta, SearchContext& context) {
+    if (context.nodes >= context.limits.node_limit || context.deadline_reached()) return std::nullopt;
+    ++context.nodes;
     Bitboard remaining = board.legal_moves();
-    if (remaining == 0) return {board.score(side), std::nullopt};
-    if (depth == 0) return {evaluator.evaluate(board, side), std::nullopt};
+    if (remaining == 0) return NegamaxResult{board.score(side), std::nullopt};
+    if (depth == 0) return NegamaxResult{evaluator.evaluate(board, side), std::nullopt};
 
     NegamaxResult best{std::numeric_limits<int>::lowest(), std::nullopt};
     while (remaining != 0) {
@@ -40,10 +61,12 @@ NegamaxResult alpha_beta_search(const Board<Geometry>& board, Side side, int dep
 
         auto child = board;
         const Side opponent = child.play_unchecked(side, move);
-        const int score = -alpha_beta_search(child, opponent, depth - 1, evaluator, -beta, -alpha, nodes, cutoffs).score;
+        const auto reply = alpha_beta_search(child, opponent, depth - 1, evaluator, -beta, -alpha, context);
+        if (!reply) return std::nullopt;
+        const int score = -reply->score;
         if (score > best.score) best = {score, move};
         if (best.score >= beta && remaining != 0) {
-            ++cutoffs;
+            ++context.cutoffs;
             break;
         }
         alpha = std::max<std::int64_t>(alpha, best.score);
@@ -56,22 +79,35 @@ NegamaxResult alpha_beta_search(const Board<Geometry>& board, Side side, int dep
 // The default window covers all legal scores. A fail-low score is an upper
 // bound on the true value; a fail-high score is a lower bound.
 template<class Geometry>
-AlphaBetaResult alpha_beta_negamax(const Board<Geometry>& board, Side side, int depth,
-                                   const IEvaluator<Geometry>& evaluator,
-                                   int alpha = -Geometry::board_size - 1, int beta = Geometry::board_size + 1) {
+std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_negamax(
+    const Board<Geometry>& board, Side side, int depth, const IEvaluator<Geometry>& evaluator,
+    SearchLimits limits, int alpha = -Geometry::board_size - 1, int beta = Geometry::board_size + 1) {
     if (depth < 0) throw std::invalid_argument("Search depth must be nonnegative");
     if (alpha >= beta) throw std::invalid_argument("Alpha must be less than beta");
 
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
-    std::uint64_t nodes = 0;
-    std::uint64_t cutoffs = 0;
-    const auto best = detail::alpha_beta_search(board, side, depth, evaluator, alpha, beta, nodes, cutoffs);
-    const auto elapsed = Clock::now() - start;
+    detail::SearchContext context{limits};
+    const auto best = detail::alpha_beta_search(board, side, depth, evaluator, alpha, beta, context);
+    const auto finish = Clock::now();
+    const auto elapsed = finish - start;
+    // The final evaluation itself may have crossed the deadline.
+    if (!best || finish >= limits.deadline) {
+        return AbortedSearch{context.nodes, context.cutoffs, elapsed};
+    }
     auto bound = ScoreBound::exact;
-    if (best.score <= alpha) bound = ScoreBound::upper;
-    if (best.score >= beta) bound = ScoreBound::lower;
-    return {best.score, best.move, bound, nodes, cutoffs, std::min(depth, std::popcount(board.legal_moves())), elapsed};
+    if (best->score <= alpha) bound = ScoreBound::upper;
+    if (best->score >= beta) bound = ScoreBound::lower;
+    return AlphaBetaResult{best->score, best->move, bound, context.nodes, context.cutoffs,
+                           std::min(depth, std::popcount(board.legal_moves())), elapsed};
+}
+
+// Unlimited searches always return a completed result.
+template<class Geometry>
+AlphaBetaResult alpha_beta_negamax(const Board<Geometry>& board, Side side, int depth,
+                                   const IEvaluator<Geometry>& evaluator,
+                                   int alpha = -Geometry::board_size - 1, int beta = Geometry::board_size + 1) {
+    return std::get<AlphaBetaResult>(alpha_beta_negamax(board, side, depth, evaluator, SearchLimits{}, alpha, beta));
 }
 
 } // namespace pretahovana
