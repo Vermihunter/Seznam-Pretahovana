@@ -61,6 +61,16 @@ Run an offline tournament from the project root and save the JSON report:
 ./build/app/tournament/tournament --player-a random --player-b greedy --games 10 --seed 42 --threads 2 --output results.json
 ```
 
+Select `alpha-beta` in the tournament, training or competition client to play
+iterative-deepening search with material evaluation. It searches up to four plies
+by default. Use `--max-depth N` and `--node-limit N` to cap each move's search.
+The tournament's `--move-time-ms` sets the per-move deadline; the remote clients
+use the server deadline and their configured submission reserve.
+
+```sh
+./build/app/tournament/tournament --player-a alpha-beta --player-b greedy --max-depth 4 --games 10 --seed 42
+```
+
 Games come in pairs with swapped sides. Omit `--output` to print JSON to standard output. Add `--move-time-ms 100` for a 100 ms budget per move.
 
 Start the local Drogon mock server and check it from another terminal:

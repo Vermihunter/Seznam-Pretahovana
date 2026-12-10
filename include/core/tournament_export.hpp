@@ -1,5 +1,6 @@
 #pragma once
 
+#include <core/alpha_beta_options.hpp>
 #include <core/board_text.hpp>
 #include <core/tournament_statistics.hpp>
 #include <nlohmann/json.hpp>
@@ -9,6 +10,7 @@ namespace pretahovana {
 struct TournamentPlayerConfig {
     std::string type;
     std::optional<std::uint32_t> seed;
+    std::optional<AlphaBetaOptions> search;
 };
 
 struct TournamentConfig {
@@ -24,7 +26,12 @@ template<class Geometry>
 std::string export_tournament(const TournamentConfig& config, const std::vector<GameResult<Geometry>>& games) {
     using Json = nlohmann::json;
     const auto player = [](const TournamentPlayerConfig& p) -> Json {
-        return {{"type", p.type}, {"seed", p.seed ? Json(*p.seed) : Json(nullptr)}};
+        Json config{{"type", p.type}, {"seed", p.seed ? Json(*p.seed) : Json(nullptr)}};
+        if (p.search) {
+            config["max_depth"] = p.search->max_depth;
+            config["node_limit"] = p.search->node_limit;
+        }
+        return config;
     };
     const auto score = [](const TournamentScore& s) -> Json {
         return {{"stones", s.stones}, {"wins", s.wins}, {"timeouts", s.timeouts}};

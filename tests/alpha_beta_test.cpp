@@ -1,0 +1,137 @@
+#include <core/alpha_beta.hpp>
+#include <core/depth_limited_negamax.hpp>
+#include <core/material_evaluator.hpp>
+#include <gtest/gtest.h>
+
+namespace pretahovana {
+namespace {
+using Geometry = HexGeometry<1>;
+using SmallBoard = Board<Geometry>;
+
+TEST(AlphaBetaTest, FullWindowMatchesReferenceScoreAndFirstOptimalMove) {
+    const auto endgame = SmallBoard::from_stones(3, 24).value();
+    const auto full = SmallBoard::from_stones(3, Geometry::valid_cell_mask ^ 3).value();
+    const MaterialEvaluator<Geometry> evaluator;
+    for (const auto& board : {SmallBoard{}, endgame, full}) {
+        for (Side side : {Side::first, Side::second}) {
+            for (int depth = 0; depth <= Geometry::board_size; ++depth) {
+                const auto reference = depth_limited_negamax(board, side, depth, evaluator);
+                const auto result = alpha_beta_negamax(board, side, depth, evaluator);
+                EXPECT_EQ(result.score, reference.score);
+                EXPECT_EQ(result.move, reference.move);
+                EXPECT_EQ(result.bound, ScoreBound::exact);
+            }
+        }
+    }
+}
+
+TEST(AlphaBetaTest, NarrowWindowsBoundTheFullDepthScore) {
+    const auto board = SmallBoard::from_stones(3, 24).value();
+    const MaterialEvaluator<Geometry> evaluator;
+    const int exact = exhaustive_negamax(board, Side::first).score;
+    for (int alpha = -8; alpha <= 7; ++alpha) {
+        const int beta = alpha + 1;
+        const auto result = alpha_beta_negamax(board, Side::first, 3, evaluator, alpha, beta);
+        if (exact <= alpha) {
+            EXPECT_EQ(result.bound, ScoreBound::upper);
+            EXPECT_GE(result.score, exact);
+            EXPECT_LE(result.score, alpha);
+        } else {
+            EXPECT_EQ(result.bound, ScoreBound::lower);
+            EXPECT_LE(result.score, exact);
+            EXPECT_GE(result.score, beta);
+        }
+    }
+}
+
+TEST(AlphaBetaTest, PrunesNodesFromCompetitionOpeningSearch) {
+    // Four occupied holes leave 33 choices at the root and 32 replies per move.
+    const auto board = Board<>::from_stones(3, 24).value();
+    const MaterialEvaluator<> evaluator;
+    const auto reference = depth_limited_negamax(board, Side::first, 2, evaluator);
+    const auto result = alpha_beta_negamax(board, Side::first, 2, evaluator);
+    EXPECT_EQ(result.score, reference.score);
+    EXPECT_EQ(result.move, reference.move);
+    EXPECT_GE(result.nodes_visited, 1u + 33u);
+    EXPECT_LT(result.nodes_visited, 1u + 33u + 33u * 32u);
+}
+
+TEST(AlphaBetaTest, StatisticsAreLocalToEachSearch) {
+    const SmallBoard board;
+    const MaterialEvaluator<Geometry> evaluator;
+    // At depth one, the first move scores +1 and immediately reaches beta.
+    const auto start = std::chrono::steady_clock::now();
+    const auto narrow = alpha_beta_negamax(board, Side::first, 1, evaluator, 0, 1);
+    const auto end = std::chrono::steady_clock::now();
+    EXPECT_EQ(narrow.nodes_visited, 2u);
+    EXPECT_EQ(narrow.cutoffs, 1u);
+    EXPECT_EQ(narrow.completed_depth, 1);
+    EXPECT_GE(narrow.elapsed, std::chrono::steady_clock::duration::zero());
+    EXPECT_LE(narrow.elapsed, end - start);
+
+    const auto full = alpha_beta_negamax(board, Side::first, 1, evaluator);
+    EXPECT_EQ(full.nodes_visited, 1u + Geometry::board_size);
+    EXPECT_EQ(full.cutoffs, 0u);
+    const auto leaf = alpha_beta_negamax(board, Side::first, 0, evaluator);
+    EXPECT_EQ(leaf.nodes_visited, 1u);
+    EXPECT_EQ(leaf.cutoffs, 0u);
+    EXPECT_EQ(leaf.completed_depth, 0);
+}
+
+TEST(AlphaBetaTest, FinishingTheLastMoveDoesNotCountAsACutoff) {
+    const auto board = SmallBoard::from_stones(Geometry::valid_cell_mask ^ 1, 0).value();
+    const MaterialEvaluator<Geometry> evaluator;
+    const auto result = alpha_beta_negamax(board, Side::first, 5, evaluator, 0, 1);
+    EXPECT_EQ(result.bound, ScoreBound::lower);
+    EXPECT_EQ(result.nodes_visited, 2u);
+    EXPECT_EQ(result.cutoffs, 0u);
+    EXPECT_EQ(result.completed_depth, 1);
+}
+
+TEST(AlphaBetaTest, ExpiredDeadlineStopsBeforeTheRoot) {
+    SearchLimits limits;
+    limits.deadline = std::chrono::steady_clock::now();
+    const auto result = alpha_beta_negamax(SmallBoard{}, Side::first, 3, MaterialEvaluator<Geometry>{}, limits);
+    ASSERT_TRUE(std::holds_alternative<AbortedSearch>(result));
+    EXPECT_EQ(std::get<AbortedSearch>(result).nodes_visited, 0u);
+    EXPECT_EQ(std::get<AbortedSearch>(result).cutoffs, 0u);
+}
+
+TEST(AlphaBetaTest, NodeBudgetAbortsEvenAfterSomeRootMovesWereScored) {
+    const SmallBoard board;
+    const MaterialEvaluator<Geometry> evaluator;
+    for (std::uint64_t budget : {0u, 1u, 3u}) {
+        const auto result = alpha_beta_negamax(board, Side::first, 1, evaluator, SearchLimits{.node_limit = budget});
+        ASSERT_TRUE(std::holds_alternative<AbortedSearch>(result));
+        EXPECT_EQ(std::get<AbortedSearch>(result).nodes_visited, budget);
+    }
+}
+
+TEST(AlphaBetaTest, ExactBudgetCompletesAndOneNodeLessAborts) {
+    const SmallBoard board;
+    const MaterialEvaluator<Geometry> evaluator;
+    const auto reference = alpha_beta_negamax(board, Side::second, 3, evaluator);
+    SearchLimits limits{.node_limit = reference.nodes_visited - 1};
+    const auto partial = alpha_beta_negamax(board, Side::second, 3, evaluator, limits);
+    ASSERT_TRUE(std::holds_alternative<AbortedSearch>(partial));
+    EXPECT_EQ(std::get<AbortedSearch>(partial).nodes_visited, limits.node_limit);
+    EXPECT_GT(std::get<AbortedSearch>(partial).cutoffs, 0u);
+
+    ++limits.node_limit;
+    const auto complete = alpha_beta_negamax(board, Side::second, 3, evaluator, limits);
+    ASSERT_TRUE(std::holds_alternative<AlphaBetaResult>(complete));
+    const auto& result = std::get<AlphaBetaResult>(complete);
+    EXPECT_EQ(result.move, reference.move);
+    EXPECT_EQ(result.score, reference.score);
+    EXPECT_EQ(result.bound, ScoreBound::exact);
+    EXPECT_EQ(result.nodes_visited, limits.node_limit);
+}
+
+TEST(AlphaBetaTest, RejectsInvalidDepthOrWindow) {
+    const MaterialEvaluator<Geometry> evaluator;
+    EXPECT_THROW(alpha_beta_negamax(SmallBoard{}, Side::first, -1, evaluator), std::invalid_argument);
+    EXPECT_THROW(alpha_beta_negamax(SmallBoard{}, Side::first, 1, evaluator, 3, 3), std::invalid_argument);
+}
+
+} // namespace
+} // namespace pretahovana

@@ -1,3 +1,5 @@
+#include "../alpha_beta_options.hpp"
+#include <core/alpha_beta_player.hpp>
 #include <core/greedy_player.hpp>
 #include <core/parallel_tournament.hpp>
 #include <core/tournament_export.hpp>
@@ -12,10 +14,11 @@
 namespace {
 using namespace pretahovana;
 constexpr std::string_view usage =
-    "tournament [--player-a random|greedy] [--player-b random|greedy] [--games N] "
-    "[--seed N] [--threads N] [--move-time-ms N] [--output FILE]";
+    "tournament [--player-a random|greedy|alpha-beta] [--player-b random|greedy|alpha-beta] [--games N] "
+    "[--seed N] [--threads N] [--move-time-ms N] [--max-depth N] [--node-limit N] [--output FILE]";
 
 struct Options {
+    AlphaBetaOptions search;
     std::string a = "random", b = "greedy";
     std::uint32_t games = 2, seed = 42, threads = 1;
     std::optional<std::chrono::nanoseconds> budget;
@@ -41,8 +44,9 @@ Options parse(int argc, char** argv) {
         if (++i == argc || std::string_view(argv[i]).starts_with("--") || !*argv[i])
             throw std::invalid_argument("Missing value for " + std::string(key));
         const std::string_view value = argv[i];
+        if (cli::parse_alpha_beta_option(key, value, opts.search)) continue;
         if (key == "--player-a" || key == "--player-b") {
-            if (value != "random" && value != "greedy")
+            if (value != "random" && value != "greedy" && value != "alpha-beta")
                 throw std::invalid_argument("Unknown player: " + std::string(value));
             (key == "--player-a" ? opts.a : opts.b) = value;
         } else if (key == "--games") {
@@ -67,10 +71,12 @@ Options parse(int argc, char** argv) {
 }
 
 // Select the concrete factory once before workers start.
-auto factory(std::string_view type, std::uint32_t offset) {
+auto factory(std::string_view type, std::uint32_t offset, AlphaBetaOptions search) {
     auto random = [offset](std::uint32_t seed) { return RandomPlayer<>(seed + offset); };
     auto greedy = [](std::uint32_t) { return GreedyPlayer<>{}; };
-    using Factory = std::variant<decltype(random), decltype(greedy)>;
+    auto alpha_beta = [search](std::uint32_t) { return AlphaBetaPlayer<>(search); };
+    using Factory = std::variant<decltype(random), decltype(greedy), decltype(alpha_beta)>;
+    if (type == "alpha-beta") return Factory(alpha_beta);
     return type == "random" ? Factory(random) : Factory(greedy);
 }
 }
@@ -84,11 +90,13 @@ int main(int argc, char** argv) {
         const auto opts = parse(argc, argv);
         const auto games = std::visit([&](auto a, auto b) {
             return run_parallel_tournament(a, b, opts.games, opts.seed, opts.threads, opts.budget);
-        }, factory(opts.a, 0), factory(opts.b, 1));
+        }, factory(opts.a, 0, opts.search), factory(opts.b, 1, opts.search));
         TournamentConfig config{opts.seed,
             {opts.a, opts.a == "random" ? std::optional(opts.seed) : std::nullopt},
             {opts.b, opts.b == "random" ? std::optional(opts.seed + 1u) : std::nullopt},
             opts.budget, opts.threads};
+        if (opts.a == "alpha-beta") config.a.search = opts.search;
+        if (opts.b == "alpha-beta") config.b.search = opts.search;
         const auto report = export_tournament(config, games);
         if (opts.output) {
             std::ofstream file(*opts.output);

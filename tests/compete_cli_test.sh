@@ -25,7 +25,7 @@ export CLIENT_BASE_URL="http://${BASH_REMATCH[1]}"
 matches_used() {
     curl -fsS -H "Authorization: Bearer $CLIENT_TOKEN" "$CLIENT_BASE_URL/me" | jq -r .matches
 }
-"$train" --games 2 --concurrency 2 --player greedy >training.json
+"$train" --games 2 --concurrency 2 --player alpha-beta --max-depth 2 --node-limit 1000 >training.json
 jq -e '.games == 2 and .won + .lost == 2 and .lost_on_time == 0' training.json
 if "$train" --games 1 2>error; then exit 1; fi
 grep -q 'HTTP 403' error
