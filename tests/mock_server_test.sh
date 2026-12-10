@@ -335,8 +335,8 @@ if (( $# > 1 )); then
     kill -TERM "$pid"
     wait "$pid"
     pid=
-    touch scheduler.env
+    echo MOCK_MAX_MATCHES=2 > scheduler.env
     start_server --test-token integration-token --move-limit-ms 60000 --env-file scheduler.env
-    CLIENT_CONCURRENCY=2 TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
-        "$2" --gtest_filter=GameSchedulerTest.*:RemoteMatchTest.PlaysAllPairsAndReturnsTheServersFinalScore
+    TEST_CHECKPOINT_DIR="$tmp" CLIENT_CONCURRENCY=2 TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
+        "$2" --gtest_filter=GameSchedulerTest.*:RemoteMatchTest.PlaysAllPairsAndReturnsTheServersFinalScore:MatchCheckpointTest.*
 fi

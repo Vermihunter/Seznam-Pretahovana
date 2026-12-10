@@ -9,7 +9,7 @@ struct MatchResult {
     int unissued_games() const { return match.games.total - match.games.issued; }
 };
 
-// Play a newly created competition match using the server's pairing and issuance window.
+// Play a match by ID. Recover already issued games before requesting more.
 MatchResult run_remote_match(const ClientConfig& config, const std::string& match_id,
                              PlayerFactory make_player);
 
