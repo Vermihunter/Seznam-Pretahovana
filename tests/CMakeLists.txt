@@ -20,10 +20,22 @@ add_test(NAME TournamentCli.RejectsOddGameCount COMMAND tournament --games 3)
 set_tests_properties(TournamentCli.RejectsOddGameCount PROPERTIES WILL_FAIL TRUE)
 target_compile_definitions(core_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
 
+add_executable(http_transport_tests http_transport_test.cpp)
+target_link_libraries(http_transport_tests PRIVATE GTest::gtest_main pretahovana_http)
+
 add_test(NAME MockServer.LoopbackLifecycle
-    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mock_server_test.sh $<TARGET_FILE:mock_server>)
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mock_server_test.sh $<TARGET_FILE:mock_server> $<TARGET_FILE:http_transport_tests>)
 set_tests_properties(MockServer.LoopbackLifecycle PROPERTIES TIMEOUT 15)
 
 add_test(NAME MockServer.FullCompetitionMatch
     COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/full_match.mjs $<TARGET_FILE:mock_server>)
 set_tests_properties(MockServer.FullCompetitionMatch PROPERTIES TIMEOUT 120)
+
+add_test(NAME Http.PersistentConnections
+    COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/http_connection_fixture.mjs $<TARGET_FILE:http_transport_tests>)
+set_tests_properties(Http.PersistentConnections PROPERTIES TIMEOUT 10)
+
+add_executable(http_response_tests http_response_test.cpp)
+target_link_libraries(http_response_tests PRIVATE GTest::gtest_main pretahovana_http)
+target_compile_definitions(http_response_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
+gtest_discover_tests(http_response_tests)

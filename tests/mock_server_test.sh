@@ -30,6 +30,9 @@ start_server() {
     [[ $address == 127.0.0.1:* ]]
 }
 start_server --test-token integration-token
+if (( $# > 1 )); then
+    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 "$2" --gtest_filter=HttpTransportTest.*
+fi
 request() {
     local path=$1
     shift

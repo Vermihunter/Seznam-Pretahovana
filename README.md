@@ -2,6 +2,8 @@
 
 A C++23 project for Přetahovaná, a two-player game on a 37-hole hexagonal board. Run without arguments to print the game’s name, or pass a hole number to inspect its coordinates and neighbours.
 
+The competition client transport uses libcurl. On Ubuntu, install `libcurl4-openssl-dev` before configuring CMake.
+
 Build and run from the project root:
 
 ```sh
@@ -84,6 +86,10 @@ where you launch the server. Edit the numeric `KEY=value` entries and restart.
 To select another file, run `./build/app/mock_server/mock_server --env-file path/to/server.env`.
 cpp-dotenv loads the server file at startup. CLI flags override environment variables, which override the file. With no
 overrides the competition defaults apply. Check the effective values at `GET /rules`.
+
+The C++ client reads `.env.client.local` from its working directory on first use. Set `CLIENT_CONNECT_TIMEOUT_MS` for connection setup and `CLIENT_REQUEST_TIMEOUT_MS` for the whole request. Use positive integers in milliseconds. Exported variables take precedence over the file. The defaults are 2000 ms and 5000 ms respectively.
+
+The C++ HTTP client uses `CLIENT_BASE_URL` (an HTTP or HTTPS origin), `CLIENT_USER_AGENT`, and `CLIENT_TOKEN`. Requests select public or bearer-authenticated access and return redirects to the caller.
 
 For a local HTTP client such as curl, copy `.env.client.example` to
 `.env.client.local` and load it in the client shell:
