@@ -30,11 +30,14 @@ NextGameResult issue_next_game(const std::string& id, MatchSession& match, GameS
     if (match.status == protocol::MatchStatus::finished) {
         return protocol::Next{std::nullopt, match_state(id, match)};
     }
-    auto playing = refresh_match_score(match, games, TurnClock::now());
-    if (match.games.finished == match.games.total) {
-        match.status = protocol::MatchStatus::finished;
-        match.finished_at = MatchSession::Clock::now();
+    const auto records = refresh_match_score(match, games, TurnClock::now());
+    if (match.status == protocol::MatchStatus::finished) {
         return protocol::Next{std::nullopt, match_state(id, match)};
+    }
+
+    std::vector<std::string> playing;
+    for (const auto& game : records) {
+        if (game.status == protocol::GameStatus::playing) playing.push_back(game.game);
     }
 
     auto scheduled = next_match_game(match, [&](const std::string& game_id) {

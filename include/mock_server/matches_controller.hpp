@@ -16,10 +16,12 @@ public:
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(MatchesController::create, "/matches", drogon::Post);
     ADD_METHOD_TO(MatchesController::next, "/matches/{1}/next", drogon::Post);
+    ADD_METHOD_TO(MatchesController::get, "/matches/{1}", drogon::Get);
     METHOD_LIST_END
 
     void create(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply);
 
+    void get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id);
     void next(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id);
 
 private:

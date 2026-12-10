@@ -12,7 +12,8 @@ TEST(MatchScoreTest, ReproducesCompetitionFixtureFromStoredPositions) {
     const auto fixture = nlohmann::json::parse(input);
     MatchSession match;
     GameSessionStore games;
-    for (const auto& entry : fixture.at("list").get<std::vector<protocol::MatchGame>>()) {
+    auto expected_games = fixture.at("list").get<std::vector<protocol::MatchGame>>();
+    for (auto& entry : expected_games) {
         GameSession game;
         game.status = entry.status;
         const bool first = entry.you_are == protocol::Side::first;
@@ -25,12 +26,13 @@ TEST(MatchScoreTest, ReproducesCompetitionFixtureFromStoredPositions) {
         game.board = Board<>::from_stones(first ? client : owl, first ? owl : client).value();
         auto& pair = match.pairs.at(entry.pair);
         auto& slot = first ? pair.as_first : pair.as_second;
-        slot = games.create_match_game(game).value();
+        entry.game = games.create_match_game(game).value();
+        slot = entry.game;
     }
 
     for (int poll = 0; poll < 2; ++poll) {
-        const auto playing = refresh_match_score(match, games, std::chrono::steady_clock::now());
-        EXPECT_EQ(playing.size(), 2u);
+        const auto records = refresh_match_score(match, games, std::chrono::steady_clock::now());
+        EXPECT_EQ(nlohmann::json(records), nlohmann::json(expected_games));
         const nlohmann::json score = match_state("cup", match);
         for (const auto* field : {"games", "first", "second", "stones"}) {
             EXPECT_EQ(score.at(field), fixture.at(field)) << field;

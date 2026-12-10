@@ -1,6 +1,7 @@
 #include <mock_server/matches_controller.hpp>
 #include <mock_server/responses.hpp>
 #include <mock_server/match_issuance.hpp>
+#include <mock_server/match_score.hpp>
 #include <protocol/json/error.hpp>
 
 namespace pretahovana::mock_server {
@@ -23,6 +24,23 @@ void MatchesController::create(const drogon::HttpRequestPtr&, drogon::AdviceCall
     }
 
     reply(json_response(drogon::k201Created, match_state(std::get<std::string>(result), session)));
+}
+
+void MatchesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id) {
+    protocol::Match state{};
+    const bool found = store_->update(id, [&](MatchSession& match) {
+        auto records = refresh_match_score(match, *games_, std::chrono::steady_clock::now());
+        state = match_state(id, match);
+        state.list = std::move(records);
+    });
+    if (!found) {
+        protocol::Error error{};
+        error.error = "no_match";
+        error.message = "Unknown match ID";
+        reply(json_response(drogon::k404NotFound, error));
+        return;
+    }
+    reply(json_response(drogon::k200OK, state));
 }
 
 void MatchesController::next(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id) {

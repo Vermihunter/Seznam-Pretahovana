@@ -70,6 +70,12 @@ jq -e '.error=="match_in_progress"' body
 jq -e '.matches==1 and .games==0' body
 
 # Concurrent requests must claim different pair slots. Each game is playable via /games.
+[[ $(request "matches/$match_id") == '401 application/json'* ]]
+[[ $(request matches/missing -H "$token_header") == '404 application/json'* ]]
+jq -e '.error=="no_match"' body
+[[ $(request "matches/$match_id" -H "$token_header") == '200 application/json'* ]]
+jq -e --arg id "$match_id" '.id==$id and .list==[] and .games.issued==0' body
+
 next_path="matches/$match_id/next"
 [[ $(request "$next_path" -X POST) == '401 application/json'* ]]
 [[ $(request matches/missing/next -X POST -H "$token_header") == '404 application/json'* ]]
@@ -86,6 +92,10 @@ jq -se --arg id "$match_id" '
     ([.[].game.match.pair] | sort)==[0,1] and
     ([.[].match.games.issued] | sort)==[1,2] and
     all(.[]; .game.level==14 and .game.match.id==$id and .match.id==$id)' match-a.json match-b.json
+[[ $(request "matches/$match_id" -H "$token_header") == '200 application/json'* ]]
+jq -e --slurpfile a match-a.json --slurpfile b match-b.json '
+    .games.playing==2 and .list==([$a[0].game,$b[0].game] | sort_by(.match.pair) |
+    map({pair:.match.pair,game:.id,you_are,status,stones:null}))' body
 game_id=$(jq -r '.game.id' match-a.json)
 [[ $(request "games/$game_id" -H "$token_header") == '200 application/json'* ]]
 jq -e --slurpfile issued match-a.json '.match==$issued[0].game.match' body
@@ -223,3 +233,13 @@ jq -e '.status=="lost_on_time" and .ply==4 and .to_move==null and .legal_moves==
 reject "$valid" 409 lost_on_time
 [[ $(create_training_game) == "403 application/json"* ]]
 jq -e '.error=="games_used_up"' body
+
+# A recovering client sees an expired game even if it never fetched that game again.
+[[ $(request matches -X POST "${auth[@]}") == "201 application/json"* ]]
+match_id=$(jq -r .id body)
+[[ $(request "matches/$match_id/next" -X POST "${auth[@]}") == "201 application/json"* ]]
+game_id=$(jq -r .game.id body)
+[[ $(request "matches/$match_id" "${auth[@]}") == "200 application/json"* ]]
+jq -e --arg id "$game_id" '
+    .list==[{pair:0,game:$id,you_are:"first",status:"lost_on_time",stones:0}] and
+    .games.finished==1 and .games.playing==0 and .first.lost_on_time==1' body

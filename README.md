@@ -62,6 +62,8 @@ curl -s -X POST http://127.0.0.1:8080/matches -H 'Authorization: Bearer local-te
 
 Use the returned match ID in `POST /matches/{id}/next` to get a game and the current match state. Submit moves through `POST /games/{game_id}/moves`. If the server returns `wait_for_games`, finish a listed game and retry. A successful response with `game: null` means the match is complete.
 
+To resume a match, call authenticated `GET /matches/{id}`. Its `list` contains every issued game. For each entry with `status: "playing"`, use its `game` ID with `GET /games/{id}` to recover the current board.
+
 Training levels range from 1 to 13. Select the local opponent at server startup with `--opponent greedy` (default) or `--opponent random`. The chosen strategy applies at every training level.
 
 Mock turns allow 5000 ms plus 1000 ms of network grace. Override them with

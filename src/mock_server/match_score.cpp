@@ -13,31 +13,44 @@ void score_finished_game(protocol::MatchSide& side, const GameOutcome& result) {
 
 } // namespace
 
-std::vector<std::string> refresh_match_score(MatchSession& match, GameSessionStore& games,
+std::vector<protocol::MatchGame> refresh_match_score(MatchSession& match, GameSessionStore& games,
                                               std::chrono::steady_clock::time_point now) {
-    std::vector<std::string> playing;
+    std::vector<protocol::MatchGame> records;
     protocol::MatchSide first{};
     protocol::MatchSide second{};
-    auto record = [&](const std::optional<std::string>& id, protocol::MatchSide& side) {
+    auto record = [&](int index, protocol::Side side, const std::optional<std::string>& id) {
         if (!id) return;
         const auto result = games.outcome(*id, now);
-        if (result.status == protocol::GameStatus::playing) {
-            playing.push_back(*id);
-        } else {
-            score_finished_game(side, result);
+        protocol::MatchGame game{index, *id, side, result.status, std::nullopt};
+        if (result.status != protocol::GameStatus::playing) {
+            game.stones = result.stones;
+            score_finished_game(side == protocol::Side::first ? first : second, result);
         }
+        records.push_back(std::move(game));
     };
-    for (const auto& pair : match.pairs) {
-        record(pair.as_first, first);
-        record(pair.as_second, second);
+
+    for (int index = 0; index < MatchSession::pair_count; ++index) {
+        const auto& pair = match.pairs[index];
+        // Within each pair, list the opening game before the return game.
+        if (index % 2 == 0) {
+            record(index, protocol::Side::first, pair.as_first);
+            record(index, protocol::Side::second, pair.as_second);
+        } else {
+            record(index, protocol::Side::second, pair.as_second);
+            record(index, protocol::Side::first, pair.as_first);
+        }
     }
 
     match.first = first;
     match.second = second;
     match.games.finished = first.games + second.games;
-    match.games.playing = static_cast<int>(playing.size());
-    match.games.issued = match.games.finished + match.games.playing;
-    return playing;
+    match.games.issued = static_cast<int>(records.size());
+    match.games.playing = match.games.issued - match.games.finished;
+    if (match.games.finished == match.games.total && match.status == protocol::MatchStatus::playing) {
+        match.status = protocol::MatchStatus::finished;
+        match.finished_at = MatchSession::Clock::now();
+    }
+    return records;
 }
 
 } // namespace pretahovana::mock_server
