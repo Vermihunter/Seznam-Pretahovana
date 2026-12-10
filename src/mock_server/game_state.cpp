@@ -1,25 +1,11 @@
 #include <mock_server/game_state.hpp>
 #include <core/board_render.hpp>
+#include <mock_server/timestamp.hpp>
 
 #include <algorithm>
-#include <ctime>
-#include <iomanip>
 #include <sstream>
 
 namespace pretahovana::mock_server {
-namespace {
-std::string timestamp(std::chrono::system_clock::time_point time) {
-    const auto seconds = std::chrono::floor<std::chrono::seconds>(time);
-    const auto fraction = std::chrono::duration_cast<std::chrono::milliseconds>(time - seconds);
-    const auto raw = std::chrono::system_clock::to_time_t(seconds);
-    std::tm utc{};
-    gmtime_r(&raw, &utc);
-    std::ostringstream text;
-    text << std::put_time(&utc, "%Y-%m-%dT%H:%M:%S") << '.' << std::setfill('0')
-         << std::setw(3) << fraction.count() << 'Z';
-    return text.str();
-}
-} // namespace
 
 protocol::Game game_state(const std::string& id, const GameSession& session, bool include_details) {
     protocol::Game state{};

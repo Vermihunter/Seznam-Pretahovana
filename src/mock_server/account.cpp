@@ -37,7 +37,7 @@ void GamesController::me(const drogon::HttpRequestPtr&, drogon::AdviceCallback&&
 
     reply(json_response(drogon::k200OK, {
         {"name", "local"}, {"games", stats.games}, {"max_games", stats.max_games},
-        {"matches", 0}, {"max_matches", max_matches_}, {"levels", std::move(levels)}
+        {"matches", matches_->count()}, {"max_matches", matches_->allowance()}, {"levels", std::move(levels)}
     }));
 }
 
