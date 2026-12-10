@@ -2,6 +2,7 @@
 
 #include <core/cached_search.hpp>
 #include <core/evaluator.hpp>
+#include <core/move_history.hpp>
 #include <core/negamax.hpp>
 #include <core/player.hpp>
 #include <core/score_bound.hpp>
@@ -37,10 +38,10 @@ struct AbortedSearch {
 
 namespace detail {
 
-// Search table and PV moves, then captures, remembered quiet cutoffs, and other placements.
-constexpr std::size_t killer_group = 1;
-constexpr std::size_t pv_group = 8;
-constexpr std::size_t table_group = 9;
+// Search table and PV moves, captures, killers, then quiet moves by history score.
+constexpr std::size_t killer_group = 1 + MoveHistory::Levels{}.size();
+constexpr std::size_t pv_group = killer_group + 7;
+constexpr std::size_t table_group = pv_group + 1;
 using MoveGroups = std::array<Bitboard, table_group + 1>;
 
 inline Bitboard legal_move_bit(Move move, Bitboard legal) {
@@ -65,6 +66,7 @@ struct SearchContext {
     TranspositionTable* table;
     std::uint64_t nodes{};
     std::uint64_t cutoffs{};
+    MoveHistory history{};
 
     bool deadline_reached() const {
         using Clock = std::chrono::steady_clock;
@@ -117,6 +119,8 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
     // Keep the lowest optimal hole at a full-window root, as in reference Negamax.
     const bool full_window_root = context.nodes == 1 && alpha < -Geometry::board_size && beta > Geometry::board_size;
     auto groups = full_window_root ? MoveGroups{remaining} : group_by_capture_count(board, side);
+    const auto& history = context.history.levels(side);
+    for (std::size_t i = 0; i < history.size(); ++i) groups[1 + i] = groups[0] & history[i];
     groups[killer_group] = groups[0] & (ply.latest_killer | ply.previous_killer);
     if (!hint.empty()) groups[pv_group] = legal_move_bit(hint.front(), remaining);
     groups[table_group] = table_move;
@@ -147,7 +151,10 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
             if (best.score >= beta) {
                 if (remaining) {
                     ++context.cutoffs;
-                    if (groups[0] & move_bit) ply.remember_cutoff(move_bit);
+                    if (groups[0] & move_bit) {
+                        ply.remember_cutoff(move_bit);
+                        context.history.record(side, move_bit);
+                    }
                 }
                 break;
             }
