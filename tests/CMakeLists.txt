@@ -30,3 +30,7 @@ set_tests_properties(MockServer.LoopbackLifecycle PROPERTIES TIMEOUT 15)
 add_test(NAME MockServer.FullCompetitionMatch
     COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/full_match.mjs $<TARGET_FILE:mock_server>)
 set_tests_properties(MockServer.FullCompetitionMatch PROPERTIES TIMEOUT 120)
+
+add_test(NAME Http.PersistentConnections
+    COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/http_connection_fixture.mjs $<TARGET_FILE:http_transport_tests>)
+set_tests_properties(Http.PersistentConnections PROPERTIES TIMEOUT 10)

@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 #include <cstdlib>
+#include <future>
+#include <type_traits>
 
 namespace {
 
@@ -21,6 +23,44 @@ TEST(HttpTransportTest, ReadsResponseBodiesAndHttpErrorsOverLoopback) {
 
 TEST(HttpTransportTest, ReportsUnsupportedProtocolsAsTransferFailures) {
     EXPECT_THROW(pretahovana::http::get("file:///dev/null"), std::runtime_error);
+}
+
+using namespace std::chrono_literals;
+using pretahovana::http::Transport;
+static_assert(!std::is_copy_constructible_v<Transport>);
+
+TEST(HttpConnectionTest, ReusesAConnectionWithinEachWorker) {
+    const char* url = std::getenv("TEST_CONNECTION_URL");
+    ASSERT_NE(url, nullptr);
+    const auto connection = pretahovana::http::get(url).body;
+    ASSERT_FALSE(connection.empty());
+    EXPECT_EQ(pretahovana::http::get(url).body, connection);
+    auto worker = std::async(std::launch::async, [url] {
+        return pretahovana::http::get(url).body;
+    });
+    EXPECT_NE(worker.get(), connection);
+}
+
+TEST(HttpConnectionTest, TotalTimeoutAbortsAStalledResponseAndAllowsAnotherRequest) {
+    const char* url = std::getenv("TEST_CONNECTION_URL");
+    ASSERT_NE(url, nullptr);
+    const auto timeouts = pretahovana::http::client_timeouts();
+    EXPECT_EQ(timeouts.connect, 850ms); // From .env.client.local.
+    EXPECT_EQ(timeouts.total, 200ms);   // Exported setting overrides the file.
+    Transport client;
+    EXPECT_THROW(client.get(std::string(url) + "/stall"), std::runtime_error);
+    EXPECT_EQ(client.get(url).status, 200);
+}
+
+TEST(HttpConnectionTest, RejectsAnUntrustedHttpsCertificate) {
+    const char* url = std::getenv("TEST_UNTRUSTED_URL");
+    ASSERT_NE(url, nullptr);
+    EXPECT_THROW(Transport{}.get(url), std::runtime_error);
+}
+
+TEST(HttpConnectionTest, RejectsUnboundedTimeouts) {
+    EXPECT_THROW((Transport({0ms, 1s})), std::invalid_argument);
+    EXPECT_THROW((Transport({1s, -1ms})), std::invalid_argument);
 }
 
 } // namespace

@@ -1,7 +1,9 @@
 #include <http/transport.hpp>
 
 #include <curl/curl.h>
+#include <limits>
 #include <memory>
+#include <utility>
 #include <stdexcept>
 
 namespace pretahovana::http {
@@ -30,27 +32,62 @@ std::size_t append_body(char* data, std::size_t size, std::size_t count, void* c
     }
 }
 
+long timeout_ms(std::chrono::milliseconds duration) {
+    if (duration.count() <= 0 || duration.count() > std::numeric_limits<long>::max()) {
+        throw std::invalid_argument("HTTP timeouts must fit in a positive millisecond count");
+    }
+    return static_cast<long>(duration.count());
+}
+
 } // namespace
 
-Response get(const std::string& url) {
-    static const CurlRuntime runtime;
-    Response response{};
-    std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> handle(curl_easy_init(), curl_easy_cleanup);
-    if (!handle) throw std::runtime_error("Could not allocate a libcurl easy handle");
+struct Transport::State {
+    // Keep the write callback's buffer alive through handle cleanup.
+    long connect_ms;
+    long total_ms;
+    std::string body;
+    std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> handle{curl_easy_init(), curl_easy_cleanup};
+};
 
-    auto* curl = handle.get();
-    check(curl_easy_setopt(curl, CURLOPT_URL, url.c_str()));
+Transport::Transport() : Transport(client_timeouts()) {}
+
+Transport::Transport(Timeouts timeouts) {
+    static const CurlRuntime runtime;
+    state_ = std::make_unique<State>();
+    auto* curl = state_->handle.get();
+    if (!curl) throw std::runtime_error("Could not allocate a libcurl easy handle");
+
+    state_->connect_ms = timeout_ms(timeouts.connect);
+    state_->total_ms = timeout_ms(timeouts.total);
+}
+
+Transport::~Transport() = default;
+
+Response Transport::get(const std::string& url) {
+    state_->body.clear();
+    auto* curl = state_->handle.get();
 #if LIBCURL_VERSION_NUM >= 0x075500
     check(curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "http,https"));
 #else
     check(curl_easy_setopt(curl, CURLOPT_PROTOCOLS, static_cast<long>(CURLPROTO_HTTP | CURLPROTO_HTTPS)));
 #endif
     check(curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L));
+    check(curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L));
+    check(curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L));
+    check(curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, state_->connect_ms));
+    check(curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, state_->total_ms));
     check(curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, append_body));
-    check(curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response.body));
+    check(curl_easy_setopt(curl, CURLOPT_WRITEDATA, &state_->body));
+    check(curl_easy_setopt(curl, CURLOPT_URL, url.c_str()));
     check(curl_easy_perform(curl));
-    check(curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &response.status));
-    return response;
+    long status = 0;
+    check(curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status));
+    return {status, std::move(state_->body)};
+}
+
+Response get(const std::string& url) {
+    thread_local Transport transport;
+    return transport.get(url);
 }
 
 } // namespace pretahovana::http

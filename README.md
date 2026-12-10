@@ -87,6 +87,8 @@ To select another file, run `./build/app/mock_server/mock_server --env-file path
 cpp-dotenv loads the server file at startup. CLI flags override environment variables, which override the file. With no
 overrides the competition defaults apply. Check the effective values at `GET /rules`.
 
+The C++ client reads `.env.client.local` from its working directory on first use. Set `CLIENT_CONNECT_TIMEOUT_MS` for connection setup and `CLIENT_REQUEST_TIMEOUT_MS` for the whole request. Use positive integers in milliseconds. Exported variables take precedence over the file. The defaults are 2000 ms and 5000 ms respectively.
+
 For a local HTTP client such as curl, copy `.env.client.example` to
 `.env.client.local` and load it in the client shell:
 
