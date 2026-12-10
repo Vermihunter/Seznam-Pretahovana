@@ -6,12 +6,16 @@
 #include <array>
 #include <chrono>
 #include <optional>
+#include <cstdint>
+#include <random>
 
 namespace pretahovana::mock_server {
 
 // Stored under its match ID. Pair indices are zero-based, as in the API.
 struct MatchSession {
     static constexpr int pair_count = 50;
+    // Pair i uses opening_seed + i for both games.
+    std::uint32_t opening_seed = std::random_device{}();
     std::array<MatchPair, pair_count> pairs;
     protocol::MatchStatus status = protocol::MatchStatus::playing;
     protocol::MatchGames games{2 * pair_count, 0, 0, 0};

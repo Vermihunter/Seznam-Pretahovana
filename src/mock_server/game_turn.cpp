@@ -1,4 +1,5 @@
 #include <mock_server/game_turn.hpp>
+#include <mock_server/match_schedule.hpp>
 #include <core/greedy_player.hpp>
 #include <core/opening.hpp>
 
@@ -24,26 +25,38 @@ void play_opponent(GameSession& game, Side mover, const std::string& opponent) {
         : RandomPlayer<>(std::random_device{}()).choose_move(game.board, mover, {});
     play(game, mover, choice.move.value(), protocol::MoveAuthor::owl);
 }
+
+GameSession start_from_opening(int level, Side client_side, std::uint32_t seed,
+                               const std::string& opponent, MoveTiming timing, const Now& now) {
+    GameSession game;
+    game.started_at = now();
+    game.timing = timing;
+    game.level = level;
+    game.you_are = client_side;
+    Side mover = Side::first;
+    for (auto move : generate_opening(seed).moves) {
+        play(game, mover, move, protocol::MoveAuthor::opening);
+        mover = mover == Side::first ? Side::second : Side::first;
+    }
+    if (client_side == Side::second) play_opponent(game, mover, opponent);
+    game.deadline = now() + game.timing.limit;
+    return game;
+}
+
 } // namespace
 
 GameSession start_game(protocol::CreateGameRequest request, const std::string& opponent,
                        MoveTiming timing, const Now& now) {
     std::mt19937 rng(std::random_device{}());
-    GameSession game;
-    game.started_at = now();
-    game.timing = timing;
-    game.level = request.level;
     const bool second = request.side == protocol::RequestedSide::second ||
         (request.side == protocol::RequestedSide::random && std::bernoulli_distribution{}(rng));
-    game.you_are = second ? Side::second : Side::first;
-    Side mover = Side::first;
-    for (auto move : generate_opening(rng()).moves) {
-        play(game, mover, move, protocol::MoveAuthor::opening);
-        mover = mover == Side::first ? Side::second : Side::first;
-    }
-    if (second) play_opponent(game, mover, opponent);
-    game.deadline = now() + game.timing.limit;
-    return game;
+    const Side side = second ? Side::second : Side::first;
+    return start_from_opening(request.level, side, rng(), opponent, timing, now);
+}
+
+GameSession start_match_game(const ScheduledMatchGame& scheduled, const std::string& opponent,
+                             MoveTiming timing, const Now& now) {
+    return start_from_opening(14, scheduled.client_side, scheduled.opening_seed, opponent, timing, now);
 }
 
 void expire_turn(GameSession& game, TurnClock::time_point now) {
