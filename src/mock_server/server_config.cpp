@@ -48,6 +48,24 @@ void load_server_config(Options& options, const std::string& env_file, const Ser
     if (auto budget = setting_value("MOCK_MAX_GAMES", overrides.max_games)) {
         options.max_games = parse_budget(*budget, "MOCK_MAX_GAMES");
     }
+    auto& delay = options.network_delay;
+    auto read_delay = [](const char* key) {
+        const char* value = std::getenv(key);
+        return value ? parse_milliseconds(value, key) : std::chrono::milliseconds::zero();
+    };
+    delay.request = read_delay("MOCK_REQUEST_DELAY_MS");
+    delay.response = read_delay("MOCK_RESPONSE_DELAY_MS");
+    delay.jitter = read_delay("MOCK_DELAY_JITTER_MS");
+    delay.spike = read_delay("MOCK_DELAY_SPIKE_MS");
+    if (const char* percent = std::getenv("MOCK_DELAY_SPIKE_PERCENT")) {
+        delay.spike_percent = parse_budget(percent, "MOCK_DELAY_SPIKE_PERCENT");
+        if (delay.spike_percent > 100) {
+            throw std::invalid_argument("MOCK_DELAY_SPIKE_PERCENT must be between 0 and 100");
+        }
+    }
+    if (const char* seed = std::getenv("MOCK_DELAY_SEED")) {
+        delay.seed = parse_budget(seed, "MOCK_DELAY_SEED");
+    }
     if (const char* window = std::getenv("MOCK_MATCH_WINDOW_MS")) {
         options.match_window = parse_milliseconds(window, "MOCK_MATCH_WINDOW_MS");
     }
