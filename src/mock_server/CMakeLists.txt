@@ -1,2 +1,2 @@
-add_library(mock_server_sessions STATIC match_schedule.cpp timestamp.cpp match_session_store.cpp game_session_store.cpp game_state.cpp game_turn.cpp training_statistics.cpp)
+add_library(mock_server_sessions STATIC match_issuance.cpp match_schedule.cpp timestamp.cpp match_session_store.cpp game_session_store.cpp game_state.cpp game_turn.cpp training_statistics.cpp)
 target_link_libraries(mock_server_sessions PUBLIC pretahovana_core)

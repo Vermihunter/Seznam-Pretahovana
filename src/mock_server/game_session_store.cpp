@@ -37,6 +37,16 @@ std::optional<std::string> GameSessionStore::insert_game_locked(GameSession init
     return id;
 }
 
+GameOutcome GameSessionStore::outcome(const std::string& id, TurnClock::time_point now) {
+    std::unique_lock index_lock(index_mutex_);
+    auto& entry = sessions_.at(id);
+    index_lock.unlock();
+
+    std::lock_guard session_lock(entry.mutex);
+    expire_turn(entry.session, now);
+    return {entry.session.status, entry.session.awarded_stones()};
+}
+
 TrainingStatistics GameSessionStore::training_statistics() {
     std::lock_guard index_lock(index_mutex_);
     TrainingStatistics stats;

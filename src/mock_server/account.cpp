@@ -28,7 +28,7 @@ nlohmann::json level_result(int level, Side side, const LevelStatistics& stats) 
 } // namespace
 
 void GamesController::me(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply) {
-    const auto stats = store_.training_statistics();
+    const auto stats = store_->training_statistics();
     auto levels = nlohmann::json::array();
     for (const auto& [group, results] : stats.levels) {
         const auto [level, side] = group;

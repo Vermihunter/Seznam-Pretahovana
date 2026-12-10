@@ -1,6 +1,6 @@
 #include <mock_server/matches_controller.hpp>
 #include <mock_server/responses.hpp>
-#include <mock_server/timestamp.hpp>
+#include <mock_server/match_issuance.hpp>
 #include <protocol/json/error.hpp>
 
 namespace pretahovana::mock_server {
@@ -22,17 +22,33 @@ void MatchesController::create(const drogon::HttpRequestPtr&, drogon::AdviceCall
         return;
     }
 
-    protocol::Match match{};
-    match.id = std::get<std::string>(result);
-    match.level = 14;
-    match.pairs = session.pair_count;
-    match.status = session.status;
-    match.games = session.games;
-    match.first = session.first;
-    match.second = session.second;
-    match.created_at = timestamp(session.created_at);
-    match.closes_at = timestamp(session.closes_at);
-    reply(json_response(drogon::k201Created, match));
+    reply(json_response(drogon::k201Created, match_state(std::get<std::string>(result), session)));
+}
+
+void MatchesController::next(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id) {
+    NextGameResult result;
+    const bool found = store_->update(id, [&](MatchSession& match) {
+        result = issue_next_game(id, match, *games_, opponent_, timing_);
+    });
+
+    protocol::Error error{};
+    if (!found) {
+        error.error = "no_match";
+        error.message = "Unknown match ID";
+        reply(json_response(drogon::k404NotFound, error));
+    } else if (const auto* next = std::get_if<protocol::Next>(&result)) {
+        const auto status = next->game ? drogon::k201Created : drogon::k200OK;
+        reply(json_response(status, *next));
+    } else if (auto* wait = std::get_if<WaitForGames>(&result)) {
+        error.error = "wait_for_games";
+        error.message = "Finish a pending match game before requesting another";
+        error.playing = std::move(wait->playing);
+        reply(json_response(drogon::k409Conflict, error));
+    } else {
+        error.error = "too_many_games";
+        error.message = "Active game limit reached";
+        reply(json_response(drogon::k429TooManyRequests, error));
+    }
 }
 
 } // namespace pretahovana::mock_server
