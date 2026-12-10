@@ -29,6 +29,8 @@ public:
     // Start a training game or retrieve a game with its full history.
     protocol::Game create_game(protocol::CreateGameRequest request);
     protocol::Game game(const std::string& id);
+    // Play a hole at the supplied ply and return the resulting position.
+    protocol::Game submit_move(const std::string& id, int hole, int ply);
 
     Response get(const std::string& path, Access access);
     Response post(const std::string& path, Access access, const std::optional<std::string>& json = std::nullopt);

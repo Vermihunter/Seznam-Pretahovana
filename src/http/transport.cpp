@@ -15,6 +15,14 @@ void check(CURLcode result) {
     }
 }
 
+// A lost response on a reused connection can make libcurl replay a POST.
+int allow_first_attempt(void* context, char*, char*, int, int) noexcept {
+    auto& started = *static_cast<bool*>(context);
+    if (started) return CURL_PREREQFUNC_ABORT;
+    started = true;
+    return CURL_PREREQFUNC_OK;
+}
+
 struct Headers {
     curl_slist* list = nullptr;
     void append(const std::string& header) {
@@ -89,6 +97,7 @@ Response Transport::perform(const std::string& url, bool post, const std::string
     state_->body.clear();
     auto* curl = state_->handle.get();
     Headers headers;
+    bool post_started = false;
     ResetOptions reset{curl};
     // The running libcurl can be older than the headers used for compilation.
 #if LIBCURL_VERSION_NUM >= 0x075500
@@ -115,6 +124,8 @@ Response Transport::perform(const std::string& url, bool post, const std::string
         if (authenticated) headers.append("Authorization: Bearer " + config->token);
     }
     if (post) {
+        check(curl_easy_setopt(curl, CURLOPT_PREREQFUNCTION, allow_first_attempt));
+        check(curl_easy_setopt(curl, CURLOPT_PREREQDATA, &post_started));
         headers.append(json ? "Content-Type: application/json" : "Content-Type:");
         check(curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(json ? json->size() : 0)));
         check(curl_easy_setopt(curl, CURLOPT_POSTFIELDS, json ? json->c_str() : ""));

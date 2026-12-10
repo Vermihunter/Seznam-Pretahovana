@@ -1,4 +1,4 @@
-find_package(CURL REQUIRED)
+find_package(CURL 7.80 REQUIRED)
 
 add_library(pretahovana_http STATIC response.cpp transport.cpp training.cpp client.cpp client_config.cpp)
 target_compile_features(pretahovana_http PUBLIC cxx_std_23)

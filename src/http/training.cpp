@@ -2,6 +2,15 @@
 #include <protocol/json/training.hpp>
 
 namespace pretahovana::http {
+namespace {
+std::string game_path(const std::string& id) {
+    if (id.empty() || id == "." || id == ".." ||
+        id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~") != id.npos) {
+        throw std::invalid_argument("Expected a game ID consisting of URL-safe characters");
+    }
+    return "/games/" + id;
+}
+} // namespace
 
 protocol::Account Client::me() {
     return get("/me", Access::authenticated).decode<protocol::Account>();
@@ -19,17 +28,19 @@ protocol::Game Client::create_game(protocol::CreateGameRequest request) {
     return post("/games", Access::authenticated, body.dump()).decode<protocol::Game>();
 }
 
+
 protocol::Game Client::game(const std::string& id) {
-    if (id.empty() || id == "." || id == ".." ||
-        id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~") != id.npos) {
-        throw std::invalid_argument("Expected a game ID consisting of URL-safe characters");
-    }
-    const auto response = get("/games/" + id, Access::authenticated);
+    const auto response = get(game_path(id), Access::authenticated);
     auto game = response.decode<protocol::Game>();
     if (!game.moves || !game.think_ms || !game.created_at) {
         throw ProtocolError(response.status, "Missing game history, timing or creation timestamp");
     }
     return game;
+}
+
+protocol::Game Client::submit_move(const std::string& id, int hole, int ply) {
+    const nlohmann::json body = protocol::MoveRequest{hole, ply};
+    return post(game_path(id) + "/moves", Access::authenticated, body.dump()).decode<protocol::Game>();
 }
 
 } // namespace pretahovana::http

@@ -31,6 +31,30 @@ TEST(TrainingClientTest, ReadsRulesAndAccountAndCreatesAndRetrievesAGame) {
     ASSERT_TRUE(saved.moves);
     EXPECT_EQ(saved.moves->size(), saved.ply);
 
+    ASSERT_FALSE(saved.legal_moves.empty());
+    const int hole = saved.legal_moves.front();
+    const auto updated = client.submit_move(saved.id, hole, saved.ply);
+    EXPECT_EQ(updated.id, saved.id);
+    EXPECT_EQ(updated.ply, saved.ply + 2);
+    EXPECT_NE(updated.board, saved.board);
+    EXPECT_EQ(client.game(saved.id).board, updated.board);
+    ASSERT_EQ(updated.last_moves.size(), 2u);
+    EXPECT_EQ(updated.last_moves[0].by, protocol::MoveAuthor::you);
+    EXPECT_EQ(updated.last_moves[0].hole, hole);
+    EXPECT_EQ(updated.last_moves[1].by, protocol::MoveAuthor::owl);
+
+    try {
+        client.submit_move(saved.id, hole, saved.ply);
+        FAIL() << "Expected stale ply rejection";
+    } catch (const http::HttpError& error) {
+        EXPECT_EQ(error.status, 409);
+        ASSERT_TRUE(error.details);
+        EXPECT_EQ(error.details->error, "wrong_ply");
+        ASSERT_TRUE(error.details->game);
+        EXPECT_EQ(error.details->game->board, updated.board);
+        EXPECT_EQ(error.details->game->ply, updated.ply);
+    }
+
     const auto account = client.me();
     EXPECT_EQ(account.games, account.max_games);
     ASSERT_EQ(account.levels.size(), 1u);
