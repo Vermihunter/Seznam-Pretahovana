@@ -8,6 +8,44 @@ using Geometry = HexGeometry<1>;
 using SmallBoard = Board<Geometry>;
 const MaterialEvaluator<Geometry> material;
 
+TEST(CachedSearchTest, TriesTheTableMoveBeforePvAndCapturesWithoutRepeatingMoves) {
+    const auto board = SmallBoard::from_stones(0b0001010, 0b0010000).value();
+    struct Trace final : IEvaluator<Geometry> {
+        Bitboard legal;
+        mutable std::vector<int> holes;
+        explicit Trace(Bitboard legal) : legal(legal) {}
+        int estimate_for_first(const SmallBoard& child) const override {
+            holes.push_back(std::countr_zero(child.occupancy() & legal));
+            return child.score(Side::first);
+        }
+    };
+    const auto order = [&](Move cached, Move pv) {
+        Trace trace(board.legal_moves());
+        TranspositionTable table(1024);
+        table.store({PositionKey::from(board, Side::first), 0, ScoreBound::exact, -7, cached});
+        const std::array hint{pv};
+        detail::alpha_beta_iteration(board, Side::first, 1, trace, {}, -7, 7, hint, &table);
+        return trace.holes;
+    };
+    // Hole 6 captures a stone. All other legal placements are quiet.
+    EXPECT_EQ(order(Move{5}, Move{2}), (std::vector<int>{5, 2, 6, 0}));
+    EXPECT_EQ(order(Move{6}, Move{6}), (std::vector<int>{6, 0, 2, 5}));
+}
+
+TEST(CachedSearchTest, InvalidTableMoveCannotSetTheOrderOrCauseACutoff) {
+    const auto board = SmallBoard::from_stones(0b0001010, 0b0010000).value();
+    const auto expected = alpha_beta_negamax(board, Side::first, 1, material, -7, 5);
+    for (auto move : {Move{1}, Move{7}, Move{255}}) {
+        TranspositionTable table(1024);
+        table.store({PositionKey::from(board, Side::first), 1, ScoreBound::lower, 7, move});
+        const auto result = std::get<AlphaBetaResult>(
+            detail::alpha_beta_iteration(board, Side::first, 1, material, {}, -7, 5, {}, &table));
+        EXPECT_EQ(result.score, expected.score);
+        EXPECT_EQ(result.move, expected.move);
+        EXPECT_EQ(result.nodes_visited, expected.nodes_visited);
+    }
+}
+
 TEST(CachedSearchTest, PlayerReusesTranspositionsWithinAMove) {
     AlphaBetaPlayer<Geometry> player({.max_depth = 6});
     const SmallBoard board;

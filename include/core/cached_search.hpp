@@ -14,20 +14,18 @@ inline ScoreBound classify_score(int score, std::int64_t alpha, std::int64_t bet
 }
 
 template<class Geometry>
-std::optional<NegamaxResult> cached_reply(const TranspositionTable& table, const PositionKey& key,
+std::optional<NegamaxResult> cached_reply(const TranspositionTable& table, const TranspositionEntry& entry,
                                          const Board<Geometry>& board, Side side, int depth,
                                          std::int64_t alpha, std::int64_t beta, std::vector<Move>& line) {
-    auto hit = table.lookup(key);
-    // Different fixed horizons may return different values for the same board.
-    if (!hit || hit->depth != depth) return std::nullopt;
-    const NegamaxResult result{hit->score, hit->best_move};
-    if (hit->bound != ScoreBound::upper && hit->score >= beta) return result;
-    if (hit->bound != ScoreBound::lower && hit->score <= alpha) return result;
-    if (hit->bound != ScoreBound::exact) return std::nullopt;
+    const NegamaxResult result{entry.score, entry.best_move};
+    if (entry.bound != ScoreBound::upper && entry.score >= beta) return result;
+    if (entry.bound != ScoreBound::lower && entry.score <= alpha) return result;
+    if (entry.bound != ScoreBound::exact) return std::nullopt;
 
     // An in-window hit must supply the entire PV. If a collision evicted any
     // link, search this node normally so the completed iteration has a full line.
     auto position = board;
+    std::optional<TranspositionEntry> hit = entry;
     for (int remaining = depth; remaining > 0; --remaining) {
         if (!hit || hit->bound != ScoreBound::exact || hit->depth != remaining || !hit->best_move) break;
         const auto next = position.play(side, *hit->best_move);

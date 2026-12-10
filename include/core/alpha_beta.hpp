@@ -37,8 +37,15 @@ struct AbortedSearch {
 
 namespace detail {
 
-// Buckets 0–6 rank captures. The final bucket comes first for a legal PV move.
-using MoveGroups = std::array<Bitboard, 8>;
+// Searched from highest to lowest: table move, PV move, then 6 through 0 captures.
+constexpr std::size_t pv_group = 7;
+constexpr std::size_t table_group = 8;
+using MoveGroups = std::array<Bitboard, table_group + 1>;
+
+inline Bitboard legal_move_bit(Move move, Bitboard legal) {
+    if (move.hole >= std::numeric_limits<Bitboard>::digits) return 0;
+    return legal & (Bitboard{1} << move.hole);
+}
 
 template<class Geometry>
 MoveGroups group_by_capture_count(const Board<Geometry>& board, Side side) {
@@ -79,17 +86,24 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
 
     const auto key = PositionKey::from(board, side);
     const auto original_alpha = alpha;
+    Bitboard table_move = 0;
     if (context.table) {
-        if (auto hit = cached_reply(*context.table, key, board, side, depth, alpha, beta, line)) return hit;
+        const auto entry = context.table->lookup(key);
+        if (entry && entry->best_move) {
+            table_move = legal_move_bit(*entry->best_move, remaining);
+            // A legal move can guide any depth. Scores require a matching horizon.
+            if (table_move && entry->depth == depth) {
+                if (auto hit = cached_reply(*context.table, *entry, board, side, depth, alpha, beta, line)) return hit;
+            }
+        }
     }
 
     NegamaxResult best{std::numeric_limits<int>::lowest(), std::nullopt};
     // Keep the lowest optimal hole at a full-window root, as in reference Negamax.
     const bool full_window_root = context.nodes == 1 && alpha < -Geometry::board_size && beta > Geometry::board_size;
     auto groups = full_window_root ? MoveGroups{remaining} : group_by_capture_count(board, side);
-    if (!hint.empty() && hint.front().hole < Geometry::board_size) {
-        groups.back() = remaining & (Bitboard{1} << hint.front().hole);
-    }
+    if (!hint.empty()) groups[pv_group] = legal_move_bit(hint.front(), remaining);
+    groups[table_group] = table_move;
     for (auto group = groups.rbegin(); group != groups.rend(); ++group) {
         for (Bitboard moves = *group & remaining; moves; moves &= moves - 1) {
             const Move move{static_cast<std::uint8_t>(std::countr_zero(moves))};
