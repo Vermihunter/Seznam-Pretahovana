@@ -25,4 +25,4 @@ add_executable(mock_server
     ${server_src}/rules_controller.cpp
     ${server_src}/bearer_auth.cpp
     ${server_src}/responses.cpp)
-target_link_libraries(mock_server PRIVATE pretahovana_core ${mock_http_library})
+target_link_libraries(mock_server PRIVATE mock_server_sessions ${mock_http_library})

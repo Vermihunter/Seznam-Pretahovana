@@ -1,0 +1,2 @@
+add_library(mock_server_sessions STATIC game_session_store.cpp)
+target_link_libraries(mock_server_sessions PUBLIC pretahovana_core)
