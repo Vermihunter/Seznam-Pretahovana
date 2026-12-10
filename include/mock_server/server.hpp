@@ -15,6 +15,7 @@ struct Options {
     std::uint16_t port = 8080;
     std::string opponent = "greedy";
     MoveTiming timing;
+    unsigned max_matches = 1;
     unsigned max_games = GameSessionStore::default_training_budget;
     std::string test_token = "local-test-token";
 };

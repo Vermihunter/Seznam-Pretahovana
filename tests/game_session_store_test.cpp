@@ -151,5 +151,40 @@ TEST(GameSessionStoreTest, OnlyIssuedTrainingGamesConsumeBudget) {
     EXPECT_TRUE(store.create_match_game());
 }
 
+TEST(GameSessionStoreTest, TrainingStatisticsGroupOutcomesAndClientTimes) {
+    GameSessionStore store(10);
+    GameSession game;
+    game.level = 5;
+    game.status = protocol::GameStatus::won;
+    game.board = Board<>::from_stones(5, 2).value();
+    game.history = {{protocol::MoveAuthor::you, protocol::Stone::x, 0, {}, 12},
+                    {protocol::MoveAuthor::owl, protocol::Stone::o, 1, {}, {}},
+                    {protocol::MoveAuthor::you, protocol::Stone::x, 2, {}, 24}};
+    store.create_training_game(game);
+    store.create_match_game(game);
+
+    game.history.clear();
+    game.status = protocol::GameStatus::lost;
+    store.create_training_game(game);
+    game.you_are = Side::second;
+    store.create_training_game(game);
+    store.create_training_game(); // Level 1, still playing.
+
+    const auto stats = store.training_statistics();
+    EXPECT_EQ(stats.games, 4u);
+    EXPECT_EQ(stats.levels.size(), 3u);
+    const auto& first = stats.levels.at({5, Side::first});
+    EXPECT_EQ(first.games, 2u);
+    EXPECT_EQ(first.won, 1u);
+    EXPECT_EQ(first.lost, 1u);
+    EXPECT_EQ(first.total_stones, 4u);
+    EXPECT_EQ(first.your_moves, 2u);
+    EXPECT_EQ(first.timed_moves, 2u);
+    EXPECT_EQ(first.total_ms, 36);
+    EXPECT_EQ(first.max_ms, 24);
+    EXPECT_EQ(stats.levels.at({5, Side::second}).lost, 1u);
+    EXPECT_EQ(stats.levels.at({1, Side::first}).playing, 1u);
+}
+
 } // namespace
 } // namespace pretahovana::mock_server

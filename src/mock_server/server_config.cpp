@@ -16,12 +16,12 @@ std::optional<std::string_view> setting_value(const char* key, std::optional<std
     return std::nullopt;
 }
 
-unsigned parse_game_budget(std::string_view value) {
+unsigned parse_budget(std::string_view value, std::string_view setting) {
     unsigned budget{};
     const auto end = value.data() + value.size();
     const auto [pos, error] = std::from_chars(value.data(), end, budget);
     if (error != std::errc{} || pos != end) {
-        throw std::invalid_argument("Expected a nonnegative integer for MOCK_MAX_GAMES");
+        throw std::invalid_argument("Expected a nonnegative integer for " + std::string(setting));
     }
     return budget;
 }
@@ -46,7 +46,10 @@ void load_server_config(Options& options, const std::string& env_file, const Ser
         options.timing.grace = parse_milliseconds(*grace, "MOCK_MOVE_GRACE_MS");
     }
     if (auto budget = setting_value("MOCK_MAX_GAMES", overrides.max_games)) {
-        options.max_games = parse_game_budget(*budget);
+        options.max_games = parse_budget(*budget, "MOCK_MAX_GAMES");
+    }
+    if (const char* budget = std::getenv("MOCK_MAX_MATCHES")) {
+        options.max_matches = parse_budget(budget, "MOCK_MAX_MATCHES");
     }
 }
 } // namespace pretahovana::mock_server

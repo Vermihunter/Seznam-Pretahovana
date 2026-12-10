@@ -5,25 +5,25 @@ namespace pretahovana::mock_server {
 
 TrainingGameResult GameSessionStore::create_training_game(GameSession initial) {
     std::lock_guard lock(index_mutex_);
-    if (training_games_remaining_ == 0) {
+    if (training_games_issued_ >= training_budget_) {
         return TrainingGameError::quota_exhausted;
     }
 
-    auto id = insert_game_locked(std::move(initial));
+    auto id = insert_game_locked(std::move(initial), GameKind::training);
     if (!id) {
         return TrainingGameError::active_limit_reached;
     }
 
-    --training_games_remaining_;
+    ++training_games_issued_;
     return std::move(*id);
 }
 
 std::optional<std::string> GameSessionStore::create_match_game(GameSession initial) {
     std::lock_guard lock(index_mutex_);
-    return insert_game_locked(std::move(initial));
+    return insert_game_locked(std::move(initial), GameKind::match);
 }
 
-std::optional<std::string> GameSessionStore::insert_game_locked(GameSession initial) {
+std::optional<std::string> GameSessionStore::insert_game_locked(GameSession initial, GameKind kind) {
     if (initial.status != protocol::GameStatus::playing && !initial.finished_at) {
         initial.finished_at = std::chrono::system_clock::now();
     }
@@ -33,8 +33,26 @@ std::optional<std::string> GameSessionStore::insert_game_locked(GameSession init
     }
 
     auto id = std::to_string(sessions_.size() + 1);
-    sessions_.try_emplace(id, std::move(initial));
+    sessions_.try_emplace(id, std::move(initial), kind);
     return id;
+}
+
+TrainingStatistics GameSessionStore::training_statistics() {
+    std::lock_guard index_lock(index_mutex_);
+    TrainingStatistics stats;
+    stats.games = training_games_issued_;
+    stats.max_games = training_budget_;
+
+    const auto now = TurnClock::now();
+    for (auto& [id, entry] : sessions_) {
+        if (entry.kind == GameKind::match) continue;
+
+        std::lock_guard session_lock(entry.mutex);
+        auto& game = entry.session;
+        expire_turn(game, now);
+        stats.levels[{game.level, game.you_are}].record(game);
+    }
+    return stats;
 }
 
 bool GameSessionStore::active_game_limit_reached() {

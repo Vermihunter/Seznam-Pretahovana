@@ -10,7 +10,7 @@ cleanup() {
 }
 trap cleanup EXIT
 cd "$tmp"
-unset MOCK_MOVE_LIMIT_MS MOCK_MOVE_GRACE_MS
+unset MOCK_MOVE_LIMIT_MS MOCK_MOVE_GRACE_MS MOCK_MAX_GAMES MOCK_MAX_MATCHES
 # A client file must never configure the server, even if it contains a server key.
 printf "MOCK_MOVE_LIMIT_MS=invalid\n" > .env.client.local
 if "$server" --address 0.0.0.0 --port 0; then exit 1; fi
@@ -49,6 +49,8 @@ for auth in "Bearer local-test-token" "Basic integration-token" "Bearer"; do
 done
 [[ $(request missing -H "Authorization: bearer integration-token") == '404 application/json'* ]]
 jq -e '.error == "not_found"' body
+[[ $(request me -H "Authorization: Bearer integration-token") == '200 application/json'* ]]
+jq -e '.name=="local" and .games==0 and .max_games==1000 and .matches==0 and .max_matches==1 and .levels==[]' body
 for side in first second random; do
     payload=$(jq -nc --arg side "$side" '{level:13,side:$side}')
     [[ $(request games -H "Authorization: Bearer integration-token" -H 'Content-Type: application/json' -d "$payload") == "201 application/json"* ]]
@@ -125,6 +127,15 @@ reject '{"hole":0,"ply":37}' 409 game_over
 jq -e --slurpfile finished finished.json '.game.board == $finished[0].board and .game.status == $finished[0].status' body
 [[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
 jq -e --slurpfile finished finished.json '. == $finished[0]' body
+[[ $(request me -H "Authorization: Bearer integration-token") == '200 application/json'* ]]
+jq -e --slurpfile finished finished.json '
+    $finished[0] as $game |
+    ($game.moves | map(select(.by=="you") | .ms)) as $times |
+    .games==3 and ([.levels[].games] | add)==3 and
+    any(.levels[]; .level==$game.level and .you_are==$game.you_are and
+        .[$game.status]==1 and .avg_stones==$game.stones.you and
+        .your_moves==($times|length) and .avg_ms==(($times|add)/($times|length)|floor) and
+        .max_ms==($times|max))' body
 kill -TERM "$pid"
 wait "$pid"
 pid=
@@ -149,7 +160,7 @@ if "$server" --port 0 > invalid.log 2>&1; then exit 1; fi
 grep -q "Expected nonnegative milliseconds for MOCK_MOVE_LIMIT_MS" invalid.log
 if "$server" --env-file missing.env > missing.log 2>&1; then exit 1; fi
 grep -q 'Cannot open env file: missing.env' missing.log
-printf '# Timings for this test server\nMOCK_MOVE_LIMIT_MS="0"\nMOCK_MOVE_GRACE_MS=overridden\nMOCK_MAX_GAMES=1\n' > custom.env
+printf '# Timings for this test server\nMOCK_MOVE_LIMIT_MS="0"\nMOCK_MOVE_GRACE_MS=overridden\nMOCK_MAX_GAMES=1\nMOCK_MAX_MATCHES=4\n' > custom.env
 MOCK_MOVE_GRACE_MS=invalid start_server --move-grace-ms 0 --env-file custom.env
 [[ $(request rules) == "200 application/json"* ]]
 jq -e '.move_limit_ms==0 and .move_grace_ms==0' body
@@ -158,6 +169,11 @@ auth=(-H "Authorization: Bearer local-test-token")
 jq -e '.move_limit_ms==0 and .status=="playing"' body
 id=$(jq -r .id body)
 valid=$(jq -c '{hole:.legal_moves[0],ply}' body)
+[[ $(request me -H "Authorization: Bearer local-test-token") == "200 application/json"* ]]
+jq -e '.games==1 and .max_games==1 and .max_matches==4 and .levels==[{
+    level:1, you_are:"first", games:1, won:0, lost:0, lost_on_time:1, playing:0,
+    avg_stones:0, your_moves:0, avg_ms:null, max_ms:null
+}]' body
 [[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
 jq -e '.status=="lost_on_time" and .ply==4 and .to_move==null and .legal_moves==[] and has("finished_at") and (has("deadline")|not)' body
 reject "$valid" 409 lost_on_time
