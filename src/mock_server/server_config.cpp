@@ -35,6 +35,22 @@ std::chrono::milliseconds parse_milliseconds(std::string_view value, std::string
     return std::chrono::milliseconds(ms);
 }
 
+std::vector<MoveFault> parse_move_faults(std::string_view text) {
+    std::vector<MoveFault> steps;
+    if (text.empty()) return steps;
+    while (true) {
+        const auto comma = text.find(',');
+        const auto step = text.substr(0, comma);
+        if (step == "pass") steps.push_back(MoveFault::pass);
+        else if (step == "unavailable") steps.push_back(MoveFault::unavailable);
+        else if (step == "malformed") steps.push_back(MoveFault::malformed);
+        else if (step == "drop") steps.push_back(MoveFault::drop);
+        else throw std::invalid_argument("Invalid step in MOCK_MOVE_FAULTS: " + std::string(step));
+        if (comma == text.npos) return steps;
+        text.remove_prefix(comma + 1);
+    }
+}
+
 } // namespace
 
 void load_server_config(Options& options, const std::string& env_file, const ServerOverrides& overrides) {
@@ -47,6 +63,9 @@ void load_server_config(Options& options, const std::string& env_file, const Ser
     }
     if (auto budget = setting_value("MOCK_MAX_GAMES", overrides.max_games)) {
         options.max_games = parse_budget(*budget, "MOCK_MAX_GAMES");
+    }
+    if (const char* faults = std::getenv("MOCK_MOVE_FAULTS")) {
+        options.move_faults = parse_move_faults(faults);
     }
     auto& delay = options.network_delay;
     auto read_delay = [](const char* key) {

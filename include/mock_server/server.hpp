@@ -3,6 +3,7 @@
 #include <mock_server/game_session_store.hpp>
 #include <mock_server/match_session.hpp>
 #include <mock_server/network_delay.hpp>
+#include <mock_server/move_fault.hpp>
 #include <cstdint>
 #include <string>
 
@@ -18,6 +19,7 @@ struct Options {
     std::string opponent = "greedy";
     MoveTiming timing;
     NetworkDelayConfig network_delay;
+    std::vector<MoveFault> move_faults;
     std::chrono::milliseconds match_window = MatchSession::default_issue_window;
     unsigned max_matches = 1;
     unsigned max_games = GameSessionStore::default_training_budget;

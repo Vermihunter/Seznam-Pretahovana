@@ -1,6 +1,7 @@
 #pragma once
 
 #include <mock_server/network_delay_middleware.hpp>
+#include <mock_server/move_fault_middleware.hpp>
 #include <mock_server/game_session_store.hpp>
 #include <mock_server/match_session_store.hpp>
 #include <drogon/HttpController.h>
@@ -18,7 +19,8 @@ public:
     ADD_METHOD_TO(GamesController::me, "/me", drogon::Get, NetworkDelayMiddleware::classTypeName());
     ADD_METHOD_TO(GamesController::create, "/games", drogon::Post, NetworkDelayMiddleware::classTypeName());
     ADD_METHOD_TO(GamesController::get, "/games/{1}", drogon::Get, NetworkDelayMiddleware::classTypeName());
-    ADD_METHOD_TO(GamesController::move, "/games/{1}/moves", drogon::Post, NetworkDelayMiddleware::classTypeName());
+    ADD_METHOD_TO(GamesController::move, "/games/{1}/moves", drogon::Post, NetworkDelayMiddleware::classTypeName(),
+                  MoveFaultMiddleware::classTypeName());
     METHOD_LIST_END
 
     void me(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply);

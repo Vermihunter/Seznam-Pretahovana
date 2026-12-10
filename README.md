@@ -66,6 +66,8 @@ Set `MOCK_MATCH_WINDOW_MS` in `.env.server` to configure the match issue window 
 
 To simulate network latency, set `MOCK_REQUEST_DELAY_MS` and `MOCK_RESPONSE_DELAY_MS` in the server environment. Each leg independently adds uniform jitter from zero to `MOCK_DELAY_JITTER_MS` and has a `MOCK_DELAY_SPIKE_PERCENT` chance of adding `MOCK_DELAY_SPIKE_MS`. All delays default to zero. Restart with the same `MOCK_DELAY_SEED` and request order to reproduce the sampled delays. These settings apply to routed requests after authentication.
 
+Set `MOCK_MOVE_FAULTS=unavailable,malformed,drop` to exercise three successive move requests. The first returns HTTP 503; the second sends invalid JSON. Both leave the board unchanged. The third applies a valid move and closes the connection before sending its response. Retry with the original ply to recover the current game. Use `pass` for a normal request. The sequence runs once per server process and is empty by default.
+
 To resume a match, call authenticated `GET /matches/{id}`. Its `list` contains every issued game. For each entry with `status: "playing"`, use its `game` ID with `GET /games/{id}` to recover the current board.
 
 Training levels range from 1 to 13. Select the local opponent at server startup with `--opponent greedy` (default) or `--opponent random`. The chosen strategy applies at every training level.

@@ -11,6 +11,7 @@ cleanup() {
 trap cleanup EXIT
 cd "$tmp"
 unset MOCK_MATCH_WINDOW_MS MOCK_MOVE_LIMIT_MS MOCK_MOVE_GRACE_MS MOCK_MAX_GAMES MOCK_MAX_MATCHES
+unset MOCK_MOVE_FAULTS
 unset MOCK_REQUEST_DELAY_MS MOCK_RESPONSE_DELAY_MS MOCK_DELAY_JITTER_MS MOCK_DELAY_SPIKE_PERCENT MOCK_DELAY_SPIKE_MS MOCK_DELAY_SEED
 # A client file must never configure the server, even if it contains a server key.
 printf "MOCK_MOVE_LIMIT_MS=invalid\n" > .env.client.local
@@ -274,3 +275,21 @@ for direction in REQUEST RESPONSE; do
     [[ $(submit "$move") == "409 application/json"* ]]
     jq -e '.error=="lost_on_time" and .game.status=="lost_on_time"' body
 done
+
+kill -TERM "$pid"
+wait "$pid"
+pid=
+printf 'MOCK_MOVE_FAULTS=unavailable,malformed,drop\n' > faults.env
+start_server --env-file faults.env
+[[ $(create_training_game) == "201 application/json"* ]]
+id=$(jq -r .id body)
+move=$(jq -c '{hole:.legal_moves[0],ply}' body)
+[[ $(submit "$move") == "503 application/json"* ]]
+jq -e '.error=="unavailable"' body
+[[ $(submit "$move") == "200 application/json"* ]]
+if jq -e . body >/dev/null 2>&1; then exit 1; fi
+if submit "$move" >/dev/null; then exit 1; fi
+[[ $(submit "$move") == "409 application/json"* ]]
+jq -e --argjson move "$move" '.error=="wrong_ply" and .game.ply==$move.ply+2 and .game.last_moves[0].hole==$move.hole' body
+[[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
+jq -e '[.moves[]|select(.by=="you")]|length==1' body
