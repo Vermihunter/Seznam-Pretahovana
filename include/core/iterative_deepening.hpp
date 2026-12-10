@@ -18,7 +18,7 @@ struct IterativeDeepeningResult {
 template<class Geometry>
 IterativeDeepeningResult iterative_deepening(const Board<Geometry>& board, Side side,
                                             const IEvaluator<Geometry>& evaluator, SearchLimits limits,
-                                            int max_depth = Geometry::board_size) {
+                                            int max_depth = Geometry::board_size, std::size_t table_bytes = 0) {
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
     IterativeDeepeningResult result;
@@ -30,9 +30,17 @@ IterativeDeepeningResult iterative_deepening(const Board<Geometry>& board, Side 
     }
     result.move = Move{static_cast<std::uint8_t>(std::countr_zero(legal))};
     const int target_depth = std::min(max_depth, std::popcount(legal));
+    // One root and evaluator per table. Within this search, occupancy also fixes
+    // the absolute side to move, including for asymmetric custom evaluators.
+    if (target_depth <= 0 || !limits.node_limit || Clock::now() >= limits.deadline) {
+        result.elapsed = Clock::now() - start;
+        return result;
+    }
+    TranspositionTable table(table_bytes);
     for (int depth = 1; depth <= target_depth && limits.node_limit > 0; ++depth) {
-        auto iteration = alpha_beta_negamax(board, side, depth, evaluator, limits,
-            -Geometry::board_size - 1, Geometry::board_size + 1, result.principal_variation);
+        auto iteration = detail::alpha_beta_iteration(board, side, depth, evaluator, limits,
+            -Geometry::board_size - 1, Geometry::board_size + 1, result.principal_variation,
+            table.slot_count() ? &table : nullptr);
         if (const auto* aborted = std::get_if<AbortedSearch>(&iteration)) {
             result.nodes_visited += aborted->nodes_visited;
             result.cutoffs += aborted->cutoffs;

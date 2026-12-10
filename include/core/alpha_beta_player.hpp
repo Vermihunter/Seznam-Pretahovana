@@ -25,7 +25,7 @@ public:
             const Clock::duration reserve = std::chrono::milliseconds(1);
             limits.deadline -= std::min(reserve, (limits.deadline - now) / 10);
         }
-        const auto search = iterative_deepening(board, side, evaluator_, limits, options_.max_depth);
+        const auto search = iterative_deepening(board, side, evaluator_, limits, options_.max_depth, options_.table_bytes);
         return {search.move, search.nodes_visited, search.elapsed, search.cutoffs, search.completed_depth};
     }
 

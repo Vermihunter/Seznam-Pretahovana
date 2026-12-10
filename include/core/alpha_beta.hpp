@@ -1,5 +1,6 @@
 #pragma once
 
+#include <core/cached_search.hpp>
 #include <core/evaluator.hpp>
 #include <core/negamax.hpp>
 #include <core/player.hpp>
@@ -53,6 +54,7 @@ MoveGroups group_by_capture_count(const Board<Geometry>& board, Side side) {
 
 struct SearchContext {
     SearchLimits limits;
+    TranspositionTable* table;
     std::uint64_t nodes{};
     std::uint64_t cutoffs{};
 
@@ -74,6 +76,12 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
     Bitboard remaining = board.legal_moves();
     if (remaining == 0) return NegamaxResult{board.score(side), std::nullopt};
     if (depth == 0) return NegamaxResult{evaluator.evaluate(board, side), std::nullopt};
+
+    const auto key = PositionKey::from(board, side);
+    const auto original_alpha = alpha;
+    if (context.table) {
+        if (auto hit = cached_reply(*context.table, key, board, side, depth, alpha, beta, line)) return hit;
+    }
 
     NegamaxResult best{std::numeric_limits<int>::lowest(), std::nullopt};
     // Keep the lowest optimal hole at a full-window root, as in reference Negamax.
@@ -106,46 +114,53 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
             }
             if (best.score >= beta) {
                 if (remaining) ++context.cutoffs;
-                return best;
+                break;
             }
             alpha = std::max<std::int64_t>(alpha, best.score);
         }
+        if (best.score >= beta) break;
+    }
+    if (context.table && !context.deadline_reached()) {
+        context.table->store({key, depth, classify_score(best.score, original_alpha, beta), best.score, best.move});
     }
     return best;
 }
 
-} // namespace detail
-
-// The default window covers all legal scores. A fail-low score is an upper
-// bound on the true value; a fail-high score is a lower bound. Only the legal,
-// matching prefix of the previous iteration's hint influences move ordering.
 template<class Geometry>
-std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_negamax(
+std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_iteration(
     const Board<Geometry>& board, Side side, int depth, const IEvaluator<Geometry>& evaluator,
-    SearchLimits limits, int alpha = -Geometry::board_size - 1, int beta = Geometry::board_size + 1,
-    std::span<const Move> hint = {}) {
+    SearchLimits limits, int alpha, int beta, std::span<const Move> hint, TranspositionTable* table) {
     if (depth < 0) throw std::invalid_argument("Search depth must be nonnegative");
     if (alpha >= beta) throw std::invalid_argument("Alpha must be less than beta");
 
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
-    detail::SearchContext context{limits};
+    SearchContext context{limits, table};
     const int horizon = std::min(depth, std::popcount(board.legal_moves()));
     // One scratch line per ply, reused across siblings within this search.
     std::vector<std::vector<Move>> lines(horizon + 1);
-    const auto best = detail::alpha_beta_search(board, side, depth, evaluator, alpha, beta, context, hint, lines);
+    const auto best = alpha_beta_search(board, side, horizon, evaluator, alpha, beta, context, hint, lines);
     const auto finish = Clock::now();
     const auto elapsed = finish - start;
     // The final evaluation itself may have crossed the deadline.
     if (!best || finish >= limits.deadline) {
         return AbortedSearch{context.nodes, context.cutoffs, elapsed};
     }
-    auto bound = ScoreBound::exact;
-    if (best->score <= alpha) bound = ScoreBound::upper;
-    if (best->score >= beta) bound = ScoreBound::lower;
+    const auto bound = classify_score(best->score, alpha, beta);
     AlphaBetaResult result{best->score, best->move, bound, context.nodes, context.cutoffs, horizon, elapsed, {}};
     if (bound == ScoreBound::exact) result.principal_variation = std::move(lines.front());
     return result;
+}
+
+} // namespace detail
+
+// Standalone fixed-depth search. Only the legal prefix of the hint affects move ordering.
+template<class Geometry>
+std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_negamax(
+    const Board<Geometry>& board, Side side, int depth, const IEvaluator<Geometry>& evaluator,
+    SearchLimits limits, int alpha = -Geometry::board_size - 1, int beta = Geometry::board_size + 1,
+    std::span<const Move> hint = {}) {
+    return detail::alpha_beta_iteration(board, side, depth, evaluator, limits, alpha, beta, hint, nullptr);
 }
 
 // Unlimited searches always return a completed result.

@@ -30,6 +30,7 @@ std::string export_tournament(const TournamentConfig& config, const std::vector<
         if (p.search) {
             config["max_depth"] = p.search->max_depth;
             config["node_limit"] = p.search->node_limit;
+            config["table_bytes"] = p.search->table_bytes;
         }
         return config;
     };
