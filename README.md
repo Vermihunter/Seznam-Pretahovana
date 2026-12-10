@@ -41,3 +41,5 @@ curl http://127.0.0.1:8080/health
 ```
 
 The address and port above are the defaults. Port 0 selects an available port. Use Ctrl-C to stop the server. CMake uses an installed Drogon package or fetches Drogon on the first build. Running the server is offline.
+
+Protected mock routes expect `Authorization: Bearer local-test-token`. Choose a different dummy token with `--test-token TOKEN`. The mock uses local credentials only. The public paths are `/`, `/health`, `/rules`, and `/openapi.json`.

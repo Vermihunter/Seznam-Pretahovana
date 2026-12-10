@@ -1,0 +1,20 @@
+#include <mock_server/server.hpp>
+
+#include <drogon/HttpAppFramework.h>
+#include <mock_server/bearer_auth.hpp>
+#include <mock_server/responses.hpp>
+
+#include <iostream>
+
+namespace pretahovana::mock_server {
+
+void configure_server(drogon::HttpAppFramework& server, const Options& options) {
+    server.addListener(options.address, options.port).setFileTypes({});
+    install_bearer_auth(server, options.test_token);
+    server.setCustomErrorHandler(http_error);
+    server.registerBeginningAdvice([&server] {
+        std::cout << "Listening on " << server.getListeners().at(0).toIpPort() << std::endl;
+    });
+}
+
+} // namespace pretahovana::mock_server

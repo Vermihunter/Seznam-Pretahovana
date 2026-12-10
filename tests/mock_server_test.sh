@@ -12,7 +12,7 @@ cd "$tmp"
 if "$server" --address 0.0.0.0 --port 0; then exit 1; fi
 if "$server" --port 65536; then exit 1; fi
 
-"$server" --address 127.0.0.1 --port 0 > server.log 2>&1 &
+"$server" --address 127.0.0.1 --port 0 --test-token integration-token > server.log 2>&1 &
 pid=$!
 for ((i=0; i<100; ++i)); do
     address=$(sed -n 's/^Listening on //p' server.log)
@@ -22,11 +22,23 @@ for ((i=0; i<100; ++i)); do
 done
 [[ $address == 127.0.0.1:* ]]
 request() {
-    curl --noproxy '*' --max-time 3 --silent --show-error --output body --write-out '%{http_code} %{content_type}' "http://$address/$1"
+    local path=$1
+    shift
+    curl --noproxy '*' --max-time 3 --silent --show-error --output body --write-out '%{http_code} %{content_type}' "$@" "http://$address/$path"
 }
 [[ $(request health) == '200 application/json'* ]]
 jq -e '.status == "ok"' body
-[[ $(request missing) == '404 application/json'* ]]
+for path in "" rules openapi.json; do
+    [[ $(request "$path") == "404 application/json"* ]]
+done
+for path in games matches me; do
+    [[ $(request "$path") == "401 application/json"* ]]
+    jq -e '.error == "unauthorized"' body
+done
+for auth in "Bearer local-test-token" "Basic integration-token" "Bearer"; do
+    [[ $(request games -H "Authorization: $auth") == "401 application/json"* ]]
+done
+[[ $(request missing -H "Authorization: bearer integration-token") == '404 application/json'* ]]
 jq -e '.error == "not_found"' body
 kill -TERM "$pid"
 wait "$pid"
