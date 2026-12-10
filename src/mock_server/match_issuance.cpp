@@ -27,10 +27,10 @@ protocol::Match match_state(const std::string& id, const MatchSession& session) 
 
 NextGameResult issue_next_game(const std::string& id, MatchSession& match, GameSessionStore& games,
                                const std::string& opponent, MoveTiming timing) {
-    if (match.status == protocol::MatchStatus::finished) {
-        return protocol::Next{std::nullopt, match_state(id, match)};
-    }
     const auto records = refresh_match_score(match, games, TurnClock::now());
+    if (match.games.finished < match.games.total && match.issue_window_closed()) {
+        return MatchClosed{match_state(id, match)};
+    }
     if (match.status == protocol::MatchStatus::finished) {
         return protocol::Next{std::nullopt, match_state(id, match)};
     }

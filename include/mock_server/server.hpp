@@ -1,6 +1,7 @@
 #pragma once
 
 #include <mock_server/game_session_store.hpp>
+#include <mock_server/match_session.hpp>
 #include <cstdint>
 #include <string>
 
@@ -15,6 +16,7 @@ struct Options {
     std::uint16_t port = 8080;
     std::string opponent = "greedy";
     MoveTiming timing;
+    std::chrono::milliseconds match_window = MatchSession::default_issue_window;
     unsigned max_matches = 1;
     unsigned max_games = GameSessionStore::default_training_budget;
     std::string test_token = "local-test-token";

@@ -9,6 +9,8 @@
 
 namespace pretahovana::mock_server {
 
+class GameSessionStore;
+
 enum class MatchCreationError { in_progress, quota_exhausted };
 using MatchCreationResult = std::variant<std::string, MatchCreationError>;
 
@@ -17,7 +19,7 @@ public:
     explicit MatchSessionStore(unsigned allowance) : allowance_(allowance) {}
 
     // Issue a match only when the account has room and no match is playing.
-    MatchCreationResult create(MatchSession initial = {});
+    MatchCreationResult create(GameSessionStore& games, MatchSession initial = {});
 
     std::size_t count() const;
     unsigned allowance() const { return allowance_; }

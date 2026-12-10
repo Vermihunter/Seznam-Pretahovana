@@ -48,6 +48,9 @@ void load_server_config(Options& options, const std::string& env_file, const Ser
     if (auto budget = setting_value("MOCK_MAX_GAMES", overrides.max_games)) {
         options.max_games = parse_budget(*budget, "MOCK_MAX_GAMES");
     }
+    if (const char* window = std::getenv("MOCK_MATCH_WINDOW_MS")) {
+        options.match_window = parse_milliseconds(window, "MOCK_MATCH_WINDOW_MS");
+    }
     if (const char* budget = std::getenv("MOCK_MAX_MATCHES")) {
         options.max_matches = parse_budget(budget, "MOCK_MAX_MATCHES");
     }

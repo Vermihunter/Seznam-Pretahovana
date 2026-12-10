@@ -10,7 +10,7 @@ cleanup() {
 }
 trap cleanup EXIT
 cd "$tmp"
-unset MOCK_MOVE_LIMIT_MS MOCK_MOVE_GRACE_MS MOCK_MAX_GAMES MOCK_MAX_MATCHES
+unset MOCK_MATCH_WINDOW_MS MOCK_MOVE_LIMIT_MS MOCK_MOVE_GRACE_MS MOCK_MAX_GAMES MOCK_MAX_MATCHES
 # A client file must never configure the server, even if it contains a server key.
 printf "MOCK_MOVE_LIMIT_MS=invalid\n" > .env.client.local
 if "$server" --address 0.0.0.0 --port 0; then exit 1; fi
@@ -243,3 +243,17 @@ game_id=$(jq -r .game.id body)
 jq -e --arg id "$game_id" '
     .list==[{pair:0,game:$id,you_are:"first",status:"lost_on_time",stones:0}] and
     .games.finished==1 and .games.playing==0 and .first.lost_on_time==1' body
+
+kill -TERM "$pid"
+wait "$pid"
+pid=
+printf 'MOCK_MATCH_WINDOW_MS=0\nMOCK_MAX_MATCHES=2\n' > closed.env
+start_server --env-file closed.env
+[[ $(request matches -X POST "${auth[@]}") == "201 application/json"* ]]
+match_id=$(jq -er 'select(.closes_at == .created_at) | .id' body)
+# Creating another match also recognizes expiry without polling the first one.
+[[ $(request matches -X POST "${auth[@]}") == "201 application/json"* ]]
+[[ $(request "matches/$match_id/next" -X POST "${auth[@]}") == "409 application/json"* ]]
+jq -e '.error=="match_closed" and .match.status=="finished" and .match.games.issued==0' body
+[[ $(request "matches/$match_id" "${auth[@]}") == "200 application/json"* ]]
+jq -e '.status=="finished" and .list==[] and .stones==0 and has("finished_at")' body

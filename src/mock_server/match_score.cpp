@@ -46,7 +46,9 @@ std::vector<protocol::MatchGame> refresh_match_score(MatchSession& match, GameSe
     match.games.finished = first.games + second.games;
     match.games.issued = static_cast<int>(records.size());
     match.games.playing = match.games.issued - match.games.finished;
-    if (match.games.finished == match.games.total && match.status == protocol::MatchStatus::playing) {
+    const bool all_played = match.games.finished == match.games.total;
+    const bool closed_and_idle = match.issue_window_closed() && match.games.playing == 0;
+    if (match.status == protocol::MatchStatus::playing && (all_played || closed_and_idle)) {
         match.status = protocol::MatchStatus::finished;
         match.finished_at = MatchSession::Clock::now();
     }

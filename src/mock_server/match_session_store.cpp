@@ -1,12 +1,17 @@
 #include <mock_server/match_session_store.hpp>
 
+#include <mock_server/match_score.hpp>
+
 #include <utility>
 
 namespace pretahovana::mock_server {
 
-MatchCreationResult MatchSessionStore::create(MatchSession initial) {
+MatchCreationResult MatchSessionStore::create(GameSessionStore& games, MatchSession initial) {
     std::lock_guard lock(mutex_);
-    for (const auto& [id, match] : matches_) {
+    for (auto& [id, match] : matches_) {
+        if (match.status == protocol::MatchStatus::playing && match.issue_window_closed()) {
+            refresh_match_score(match, games, std::chrono::steady_clock::now());
+        }
         if (match.status == protocol::MatchStatus::playing) {
             return MatchCreationError::in_progress;
         }
