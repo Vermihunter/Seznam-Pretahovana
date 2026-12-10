@@ -63,7 +63,11 @@ Run an offline tournament from the project root and save the JSON report:
 
 Select `alpha-beta` in the tournament, training or competition client to play
 iterative-deepening search with material evaluation. It searches up to four plies
-by default. Use `--max-depth N` and `--node-limit N` to cap each move's search.
+by default. Use `--max-depth N` to set the usual depth and `--node-limit N` to cap work per move.
+With `--endgame-empties 6`, the player attempts to solve the game once six or fewer
+holes remain, even if this exceeds the usual depth. If the time or node budget
+runs out, it uses the deepest completed search, or a legal fallback if none finished.
+The default threshold of zero disables the extension.
 The tournament's `--move-time-ms` sets the per-move deadline; the remote clients
 use the server deadline and their configured submission reserve.
 
