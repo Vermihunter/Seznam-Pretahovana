@@ -51,6 +51,19 @@ TEST(MatchClientTest, IssuesGamesAndReportsPendingAndCompletedMatch) {
     EXPECT_EQ(detail.list->size(), match.games.total);
     EXPECT_EQ(detail.games.finished, match.games.total);
 
+    const auto listed = client.matches();
+    ASSERT_EQ(listed.matches.size(), 1u);
+    EXPECT_EQ(listed.matches.front().id, match.id);
+    EXPECT_FALSE(listed.matches.front().list);
+
+    const auto newest = client.games(1, {}, 14, "finished");
+    ASSERT_EQ(newest.games.size(), 1u);
+    ASSERT_TRUE(newest.next);
+    const auto older = client.games(1, newest.next, 14, "finished");
+    ASSERT_EQ(older.games.size(), 1u);
+    EXPECT_NE(newest.games.front().id, older.games.front().id);
+    EXPECT_TRUE(client.games(1, {}, 14, "playing").games.empty());
+
     try {
         client.create_match();
         FAIL() << "Expected exhausted match quota";

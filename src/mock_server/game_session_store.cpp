@@ -85,6 +85,11 @@ bool GameSessionStore::active_game_limit_reached() {
     return false;
 }
 
+std::size_t GameSessionStore::count() const {
+    std::lock_guard lock(index_mutex_);
+    return sessions_.size();
+}
+
 std::optional<GameSession> GameSessionStore::get(const std::string& id) const {
     std::unique_lock index_lock(index_mutex_);
     const auto it = sessions_.find(id);

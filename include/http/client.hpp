@@ -2,6 +2,7 @@
 
 #include <http/transport.hpp>
 #include <protocol/match.hpp>
+#include <protocol/listings.hpp>
 #include <protocol/training.hpp>
 #include <optional>
 #include <filesystem>
@@ -38,6 +39,11 @@ public:
     protocol::Game game(const std::string& id);
     // Play a hole at the supplied ply and return the resulting position.
     protocol::Game submit_move(const std::string& id, int hole, int ply);
+
+    // List account games (one cursor page) or all competition matches.
+    protocol::GamePage games(int limit = 100, std::optional<std::string> before = {},
+                             std::optional<int> level = {}, std::optional<std::string> status = {});
+    protocol::MatchList matches();
 
     // Start a competition match and retrieve its detailed score and issued games.
     protocol::Match create_match();

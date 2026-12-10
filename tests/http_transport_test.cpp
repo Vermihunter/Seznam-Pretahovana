@@ -78,9 +78,44 @@ TEST(HttpConnectionTest, DoesNotReplayMoveAfterDroppedReply) {
 TEST(HttpConnectionTest, DoesNotReplayMatchCreationAfterDroppedReply) {
     using namespace pretahovana::http;
     Client client;
-    EXPECT_EQ(client.get("/dropped-matches", Access::public_route).body, "0");
-    EXPECT_THROW(client.create_match(), TransportError);
-    EXPECT_EQ(client.get("/dropped-matches", Access::public_route).body, "1");
+    EXPECT_EQ(client.get("/dropped-matches", Access::authenticated).body, "0");
+    try {
+        client.create_match();
+        FAIL() << "Expected unresolved match creation";
+    } catch (const std::runtime_error& error) {
+        EXPECT_STREQ(error.what(), "Ambiguous creation: no new ID");
+    }
+    EXPECT_EQ(client.get("/dropped-matches", Access::authenticated).body, "1");
+}
+
+TEST(HttpConnectionTest, UsesOnlyAnUnambiguousNewMatch) {
+    using namespace pretahovana::http;
+    auto config = client_config();
+    config.token = "single-match";
+    Client single(config);
+    EXPECT_EQ(single.create_match().id, "9d2c41a7-3f0e-4b8a-a6c5-7e1f0b2d8c33");
+    EXPECT_EQ(single.get("/dropped-matches", Access::authenticated).body, "1");
+
+    config.token = "competing-matches";
+    Client competing(config);
+    try {
+        competing.create_match();
+        FAIL() << "Expected ambiguous match creation";
+    } catch (const std::runtime_error& error) {
+        EXPECT_STREQ(error.what(), "Ambiguous creation: multiple new IDs");
+    }
+    EXPECT_EQ(competing.get("/dropped-matches", Access::authenticated).body, "1");
+}
+
+TEST(HttpConnectionTest, RecoversLostTrainingAndNextRepliesWithoutRepeatingEitherPost) {
+    using namespace pretahovana;
+    http::Client client;
+    const auto training = client.create_game({5, protocol::RequestedSide::first});
+    EXPECT_EQ(training.id, "5b0f6c1e-8a51-4c51-9d0e-2f1c7c0a9e42");
+    const auto next = client.next_game("9d2c41a7-3f0e-4b8a-a6c5-7e1f0b2d8c33");
+    ASSERT_TRUE(next.game);
+    EXPECT_EQ(next.game->id, "7a8e5c20-1b3d-4f6a-9c0e-5d2b7f4a1e98");
+    EXPECT_EQ(client.get("/creation-counts", http::Access::public_route).body, "1,1");
 }
 
 TEST(HttpConnectionTest, KeepsCredentialsOnTheConfiguredOrigin) {
