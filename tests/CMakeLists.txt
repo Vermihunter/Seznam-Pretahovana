@@ -8,7 +8,7 @@ set(BUILD_GMOCK OFF CACHE BOOL "Build GoogleMock")
 set(INSTALL_GTEST OFF CACHE BOOL "Install GoogleTest")
 FetchContent_MakeAvailable(googletest)
 
-add_executable(core_tests game_test.cpp types_test.cpp coordinates_test.cpp neighbours_test.cpp geometry_test.cpp board_test.cpp captures_test.cpp move_execution_test.cpp reference_engine_test.cpp board_text_test.cpp board_render_test.cpp player_test.cpp random_player_test.cpp greedy_player_test.cpp opening_test.cpp local_game_test.cpp tournament_test.cpp tournament_export_test.cpp)
+add_executable(core_tests protocol_types_test.cpp game_test.cpp types_test.cpp coordinates_test.cpp neighbours_test.cpp geometry_test.cpp board_test.cpp captures_test.cpp move_execution_test.cpp reference_engine_test.cpp board_text_test.cpp board_render_test.cpp player_test.cpp random_player_test.cpp greedy_player_test.cpp opening_test.cpp local_game_test.cpp tournament_test.cpp tournament_export_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core)
 
 include(GoogleTest)
