@@ -4,6 +4,7 @@
 #include <array>
 #include <condition_variable>
 #include <cstdlib>
+#include <fstream>
 #include <future>
 #include <mutex>
 #include <set>
@@ -63,6 +64,7 @@ private:
 };
 
 TEST_F(GameSchedulerTest, RunsTwoGamesAtOnceWithIsolatedWorkersAndRefillsSlots) {
+    config.log_directory = "concurrent-game-logs";
     SearchProbe probe;
     int players = 0;
     int issued = 0;
@@ -84,6 +86,30 @@ TEST_F(GameSchedulerTest, RunsTwoGamesAtOnceWithIsolatedWorkersAndRefillsSlots) 
     std::set<std::string> ids;
     for (const auto& game : games) {
         ids.insert(game.id);
+        std::ifstream log(config.log_directory / ("game-" + game.id + ".jsonl"));
+        ASSERT_TRUE(log.is_open());
+        int choices = 0;
+        int resolved = 0;
+        nlohmann::json record;
+        for (std::string line; std::getline(log, line);) {
+            EXPECT_EQ(line.find(config.token), std::string::npos);
+            record = nlohmann::json::parse(line);
+            EXPECT_EQ(record.at("game_id"), game.id);
+            if (record.at("event") == "move_chosen") {
+                ++choices;
+                EXPECT_TRUE(record.at("hole").is_number_integer());
+                EXPECT_TRUE(record.at("ply").is_number_integer());
+                EXPECT_GT(record.at("nodes_visited").get<int>(), 0);
+                EXPECT_GE(record.at("search_us").get<int>(), 0);
+            }
+            if (record.at("event") == "turn_resolved") {
+                ++resolved;
+                EXPECT_GE(record.at("latency_us").get<int>(), 0);
+            }
+        }
+        EXPECT_GT(choices, 0);
+        EXPECT_EQ(resolved, choices);
+        EXPECT_EQ(record.at("event"), "game_finished");
         EXPECT_EQ(game.ply, board_size);
     }
     EXPECT_EQ(ids.size(), 4u);

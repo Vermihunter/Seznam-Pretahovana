@@ -58,6 +58,7 @@ ClientConfig client_config() {
     config.submit_reserve = read_duration("CLIENT_SUBMIT_RESERVE_MS", config.submit_reserve, 0);
     if (const char* url = std::getenv("CLIENT_BASE_URL")) config.base_url = url;
     if (const char* token = std::getenv("CLIENT_TOKEN")) config.token = token;
+    if (const char* directory = std::getenv("CLIENT_LOG_DIR")) config.log_directory = directory;
     if (const char* agent = std::getenv("CLIENT_USER_AGENT")) config.user_agent = agent;
     return config;
 }

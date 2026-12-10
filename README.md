@@ -93,6 +93,17 @@ The remote game runner reserves `CLIENT_SUBMIT_RESERVE_MS` (default 2000 ms) for
 
 Set `CLIENT_CONCURRENCY` to the number of remote games to play at once (1–20, default 1). Each worker requests its next game when free.
 
+The remote game runner appends to one JSON Lines file per game under `CLIENT_LOG_DIR`
+(default `logs/`, relative to the working directory). For example:
+
+```sh
+jq -c 'select(.event == "move_chosen") | {ply, hole, nodes_visited, search_us}' logs/game-12.jsonl
+```
+
+Each resolved turn records submission latency in microseconds, including recovery time.
+Failed attempts record the failure type and their own latency. The final record includes
+the server's game status and stone counts. Resuming the same game appends to its file.
+
 The C++ HTTP client uses `CLIENT_BASE_URL` (an HTTP or HTTPS origin), `CLIENT_USER_AGENT`, and `CLIENT_TOKEN`. Requests select public or bearer-authenticated access and return redirects to the caller.
 
 For a local HTTP client such as curl, copy `.env.client.example` to

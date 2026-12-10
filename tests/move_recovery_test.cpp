@@ -1,4 +1,5 @@
 #include <http/client.hpp>
+#include <http/game_log.hpp>
 #include <http/move_recovery.hpp>
 
 #include <cstdlib>
@@ -15,7 +16,18 @@ TEST(MoveRecoveryTest, RecoversWithoutReplayingAnAcceptedMove) {
     // The server first rejects a move, then loses the reply to its retry.
     ASSERT_FALSE(game.legal_moves.empty());
     Move first{static_cast<std::uint8_t>(game.legal_moves.front())};
-    const auto advanced = http::submit_turn(client, game, first);
+    http::GameLog log("fault-logs", game.id);
+    const auto advanced = http::submit_turn(client, game, first, &log);
+    std::ifstream input(std::filesystem::path("fault-logs") / ("game-" + game.id + ".jsonl"));
+    std::string line;
+    ASSERT_TRUE(std::getline(input, line));
+    auto failure = nlohmann::json::parse(line);
+    EXPECT_EQ(failure.at("http_status"), 503);
+    EXPECT_EQ(failure.at("attempt"), 1);
+    ASSERT_TRUE(std::getline(input, line));
+    failure = nlohmann::json::parse(line);
+    EXPECT_EQ(failure.at("reason"), "transport_error");
+    EXPECT_EQ(failure.at("attempt"), 2);
     EXPECT_EQ(advanced.ply, game.ply + 2);
     ASSERT_EQ(advanced.last_moves.size(), 2u);
     EXPECT_EQ(advanced.last_moves.front().hole, first.hole);
