@@ -32,3 +32,12 @@ Run an offline tournament from the project root and save the JSON report:
 ```
 
 Games come in pairs with swapped sides. Omit `--output` to print JSON to standard output. Add `--move-time-ms 100` for a 100 ms budget per move.
+
+Start the local Drogon mock server and check it from another terminal:
+
+```sh
+./build/app/mock_server/mock_server --address 127.0.0.1 --port 8080
+curl http://127.0.0.1:8080/health
+```
+
+The address and port above are the defaults. Port 0 selects an available port. Use Ctrl-C to stop the server. CMake uses an installed Drogon package or fetches Drogon on the first build. Running the server is offline.
