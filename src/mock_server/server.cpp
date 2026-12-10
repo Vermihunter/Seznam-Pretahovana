@@ -15,9 +15,10 @@ void configure_server(drogon::HttpAppFramework& server, const Options& options) 
     server.addListener(options.address, options.port).setFileTypes({});
     install_bearer_auth(server, options.test_token);
     auto matches = std::make_shared<MatchSessionStore>(options.max_matches);
-    server.registerController(std::make_shared<MatchesController>(matches));
+    auto games = std::make_shared<GameSessionStore>(options.max_games);
+    server.registerController(std::make_shared<MatchesController>(matches, games, options.opponent, options.timing));
     server.registerController(std::make_shared<GamesController>(
-        options.opponent, options.timing, options.max_games, matches));
+        options.opponent, options.timing, games, matches));
     server.registerController(std::make_shared<RulesController>(options.timing));
     server.setCustomErrorHandler(http_error);
     server.registerBeginningAdvice([&server] {

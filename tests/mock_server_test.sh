@@ -55,6 +55,7 @@ jq -e '.name=="local" and .games==0 and .max_games==1000 and .matches==0 and .ma
 token_header="Authorization: Bearer integration-token"
 [[ $(request matches -X POST) == '401 application/json'* ]]
 [[ $(request matches -X POST -H "$token_header") == '201 application/json'* ]]
+match_id=$(jq -r .id body)
 jq -e '
     def epoch: split(".")[0] + "Z" | fromdateiso8601;
     def empty_side: {games:0, won:0, lost_on_time:0, stones:0, avg_stones:null};
@@ -67,6 +68,30 @@ jq -e '
 jq -e '.error=="match_in_progress"' body
 [[ $(request me -H "$token_header") == '200 application/json'* ]]
 jq -e '.matches==1 and .games==0' body
+
+# Concurrent requests must claim different pair slots. Each game is playable via /games.
+next_path="matches/$match_id/next"
+[[ $(request "$next_path" -X POST) == '401 application/json'* ]]
+[[ $(request matches/missing/next -X POST -H "$token_header") == '404 application/json'* ]]
+jq -e '.error=="no_match"' body
+response_file=match-a.json request "$next_path" -X POST -H "$token_header" > match-a.status &
+first_request=$!
+response_file=match-b.json request "$next_path" -X POST -H "$token_header" > match-b.status &
+second_request=$!
+wait "$first_request"
+wait "$second_request"
+[[ $(<match-a.status) == '201 application/json'* && $(<match-b.status) == '201 application/json'* ]]
+jq -se --arg id "$match_id" '
+    ([.[].game.id] | unique | length)==2 and
+    ([.[].game.match.pair] | sort)==[0,1] and
+    ([.[].match.games.issued] | sort)==[1,2] and
+    all(.[]; .game.level==14 and .game.match.id==$id and .match.id==$id)' match-a.json match-b.json
+game_id=$(jq -r '.game.id' match-a.json)
+[[ $(request "games/$game_id" -H "$token_header") == '200 application/json'* ]]
+jq -e --slurpfile issued match-a.json '.match==$issued[0].game.match' body
+match_move=$(jq -c '{hole:.legal_moves[0],ply}' body)
+[[ $(request "games/$game_id/moves" -H "$token_header" -H 'Content-Type: application/json' -d "$match_move") == '200 application/json'* ]]
+jq -e --slurpfile issued match-a.json '.match==$issued[0].game.match and .ply==$issued[0].game.ply+2' body
 
 for side in first second random; do
     payload=$(jq -nc --arg side "$side" '{level:13,side:$side}')

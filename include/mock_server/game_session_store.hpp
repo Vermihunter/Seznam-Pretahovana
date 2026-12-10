@@ -18,6 +18,7 @@ struct GameSession {
     Board<> board;
     Side you_are = Side::first;
     int level = 1;
+    std::optional<protocol::MatchReference> match;
     MoveTiming timing;
     std::vector<protocol::Move> history;
     std::optional<std::chrono::steady_clock::time_point> deadline;
@@ -32,6 +33,11 @@ struct GameSession {
     int awarded_stones() const {
         return status == protocol::GameStatus::lost_on_time ? 0 : board.stone_count(you_are);
     }
+};
+
+struct GameOutcome {
+    protocol::GameStatus status;
+    int stones;
 };
 
 enum class TrainingGameError { quota_exhausted, active_limit_reached };
@@ -49,6 +55,9 @@ public:
 
     // Match games share the active-game limit.
     std::optional<std::string> create_match_game(GameSession initial = {});
+
+    // Resolve a deadline and read the outcome of an already issued game.
+    GameOutcome outcome(const std::string& id, std::chrono::steady_clock::time_point now);
 
     // Refresh expired training games and summarize results by level and client side.
     TrainingStatistics training_statistics();

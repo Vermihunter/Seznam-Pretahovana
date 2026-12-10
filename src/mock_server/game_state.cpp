@@ -11,6 +11,7 @@ protocol::Game game_state(const std::string& id, const GameSession& session, boo
     protocol::Game state{};
     state.id = id;
     state.level = session.level;
+    state.match = session.match;
     const bool first = session.you_are == Side::first;
     state.you_are = first ? protocol::Side::first : protocol::Side::second;
     state.status = session.status;

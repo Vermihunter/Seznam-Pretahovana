@@ -35,7 +35,7 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
     }
 
     auto session = start_game(request, opponent_, timing_);
-    const auto result = store_.create_training_game(session);
+    const auto result = store_->create_training_game(session);
     if (const auto* id = std::get_if<std::string>(&result)) {
         reply(json_response(drogon::k201Created, game_state(*id, session, false)));
         return;
@@ -55,7 +55,7 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
 
 void GamesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id) {
     protocol::Game state;
-    if (store_.update(id, [&](GameSession& session) {
+    if (store_->update(id, [&](GameSession& session) {
         expire_turn(session, TurnClock::now());
         state = game_state(id, session, true);
     })) {
@@ -95,7 +95,7 @@ void GamesController::move(const drogon::HttpRequestPtr& req, drogon::AdviceCall
 
     TurnResult result{};
     protocol::Game state;
-    const bool found = store_.update(id, [&](GameSession& session) {
+    const bool found = store_->update(id, [&](GameSession& session) {
         result = submit_turn(session, request, opponent_, received);
         state = game_state(id, session, false);
     });

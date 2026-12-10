@@ -9,8 +9,9 @@ namespace pretahovana::mock_server {
 
 class GamesController final : public drogon::HttpController<GamesController, false> {
 public:
-    GamesController(std::string opponent, MoveTiming timing, unsigned max_games, std::shared_ptr<const MatchSessionStore> matches)
-        : store_(max_games), opponent_(std::move(opponent)), timing_(timing), matches_(std::move(matches)) {}
+    GamesController(std::string opponent, MoveTiming timing, std::shared_ptr<GameSessionStore> games,
+                    std::shared_ptr<const MatchSessionStore> matches)
+        : store_(std::move(games)), opponent_(std::move(opponent)), timing_(timing), matches_(std::move(matches)) {}
 
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(GamesController::me, "/me", drogon::Get);
@@ -25,7 +26,7 @@ public:
     void move(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply, std::string id);
 
 private:
-    GameSessionStore store_;
+    std::shared_ptr<GameSessionStore> store_;
     std::string opponent_;
     MoveTiming timing_;
     std::shared_ptr<const MatchSessionStore> matches_;
