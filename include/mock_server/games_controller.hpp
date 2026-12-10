@@ -1,0 +1,27 @@
+#pragma once
+
+#include <mock_server/game_session_store.hpp>
+#include <drogon/HttpController.h>
+
+namespace pretahovana::mock_server {
+
+class GamesController final : public drogon::HttpController<GamesController, false> {
+public:
+    explicit GamesController(std::string opponent) : opponent_(std::move(opponent)) {}
+
+    METHOD_LIST_BEGIN
+    ADD_METHOD_TO(GamesController::create, "/games", drogon::Post);
+    ADD_METHOD_TO(GamesController::get, "/games/{1}", drogon::Get);
+    ADD_METHOD_TO(GamesController::move, "/games/{1}/moves", drogon::Post);
+    METHOD_LIST_END
+
+    void create(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply);
+    void get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id);
+    void move(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply, std::string id);
+
+private:
+    GameSessionStore store_;
+    std::string opponent_;
+};
+
+} // namespace pretahovana::mock_server

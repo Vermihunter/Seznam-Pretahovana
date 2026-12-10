@@ -41,3 +41,13 @@ curl http://127.0.0.1:8080/health
 ```
 
 The address and port above are the defaults. Port 0 selects an available port. Use Ctrl-C to stop the server. CMake uses an installed Drogon package or fetches Drogon on the first build. Running the server is offline.
+
+Protected mock routes expect `Authorization: Bearer local-test-token`. Choose a different dummy token with `--test-token TOKEN`. The mock uses local credentials only. The public paths are `/`, `/health`, `/rules`, and `/openapi.json`.
+
+Create a training game against the local opponent:
+
+```sh
+curl -s http://127.0.0.1:8080/games -H 'Authorization: Bearer local-test-token' -H 'Content-Type: application/json' -d '{"level":5,"side":"second"}'
+```
+
+Training levels range from 1 to 13. Select the local opponent at server startup with `--opponent greedy` (default) or `--opponent random`. The chosen strategy applies at every training level.

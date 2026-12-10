@@ -1,4 +1,4 @@
-#include "server.hpp"
+#include <mock_server/server.hpp>
 
 #include <drogon/HttpAppFramework.h>
 
@@ -29,6 +29,14 @@ Options parse(int argc, char** argv) {
             opts.address = value;
             if (!is_loopback(opts.address))
                 throw std::invalid_argument("--address requires a numeric loopback address");
+        } else if (flag == "--opponent") {
+            if (value != "greedy" && value != "random")
+                throw std::invalid_argument("--opponent requires greedy or random");
+            opts.opponent = value;
+        } else if (flag == "--test-token") {
+            if (value.empty() || value.find_first_of(" \t\r\n") != value.npos)
+                throw std::invalid_argument("--test-token requires a nonempty token without whitespace");
+            opts.test_token = value;
         } else if (flag == "--port") {
             const auto end = value.data() + value.size();
             const auto [pos, error] = std::from_chars(value.data(), end, opts.port);
@@ -50,7 +58,7 @@ int main(int argc, char** argv) {
         configure_server(server, opts);
         server.run();
     } catch (const std::exception& e) {
-        std::cerr << e.what() << "\nUsage: mock_server [--address IP] [--port N]\n";
+        std::cerr << e.what() << "\nUsage: mock_server [--address IP] [--port N] [--test-token TOKEN] [--opponent greedy|random]\n";
         return 1;
     }
 }

@@ -1,0 +1,455 @@
+{
+  "holes": [
+    {
+      "hole": 0,
+      "q": 0,
+      "r": -3,
+      "neighbors": [
+        1,
+        5,
+        4
+      ]
+    },
+    {
+      "hole": 1,
+      "q": 1,
+      "r": -3,
+      "neighbors": [
+        2,
+        0,
+        6,
+        5
+      ]
+    },
+    {
+      "hole": 2,
+      "q": 2,
+      "r": -3,
+      "neighbors": [
+        3,
+        1,
+        7,
+        6
+      ]
+    },
+    {
+      "hole": 3,
+      "q": 3,
+      "r": -3,
+      "neighbors": [
+        2,
+        8,
+        7
+      ]
+    },
+    {
+      "hole": 4,
+      "q": -1,
+      "r": -2,
+      "neighbors": [
+        5,
+        10,
+        0,
+        9
+      ]
+    },
+    {
+      "hole": 5,
+      "q": 0,
+      "r": -2,
+      "neighbors": [
+        6,
+        4,
+        11,
+        0,
+        1,
+        10
+      ]
+    },
+    {
+      "hole": 6,
+      "q": 1,
+      "r": -2,
+      "neighbors": [
+        7,
+        5,
+        12,
+        1,
+        2,
+        11
+      ]
+    },
+    {
+      "hole": 7,
+      "q": 2,
+      "r": -2,
+      "neighbors": [
+        8,
+        6,
+        13,
+        2,
+        3,
+        12
+      ]
+    },
+    {
+      "hole": 8,
+      "q": 3,
+      "r": -2,
+      "neighbors": [
+        7,
+        14,
+        3,
+        13
+      ]
+    },
+    {
+      "hole": 9,
+      "q": -2,
+      "r": -1,
+      "neighbors": [
+        10,
+        16,
+        4,
+        15
+      ]
+    },
+    {
+      "hole": 10,
+      "q": -1,
+      "r": -1,
+      "neighbors": [
+        11,
+        9,
+        17,
+        4,
+        5,
+        16
+      ]
+    },
+    {
+      "hole": 11,
+      "q": 0,
+      "r": -1,
+      "neighbors": [
+        12,
+        10,
+        18,
+        5,
+        6,
+        17
+      ]
+    },
+    {
+      "hole": 12,
+      "q": 1,
+      "r": -1,
+      "neighbors": [
+        13,
+        11,
+        19,
+        6,
+        7,
+        18
+      ]
+    },
+    {
+      "hole": 13,
+      "q": 2,
+      "r": -1,
+      "neighbors": [
+        14,
+        12,
+        20,
+        7,
+        8,
+        19
+      ]
+    },
+    {
+      "hole": 14,
+      "q": 3,
+      "r": -1,
+      "neighbors": [
+        13,
+        21,
+        8,
+        20
+      ]
+    },
+    {
+      "hole": 15,
+      "q": -3,
+      "r": 0,
+      "neighbors": [
+        16,
+        22,
+        9
+      ]
+    },
+    {
+      "hole": 16,
+      "q": -2,
+      "r": 0,
+      "neighbors": [
+        17,
+        15,
+        23,
+        9,
+        10,
+        22
+      ]
+    },
+    {
+      "hole": 17,
+      "q": -1,
+      "r": 0,
+      "neighbors": [
+        18,
+        16,
+        24,
+        10,
+        11,
+        23
+      ]
+    },
+    {
+      "hole": 18,
+      "q": 0,
+      "r": 0,
+      "neighbors": [
+        19,
+        17,
+        25,
+        11,
+        12,
+        24
+      ]
+    },
+    {
+      "hole": 19,
+      "q": 1,
+      "r": 0,
+      "neighbors": [
+        20,
+        18,
+        26,
+        12,
+        13,
+        25
+      ]
+    },
+    {
+      "hole": 20,
+      "q": 2,
+      "r": 0,
+      "neighbors": [
+        21,
+        19,
+        27,
+        13,
+        14,
+        26
+      ]
+    },
+    {
+      "hole": 21,
+      "q": 3,
+      "r": 0,
+      "neighbors": [
+        20,
+        14,
+        27
+      ]
+    },
+    {
+      "hole": 22,
+      "q": -3,
+      "r": 1,
+      "neighbors": [
+        23,
+        28,
+        15,
+        16
+      ]
+    },
+    {
+      "hole": 23,
+      "q": -2,
+      "r": 1,
+      "neighbors": [
+        24,
+        22,
+        29,
+        16,
+        17,
+        28
+      ]
+    },
+    {
+      "hole": 24,
+      "q": -1,
+      "r": 1,
+      "neighbors": [
+        25,
+        23,
+        30,
+        17,
+        18,
+        29
+      ]
+    },
+    {
+      "hole": 25,
+      "q": 0,
+      "r": 1,
+      "neighbors": [
+        26,
+        24,
+        31,
+        18,
+        19,
+        30
+      ]
+    },
+    {
+      "hole": 26,
+      "q": 1,
+      "r": 1,
+      "neighbors": [
+        27,
+        25,
+        32,
+        19,
+        20,
+        31
+      ]
+    },
+    {
+      "hole": 27,
+      "q": 2,
+      "r": 1,
+      "neighbors": [
+        26,
+        20,
+        21,
+        32
+      ]
+    },
+    {
+      "hole": 28,
+      "q": -3,
+      "r": 2,
+      "neighbors": [
+        29,
+        33,
+        22,
+        23
+      ]
+    },
+    {
+      "hole": 29,
+      "q": -2,
+      "r": 2,
+      "neighbors": [
+        30,
+        28,
+        34,
+        23,
+        24,
+        33
+      ]
+    },
+    {
+      "hole": 30,
+      "q": -1,
+      "r": 2,
+      "neighbors": [
+        31,
+        29,
+        35,
+        24,
+        25,
+        34
+      ]
+    },
+    {
+      "hole": 31,
+      "q": 0,
+      "r": 2,
+      "neighbors": [
+        32,
+        30,
+        36,
+        25,
+        26,
+        35
+      ]
+    },
+    {
+      "hole": 32,
+      "q": 1,
+      "r": 2,
+      "neighbors": [
+        31,
+        26,
+        27,
+        36
+      ]
+    },
+    {
+      "hole": 33,
+      "q": -3,
+      "r": 3,
+      "neighbors": [
+        34,
+        28,
+        29
+      ]
+    },
+    {
+      "hole": 34,
+      "q": -2,
+      "r": 3,
+      "neighbors": [
+        35,
+        33,
+        29,
+        30
+      ]
+    },
+    {
+      "hole": 35,
+      "q": -1,
+      "r": 3,
+      "neighbors": [
+        36,
+        34,
+        30,
+        31
+      ]
+    },
+    {
+      "hole": 36,
+      "q": 0,
+      "r": 3,
+      "neighbors": [
+        35,
+        31,
+        32
+      ]
+    }
+  ],
+  "numbering": "Díry po řádcích shora (r od -3 do 3), v řádku zleva (q roste).",
+  "move": "Polož svůj kámen do libovolné prázdné díry; pasovat nelze.",
+  "flip": "Soupeřův kámen sousedící s položeným se překlopí, když má mezi svými sousedy aspoň 3 tvoje kameny (včetně položeného). Práh 3 platí i na okraji, kde má díra jen 3 nebo 4 sousedy. Rozhoduje se naráz podle desky před překlopením, bez řetězení.",
+  "end": "Po 37 tazích je deska plná; vyhrává, kdo má víc kamenů (aspoň 19).",
+  "levels": {
+    "min": 1,
+    "max": 13
+  },
+  "match_level": 14,
+  "opening_plies": 4,
+  "move_limit_ms": 5000,
+  "move_grace_ms": 1000
+}
