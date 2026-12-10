@@ -19,3 +19,7 @@ set_tests_properties(TournamentCli.OfflineMatch PROPERTIES PASS_REGULAR_EXPRESSI
 add_test(NAME TournamentCli.RejectsOddGameCount COMMAND tournament --games 3)
 set_tests_properties(TournamentCli.RejectsOddGameCount PROPERTIES WILL_FAIL TRUE)
 target_compile_definitions(core_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
+
+add_test(NAME MockServer.LoopbackLifecycle
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mock_server_test.sh $<TARGET_FILE:mock_server>)
+set_tests_properties(MockServer.LoopbackLifecycle PROPERTIES TIMEOUT 15)
