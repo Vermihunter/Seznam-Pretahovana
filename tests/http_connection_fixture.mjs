@@ -8,12 +8,28 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
 
+let droppedMoves = 0;
+let droppedMatches = 0;
 let redirectedRequests = 0;
 const otherOrigin = createServer((_request, response) => {
     ++redirectedRequests;
     response.end();
 });
 const server = createServer(async (request, response) => {
+    if (request.url === "/matches" && request.method === "POST") {
+        ++droppedMatches;
+        request.socket.destroy();
+        return;
+    }
+    if (request.url === "/dropped-matches") return response.end(String(droppedMatches));
+    if (request.url === "/games/drop-test/moves") {
+        ++droppedMoves;
+        request.resume();
+        await once(request, "end");
+        request.socket.destroy();
+        return;
+    }
+    if (request.url === "/dropped-moves") return response.end(String(droppedMoves));
     if (request.url === '/redirect') {
         response.writeHead(307, {Location: 'http://127.0.0.1:' + otherOrigin.address().port + '/'});
         return response.end();
