@@ -8,7 +8,7 @@ set(BUILD_GMOCK OFF CACHE BOOL "Build GoogleMock")
 set(INSTALL_GTEST OFF CACHE BOOL "Install GoogleTest")
 FetchContent_MakeAvailable(googletest)
 
-add_executable(core_tests protocol_types_test.cpp game_test.cpp types_test.cpp coordinates_test.cpp neighbours_test.cpp geometry_test.cpp board_test.cpp captures_test.cpp move_execution_test.cpp reference_engine_test.cpp board_text_test.cpp board_render_test.cpp player_test.cpp random_player_test.cpp greedy_player_test.cpp opening_test.cpp local_game_test.cpp tournament_test.cpp tournament_export_test.cpp)
+add_executable(core_tests protocol_json_test.cpp protocol_types_test.cpp game_test.cpp types_test.cpp coordinates_test.cpp neighbours_test.cpp geometry_test.cpp board_test.cpp captures_test.cpp move_execution_test.cpp reference_engine_test.cpp board_text_test.cpp board_render_test.cpp player_test.cpp random_player_test.cpp greedy_player_test.cpp opening_test.cpp local_game_test.cpp tournament_test.cpp tournament_export_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core)
 
 include(GoogleTest)
@@ -18,3 +18,4 @@ add_test(NAME TournamentCli.OfflineMatch COMMAND tournament --player-a random --
 set_tests_properties(TournamentCli.OfflineMatch PROPERTIES PASS_REGULAR_EXPRESSION "\"game_count\":4")
 add_test(NAME TournamentCli.RejectsOddGameCount COMMAND tournament --games 3)
 set_tests_properties(TournamentCli.RejectsOddGameCount PROPERTIES WILL_FAIL TRUE)
+target_compile_definitions(core_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
