@@ -18,4 +18,4 @@ else()
 endif()
 
 add_executable(mock_server main.cpp server.cpp)
-target_link_libraries(mock_server PRIVATE pretahovana_core ${mock_http_library})
+target_link_libraries(mock_server PRIVATE mock_server_sessions ${mock_http_library})
