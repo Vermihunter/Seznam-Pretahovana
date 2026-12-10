@@ -340,3 +340,13 @@ if (( $# > 1 )); then
     TEST_CHECKPOINT_DIR="$tmp" CLIENT_CONCURRENCY=2 TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
         "$2" --gtest_filter=GameSchedulerTest.*:RemoteMatchTest.PlaysAllPairsAndReturnsTheServersFinalScore:MatchCheckpointTest.*
 fi
+
+if (( $# > 2 )); then
+    CLIENT_TOKEN=integration-token no_proxy=127.0.0.1 CLIENT_LOG_DIR=train-logs "$3" \
+        --url "http://$address" --level 13 --side second --player random \
+        --games 4 --concurrency 2 > train.json
+    jq -e '.games == 4 and (.won + .lost + .lost_on_time == 4)' train.json
+    [[ $(request me -H 'Authorization: Bearer integration-token') == "200 application/json"* ]]
+    jq -e 'any(.levels[]; .level == 13 and .you_are == "second" and .games == 4)' body
+    if "$3" --level 14; then exit 1; fi
+fi
