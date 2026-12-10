@@ -1,6 +1,7 @@
 #pragma once
 
 #include <http/transport.hpp>
+#include <protocol/training.hpp>
 #include <optional>
 
 namespace pretahovana::http {
@@ -20,6 +21,14 @@ enum class Access { public_route, authenticated };
 class Client {
 public:
     explicit Client(ClientConfig config = client_config());
+
+    // Read account usage and the published rules. Only rules are public.
+    protocol::Account me();
+    protocol::Rules rules();
+
+    // Start a training game or retrieve a game with its full history.
+    protocol::Game create_game(protocol::CreateGameRequest request);
+    protocol::Game game(const std::string& id);
 
     Response get(const std::string& path, Access access);
     Response post(const std::string& path, Access access, const std::optional<std::string>& json = std::nullopt);

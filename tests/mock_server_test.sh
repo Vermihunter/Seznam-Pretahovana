@@ -29,6 +29,13 @@ start_server() {
     done
     [[ $address == 127.0.0.1:* ]]
 }
+if (( $# > 1 )); then
+    start_server --test-token integration-token --max-games 1 --move-limit-ms 60000
+    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 "$2" --gtest_filter=TrainingClientTest.*
+    kill -TERM "$pid"
+    wait "$pid"
+    pid=
+fi
 start_server --test-token integration-token
 if (( $# > 1 )); then
     TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 "$2" --gtest_filter=HttpTransportTest.*
