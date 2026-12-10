@@ -15,6 +15,16 @@ cmake --build build
 
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.
 
+Train against the running mock server with the URL and token from `.env.client.local`:
+
+```sh
+./build/app/train/train --level 3 --side random --player greedy --games 10 --concurrency 2
+```
+
+The command prints JSON counts for games, wins, losses and timeouts. Its defaults are one game
+at level 1, a random side, the greedy player, and concurrency from the client configuration.
+Use `--url` to override `CLIENT_BASE_URL`. Set `CLIENT_TOKEN` in the environment or client file.
+
 Render a 37-cell board string as a hexagon:
 
 ```sh

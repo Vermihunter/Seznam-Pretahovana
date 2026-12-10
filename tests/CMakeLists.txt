@@ -24,7 +24,7 @@ add_executable(http_transport_tests http_transport_test.cpp match_checkpoint_tes
 target_link_libraries(http_transport_tests PRIVATE GTest::gtest_main pretahovana_http)
 
 add_test(NAME MockServer.LoopbackLifecycle
-    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mock_server_test.sh $<TARGET_FILE:mock_server> $<TARGET_FILE:http_transport_tests>)
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mock_server_test.sh $<TARGET_FILE:mock_server> $<TARGET_FILE:http_transport_tests> $<TARGET_FILE:train>)
 set_tests_properties(MockServer.LoopbackLifecycle PROPERTIES TIMEOUT 15)
 
 add_test(NAME MockServer.FullCompetitionMatch
