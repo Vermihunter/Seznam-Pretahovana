@@ -7,8 +7,8 @@ namespace pretahovana::mock_server {
 
 class GamesController final : public drogon::HttpController<GamesController, false> {
 public:
-    GamesController(std::string opponent, MoveTiming timing)
-        : opponent_(std::move(opponent)), timing_(timing) {}
+    GamesController(std::string opponent, MoveTiming timing, unsigned max_games)
+        : store_(max_games), opponent_(std::move(opponent)), timing_(timing) {}
 
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(GamesController::create, "/games", drogon::Post);

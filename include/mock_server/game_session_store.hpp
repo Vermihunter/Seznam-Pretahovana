@@ -8,6 +8,7 @@
 #include <functional>
 #include <mutex>
 #include <unordered_map>
+#include <variant>
 
 namespace pretahovana::mock_server {
 
@@ -32,10 +33,21 @@ struct GameSession {
     }
 };
 
+enum class TrainingGameError { quota_exhausted, active_limit_reached };
+using TrainingGameResult = std::variant<std::string, TrainingGameError>;
+
 class GameSessionStore {
 public:
-    // Return an opaque ID, or nullopt when the shared active-game limit is full.
-    std::optional<std::string> create(GameSession initial = {});
+    static constexpr unsigned default_training_budget = 1000;
+
+    explicit GameSessionStore(unsigned training_budget = default_training_budget)
+        : training_games_remaining_(training_budget) {}
+
+    // Only successfully created training games consume the budget.
+    TrainingGameResult create_training_game(GameSession initial = {});
+
+    // Match games share the active-game limit.
+    std::optional<std::string> create_match_game(GameSession initial = {});
 
     // Return a snapshot, including finished games, or nullopt for an unknown ID.
     std::optional<GameSession> get(const std::string& id) const;
@@ -47,6 +59,9 @@ public:
 private:
     // Caller holds index_mutex_ through the capacity check and insertion.
     bool active_game_limit_reached();
+    std::optional<std::string> insert_game_locked(GameSession initial);
+
+    unsigned training_games_remaining_;
 
     struct Entry {
         explicit Entry(GameSession initial) : session(std::move(initial)) {}

@@ -1,12 +1,10 @@
-#include <mock_server/timing_config.hpp>
-#include <mock_server/server.hpp>
+#include <mock_server/server_config.hpp>
 
 #include <drogon/HttpAppFramework.h>
 
 #include <arpa/inet.h>
 #include <charconv>
 #include <fstream>
-#include <optional>
 #include <iostream>
 #include <limits>
 #include <string_view>
@@ -26,7 +24,7 @@ bool is_loopback(const std::string& address) {
 Options parse(int argc, char** argv) {
     Options opts;
     std::string env_file = ".env.server";
-    std::optional<std::chrono::milliseconds> limit, grace;
+    pretahovana::mock_server::ServerOverrides overrides;
     for (int i = 1; i < argc; ++i) {
         const std::string_view flag = argv[i];
         if (++i == argc) throw std::invalid_argument("Missing value for " + std::string(flag));
@@ -47,9 +45,12 @@ Options parse(int argc, char** argv) {
             if (value.empty() || value.find_first_of(" \t\r\n") != value.npos)
                 throw std::invalid_argument("--test-token requires a nonempty token without whitespace");
             opts.test_token = value;
-        } else if (flag == "--move-limit-ms" || flag == "--move-grace-ms") {
-            auto& setting = flag == "--move-limit-ms" ? limit : grace;
-            setting = pretahovana::mock_server::parse_milliseconds(value, flag);
+        } else if (flag == "--move-limit-ms") {
+            overrides.move_limit = value;
+        } else if (flag == "--move-grace-ms") {
+            overrides.move_grace = value;
+        } else if (flag == "--max-games") {
+            overrides.max_games = value;
         } else if (flag == "--port") {
             const auto end = value.data() + value.size();
             const auto [pos, error] = std::from_chars(value.data(), end, opts.port);
@@ -59,7 +60,7 @@ Options parse(int argc, char** argv) {
             throw std::invalid_argument("Unknown option: " + std::string(flag));
         }
     }
-    opts.timing = pretahovana::mock_server::load_move_timing(env_file, limit, grace);
+    load_server_config(opts, env_file, overrides);
     if ((opts.timing.limit + opts.timing.grace).count() > std::numeric_limits<int>::max())
         throw std::invalid_argument("Combined move limit and grace exceed the supported duration");
     return opts;
@@ -74,7 +75,7 @@ int main(int argc, char** argv) {
         configure_server(server, opts);
         server.run();
     } catch (const std::exception& e) {
-        std::cerr << e.what() << "\nUsage: mock_server [--env-file PATH] [--address IP] [--port N] [--test-token TOKEN] [--opponent greedy|random] [--move-limit-ms N] [--move-grace-ms N]\n";
+        std::cerr << e.what() << "\nUsage: mock_server [--env-file PATH] [--address IP] [--port N] [--max-games N] [--test-token TOKEN] [--opponent greedy|random] [--move-limit-ms N] [--move-grace-ms N]\n";
         return 1;
     }
 }

@@ -50,6 +50,8 @@ Create a training game against the local opponent:
 curl -s http://127.0.0.1:8080/games -H 'Authorization: Bearer local-test-token' -H 'Content-Type: application/json' -d '{"level":5,"side":"second"}'
 ```
 
+Each mock server run allows 1,000 training games by default. Set `MOCK_MAX_GAMES` in `.env.server` or override it for one run with `--max-games N`. Match games do not consume it.
+
 Training levels range from 1 to 13. Select the local opponent at server startup with `--opponent greedy` (default) or `--opponent random`. The chosen strategy applies at every training level.
 
 Mock turns allow 5000 ms plus 1000 ms of network grace. Override them with

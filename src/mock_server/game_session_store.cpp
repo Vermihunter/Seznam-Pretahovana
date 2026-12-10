@@ -3,12 +3,31 @@
 
 namespace pretahovana::mock_server {
 
-std::optional<std::string> GameSessionStore::create(GameSession initial) {
+TrainingGameResult GameSessionStore::create_training_game(GameSession initial) {
+    std::lock_guard lock(index_mutex_);
+    if (training_games_remaining_ == 0) {
+        return TrainingGameError::quota_exhausted;
+    }
+
+    auto id = insert_game_locked(std::move(initial));
+    if (!id) {
+        return TrainingGameError::active_limit_reached;
+    }
+
+    --training_games_remaining_;
+    return std::move(*id);
+}
+
+std::optional<std::string> GameSessionStore::create_match_game(GameSession initial) {
+    std::lock_guard lock(index_mutex_);
+    return insert_game_locked(std::move(initial));
+}
+
+std::optional<std::string> GameSessionStore::insert_game_locked(GameSession initial) {
     if (initial.status != protocol::GameStatus::playing && !initial.finished_at) {
         initial.finished_at = std::chrono::system_clock::now();
     }
 
-    std::lock_guard index_lock(index_mutex_);
     if (initial.status == protocol::GameStatus::playing && active_game_limit_reached()) {
         return std::nullopt;
     }

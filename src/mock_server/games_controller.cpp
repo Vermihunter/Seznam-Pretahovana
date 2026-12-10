@@ -35,16 +35,22 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
     }
 
     auto session = start_game(request, opponent_, timing_);
-    const auto id = store_.create(session);
-    if (!id) {
-        protocol::Error error{};
+    const auto result = store_.create_training_game(session);
+    if (const auto* id = std::get_if<std::string>(&result)) {
+        reply(json_response(drogon::k201Created, game_state(*id, session, false)));
+        return;
+    }
+
+    protocol::Error error{};
+    if (std::get<TrainingGameError>(result) == TrainingGameError::quota_exhausted) {
+        error.error = "games_used_up";
+        error.message = "Training game budget exhausted";
+        reply(json_response(drogon::k403Forbidden, error));
+    } else {
         error.error = "too_many_games";
         error.message = "Active game limit reached";
         reply(json_response(drogon::k429TooManyRequests, error));
-        return;
     }
-    const auto state = game_state(*id, session, false);
-    reply(json_response(drogon::k201Created, state));
 }
 
 void GamesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id) {

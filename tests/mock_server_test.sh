@@ -130,7 +130,7 @@ wait "$pid"
 pid=
 
 # Use a fresh server with long deadlines so capacity checks are independent of test speed.
-start_server --move-limit-ms 60000
+MOCK_MAX_GAMES=0 start_server --max-games 21 --move-limit-ms 60000
 create_training_game() {
     request games -H "Authorization: Bearer local-test-token" -H "Content-Type: application/json" -d '{"level":1}'
 }
@@ -149,7 +149,7 @@ if "$server" --port 0 > invalid.log 2>&1; then exit 1; fi
 grep -q "Expected nonnegative milliseconds for MOCK_MOVE_LIMIT_MS" invalid.log
 if "$server" --env-file missing.env > missing.log 2>&1; then exit 1; fi
 grep -q 'Cannot open env file: missing.env' missing.log
-printf '# Timings for this test server\nMOCK_MOVE_LIMIT_MS="0"\nMOCK_MOVE_GRACE_MS=overridden\n' > custom.env
+printf '# Timings for this test server\nMOCK_MOVE_LIMIT_MS="0"\nMOCK_MOVE_GRACE_MS=overridden\nMOCK_MAX_GAMES=1\n' > custom.env
 MOCK_MOVE_GRACE_MS=invalid start_server --move-grace-ms 0 --env-file custom.env
 [[ $(request rules) == "200 application/json"* ]]
 jq -e '.move_limit_ms==0 and .move_grace_ms==0' body
@@ -161,3 +161,5 @@ valid=$(jq -c '{hole:.legal_moves[0],ply}' body)
 [[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
 jq -e '.status=="lost_on_time" and .ply==4 and .to_move==null and .legal_moves==[] and has("finished_at") and (has("deadline")|not)' body
 reject "$valid" 409 lost_on_time
+[[ $(create_training_game) == "403 application/json"* ]]
+jq -e '.error=="games_used_up"' body
