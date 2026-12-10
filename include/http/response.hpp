@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <type_traits>
 
 namespace pretahovana::http {
 
@@ -32,13 +33,19 @@ public:
 struct Response {
     long status;
     std::string body;
+    protocol::ReceiptTime received_at{std::chrono::steady_clock::now(), std::chrono::system_clock::now()};
 
     // Return a typed result only after both status and payload are validated.
     template<class T>
     T decode() const {
         if (status < 200 || status >= 300) throw_http_error();
         try {
-            return nlohmann::json::parse(body).get<T>();
+            auto result = nlohmann::json::parse(body).get<T>();
+            if constexpr (std::is_same_v<T, protocol::Game>) result.received_at = received_at;
+            if constexpr (std::is_same_v<T, protocol::Next>) {
+                if (result.game) result.game->received_at = received_at;
+            }
+            return result;
         } catch (const nlohmann::json::exception& error) {
             throw ProtocolError(status, error.what());
         } catch (const std::invalid_argument& error) {

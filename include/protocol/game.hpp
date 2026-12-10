@@ -1,6 +1,7 @@
 #pragma once
 
 #include <protocol/move.hpp>
+#include <protocol/receipt_time.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -66,6 +67,7 @@ struct Game {
     std::optional<ThinkMs> think_ms;
     std::optional<std::string> created_at;
     std::optional<std::string> finished_at; // Omitted while playing.
+    std::optional<ReceiptTime> received_at; // Local metadata, omitted from JSON.
 };
 
 } // namespace pretahovana::protocol

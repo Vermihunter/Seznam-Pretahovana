@@ -19,15 +19,22 @@ if "$server" --address 0.0.0.0 --port 0; then exit 1; fi
 if "$server" --port 65536; then exit 1; fi
 
 start_server() {
-    "$server" --address 127.0.0.1 --port 0 "$@" > server.log 2>&1 &
+    local log
+    log=$(mktemp "$tmp/server.XXXXXX")
+
+    "$server" --address 127.0.0.1 --port 0 "$@" > "$log" 2>&1 &
     pid=$!
     for ((i=0; i<100; ++i)); do
-        address=$(sed -n 's/^Listening on //p' server.log)
-        [[ -n $address ]] && break
-        kill -0 "$pid" || { cat server.log; exit 1; }
+        address=$(sed -n 's/^Listening on //p' "$log")
+        if [[ $address == 127.0.0.1:* ]] && curl --noproxy '*' -fsS --max-time 1 "http://$address/health" >/dev/null 2>&1; then
+            return 0
+        fi
+        kill -0 "$pid" || { cat "$log"; exit 1; }
         sleep 0.05
     done
-    [[ $address == 127.0.0.1:* ]]
+    echo "Mock server did not become ready" >&2
+    cat "$log" >&2
+    return 1
 }
 if (( $# > 1 )); then
     start_server --test-token integration-token --max-games 1 --move-limit-ms 60000
@@ -36,7 +43,7 @@ if (( $# > 1 )); then
     wait "$pid"
     pid=
     start_server --test-token integration-token --move-limit-ms 0 --move-grace-ms 0
-    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 "$2" --gtest_filter=RemoteGameTest.*
+    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 "$2" --gtest_filter=RemoteGameTest.SkipsSearchAndReturnsServerTimeout
     kill -TERM "$pid"
     wait "$pid"
     pid=
@@ -312,3 +319,17 @@ if submit "$move" >/dev/null; then exit 1; fi
 jq -e --argjson move "$move" '.error=="wrong_ply" and .game.ply==$move.ply+2 and .game.last_moves[0].hole==$move.hole' body
 [[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
 jq -e '[.moves[]|select(.by=="you")]|length==1' body
+if (( $# > 1 )); then
+    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
+        "$2" --gtest_filter=RemoteGameTest.PassesTheDeadlineToSearchAndPlaysLegalFallbacks
+fi
+
+if (( $# > 1 )); then
+    kill -TERM "$pid"
+    wait "$pid"
+    pid=
+    printf 'MOCK_MOVE_FAULTS=unavailable,drop,malformed,unavailable,unavailable\n' > recovery.env
+    start_server --env-file recovery.env --test-token integration-token --move-limit-ms 60000
+    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
+        "$2" --gtest_filter=MoveRecoveryTest.*
+fi
