@@ -11,6 +11,8 @@ cmake --build build
 ./build/app/pretahovana/pretahovana 18
 ```
 
+Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.
+
 Render a 37-cell board string as a hexagon:
 
 ```sh
