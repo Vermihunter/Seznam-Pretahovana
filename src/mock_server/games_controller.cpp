@@ -36,7 +36,14 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
 
     auto session = start_game(request, opponent_, timing_);
     const auto id = store_.create(session);
-    const auto state = game_state(id, session, false);
+    if (!id) {
+        protocol::Error error{};
+        error.error = "too_many_games";
+        error.message = "Active game limit reached";
+        reply(json_response(drogon::k429TooManyRequests, error));
+        return;
+    }
+    const auto state = game_state(*id, session, false);
     reply(json_response(drogon::k201Created, state));
 }
 

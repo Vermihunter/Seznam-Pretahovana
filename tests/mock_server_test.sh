@@ -16,15 +16,18 @@ printf "MOCK_MOVE_LIMIT_MS=invalid\n" > .env.client.local
 if "$server" --address 0.0.0.0 --port 0; then exit 1; fi
 if "$server" --port 65536; then exit 1; fi
 
-"$server" --address 127.0.0.1 --port 0 --test-token integration-token > server.log 2>&1 &
-pid=$!
-for ((i=0; i<100; ++i)); do
-    address=$(sed -n 's/^Listening on //p' server.log)
-    [[ -n $address ]] && break
-    kill -0 "$pid" || { cat server.log; exit 1; }
-    sleep 0.05
-done
-[[ $address == 127.0.0.1:* ]]
+start_server() {
+    "$server" --address 127.0.0.1 --port 0 "$@" > server.log 2>&1 &
+    pid=$!
+    for ((i=0; i<100; ++i)); do
+        address=$(sed -n 's/^Listening on //p' server.log)
+        [[ -n $address ]] && break
+        kill -0 "$pid" || { cat server.log; exit 1; }
+        sleep 0.05
+    done
+    [[ $address == 127.0.0.1:* ]]
+}
+start_server --test-token integration-token
 request() {
     local path=$1
     shift
@@ -126,6 +129,20 @@ kill -TERM "$pid"
 wait "$pid"
 pid=
 
+# Use a fresh server with long deadlines so capacity checks are independent of test speed.
+start_server --move-limit-ms 60000
+create_training_game() {
+    request games -H "Authorization: Bearer local-test-token" -H "Content-Type: application/json" -d '{"level":1}'
+}
+for ((i=0; i<20; ++i)); do
+    [[ $(create_training_game) == "201 application/json"* ]]
+done
+[[ $(create_training_game) == "429 application/json"* ]]
+jq -e '.error=="too_many_games"' body
+kill -TERM "$pid"
+wait "$pid"
+pid=
+
 # A zero limit and zero grace make a subsequent HTTP request late without sleeps.
 printf 'MOCK_MOVE_LIMIT_MS="invalid"\n' > .env.server
 if "$server" --port 0 > invalid.log 2>&1; then exit 1; fi
@@ -133,14 +150,7 @@ grep -q "Expected nonnegative milliseconds for MOCK_MOVE_LIMIT_MS" invalid.log
 if "$server" --env-file missing.env > missing.log 2>&1; then exit 1; fi
 grep -q 'Cannot open env file: missing.env' missing.log
 printf '# Timings for this test server\nMOCK_MOVE_LIMIT_MS="0"\nMOCK_MOVE_GRACE_MS=overridden\n' > custom.env
-MOCK_MOVE_GRACE_MS=invalid "$server" --port 0 --move-grace-ms 0 --env-file custom.env > timeout.log 2>&1 &
-pid=$!
-for ((i=0; i<100; ++i)); do
-    address=$(sed -n 's/^Listening on //p' timeout.log)
-    [[ -n $address ]] && break
-    kill -0 "$pid" || { cat timeout.log; exit 1; }
-    sleep 0.05
-done
+MOCK_MOVE_GRACE_MS=invalid start_server --move-grace-ms 0 --env-file custom.env
 [[ $(request rules) == "200 application/json"* ]]
 jq -e '.move_limit_ms==0 and .move_grace_ms==0' body
 auth=(-H "Authorization: Bearer local-test-token")

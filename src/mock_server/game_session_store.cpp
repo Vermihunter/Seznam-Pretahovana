@@ -1,14 +1,41 @@
 #include <mock_server/game_session_store.hpp>
+#include <mock_server/game_turn.hpp>
 
 namespace pretahovana::mock_server {
 
-std::string GameSessionStore::create(GameSession initial) {
-    if (initial.status != protocol::GameStatus::playing && !initial.finished_at)
+std::optional<std::string> GameSessionStore::create(GameSession initial) {
+    if (initial.status != protocol::GameStatus::playing && !initial.finished_at) {
         initial.finished_at = std::chrono::system_clock::now();
-    std::lock_guard lock(index_mutex_);
+    }
+
+    std::lock_guard index_lock(index_mutex_);
+    if (initial.status == protocol::GameStatus::playing && active_game_limit_reached()) {
+        return std::nullopt;
+    }
+
     auto id = std::to_string(sessions_.size() + 1);
     sessions_.try_emplace(id, std::move(initial));
     return id;
+}
+
+bool GameSessionStore::active_game_limit_reached() {
+    constexpr unsigned max_active_games = 20;
+    const auto now = TurnClock::now();
+    unsigned active_games = 0;
+
+    for (auto& [id, entry] : sessions_) {
+        std::lock_guard session_lock(entry.mutex);
+        expire_turn(entry.session, now);
+        if (entry.session.status == protocol::GameStatus::playing) {
+            ++active_games;
+        }
+
+        if (active_games >= max_active_games) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 std::optional<GameSession> GameSessionStore::get(const std::string& id) const {

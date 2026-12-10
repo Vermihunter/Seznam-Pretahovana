@@ -34,8 +34,8 @@ struct GameSession {
 
 class GameSessionStore {
 public:
-    // Create an independent session and return its opaque ID.
-    std::string create(GameSession initial = {});
+    // Return an opaque ID, or nullopt when the shared active-game limit is full.
+    std::optional<std::string> create(GameSession initial = {});
 
     // Return a snapshot, including finished games, or nullopt for an unknown ID.
     std::optional<GameSession> get(const std::string& id) const;
@@ -45,6 +45,9 @@ public:
     bool update(const std::string& id, const std::function<void(GameSession&)>& edit);
 
 private:
+    // Caller holds index_mutex_ through the capacity check and insertion.
+    bool active_game_limit_reached();
+
     struct Entry {
         explicit Entry(GameSession initial) : session(std::move(initial)) {}
         mutable std::mutex mutex;

@@ -3,6 +3,7 @@
 #include <protocol/json/game.hpp>
 #include <gtest/gtest.h>
 #include <future>
+#include <barrier>
 #include <set>
 
 namespace pretahovana::mock_server {
@@ -13,7 +14,7 @@ TEST(GameSessionStoreTest, FinishedAndUnknownGamesAreDistinct) {
     GameSession initial;
     initial.you_are = Side::second;
     initial.deadline = std::chrono::steady_clock::now();
-    const auto id = store.create(initial);
+    const auto id = store.create(initial).value();
     ASSERT_TRUE(store.update(id, [](GameSession& s) {
         s.board.play(Side::first, Move{0});
         s.history.push_back({protocol::MoveAuthor::owl, protocol::Stone::o, 0, {}, {}});
@@ -32,11 +33,11 @@ TEST(GameSessionStoreTest, FinishedAndUnknownGamesAreDistinct) {
 
 TEST(GameSessionStoreTest, ConcurrentCreationAndEditsAreIsolated) {
     GameSessionStore store;
-    const auto shared = store.create();
+    const auto shared = store.create().value();
     std::vector<std::future<std::string>> tasks;
     for (int i = 0; i < 16; ++i) {
         tasks.push_back(std::async(std::launch::async, [&store, shared, i] {
-            auto id = store.create();
+            auto id = store.create().value();
             store.update(shared, [i](GameSession& s) {
                 s.board.play(Side::first, Move{static_cast<std::uint8_t>(i)});
             });
@@ -54,7 +55,7 @@ TEST(GameSessionStoreTest, ConcurrentCreationAndEditsAreIsolated) {
 
 TEST(GameSessionStoreTest, FinishedDetailsKeepHistoryAndClientTiming) {
     GameSessionStore store;
-    auto id = store.create();
+    auto id = store.create().value();
     store.update(id, [](GameSession& s) {
         s.history = {{protocol::MoveAuthor::you, protocol::Stone::x, 0, {}, 2'000'000'000},
                      {protocol::MoveAuthor::owl, protocol::Stone::o, 1, {}, {}},
@@ -77,12 +78,61 @@ TEST(GameSessionStoreTest, FinishedDetailsKeepHistoryAndClientTiming) {
 
 TEST(GameSessionStoreTest, FailedEditRollsBack) {
     GameSessionStore store;
-    auto id = store.create();
+    auto id = store.create().value();
     EXPECT_THROW(store.update(id, [](GameSession& s) {
         s.board.play(Side::first, Move{0});
         throw std::runtime_error("edit failed");
     }), std::runtime_error);
     EXPECT_EQ(store.get(id).value().ply(), 0);
+}
+
+TEST(GameSessionStoreTest, OnlyOneRequestGetsTheLastSlot) {
+    GameSessionStore store;
+    for (int i = 0; i < 19; ++i) {
+        ASSERT_TRUE(store.create());
+    }
+
+    std::barrier start(2);
+    auto request_last_slot = [&] {
+        start.arrive_and_wait();
+        return store.create().has_value();
+    };
+    auto background_request = std::async(std::launch::async, request_last_slot);
+    const bool foreground_succeeded = request_last_slot();
+    const bool background_succeeded = background_request.get();
+
+    EXPECT_NE(foreground_succeeded, background_succeeded);
+    EXPECT_FALSE(store.create());
+}
+
+TEST(GameSessionStoreTest, FinishingAGameFreesOneSlot) {
+    GameSessionStore store;
+    const auto first = store.create().value();
+    for (int i = 1; i < 20; ++i) {
+        ASSERT_TRUE(store.create());
+    }
+
+    ASSERT_TRUE(store.update(first, [](GameSession& game) {
+        game.status = protocol::GameStatus::won;
+    }));
+
+    EXPECT_TRUE(store.create());
+    EXPECT_FALSE(store.create());
+    EXPECT_EQ(store.get(first).value().status, protocol::GameStatus::won);
+}
+
+TEST(GameSessionStoreTest, AdmissionReclaimsAnUnobservedTimeout) {
+    GameSessionStore store;
+    for (int i = 0; i < 19; ++i) {
+        ASSERT_TRUE(store.create());
+    }
+
+    GameSession expired;
+    expired.deadline = std::chrono::steady_clock::now() - expired.timing.grace - std::chrono::seconds(1);
+    auto id = store.create(expired).value();
+    EXPECT_TRUE(store.create());
+    EXPECT_FALSE(store.create());
+    EXPECT_EQ(store.get(id).value().status, protocol::GameStatus::lost_on_time);
 }
 } // namespace
 } // namespace pretahovana::mock_server
