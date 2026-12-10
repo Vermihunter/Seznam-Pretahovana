@@ -1,4 +1,6 @@
 #include <http/client.hpp>
+#include <http/remote_game.hpp>
+#include <core/greedy_player.hpp>
 
 #include <gtest/gtest.h>
 #include <cstdlib>
@@ -14,6 +16,7 @@ TEST(MatchClientTest, IssuesGamesAndReportsPendingAndCompletedMatch) {
     ASSERT_GT(match.games.total, 0);
     EXPECT_THROW(client.next_game("../me"), std::invalid_argument);
 
+    GreedyPlayer<> player;
     for (int i = 0; i < match.games.total; ++i) {
         auto next = client.next_game(match.id);
         ASSERT_TRUE(next.game);
@@ -33,10 +36,11 @@ TEST(MatchClientTest, IssuesGamesAndReportsPendingAndCompletedMatch) {
                 EXPECT_EQ(*error.details->playing, std::vector<std::string>{game.id});
             }
         }
-        while (game.status == protocol::GameStatus::playing) {
-            ASSERT_FALSE(game.legal_moves.empty());
-            game = client.submit_move(game.id, game.legal_moves.front(), game.ply);
-        }
+        const auto result = http::run_remote_game(client, player, game);
+        EXPECT_EQ(result.ply, board_size);
+        EXPECT_EQ(result.stones.you + result.stones.owl, board_size);
+        EXPECT_EQ(result.status, result.stones.you > result.stones.owl
+                                     ? protocol::GameStatus::won : protocol::GameStatus::lost);
     }
 
     const auto done = client.next_game(match.id);
