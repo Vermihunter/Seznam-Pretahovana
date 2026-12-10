@@ -1,5 +1,6 @@
 #include <mock_server/match_session_store.hpp>
 
+#include <mock_server/game_session_store.hpp>
 #include <gtest/gtest.h>
 
 #include <future>
@@ -10,8 +11,9 @@ namespace pretahovana::mock_server {
 namespace {
 
 TEST(MatchSessionStoreTest, CreatesAnEmptyCompetitionMatch) {
+    GameSessionStore games;
     MatchSessionStore store(2);
-    const auto id = std::get<std::string>(store.create());
+    const auto id = std::get<std::string>(store.create(games));
     const auto match = store.get(id);
     ASSERT_TRUE(match);
     EXPECT_EQ(match->status, protocol::MatchStatus::playing);
@@ -31,9 +33,10 @@ TEST(MatchSessionStoreTest, CreatesAnEmptyCompetitionMatch) {
 }
 
 TEST(MatchSessionStoreTest, ConcurrentCreationConsumesOneAllowance) {
+    GameSessionStore games;
     MatchSessionStore store(2);
-    auto background = std::async(std::launch::async, [&] { return store.create(); });
-    auto first = store.create();
+    auto background = std::async(std::launch::async, [&] { return store.create(games); });
+    auto first = store.create(games);
     auto second = background.get();
     if (std::holds_alternative<MatchCreationError>(first)) {
         std::swap(first, second);
@@ -44,16 +47,17 @@ TEST(MatchSessionStoreTest, ConcurrentCreationConsumesOneAllowance) {
 
     auto finish = [](MatchSession& match) { match.status = protocol::MatchStatus::finished; };
     ASSERT_TRUE(store.update(std::get<std::string>(first), finish));
-    const auto next = std::get<std::string>(store.create());
+    const auto next = std::get<std::string>(store.create(games));
     EXPECT_NE(next, std::get<std::string>(first));
     ASSERT_TRUE(store.update(next, finish));
-    EXPECT_EQ(store.create(), MatchCreationResult{MatchCreationError::quota_exhausted});
+    EXPECT_EQ(store.create(games), MatchCreationResult{MatchCreationError::quota_exhausted});
     EXPECT_EQ(store.count(), 2u);
 }
 
 TEST(MatchSessionStoreTest, PreservesPairIdsResultsAndTimestamps) {
+    GameSessionStore games;
     MatchSessionStore store(2);
-    const auto id = std::get<std::string>(store.create());
+    const auto id = std::get<std::string>(store.create(games));
     const auto finished_at = MatchSession::Clock::now();
     ASSERT_TRUE(store.update(id, [&](MatchSession& match) {
         match.pairs[0].as_first = "game-a";
@@ -76,8 +80,9 @@ TEST(MatchSessionStoreTest, PreservesPairIdsResultsAndTimestamps) {
 }
 
 TEST(MatchSessionStoreTest, FailedEditsLeaveTheMatchIntact) {
+    GameSessionStore games;
     MatchSessionStore store(2);
-    const auto id = std::get<std::string>(store.create());
+    const auto id = std::get<std::string>(store.create(games));
     EXPECT_FALSE(store.get("absent"));
     EXPECT_FALSE(store.update("absent", [](MatchSession&) { FAIL(); }));
 
@@ -89,8 +94,9 @@ TEST(MatchSessionStoreTest, FailedEditsLeaveTheMatchIntact) {
 }
 
 TEST(MatchSessionStoreTest, ConcurrentEditsPreserveEveryIssuedGame) {
+    GameSessionStore games;
     MatchSessionStore store(2);
-    const auto id = std::get<std::string>(store.create());
+    const auto id = std::get<std::string>(store.create(games));
     std::vector<std::future<bool>> updates;
     for (int i = 0; i < 10; ++i) {
         updates.push_back(std::async(std::launch::async, [&, i] {

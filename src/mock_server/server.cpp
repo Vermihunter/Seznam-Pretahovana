@@ -16,7 +16,8 @@ void configure_server(drogon::HttpAppFramework& server, const Options& options) 
     install_bearer_auth(server, options.test_token);
     auto matches = std::make_shared<MatchSessionStore>(options.max_matches);
     auto games = std::make_shared<GameSessionStore>(options.max_games);
-    server.registerController(std::make_shared<MatchesController>(matches, games, options.opponent, options.timing));
+    server.registerController(std::make_shared<MatchesController>(
+        matches, games, options.opponent, options.timing, options.match_window));
     server.registerController(std::make_shared<GamesController>(
         options.opponent, options.timing, games, matches));
     server.registerController(std::make_shared<RulesController>(options.timing));

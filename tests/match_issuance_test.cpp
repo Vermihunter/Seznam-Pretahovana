@@ -1,4 +1,5 @@
 #include <mock_server/match_issuance.hpp>
+#include <mock_server/game_turn.hpp>
 #include <gtest/gtest.h>
 #include <set>
 
@@ -48,6 +49,36 @@ TEST(MatchIssuanceTest, WaitsForTheLastGameThenReturnsAStableFinishedMatch) {
     auto retry = std::get<protocol::Next>(issue_next_game("cup", match, games, "greedy", long_turn));
     EXPECT_FALSE(retry.game);
     EXPECT_EQ(retry.match.finished_at, done.match.finished_at);
+}
+
+TEST(MatchIssuanceTest, ClosingStopsIssuanceWhileTheLastGameRemainsPlayable) {
+    GameSessionStore games;
+    MatchSession match;
+    auto first = std::get<protocol::Next>(issue_next_game("cup", match, games, "greedy", long_turn));
+    ASSERT_TRUE(first.game);
+    const auto& game = *first.game;
+    match.closes_at = MatchSession::Clock::now();
+
+    auto closed = std::get<MatchClosed>(issue_next_game("cup", match, games, "greedy", long_turn));
+    EXPECT_EQ(closed.match.games.issued, 1);
+    EXPECT_EQ(closed.match.games.playing, 1);
+    EXPECT_EQ(closed.match.status, protocol::MatchStatus::playing);
+    ASSERT_TRUE(games.update(game.id, [&](GameSession& session) {
+        const protocol::MoveRequest move{game.legal_moves.front(), game.ply};
+        EXPECT_EQ(submit_turn(session, move, "greedy", TurnClock::now()), TurnResult::accepted);
+        // The outstanding game subsequently runs out of its own move time.
+        session.deadline = TurnClock::now() - 1s;
+    }));
+
+    closed = std::get<MatchClosed>(issue_next_game("cup", match, games, "greedy", long_turn));
+    EXPECT_EQ(closed.match.status, protocol::MatchStatus::finished);
+    EXPECT_EQ(closed.match.games.finished, 1);
+    EXPECT_EQ(closed.match.games.issued, 1);
+    EXPECT_EQ(closed.match.first.lost_on_time, 1);
+    EXPECT_EQ(closed.match.stones, 0);
+    ASSERT_TRUE(closed.match.finished_at);
+    auto retry = std::get<MatchClosed>(issue_next_game("cup", match, games, "greedy", long_turn));
+    EXPECT_EQ(retry.match.finished_at, closed.match.finished_at);
 }
 
 TEST(MatchIssuanceTest, FullTrainingCapacityLeavesTheNextPairAvailable) {
