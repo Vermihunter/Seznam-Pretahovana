@@ -1,0 +1,18 @@
+{
+  "id": "5b0f6c1e-8a51-4c51-9d0e-2f1c7c0a9e42",
+  "level": 5,
+  "you_are": "first",
+  "status": "playing",
+  "ply": 8,
+  "to_move": "you",
+  "board": "x....x.....oo....oo...........x...o..",
+  "picture": ["   x . . .","  . x . . ."," . . o o . .",". . o o . . ."," . . . . . .","  . . x . .","   . o . ."],
+  "stones": {"you":3,"owl":5},
+  "legal_moves": [1,2,3,4,6,7,8,9,10,13,14,15,16,19,20,21,22,23,24,25,26,27,28,29,31,32,33,35,36],
+  "last_moves": [
+    {"by":"you","hole":0,"flipped":[],"ms":2470,"stone":"x"},
+    {"by":"owl","hole":17,"flipped":[18],"stone":"o"}
+  ],
+  "move_limit_ms": 5000,
+  "deadline": "2026-11-05T12:00:05.000Z"
+}

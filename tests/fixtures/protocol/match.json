@@ -1,0 +1,20 @@
+{
+  "id": "9d2c41a7-3f0e-4b8a-a6c5-7e1f0b2d8c33",
+  "level": 14,
+  "pairs": 50,
+  "status": "playing",
+  "games": {"total":100,"issued":6,"finished":4,"playing":2},
+  "first": {"games":2,"won":1,"lost_on_time":1,"stones":22,"avg_stones":11},
+  "second": {"games":2,"won":0,"lost_on_time":0,"stones":32,"avg_stones":16},
+  "stones": 54,
+  "created_at": "2026-11-05T12:00:00.000Z",
+  "closes_at": "2026-11-05T13:40:00.000Z",
+  "list": [
+    {"pair":0,"game":"1a7e…","you_are":"first","status":"won","stones":22},
+    {"pair":0,"game":"2b4f…","you_are":"second","status":"lost","stones":15},
+    {"pair":1,"game":"3c9d…","you_are":"second","status":"lost","stones":17},
+    {"pair":1,"game":"4d2a…","you_are":"first","status":"playing","stones":null},
+    {"pair":2,"game":"5e6b…","you_are":"first","status":"lost_on_time","stones":0},
+    {"pair":3,"game":"6f1c…","you_are":"second","status":"playing","stones":null}
+  ]
+}
