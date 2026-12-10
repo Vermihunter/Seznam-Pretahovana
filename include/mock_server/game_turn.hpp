@@ -4,6 +4,8 @@
 
 namespace pretahovana::mock_server {
 
+struct ScheduledMatchGame;
+
 using TurnClock = std::chrono::steady_clock;
 using Now = std::function<TurnClock::time_point()>;
 
@@ -12,6 +14,10 @@ void expire_turn(GameSession& game, TurnClock::time_point now);
 
 GameSession start_game(protocol::CreateGameRequest request, const std::string& opponent,
                        MoveTiming timing = {}, const Now& now = TurnClock::now);
+
+// Replay the scheduled pair opening from the selected client side at level 14.
+GameSession start_match_game(const ScheduledMatchGame& scheduled, const std::string& opponent,
+                             MoveTiming timing = {}, const Now& now = TurnClock::now);
 
 enum class TurnResult { accepted, finished, stale, illegal };
 
