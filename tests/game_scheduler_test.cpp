@@ -4,6 +4,7 @@
 #include <array>
 #include <condition_variable>
 #include <cstdlib>
+#include <future>
 #include <mutex>
 #include <set>
 #include <thread>
@@ -86,6 +87,44 @@ TEST_F(GameSchedulerTest, RunsTwoGamesAtOnceWithIsolatedWorkersAndRefillsSlots) 
         EXPECT_EQ(game.ply, board_size);
     }
     EXPECT_EQ(ids.size(), 4u);
+}
+
+TEST_F(GameSchedulerTest, WaitsForACompletionBeforeRequestingAgain) {
+    std::promise<void> wait_requested;
+    class WaitingPlayer final : public IPlayer<> {
+    public:
+        explicit WaitingPlayer(std::shared_future<void> ready) : ready_(std::move(ready)) {}
+        SearchResult choose_move(const Board<>& board, Side side, SearchLimits limits) override {
+            if (ready_.wait_for(2s) != std::future_status::ready) {
+                throw std::runtime_error("Second worker never requested a game");
+            }
+            return greedy_.choose_move(board, side, limits);
+        }
+    private:
+        std::shared_future<void> ready_;
+        GreedyPlayer<> greedy_;
+    };
+    const auto ready = wait_requested.get_future().share();
+    std::string first_id;
+    int requests = 0;
+    auto source = [&](http::Client& client) -> http::GameRequest {
+        ++requests;
+        if (requests == 1) {
+            auto game = client.create_game({1});
+            first_id = game.id;
+            return game;
+        }
+        if (requests == 2) {
+            wait_requested.set_value();
+            return http::WaitForGameCompletion{};
+        }
+        EXPECT_NE(client.game(first_id).status, protocol::GameStatus::playing);
+        return std::nullopt;
+    };
+    const auto games = http::run_remote_games(config, [&] { return std::make_unique<WaitingPlayer>(ready); }, source);
+    EXPECT_EQ(requests, 3);
+    ASSERT_EQ(games.size(), 1u);
+    EXPECT_EQ(games.front().id, first_id);
 }
 
 TEST_F(GameSchedulerTest, StopDrainsIssuedGameAndPreventsNewRequests) {

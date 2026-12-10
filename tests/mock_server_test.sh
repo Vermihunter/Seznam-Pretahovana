@@ -281,7 +281,7 @@ match_id=$(jq -er 'select(.closes_at == .created_at) | .id' body)
 jq -e '.error=="match_closed" and .match.status=="finished" and .match.games.issued==0' body
 if (( $# > 1 )); then
     TEST_MOCK_URL="http://$address" TEST_CLOSED_MATCH="$match_id" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
-        "$2" --gtest_filter=MatchClientTest.PreservesClosedMatchState
+        "$2" --gtest_filter=MatchClientTest.PreservesClosedMatchState:RemoteMatchTest.ReportsUnissuedGamesAfterTheWindowCloses
 fi
 [[ $(request "matches/$match_id" "${auth[@]}") == "200 application/json"* ]]
 jq -e '.status=="finished" and .list==[] and .stones==0 and has("finished_at")' body
@@ -335,8 +335,8 @@ if (( $# > 1 )); then
     kill -TERM "$pid"
     wait "$pid"
     pid=
-    touch scheduler.env
+    echo MOCK_MAX_MATCHES=2 > scheduler.env
     start_server --test-token integration-token --move-limit-ms 60000 --env-file scheduler.env
-    CLIENT_CONCURRENCY=2 TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
-        "$2" --gtest_filter=GameSchedulerTest.*
+    TEST_CHECKPOINT_DIR="$tmp" CLIENT_CONCURRENCY=2 TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
+        "$2" --gtest_filter=GameSchedulerTest.*:RemoteMatchTest.PlaysAllPairsAndReturnsTheServersFinalScore:MatchCheckpointTest.*
 fi
