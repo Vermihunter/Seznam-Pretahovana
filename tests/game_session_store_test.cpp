@@ -1,4 +1,6 @@
 #include <mock_server/game_session_store.hpp>
+#include <mock_server/game_state.hpp>
+#include <protocol/json/game.hpp>
 #include <gtest/gtest.h>
 #include <future>
 #include <set>
@@ -48,6 +50,28 @@ TEST(GameSessionStoreTest, ConcurrentCreationAndEditsAreIsolated) {
         EXPECT_EQ(store.get(id).value().ply(), 0);
     }
     EXPECT_EQ(store.get(shared).value().ply(), 16);
+}
+
+TEST(GameSessionStoreTest, FinishedDetailsKeepHistoryAndClientTiming) {
+    GameSessionStore store;
+    auto id = store.create();
+    store.update(id, [](GameSession& s) {
+        s.history = {{protocol::MoveAuthor::you, protocol::Stone::x, 0, {}, 110},
+                     {protocol::MoveAuthor::owl, protocol::Stone::o, 1, {}, {}},
+                     {protocol::MoveAuthor::you, protocol::Stone::x, 2, {}, 70}};
+        s.board = Board<>::from_stones(5, 2).value();
+        s.status = protocol::GameStatus::lost_on_time;
+    });
+    nlohmann::json result = game_state(id, store.get(id).value(), true);
+    EXPECT_EQ(result.at("status"), "lost_on_time");
+    EXPECT_TRUE(result.at("to_move").is_null());
+    EXPECT_FALSE(result.contains("deadline"));
+    EXPECT_TRUE(result.at("legal_moves").empty());
+    EXPECT_TRUE(result.contains("finished_at"));
+    EXPECT_EQ(result.at("moves").size(), 3u);
+    EXPECT_EQ(result.at("last_moves").size(), 1u);
+    EXPECT_EQ(result.at("think_ms").at("total"), 180);
+    EXPECT_EQ(result.at("think_ms").at("max"), 110);
 }
 
 TEST(GameSessionStoreTest, FailedEditRollsBack) {

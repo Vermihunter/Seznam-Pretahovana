@@ -17,6 +17,9 @@ struct GameSession {
     int level = 1;
     std::vector<protocol::Move> history;
     std::optional<std::chrono::steady_clock::time_point> deadline;
+    std::chrono::system_clock::time_point created_at = std::chrono::system_clock::now();
+    std::chrono::steady_clock::time_point started_at = std::chrono::steady_clock::now();
+    std::optional<std::chrono::system_clock::time_point> finished_at;
     protocol::GameStatus status = protocol::GameStatus::playing;
 
     // Each accepted move fills exactly one hole, including opening moves.

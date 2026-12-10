@@ -1,11 +1,10 @@
 #include <mock_server/games_controller.hpp>
 #include <mock_server/responses.hpp>
-#include <core/board_render.hpp>
+#include <mock_server/game_state.hpp>
 #include <core/greedy_player.hpp>
 #include <core/opening.hpp>
 #include <protocol/json/error.hpp>
 
-#include <sstream>
 
 namespace pretahovana::mock_server {
 namespace {
@@ -72,26 +71,21 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
     }
 
     auto session = start_game(request, opponent_);
-    const bool first = session.you_are == Side::first;
-    protocol::Game state{};
-    state.level = session.level;
-    state.you_are = first ? protocol::Side::first : protocol::Side::second;
-    state.status = session.status;
-    state.ply = session.ply();
-    state.to_move = protocol::ToMove::you;
-    state.board = encode_board(session.board, session.you_are);
-    std::istringstream picture(render_board(session.board, session.you_are));
-    for (std::string row; std::getline(picture, row);) state.picture.push_back(row);
-    state.stones = {session.board.stone_count(session.you_are),
-                    session.board.stone_count(first ? Side::second : Side::first)};
-    state.legal_moves = holes(session.board.legal_moves());
-    state.last_moves = session.history;
-    constexpr auto budget = std::chrono::seconds(5);
-    state.move_limit_ms = std::chrono::duration_cast<std::chrono::milliseconds>(budget).count();
-    state.deadline = trantor::Date::now().after(budget.count()).toCustomFormattedString("%Y-%m-%dT%H:%M:%S", true) + "Z";
-    session.deadline = std::chrono::steady_clock::now() + budget;
-    state.id = store_.create(std::move(session));
+    session.deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    const auto id = store_.create(session);
+    const auto state = game_state(id, session, false);
     reply(json_response(drogon::k201Created, state));
+}
+
+void GamesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id) {
+    if (const auto session = store_.get(id)) {
+        reply(json_response(drogon::k200OK, game_state(id, *session, true)));
+        return;
+    }
+    protocol::Error error{};
+    error.error = "no_game";
+    error.message = "Unknown game ID";
+    reply(json_response(drogon::k404NotFound, error));
 }
 
 } // namespace pretahovana::mock_server
