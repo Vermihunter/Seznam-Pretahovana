@@ -17,6 +17,7 @@ public:
 
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(GamesController::me, "/me", drogon::Get, NetworkDelayMiddleware::classTypeName());
+    ADD_METHOD_TO(GamesController::list, "/games", drogon::Get, NetworkDelayMiddleware::classTypeName());
     ADD_METHOD_TO(GamesController::create, "/games", drogon::Post, NetworkDelayMiddleware::classTypeName());
     ADD_METHOD_TO(GamesController::get, "/games/{1}", drogon::Get, NetworkDelayMiddleware::classTypeName());
     ADD_METHOD_TO(GamesController::move, "/games/{1}/moves", drogon::Post, NetworkDelayMiddleware::classTypeName(),
@@ -24,6 +25,7 @@ public:
     METHOD_LIST_END
 
     void me(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply);
+    void list(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply);
     void create(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply);
     void get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id);
     void move(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply, std::string id);

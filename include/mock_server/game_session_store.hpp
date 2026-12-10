@@ -62,6 +62,8 @@ public:
     // Refresh expired training games and summarize results by level and client side.
     TrainingStatistics training_statistics();
 
+    std::size_t count() const;
+
     // Return a snapshot, including finished games, or nullopt for an unknown ID.
     std::optional<GameSession> get(const std::string& id) const;
 

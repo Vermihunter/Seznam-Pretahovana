@@ -6,6 +6,18 @@
 
 namespace pretahovana::mock_server {
 
+void MatchesController::list(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply) {
+    auto matches = nlohmann::json::array();
+    for (auto number = store_->count(); number > 0; --number) {
+        const auto id = std::to_string(number);
+        store_->update(id, [&](MatchSession& session) {
+            refresh_match_score(session, *games_, std::chrono::steady_clock::now());
+            matches.push_back(match_state(id, session));
+        });
+    }
+    reply(json_response(drogon::k200OK, {{"matches", matches}, {"max_matches", store_->allowance()}}));
+}
+
 void MatchesController::create(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply) {
     MatchSession session;
     session.closes_at = session.created_at + match_window_;

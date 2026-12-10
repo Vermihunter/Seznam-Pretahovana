@@ -2,6 +2,8 @@
 #include <mock_server/responses.hpp>
 #include <mock_server/game_state.hpp>
 #include <mock_server/game_turn.hpp>
+#include <mock_server/timestamp.hpp>
+#include <charconv>
 #include <protocol/json/error.hpp>
 
 
@@ -14,7 +16,57 @@ drogon::HttpResponsePtr bad_request(std::string code, std::string message) {
     error.message = std::move(message);
     return json_response(drogon::k400BadRequest, error);
 }
+std::optional<std::size_t> number_parameter(const drogon::HttpRequestPtr& req, const char* name,
+                                            std::size_t fallback, std::size_t maximum) {
+    const auto& params = req->getParameters();
+    const auto it = params.find(name);
+    if (it == params.end()) return fallback;
+    const auto& text = it->second;
+    std::size_t value{};
+    const auto end = text.data() + text.size();
+    const auto result = std::from_chars(text.data(), end, value);
+    if (result.ec != std::errc{} || result.ptr != end || value == 0 || value > maximum) return std::nullopt;
+    return value;
+}
 } // namespace
+
+void GamesController::list(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply) {
+    const auto count = store_->count();
+    const auto limit = number_parameter(req, "limit", 100, 100);
+    const auto before = number_parameter(req, "before", count + 1, count + 1);
+    const auto level = number_parameter(req, "level", 0, 14);
+    const auto status = req->getParameter("status");
+    if (!limit || !before || !level || (!status.empty() && status != "playing" && status != "finished")) {
+        reply(bad_request("bad_query", "Invalid game listing filter or cursor"));
+        return;
+    }
+
+    auto games = nlohmann::json::array();
+    nlohmann::json next = nullptr;
+    for (auto number = *before - 1; number > 0; --number) {
+        const auto id = std::to_string(number);
+        store_->update(id, [&](GameSession& session) {
+            expire_turn(session, TurnClock::now());
+            if (*level && session.level != static_cast<int>(*level)) return;
+            const bool playing = session.status == protocol::GameStatus::playing;
+            if (!status.empty() && playing != (status == "playing")) return;
+            if (games.size() == *limit) {
+                next = games.back().at("id");
+                return;
+            }
+            const bool first = session.you_are == Side::first;
+            const protocol::Stones stones{session.board.stone_count(session.you_are),
+                session.board.stone_count(first ? Side::second : Side::first)};
+            nlohmann::json row = {{"id", id}, {"level", session.level}, {"ply", session.ply()},
+                {"you_are", first ? "first" : "second"}, {"stones", stones}, {"status", session.status},
+                {"created_at", timestamp(session.created_at)}};
+            if (session.match) row["match"] = *session.match;
+            games.push_back(std::move(row));
+        });
+        if (!next.is_null()) break;
+    }
+    reply(json_response(drogon::k200OK, {{"games", games}, {"next", next}}));
+}
 
 void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply) {
     const auto json = nlohmann::json::parse(req->body(), nullptr, false);
