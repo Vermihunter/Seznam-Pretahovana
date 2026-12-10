@@ -25,6 +25,16 @@ TEST(AlphaBetaTest, FullWindowMatchesReferenceScoreAndFirstOptimalMove) {
     }
 }
 
+TEST(AlphaBetaTest, TriesTheLargestSimultaneousCaptureFirstAtACutoff) {
+    // Hole 10 flips one stone and reaches beta. Hole 18 flips both 11 and 12.
+    const auto board = Board<>::from_stones(0xF2, 0x1801).value();
+    const auto result = alpha_beta_negamax(board, Side::first, 1, MaterialEvaluator<>{}, 0, 5);
+    EXPECT_EQ(result.move, Move{18});
+    EXPECT_EQ(result.score, 7);
+    EXPECT_EQ(result.nodes_visited, 2u);
+    EXPECT_EQ(result.cutoffs, 1u);
+}
+
 TEST(AlphaBetaTest, NarrowWindowsBoundTheFullDepthScore) {
     const auto board = SmallBoard::from_stones(3, 24).value();
     const MaterialEvaluator<Geometry> evaluator;

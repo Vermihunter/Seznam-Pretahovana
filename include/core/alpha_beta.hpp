@@ -5,6 +5,7 @@
 #include <core/player.hpp>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdint>
 #include <variant>
@@ -33,6 +34,21 @@ struct AbortedSearch {
 
 namespace detail {
 
+// A placement can flip at most its six neighbours. Each bucket keeps hole order.
+using CaptureBuckets = std::array<Bitboard, 7>;
+
+template<class Geometry>
+CaptureBuckets group_by_capture_count(const Board<Geometry>& board, Side side) {
+    Bitboard captures = board.capturing_moves(side);
+    CaptureBuckets groups{board.legal_moves() & ~captures};
+    for (; captures; captures &= captures - 1) {
+        const Move move{static_cast<std::uint8_t>(std::countr_zero(captures))};
+        const int count = std::popcount(board.captures(side, move));
+        groups[count] |= Bitboard{1} << move.hole;
+    }
+    return groups;
+}
+
 struct SearchContext {
     SearchLimits limits;
     std::uint64_t nodes{};
@@ -55,21 +71,25 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
     if (depth == 0) return NegamaxResult{evaluator.evaluate(board, side), std::nullopt};
 
     NegamaxResult best{std::numeric_limits<int>::lowest(), std::nullopt};
-    while (remaining != 0) {
-        const Move move{static_cast<std::uint8_t>(std::countr_zero(remaining))};
-        remaining &= remaining - 1;
-
-        auto child = board;
-        const Side opponent = child.play_unchecked(side, move);
-        const auto reply = alpha_beta_search(child, opponent, depth - 1, evaluator, -beta, -alpha, context);
-        if (!reply) return std::nullopt;
-        const int score = -reply->score;
-        if (score > best.score) best = {score, move};
-        if (best.score >= beta && remaining != 0) {
-            ++context.cutoffs;
-            break;
+    // Keep the lowest optimal hole at a full-window root, as in reference Negamax.
+    const bool full_window_root = context.nodes == 1 && alpha < -Geometry::board_size && beta > Geometry::board_size;
+    const auto groups = full_window_root ? CaptureBuckets{remaining} : group_by_capture_count(board, side);
+    for (auto group = groups.rbegin(); group != groups.rend(); ++group) {
+        for (Bitboard moves = *group; moves; moves &= moves - 1) {
+            const Move move{static_cast<std::uint8_t>(std::countr_zero(moves))};
+            remaining &= ~(Bitboard{1} << move.hole);
+            auto child = board;
+            const Side opponent = child.play_unchecked(side, move);
+            const auto reply = alpha_beta_search(child, opponent, depth - 1, evaluator, -beta, -alpha, context);
+            if (!reply) return std::nullopt;
+            const int score = -reply->score;
+            if (score > best.score) best = {score, move};
+            if (best.score >= beta) {
+                if (remaining) ++context.cutoffs;
+                return best;
+            }
+            alpha = std::max<std::int64_t>(alpha, best.score);
         }
-        alpha = std::max<std::int64_t>(alpha, best.score);
     }
     return best;
 }
