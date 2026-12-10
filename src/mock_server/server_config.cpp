@@ -1,0 +1,55 @@
+#include <mock_server/server_config.hpp>
+
+#include <charconv>
+#include <cstdlib>
+#include <dotenv.h>
+#include <stdexcept>
+#include <string>
+
+namespace pretahovana::mock_server {
+
+namespace {
+
+std::optional<std::string_view> setting_value(const char* key, std::optional<std::string_view> override_value) {
+    if (override_value) return override_value;
+    if (const char* value = std::getenv(key)) return value;
+    return std::nullopt;
+}
+
+unsigned parse_budget(std::string_view value, std::string_view setting) {
+    unsigned budget{};
+    const auto end = value.data() + value.size();
+    const auto [pos, error] = std::from_chars(value.data(), end, budget);
+    if (error != std::errc{} || pos != end) {
+        throw std::invalid_argument("Expected a nonnegative integer for " + std::string(setting));
+    }
+    return budget;
+}
+
+std::chrono::milliseconds parse_milliseconds(std::string_view value, std::string_view setting) {
+    int ms{};
+    const auto end = value.data() + value.size();
+    const auto [pos, error] = std::from_chars(value.data(), end, ms);
+    if (error != std::errc{} || pos != end || ms < 0)
+        throw std::invalid_argument("Expected nonnegative milliseconds for " + std::string(setting));
+    return std::chrono::milliseconds(ms);
+}
+
+} // namespace
+
+void load_server_config(Options& options, const std::string& env_file, const ServerOverrides& overrides) {
+    dotenv::env.load_dotenv(env_file, false, false);
+    if (auto limit = setting_value("MOCK_MOVE_LIMIT_MS", overrides.move_limit)) {
+        options.timing.limit = parse_milliseconds(*limit, "MOCK_MOVE_LIMIT_MS");
+    }
+    if (auto grace = setting_value("MOCK_MOVE_GRACE_MS", overrides.move_grace)) {
+        options.timing.grace = parse_milliseconds(*grace, "MOCK_MOVE_GRACE_MS");
+    }
+    if (auto budget = setting_value("MOCK_MAX_GAMES", overrides.max_games)) {
+        options.max_games = parse_budget(*budget, "MOCK_MAX_GAMES");
+    }
+    if (const char* budget = std::getenv("MOCK_MAX_MATCHES")) {
+        options.max_matches = parse_budget(budget, "MOCK_MAX_MATCHES");
+    }
+}
+} // namespace pretahovana::mock_server

@@ -31,10 +31,11 @@ add_server_dotenv()
 set(server_src "${PROJECT_SOURCE_DIR}/src/mock_server")
 add_executable(mock_server
     main.cpp
-    ${server_src}/timing_config.cpp
+    ${server_src}/server_config.cpp
     ${server_src}/server.cpp
     ${server_src}/health_controller.cpp
     ${server_src}/games_controller.cpp
+    ${server_src}/account.cpp
     ${server_src}/rules_controller.cpp
     ${server_src}/bearer_auth.cpp
     ${server_src}/responses.cpp)

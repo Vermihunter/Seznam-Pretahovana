@@ -2,12 +2,14 @@
 
 #include <core/board.hpp>
 #include <mock_server/move_timing.hpp>
+#include <mock_server/training_statistics.hpp>
 #include <protocol/game.hpp>
 
 #include <chrono>
 #include <functional>
 #include <mutex>
 #include <unordered_map>
+#include <variant>
 
 namespace pretahovana::mock_server {
 
@@ -32,10 +34,24 @@ struct GameSession {
     }
 };
 
+enum class TrainingGameError { quota_exhausted, active_limit_reached };
+using TrainingGameResult = std::variant<std::string, TrainingGameError>;
+
 class GameSessionStore {
 public:
-    // Create an independent session and return its opaque ID.
-    std::string create(GameSession initial = {});
+    static constexpr unsigned default_training_budget = 1000;
+
+    explicit GameSessionStore(unsigned training_budget = default_training_budget)
+        : training_budget_(training_budget) {}
+
+    // Only successfully created training games consume the budget.
+    TrainingGameResult create_training_game(GameSession initial = {});
+
+    // Match games share the active-game limit.
+    std::optional<std::string> create_match_game(GameSession initial = {});
+
+    // Refresh expired training games and summarize results by level and client side.
+    TrainingStatistics training_statistics();
 
     // Return a snapshot, including finished games, or nullopt for an unknown ID.
     std::optional<GameSession> get(const std::string& id) const;
@@ -45,10 +61,20 @@ public:
     bool update(const std::string& id, const std::function<void(GameSession&)>& edit);
 
 private:
+    enum class GameKind { training, match };
+
+    // Caller holds index_mutex_ through the capacity check and insertion.
+    bool active_game_limit_reached();
+    std::optional<std::string> insert_game_locked(GameSession initial, GameKind kind);
+
+    const unsigned training_budget_;
+    unsigned training_games_issued_ = 0;
+
     struct Entry {
-        explicit Entry(GameSession initial) : session(std::move(initial)) {}
+        Entry(GameSession initial, GameKind kind) : session(std::move(initial)), kind(kind) {}
         mutable std::mutex mutex;
         GameSession session;
+        const GameKind kind;
     };
 
     // Entries are never erased. Map rehashing preserves their addresses.
