@@ -11,6 +11,8 @@ cleanup() {
 trap cleanup EXIT
 cd "$tmp"
 unset MOCK_MATCH_WINDOW_MS MOCK_MOVE_LIMIT_MS MOCK_MOVE_GRACE_MS MOCK_MAX_GAMES MOCK_MAX_MATCHES
+unset MOCK_MOVE_FAULTS
+unset MOCK_REQUEST_DELAY_MS MOCK_RESPONSE_DELAY_MS MOCK_DELAY_JITTER_MS MOCK_DELAY_SPIKE_PERCENT MOCK_DELAY_SPIKE_MS MOCK_DELAY_SEED
 # A client file must never configure the server, even if it contains a server key.
 printf "MOCK_MOVE_LIMIT_MS=invalid\n" > .env.client.local
 if "$server" --address 0.0.0.0 --port 0; then exit 1; fi
@@ -257,3 +259,37 @@ match_id=$(jq -er 'select(.closes_at == .created_at) | .id' body)
 jq -e '.error=="match_closed" and .match.status=="finished" and .match.games.issued==0' body
 [[ $(request "matches/$match_id" "${auth[@]}") == "200 application/json"* ]]
 jq -e '.status=="finished" and .list==[] and .stones==0 and has("finished_at")' body
+
+# Delay either leg beyond the turn budget. Even an immediate legal reply then times out.
+for direction in REQUEST RESPONSE; do
+    kill -TERM "$pid"
+    wait "$pid"
+    pid=
+    printf 'MOCK_%s_DELAY_MS=200\nMOCK_MOVE_LIMIT_MS=100\nMOCK_MOVE_GRACE_MS=0\n' "$direction" > delay.env
+    start_server --env-file delay.env
+    elapsed=$(curl --noproxy '*' -fsS --max-time 3 -o /dev/null -w '%{time_total}' "http://$address/health")
+    awk -v elapsed="$elapsed" 'BEGIN { exit !(elapsed >= 0.19) }'
+    [[ $(create_training_game) == "201 application/json"* ]]
+    id=$(jq -r .id body)
+    move=$(jq -c '{hole:.legal_moves[0],ply}' body)
+    [[ $(submit "$move") == "409 application/json"* ]]
+    jq -e '.error=="lost_on_time" and .game.status=="lost_on_time"' body
+done
+
+kill -TERM "$pid"
+wait "$pid"
+pid=
+printf 'MOCK_MOVE_FAULTS=unavailable,malformed,drop\n' > faults.env
+start_server --env-file faults.env
+[[ $(create_training_game) == "201 application/json"* ]]
+id=$(jq -r .id body)
+move=$(jq -c '{hole:.legal_moves[0],ply}' body)
+[[ $(submit "$move") == "503 application/json"* ]]
+jq -e '.error=="unavailable"' body
+[[ $(submit "$move") == "200 application/json"* ]]
+if jq -e . body >/dev/null 2>&1; then exit 1; fi
+if submit "$move" >/dev/null; then exit 1; fi
+[[ $(submit "$move") == "409 application/json"* ]]
+jq -e --argjson move "$move" '.error=="wrong_ply" and .game.ply==$move.ply+2 and .game.last_moves[0].hole==$move.hole' body
+[[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
+jq -e '[.moves[]|select(.by=="you")]|length==1' body

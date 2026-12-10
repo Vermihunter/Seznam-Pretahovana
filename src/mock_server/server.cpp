@@ -13,6 +13,8 @@ namespace pretahovana::mock_server {
 
 void configure_server(drogon::HttpAppFramework& server, const Options& options) {
     server.addListener(options.address, options.port).setFileTypes({});
+    server.registerMiddleware(std::make_shared<NetworkDelayMiddleware>(options.network_delay));
+    server.registerMiddleware(std::make_shared<MoveFaultMiddleware>(options.move_faults));
     install_bearer_auth(server, options.test_token);
     auto matches = std::make_shared<MatchSessionStore>(options.max_matches);
     auto games = std::make_shared<GameSessionStore>(options.max_games);

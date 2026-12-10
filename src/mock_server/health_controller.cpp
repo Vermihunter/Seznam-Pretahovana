@@ -1,3 +1,4 @@
+#include <mock_server/network_delay_middleware.hpp>
 #include <mock_server/responses.hpp>
 
 #include <drogon/HttpSimpleController.h>
@@ -8,7 +9,7 @@ namespace pretahovana::mock_server {
 class HealthController final : public drogon::HttpSimpleController<HealthController> {
 public:
     PATH_LIST_BEGIN
-    PATH_ADD("/health", drogon::Get);
+    PATH_ADD("/health", drogon::Get, NetworkDelayMiddleware::classTypeName());
     PATH_LIST_END
 
     void asyncHandleHttpRequest(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply) override;

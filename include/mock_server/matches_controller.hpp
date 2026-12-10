@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mock_server/network_delay_middleware.hpp>
 #include <mock_server/match_session_store.hpp>
 #include <mock_server/game_session_store.hpp>
 #include <drogon/HttpController.h>
@@ -15,9 +16,9 @@ public:
           match_window_(match_window) {}
 
     METHOD_LIST_BEGIN
-    ADD_METHOD_TO(MatchesController::create, "/matches", drogon::Post);
-    ADD_METHOD_TO(MatchesController::next, "/matches/{1}/next", drogon::Post);
-    ADD_METHOD_TO(MatchesController::get, "/matches/{1}", drogon::Get);
+    ADD_METHOD_TO(MatchesController::create, "/matches", drogon::Post, NetworkDelayMiddleware::classTypeName());
+    ADD_METHOD_TO(MatchesController::next, "/matches/{1}/next", drogon::Post, NetworkDelayMiddleware::classTypeName());
+    ADD_METHOD_TO(MatchesController::get, "/matches/{1}", drogon::Get, NetworkDelayMiddleware::classTypeName());
     METHOD_LIST_END
 
     void create(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply);
