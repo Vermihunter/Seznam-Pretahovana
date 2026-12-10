@@ -1,4 +1,4 @@
-#include <http/transport.hpp>
+#include <http/client.hpp>
 
 #include <gtest/gtest.h>
 #include <cstdlib>
@@ -56,6 +56,30 @@ TEST(HttpConnectionTest, RejectsAnUntrustedHttpsCertificate) {
     const char* url = std::getenv("TEST_UNTRUSTED_URL");
     ASSERT_NE(url, nullptr);
     EXPECT_THROW(Transport{}.get(url), std::runtime_error);
+}
+
+TEST(HttpConnectionTest, AuthenticatedPostThenPublicGetResetsHeadersAndMethod) {
+    using pretahovana::http::Access;
+    pretahovana::http::Client client;
+    const auto posted = client.post("/inspect", Access::authenticated, R"({"level":1})");
+    EXPECT_EQ(posted.body, R"(POST|authenticated|application/json|{"level":1})");
+    EXPECT_EQ(client.get("/inspect", Access::public_route).body, "GET|public||");
+    EXPECT_EQ(client.post("/inspect", Access::authenticated).body, "POST|authenticated||");
+}
+
+TEST(HttpConnectionTest, KeepsCredentialsOnTheConfiguredOrigin) {
+    using pretahovana::http::Access;
+    pretahovana::http::Client client;
+    EXPECT_EQ(client.get("/redirect", Access::authenticated).status, 307);
+    EXPECT_EQ(client.get("/redirect-count", Access::public_route).body, "0");
+    EXPECT_THROW(client.get("https://elsewhere.test/me", Access::authenticated), std::invalid_argument);
+    EXPECT_THROW(client.get("//elsewhere.test/me", Access::authenticated), std::invalid_argument);
+
+    auto config = pretahovana::http::client_config();
+    config.token.clear();
+    pretahovana::http::Client guest(config);
+    EXPECT_EQ(guest.get("/inspect", Access::public_route).status, 200);
+    EXPECT_THROW(guest.get("/inspect", Access::authenticated), std::invalid_argument);
 }
 
 TEST(HttpConnectionTest, RejectsUnboundedTimeouts) {

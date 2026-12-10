@@ -6,6 +6,8 @@
 
 namespace pretahovana::http {
 
+struct ClientConfig;
+
 struct Response {
     long status;
     std::string body;
@@ -21,6 +23,9 @@ public:
     Response get(const std::string& url);
 
 private:
+    friend class Client;
+    Response perform(const std::string& url, bool post, const std::string* json,
+                     const ClientConfig* config, bool authenticated);
     struct State;
     std::unique_ptr<State> state_;
 };

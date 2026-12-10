@@ -1,6 +1,6 @@
 find_package(CURL REQUIRED)
 
-add_library(pretahovana_http STATIC transport.cpp client_config.cpp)
+add_library(pretahovana_http STATIC transport.cpp client.cpp client_config.cpp)
 target_compile_features(pretahovana_http PUBLIC cxx_std_23)
 target_include_directories(pretahovana_http PUBLIC "${PROJECT_SOURCE_DIR}/include")
 target_link_libraries(pretahovana_http PRIVATE CURL::libcurl cpp_dotenv)

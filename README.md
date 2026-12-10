@@ -89,6 +89,8 @@ overrides the competition defaults apply. Check the effective values at `GET /ru
 
 The C++ client reads `.env.client.local` from its working directory on first use. Set `CLIENT_CONNECT_TIMEOUT_MS` for connection setup and `CLIENT_REQUEST_TIMEOUT_MS` for the whole request. Use positive integers in milliseconds. Exported variables take precedence over the file. The defaults are 2000 ms and 5000 ms respectively.
 
+The C++ HTTP client uses `CLIENT_BASE_URL` (an HTTP or HTTPS origin), `CLIENT_USER_AGENT`, and `CLIENT_TOKEN`. Requests select public or bearer-authenticated access and return redirects to the caller.
+
 For a local HTTP client such as curl, copy `.env.client.example` to
 `.env.client.local` and load it in the client shell:
 

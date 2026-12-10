@@ -1,4 +1,4 @@
-#include <http/timeouts.hpp>
+#include <http/client.hpp>
 
 #include <dotenv.h>
 #include <charconv>
@@ -36,6 +36,15 @@ Timeouts load_timeouts() {
 Timeouts client_timeouts() {
     static const Timeouts settings = load_timeouts();
     return settings;
+}
+
+ClientConfig client_config() {
+    ClientConfig config;
+    config.timeouts = client_timeouts(); // Loads the client environment once.
+    if (const char* url = std::getenv("CLIENT_BASE_URL")) config.base_url = url;
+    if (const char* token = std::getenv("CLIENT_TOKEN")) config.token = token;
+    if (const char* agent = std::getenv("CLIENT_USER_AGENT")) config.user_agent = agent;
+    return config;
 }
 
 } // namespace pretahovana::http

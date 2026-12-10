@@ -1,4 +1,4 @@
-#include <http/transport.hpp>
+#include <http/client.hpp>
 
 #include <curl/curl.h>
 #include <limits>
@@ -14,6 +14,23 @@ void check(CURLcode result) {
         throw std::runtime_error(curl_easy_strerror(result));
     }
 }
+
+struct Headers {
+    curl_slist* list = nullptr;
+    void append(const std::string& header) {
+        auto* updated = curl_slist_append(list, header.c_str());
+        if (!updated) throw std::bad_alloc();
+        list = updated;
+    }
+    ~Headers() { curl_slist_free_all(list); }
+};
+
+// Detach borrowed headers and request bodies before they go out of scope.
+// Resetting the options preserves the handle's connection pool.
+struct ResetOptions {
+    CURL* handle;
+    ~ResetOptions() { curl_easy_reset(handle); }
+};
 
 struct CurlRuntime {
     CurlRuntime() { check(curl_global_init(CURL_GLOBAL_DEFAULT)); }
@@ -64,8 +81,15 @@ Transport::Transport(Timeouts timeouts) {
 Transport::~Transport() = default;
 
 Response Transport::get(const std::string& url) {
+    return perform(url, false, nullptr, nullptr, false);
+}
+
+Response Transport::perform(const std::string& url, bool post, const std::string* json,
+                            const ClientConfig* config, bool authenticated) {
     state_->body.clear();
     auto* curl = state_->handle.get();
+    Headers headers;
+    ResetOptions reset{curl};
 #if LIBCURL_VERSION_NUM >= 0x075500
     check(curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "http,https"));
 #else
@@ -79,6 +103,18 @@ Response Transport::get(const std::string& url) {
     check(curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, append_body));
     check(curl_easy_setopt(curl, CURLOPT_WRITEDATA, &state_->body));
     check(curl_easy_setopt(curl, CURLOPT_URL, url.c_str()));
+    check(curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L));
+    if (config) {
+        check(curl_easy_setopt(curl, CURLOPT_USERAGENT, config->user_agent.c_str()));
+        headers.append("Accept: application/json");
+        if (authenticated) headers.append("Authorization: Bearer " + config->token);
+    }
+    if (post) {
+        headers.append(json ? "Content-Type: application/json" : "Content-Type:");
+        check(curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(json ? json->size() : 0)));
+        check(curl_easy_setopt(curl, CURLOPT_POSTFIELDS, json ? json->c_str() : ""));
+    }
+    check(curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers.list));
     check(curl_easy_perform(curl));
     long status = 0;
     check(curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status));
