@@ -39,3 +39,11 @@ add_executable(http_response_tests http_response_test.cpp search_budget_test.cpp
 target_link_libraries(http_response_tests PRIVATE GTest::gtest_main pretahovana_http)
 target_compile_definitions(http_response_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
 gtest_discover_tests(http_response_tests)
+
+add_test(NAME CompetitionCli.StartAndResume
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/compete_cli_test.sh $<TARGET_FILE:mock_server> $<TARGET_FILE:compete> $<TARGET_FILE:train>)
+set_tests_properties(CompetitionCli.StartAndResume PROPERTIES TIMEOUT 60)
+
+add_test(NAME CompetitionCli.FaultRecovery
+    COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/competition_fault_recovery.mjs $<TARGET_FILE:mock_server> $<TARGET_FILE:compete>)
+set_tests_properties(CompetitionCli.FaultRecovery PROPERTIES TIMEOUT 60)
