@@ -1,6 +1,7 @@
 #pragma once
 
 #include <http/transport.hpp>
+#include <protocol/match.hpp>
 #include <protocol/training.hpp>
 #include <optional>
 
@@ -32,10 +33,18 @@ public:
     // Play a hole at the supplied ply and return the resulting position.
     protocol::Game submit_move(const std::string& id, int hole, int ply);
 
+    // Start a competition match and retrieve its detailed score and issued games.
+    protocol::Match create_match();
+    protocol::Match match(const std::string& id);
+
+    // Request the next game. A completed match returns an empty game.
+    protocol::Next next_game(const std::string& match_id);
+
     Response get(const std::string& path, Access access);
     Response post(const std::string& path, Access access, const std::optional<std::string>& json = std::nullopt);
 
 private:
+    static std::string resource_path(const char* collection, const std::string& id);
     Response request(const std::string& path, Access access, bool post, const std::string* json);
     ClientConfig config_;
     Transport transport_;

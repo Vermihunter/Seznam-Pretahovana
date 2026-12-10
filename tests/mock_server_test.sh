@@ -31,7 +31,7 @@ start_server() {
 }
 if (( $# > 1 )); then
     start_server --test-token integration-token --max-games 1 --move-limit-ms 60000
-    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 "$2" --gtest_filter=TrainingClientTest.*
+    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 "$2" --gtest_filter=TrainingClientTest.*:MatchClientTest.IssuesGamesAndReportsPendingAndCompletedMatch
     kill -TERM "$pid"
     wait "$pid"
     pid=
@@ -267,6 +267,10 @@ match_id=$(jq -er 'select(.closes_at == .created_at) | .id' body)
 [[ $(request matches -X POST "${auth[@]}") == "201 application/json"* ]]
 [[ $(request "matches/$match_id/next" -X POST "${auth[@]}") == "409 application/json"* ]]
 jq -e '.error=="match_closed" and .match.status=="finished" and .match.games.issued==0' body
+if (( $# > 1 )); then
+    TEST_MOCK_URL="http://$address" TEST_CLOSED_MATCH="$match_id" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
+        "$2" --gtest_filter=MatchClientTest.PreservesClosedMatchState
+fi
 [[ $(request "matches/$match_id" "${auth[@]}") == "200 application/json"* ]]
 jq -e '.status=="finished" and .list==[] and .stones==0 and has("finished_at")' body
 

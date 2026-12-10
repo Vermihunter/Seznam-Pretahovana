@@ -39,6 +39,14 @@ Client::Client(ClientConfig config) : config_(std::move(config)), transport_(con
     }
 }
 
+std::string Client::resource_path(const char* collection, const std::string& id) {
+    if (id.empty() || id == "." || id == ".." ||
+        id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~") != id.npos) {
+        throw std::invalid_argument("Expected a URL-safe resource ID");
+    }
+    return std::string(collection) + "/" + id;
+}
+
 Response Client::get(const std::string& path, Access access) {
     return request(path, access, false, nullptr);
 }

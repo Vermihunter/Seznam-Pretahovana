@@ -75,6 +75,14 @@ TEST(HttpConnectionTest, DoesNotReplayMoveAfterDroppedReply) {
     EXPECT_EQ(client.get("/dropped-moves", Access::public_route).body, "1");
 }
 
+TEST(HttpConnectionTest, DoesNotReplayMatchCreationAfterDroppedReply) {
+    using namespace pretahovana::http;
+    Client client;
+    EXPECT_EQ(client.get("/dropped-matches", Access::public_route).body, "0");
+    EXPECT_THROW(client.create_match(), TransportError);
+    EXPECT_EQ(client.get("/dropped-matches", Access::public_route).body, "1");
+}
+
 TEST(HttpConnectionTest, KeepsCredentialsOnTheConfiguredOrigin) {
     using pretahovana::http::Access;
     pretahovana::http::Client client;
