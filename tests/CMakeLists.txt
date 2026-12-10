@@ -23,3 +23,7 @@ target_compile_definitions(core_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CUR
 add_test(NAME MockServer.LoopbackLifecycle
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mock_server_test.sh $<TARGET_FILE:mock_server>)
 set_tests_properties(MockServer.LoopbackLifecycle PROPERTIES TIMEOUT 15)
+
+add_test(NAME MockServer.FullCompetitionMatch
+    COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/full_match.mjs $<TARGET_FILE:mock_server>)
+set_tests_properties(MockServer.FullCompetitionMatch PROPERTIES TIMEOUT 120)
