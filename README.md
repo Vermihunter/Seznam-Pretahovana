@@ -63,7 +63,11 @@ Run an offline tournament from the project root and save the JSON report:
 
 Select `alpha-beta` in the tournament, training or competition client to play
 iterative-deepening search with material evaluation. It searches up to four plies
-by default. Use `--max-depth N` and `--node-limit N` to cap each move's search.
+by default. Use `--max-depth N` to set the usual depth and `--node-limit N` to cap work per move.
+With `--endgame-empties 6`, the player attempts to solve the game once six or fewer
+holes remain, even if this exceeds the usual depth. If the time or node budget
+runs out, it uses the deepest completed search, or a legal fallback if none finished.
+The default threshold of zero disables the extension.
 The tournament's `--move-time-ms` sets the per-move deadline; the remote clients
 use the server deadline and their configured submission reserve.
 
@@ -72,6 +76,20 @@ use the server deadline and their configured submission reserve.
 ```
 
 Games come in pairs with swapped sides. Omit `--output` to print JSON to standard output. Add `--move-time-ms 100` for a 100 ms budget per move.
+
+To benchmark search speed, build and run the standalone Release target:
+
+```sh
+cmake -S . -B build/bench-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build/bench-release --target search_benchmark
+./build/bench-release/benchmarks/search_benchmark > build/bench-release/search.json
+```
+
+The benchmark compares a disabled transposition table with a 1 MiB table on
+opening, midgame, and six-empty-hole positions from seeds 42–46. Both searches
+must finish depth six within two million nodes and agree on the move and score.
+The JSON records the positions, build settings, nodes per second, completed
+depth, cutoffs, and wall time. Compare timings from the same machine and build.
 
 Start the local Drogon mock server and check it from another terminal:
 

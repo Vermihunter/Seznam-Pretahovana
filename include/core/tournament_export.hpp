@@ -29,7 +29,9 @@ std::string export_tournament(const TournamentConfig& config, const std::vector<
         Json config{{"type", p.type}, {"seed", p.seed ? Json(*p.seed) : Json(nullptr)}};
         if (p.search) {
             config["max_depth"] = p.search->max_depth;
+            config["endgame_empties"] = p.search->endgame_empties;
             config["node_limit"] = p.search->node_limit;
+            config["table_bytes"] = p.search->table_bytes;
         }
         return config;
     };

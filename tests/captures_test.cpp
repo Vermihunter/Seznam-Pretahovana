@@ -45,5 +45,22 @@ TEST(CapturesTest, IllegalPlacementReturnsNoCaptures) {
     EXPECT_EQ(board.captures(Side::first, Move{255}), 0u);
 }
 
+TEST(CapturesTest, CapturingMovesMatchesIndividualFlipsOnEverySmallBoard) {
+    using Geometry = HexGeometry<1>;
+    for (Bitboard first = 0; first <= Geometry::valid_cell_mask; ++first) {
+        for (Bitboard second = 0; second <= Geometry::valid_cell_mask; ++second) {
+            const auto board = Board<Geometry>::from_stones(first, second);
+            if (!board) continue;
+            for (Side side : {Side::first, Side::second}) {
+                Bitboard expected = 0;
+                for (std::uint8_t hole = 0; hole < Geometry::board_size; ++hole) {
+                    if (board->captures(side, Move{hole})) expected |= Bitboard{1} << hole;
+                }
+                ASSERT_EQ(board->capturing_moves(side), expected);
+            }
+        }
+    }
+}
+
 } // namespace
 } // namespace pretahovana

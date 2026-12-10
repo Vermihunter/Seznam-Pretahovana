@@ -16,7 +16,7 @@ struct Options {
 
 constexpr std::string_view usage =
     "train [--url URL] [--level 1..13] [--side first|second|random] "
-    "[--games N] [--player greedy|random|alpha-beta] [--max-depth N] [--node-limit N] [--concurrency 1..20]";
+    "[--games N] [--player greedy|random|alpha-beta] [--max-depth N] [--endgame-empties N] [--node-limit N] [--concurrency 1..20]";
 
 Options parse_options(int argc, char** argv);
 

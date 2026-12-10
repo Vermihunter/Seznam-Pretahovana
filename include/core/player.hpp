@@ -22,6 +22,7 @@ struct SearchResult {
     std::chrono::steady_clock::duration elapsed{};
     std::uint64_t cutoffs{};
     int completed_depth{};
+    std::optional<int> exact_score{}; // Final stone margin for the side to move when solved.
 };
 
 template<class Geometry = CompetitionGeometry>

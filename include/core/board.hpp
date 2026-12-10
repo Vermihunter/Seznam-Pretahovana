@@ -54,6 +54,18 @@ public:
         return is_legal(move) ? captures_unchecked(side, move) : 0;
     }
 
+    // Empty holes where placing one stone would flip at least one adjacent opponent.
+    constexpr Bitboard capturing_moves(Side side) const {
+        const Bitboard friendly = side == Side::first ? first_ : second_;
+        Bitboard enemies = side == Side::first ? second_ : first_;
+        Bitboard placements = 0;
+        for (; enemies; enemies &= enemies - 1) {
+            const auto neighbours = Geometry::neighbour_masks[std::countr_zero(enemies)];
+            if (can_flip_from_adjacent_hole(neighbours, friendly)) placements |= neighbours;
+        }
+        return placements & legal_moves();
+    }
+
     // Apply a legal move and return the side to play next. Invalid moves leave the board unchanged.
     constexpr std::optional<Side> play(Side side, Move move) {
         if (!is_legal(move)) {
@@ -83,16 +95,20 @@ private:
         return move.hole < Geometry::board_size && (legal_moves() & (Bitboard{1} << move.hole)) != 0;
     }
 
+    // Placing next to the target supplies the third friendly neighbour.
+    static constexpr bool can_flip_from_adjacent_hole(Bitboard neighbours, Bitboard friendly) {
+        return std::popcount(neighbours & friendly) >= 2;
+    }
+
     // For a legal placement, collect all flips using the same pre-flip position.
     constexpr Bitboard captures_unchecked(Side side, Move move) const {
-        const Bitboard placed = Bitboard{1} << move.hole;
-        const Bitboard friendly = (side == Side::first ? first_ : second_) | placed;
+        const Bitboard friendly = side == Side::first ? first_ : second_;
         const Bitboard enemy = side == Side::first ? second_ : first_;
         Bitboard candidates = Geometry::neighbour_masks[move.hole] & enemy;
         Bitboard result = 0;
         while (candidates != 0) {
             const int hole = std::countr_zero(candidates);
-            if (std::popcount(Geometry::neighbour_masks[hole] & friendly) >= 3) {
+            if (can_flip_from_adjacent_hole(Geometry::neighbour_masks[hole], friendly)) {
                 result |= Bitboard{1} << hole;
             }
             candidates &= candidates - 1;

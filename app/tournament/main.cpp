@@ -15,7 +15,7 @@ namespace {
 using namespace pretahovana;
 constexpr std::string_view usage =
     "tournament [--player-a random|greedy|alpha-beta] [--player-b random|greedy|alpha-beta] [--games N] "
-    "[--seed N] [--threads N] [--move-time-ms N] [--max-depth N] [--node-limit N] [--output FILE]";
+    "[--seed N] [--threads N] [--move-time-ms N] [--max-depth N] [--endgame-empties N] [--node-limit N] [--output FILE]";
 
 struct Options {
     AlphaBetaOptions search;

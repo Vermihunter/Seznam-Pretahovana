@@ -24,6 +24,7 @@ add_subdirectory(app/tournament)
 add_subdirectory(app/train)
 add_subdirectory(app/compete)
 add_subdirectory(app/mock_server)
+add_subdirectory(benchmarks)
 
 include(CTest)
 if(BUILD_TESTING)
