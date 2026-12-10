@@ -56,6 +56,38 @@ TEST(AlphaBetaTest, PrunesNodesFromCompetitionOpeningSearch) {
     EXPECT_LT(result.nodes_visited, 1u + 33u + 33u * 32u);
 }
 
+TEST(AlphaBetaTest, StatisticsAreLocalToEachSearch) {
+    const SmallBoard board;
+    const MaterialEvaluator<Geometry> evaluator;
+    // At depth one, the first move scores +1 and immediately reaches beta.
+    const auto start = std::chrono::steady_clock::now();
+    const auto narrow = alpha_beta_negamax(board, Side::first, 1, evaluator, 0, 1);
+    const auto end = std::chrono::steady_clock::now();
+    EXPECT_EQ(narrow.nodes_visited, 2u);
+    EXPECT_EQ(narrow.cutoffs, 1u);
+    EXPECT_EQ(narrow.completed_depth, 1);
+    EXPECT_GE(narrow.elapsed, std::chrono::steady_clock::duration::zero());
+    EXPECT_LE(narrow.elapsed, end - start);
+
+    const auto full = alpha_beta_negamax(board, Side::first, 1, evaluator);
+    EXPECT_EQ(full.nodes_visited, 1u + Geometry::board_size);
+    EXPECT_EQ(full.cutoffs, 0u);
+    const auto leaf = alpha_beta_negamax(board, Side::first, 0, evaluator);
+    EXPECT_EQ(leaf.nodes_visited, 1u);
+    EXPECT_EQ(leaf.cutoffs, 0u);
+    EXPECT_EQ(leaf.completed_depth, 0);
+}
+
+TEST(AlphaBetaTest, FinishingTheLastMoveDoesNotCountAsACutoff) {
+    const auto board = SmallBoard::from_stones(Geometry::valid_cell_mask ^ 1, 0).value();
+    const MaterialEvaluator<Geometry> evaluator;
+    const auto result = alpha_beta_negamax(board, Side::first, 5, evaluator, 0, 1);
+    EXPECT_EQ(result.bound, ScoreBound::lower);
+    EXPECT_EQ(result.nodes_visited, 2u);
+    EXPECT_EQ(result.cutoffs, 0u);
+    EXPECT_EQ(result.completed_depth, 1);
+}
+
 TEST(AlphaBetaTest, RejectsInvalidDepthOrWindow) {
     const MaterialEvaluator<Geometry> evaluator;
     EXPECT_THROW(alpha_beta_negamax(SmallBoard{}, Side::first, -1, evaluator), std::invalid_argument);
