@@ -37,9 +37,10 @@ struct AbortedSearch {
 
 namespace detail {
 
-// Searched from highest to lowest: table move, PV move, then 6 through 0 captures.
-constexpr std::size_t pv_group = 7;
-constexpr std::size_t table_group = 8;
+// Search table and PV moves, then captures, remembered quiet cutoffs, and other placements.
+constexpr std::size_t killer_group = 1;
+constexpr std::size_t pv_group = 8;
+constexpr std::size_t table_group = 9;
 using MoveGroups = std::array<Bitboard, table_group + 1>;
 
 inline Bitboard legal_move_bit(Move move, Bitboard legal) {
@@ -54,7 +55,7 @@ MoveGroups group_by_capture_count(const Board<Geometry>& board, Side side) {
     for (; captures; captures &= captures - 1) {
         const Move move{static_cast<std::uint8_t>(std::countr_zero(captures))};
         const int count = std::popcount(board.captures(side, move));
-        groups[count] |= Bitboard{1} << move.hole;
+        groups[killer_group + count] |= Bitboard{1} << move.hole;
     }
     return groups;
 }
@@ -71,14 +72,28 @@ struct SearchContext {
     }
 };
 
+// Siblings share the two most recent distinct quiet cutoffs at this ply.
+struct SearchPly {
+    std::vector<Move> line;
+    Bitboard latest_killer{};
+    Bitboard previous_killer{};
+
+    void remember_cutoff(Bitboard move) {
+        if (move == latest_killer) return;
+        previous_killer = latest_killer;
+        latest_killer = move;
+    }
+};
+
 template<class Geometry>
 std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Side side, int depth,
                                 const IEvaluator<Geometry>& evaluator, std::int64_t alpha,
                                 std::int64_t beta, SearchContext& context,
-                                std::span<const Move> hint, std::span<std::vector<Move>> lines) {
+                                std::span<const Move> hint, std::span<SearchPly> plies) {
     if (context.nodes >= context.limits.node_limit || context.deadline_reached()) return std::nullopt;
     ++context.nodes;
-    auto& line = lines.front();
+    auto& ply = plies.front();
+    auto& line = ply.line;
     line.clear();
     Bitboard remaining = board.legal_moves();
     if (remaining == 0) return NegamaxResult{board.score(side), std::nullopt};
@@ -102,12 +117,14 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
     // Keep the lowest optimal hole at a full-window root, as in reference Negamax.
     const bool full_window_root = context.nodes == 1 && alpha < -Geometry::board_size && beta > Geometry::board_size;
     auto groups = full_window_root ? MoveGroups{remaining} : group_by_capture_count(board, side);
+    groups[killer_group] = groups[0] & (ply.latest_killer | ply.previous_killer);
     if (!hint.empty()) groups[pv_group] = legal_move_bit(hint.front(), remaining);
     groups[table_group] = table_move;
     for (auto group = groups.rbegin(); group != groups.rend(); ++group) {
         for (Bitboard moves = *group & remaining; moves; moves &= moves - 1) {
             const Move move{static_cast<std::uint8_t>(std::countr_zero(moves))};
-            remaining &= ~(Bitboard{1} << move.hole);
+            const Bitboard move_bit = Bitboard{1} << move.hole;
+            remaining &= ~move_bit;
             auto child = board;
             const Side opponent = child.play_unchecked(side, move);
             const auto child_hint = !hint.empty() && move == hint.front() ? hint.subspan(1) : std::span<const Move>{};
@@ -116,18 +133,22 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
             const bool prefer_tie = full_window_root && best.move && move.hole < best.move->hole;
             const auto child_beta = prefer_tie ? 1 - alpha : -alpha;
             const auto reply = alpha_beta_search(child, opponent, depth - 1, evaluator, -beta, child_beta,
-                                                 context, child_hint, lines.subspan(1));
+                                                 context, child_hint, plies.subspan(1));
             if (!reply) return std::nullopt;
             const int score = -reply->score;
             if (score > best.score || (prefer_tie && score == best.score)) {
                 best = {score, move};
                 if (score < beta && (score > alpha || prefer_tie)) {
                     line.assign(1, move);
-                    line.insert(line.end(), lines[1].begin(), lines[1].end());
+                    const auto& continuation = plies[1].line;
+                    line.insert(line.end(), continuation.begin(), continuation.end());
                 }
             }
             if (best.score >= beta) {
-                if (remaining) ++context.cutoffs;
+                if (remaining) {
+                    ++context.cutoffs;
+                    if (groups[0] & move_bit) ply.remember_cutoff(move_bit);
+                }
                 break;
             }
             alpha = std::max<std::int64_t>(alpha, best.score);
@@ -151,9 +172,8 @@ std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_iteration(
     const auto start = Clock::now();
     SearchContext context{limits, table};
     const int horizon = std::min(depth, std::popcount(board.legal_moves()));
-    // One scratch line per ply, reused across siblings within this search.
-    std::vector<std::vector<Move>> lines(horizon + 1);
-    const auto best = alpha_beta_search(board, side, horizon, evaluator, alpha, beta, context, hint, lines);
+    std::vector<SearchPly> plies(horizon + 1);
+    const auto best = alpha_beta_search(board, side, horizon, evaluator, alpha, beta, context, hint, plies);
     const auto finish = Clock::now();
     const auto elapsed = finish - start;
     // The final evaluation itself may have crossed the deadline.
@@ -162,7 +182,7 @@ std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_iteration(
     }
     const auto bound = classify_score(best->score, alpha, beta);
     AlphaBetaResult result{best->score, best->move, bound, context.nodes, context.cutoffs, horizon, elapsed, {}};
-    if (bound == ScoreBound::exact) result.principal_variation = std::move(lines.front());
+    if (bound == ScoreBound::exact) result.principal_variation = std::move(plies.front().line);
     return result;
 }
 

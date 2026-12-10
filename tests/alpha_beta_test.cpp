@@ -8,6 +8,28 @@ namespace {
 using Geometry = HexGeometry<1>;
 using SmallBoard = Board<Geometry>;
 
+TEST(AlphaBetaTest, ReusesAQuietCutoffAtTheSamePlyInSiblingPositions) {
+    struct Trace final : IEvaluator<Geometry> {
+        mutable std::array<std::vector<int>, Geometry::board_size> replies;
+        int estimate_for_first(const SmallBoard& board) const override {
+            const int reply = std::countr_zero(board.second_stones());
+            replies[std::countr_zero(board.first_stones())].push_back(reply);
+            return reply == 5 ? -1 : 0;
+        }
+    } evaluator;
+    for (int run = 0; run < 2; ++run) {
+        evaluator.replies = {};
+        alpha_beta_negamax(SmallBoard{}, Side::first, 2, evaluator);
+        // After root move 1, reply 5 causes a cutoff. Try it first after move 2.
+        ASSERT_FALSE(evaluator.replies[1].empty());
+        EXPECT_EQ(evaluator.replies[1].back(), 5);
+        EXPECT_EQ(evaluator.replies[2], (std::vector<int>{5}));
+        // At root move 5 the remembered reply is occupied.
+        EXPECT_EQ(evaluator.replies[5], (std::vector<int>{0, 1, 2, 3, 4, 6}));
+        EXPECT_EQ(evaluator.replies[0], (std::vector<int>{1, 2, 3, 4, 5, 6}));
+    }
+}
+
 TEST(AlphaBetaTest, FullWindowMatchesReferenceScoreAndFirstOptimalMove) {
     const auto endgame = SmallBoard::from_stones(3, 24).value();
     const auto full = SmallBoard::from_stones(3, Geometry::valid_cell_mask ^ 3).value();
