@@ -1,5 +1,6 @@
 #pragma once
 
+#include <http/response.hpp>
 #include <http/timeouts.hpp>
 #include <memory>
 #include <string>
@@ -8,10 +9,6 @@ namespace pretahovana::http {
 
 struct ClientConfig;
 
-struct Response {
-    long status;
-    std::string body;
-};
 
 // Own one transport per worker. Issue requests sequentially on that worker.
 class Transport {

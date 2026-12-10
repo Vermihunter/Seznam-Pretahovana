@@ -22,7 +22,7 @@ TEST(HttpTransportTest, ReadsResponseBodiesAndHttpErrorsOverLoopback) {
 }
 
 TEST(HttpTransportTest, ReportsUnsupportedProtocolsAsTransferFailures) {
-    EXPECT_THROW(pretahovana::http::get("file:///dev/null"), std::runtime_error);
+    EXPECT_THROW(pretahovana::http::get("file:///dev/null"), pretahovana::http::TransportError);
 }
 
 using namespace std::chrono_literals;

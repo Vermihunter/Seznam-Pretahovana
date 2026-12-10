@@ -11,7 +11,7 @@ namespace {
 
 void check(CURLcode result) {
     if (result != CURLE_OK) {
-        throw std::runtime_error(curl_easy_strerror(result));
+        throw TransportError(curl_easy_strerror(result));
     }
 }
 
@@ -90,11 +90,16 @@ Response Transport::perform(const std::string& url, bool post, const std::string
     auto* curl = state_->handle.get();
     Headers headers;
     ResetOptions reset{curl};
+    // The running libcurl can be older than the headers used for compilation.
 #if LIBCURL_VERSION_NUM >= 0x075500
-    check(curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "http,https"));
-#else
-    check(curl_easy_setopt(curl, CURLOPT_PROTOCOLS, static_cast<long>(CURLPROTO_HTTP | CURLPROTO_HTTPS)));
+    const auto protocols = curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "http,https");
+    if (protocols != CURLE_UNKNOWN_OPTION) {
+        check(protocols);
+    } else
 #endif
+    {
+        check(curl_easy_setopt(curl, CURLOPT_PROTOCOLS, static_cast<long>(CURLPROTO_HTTP | CURLPROTO_HTTPS)));
+    }
     check(curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L));
     check(curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L));
     check(curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L));

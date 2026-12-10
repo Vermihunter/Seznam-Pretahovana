@@ -34,3 +34,8 @@ set_tests_properties(MockServer.FullCompetitionMatch PROPERTIES TIMEOUT 120)
 add_test(NAME Http.PersistentConnections
     COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/http_connection_fixture.mjs $<TARGET_FILE:http_transport_tests>)
 set_tests_properties(Http.PersistentConnections PROPERTIES TIMEOUT 10)
+
+add_executable(http_response_tests http_response_test.cpp)
+target_link_libraries(http_response_tests PRIVATE GTest::gtest_main pretahovana_http)
+target_compile_definitions(http_response_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
+gtest_discover_tests(http_response_tests)
