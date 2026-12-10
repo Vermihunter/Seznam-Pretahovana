@@ -19,15 +19,22 @@ if "$server" --address 0.0.0.0 --port 0; then exit 1; fi
 if "$server" --port 65536; then exit 1; fi
 
 start_server() {
-    "$server" --address 127.0.0.1 --port 0 "$@" > server.log 2>&1 &
+    local log
+    log=$(mktemp "$tmp/server.XXXXXX")
+
+    "$server" --address 127.0.0.1 --port 0 "$@" > "$log" 2>&1 &
     pid=$!
     for ((i=0; i<100; ++i)); do
-        address=$(sed -n 's/^Listening on //p' server.log)
-        [[ -n $address ]] && break
-        kill -0 "$pid" || { cat server.log; exit 1; }
+        address=$(sed -n 's/^Listening on //p' "$log")
+        if [[ $address == 127.0.0.1:* ]] && curl --noproxy '*' -fsS --max-time 1 "http://$address/health" >/dev/null 2>&1; then
+            return 0
+        fi
+        kill -0 "$pid" || { cat "$log"; exit 1; }
         sleep 0.05
     done
-    [[ $address == 127.0.0.1:* ]]
+    echo "Mock server did not become ready" >&2
+    cat "$log" >&2
+    return 1
 }
 if (( $# > 1 )); then
     start_server --test-token integration-token --max-games 1 --move-limit-ms 60000
