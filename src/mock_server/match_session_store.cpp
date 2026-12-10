@@ -4,11 +4,25 @@
 
 namespace pretahovana::mock_server {
 
-std::string MatchSessionStore::create(MatchSession initial) {
+MatchCreationResult MatchSessionStore::create(MatchSession initial) {
     std::lock_guard lock(mutex_);
+    for (const auto& [id, match] : matches_) {
+        if (match.status == protocol::MatchStatus::playing) {
+            return MatchCreationError::in_progress;
+        }
+    }
+    if (matches_.size() >= allowance_) {
+        return MatchCreationError::quota_exhausted;
+    }
+
     const auto id = std::to_string(matches_.size() + 1);
     matches_.emplace(id, std::move(initial));
     return id;
+}
+
+std::size_t MatchSessionStore::count() const {
+    std::lock_guard lock(mutex_);
+    return matches_.size();
 }
 
 std::optional<MatchSession> MatchSessionStore::get(const std::string& id) const {

@@ -51,6 +51,23 @@ done
 jq -e '.error == "not_found"' body
 [[ $(request me -H "Authorization: Bearer integration-token") == '200 application/json'* ]]
 jq -e '.name=="local" and .games==0 and .max_games==1000 and .matches==0 and .max_matches==1 and .levels==[]' body
+# Creating a match consumes one match allowance and leaves training usage alone.
+token_header="Authorization: Bearer integration-token"
+[[ $(request matches -X POST) == '401 application/json'* ]]
+[[ $(request matches -X POST -H "$token_header") == '201 application/json'* ]]
+jq -e '
+    def epoch: split(".")[0] + "Z" | fromdateiso8601;
+    def empty_side: {games:0, won:0, lost_on_time:0, stones:0, avg_stones:null};
+    (.id | length)>0 and .level==14 and .pairs==50 and .status=="playing" and
+    .games=={total:100, issued:0, finished:0, playing:0} and .stones==0 and
+    .first==empty_side and .second==empty_side and
+    ((.closes_at|epoch)-(.created_at|epoch))==6000 and
+    (has("finished_at")|not) and (has("list")|not)' body
+[[ $(request matches -X POST -H "$token_header") == '409 application/json'* ]]
+jq -e '.error=="match_in_progress"' body
+[[ $(request me -H "$token_header") == '200 application/json'* ]]
+jq -e '.matches==1 and .games==0' body
+
 for side in first second random; do
     payload=$(jq -nc --arg side "$side" '{level:13,side:$side}')
     [[ $(request games -H "Authorization: Bearer integration-token" -H 'Content-Type: application/json' -d "$payload") == "201 application/json"* ]]
@@ -141,7 +158,9 @@ wait "$pid"
 pid=
 
 # Use a fresh server with long deadlines so capacity checks are independent of test speed.
-MOCK_MAX_GAMES=0 start_server --max-games 21 --move-limit-ms 60000
+MOCK_MAX_MATCHES=0 MOCK_MAX_GAMES=0 start_server --max-games 21 --move-limit-ms 60000
+[[ $(request matches -X POST -H "Authorization: Bearer local-test-token") == '403 application/json'* ]]
+jq -e '.error=="matches_used_up"' body
 create_training_game() {
     request games -H "Authorization: Bearer local-test-token" -H "Content-Type: application/json" -d '{"level":1}'
 }

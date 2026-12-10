@@ -1,14 +1,16 @@
 #pragma once
 
 #include <mock_server/game_session_store.hpp>
+#include <mock_server/match_session_store.hpp>
 #include <drogon/HttpController.h>
+#include <memory>
 
 namespace pretahovana::mock_server {
 
 class GamesController final : public drogon::HttpController<GamesController, false> {
 public:
-    GamesController(std::string opponent, MoveTiming timing, unsigned max_games, unsigned max_matches)
-        : store_(max_games), opponent_(std::move(opponent)), timing_(timing), max_matches_(max_matches) {}
+    GamesController(std::string opponent, MoveTiming timing, unsigned max_games, std::shared_ptr<const MatchSessionStore> matches)
+        : store_(max_games), opponent_(std::move(opponent)), timing_(timing), matches_(std::move(matches)) {}
 
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(GamesController::me, "/me", drogon::Get);
@@ -26,7 +28,7 @@ private:
     GameSessionStore store_;
     std::string opponent_;
     MoveTiming timing_;
-    unsigned max_matches_;
+    std::shared_ptr<const MatchSessionStore> matches_;
 };
 
 } // namespace pretahovana::mock_server

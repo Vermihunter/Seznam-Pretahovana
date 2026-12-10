@@ -5,13 +5,22 @@
 #include <functional>
 #include <mutex>
 #include <unordered_map>
+#include <variant>
 
 namespace pretahovana::mock_server {
 
+enum class MatchCreationError { in_progress, quota_exhausted };
+using MatchCreationResult = std::variant<std::string, MatchCreationError>;
+
 class MatchSessionStore {
 public:
-    // Create a match and return its opaque ID.
-    std::string create(MatchSession initial = {});
+    explicit MatchSessionStore(unsigned allowance) : allowance_(allowance) {}
+
+    // Issue a match only when the account has room and no match is playing.
+    MatchCreationResult create(MatchSession initial = {});
+
+    std::size_t count() const;
+    unsigned allowance() const { return allowance_; }
 
     // Return a snapshot, including completed matches.
     std::optional<MatchSession> get(const std::string& id) const;
@@ -21,6 +30,7 @@ public:
     bool update(const std::string& id, const std::function<void(MatchSession&)>& edit);
 
 private:
+    const unsigned allowance_;
     mutable std::mutex mutex_;
     std::unordered_map<std::string, MatchSession> matches_;
 };

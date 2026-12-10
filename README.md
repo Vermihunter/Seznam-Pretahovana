@@ -54,6 +54,12 @@ Each mock server run allows 1,000 training games by default. Set `MOCK_MAX_GAMES
 
 Use authenticated `GET /me` to see training results and move times grouped by level and side. The mock account is named `local`. Set its advertised match allowance with `MOCK_MAX_MATCHES` (default 1).
 
+Create a level-14 competition match with an empty authenticated POST:
+
+```sh
+curl -s -X POST http://127.0.0.1:8080/matches -H 'Authorization: Bearer local-test-token'
+```
+
 Training levels range from 1 to 13. Select the local opponent at server startup with `--opponent greedy` (default) or `--opponent random`. The chosen strategy applies at every training level.
 
 Mock turns allow 5000 ms plus 1000 ms of network grace. Override them with
