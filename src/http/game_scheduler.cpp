@@ -1,6 +1,7 @@
 #include <http/game_scheduler.hpp>
 #include <http/remote_game.hpp>
 
+#include <condition_variable>
 #include <future>
 #include <iterator>
 #include <mutex>
@@ -15,14 +16,28 @@ std::vector<protocol::Game> run_remote_games(const ClientConfig& config, PlayerF
     std::stop_source shutdown;
     std::stop_callback on_stop(stop, [&] { shutdown.request_stop(); });
     std::mutex issuance;
+    std::condition_variable_any available;
+    int active = 0;
+    bool waiting = false;
 
     auto acquire_game = [&](Client& client) -> std::optional<protocol::Game> {
-        std::lock_guard lock(issuance);
-        if (shutdown.stop_requested()) return std::nullopt;
+        std::unique_lock lock(issuance);
         try {
-            auto game = next_game(client);
-            if (!game) shutdown.request_stop();
-            return game;
+            while (!shutdown.stop_requested()) {
+                if (waiting) {
+                    available.wait(lock, shutdown.get_token(), [&] { return !waiting; });
+                    continue;
+                }
+                auto request = next_game(client);
+                if (auto* game = std::get_if<std::optional<protocol::Game>>(&request)) {
+                    if (*game) ++active;
+                    else shutdown.request_stop();
+                    return std::move(*game);
+                }
+                if (active == 0) throw std::logic_error("No local game can unblock issuance");
+                waiting = true;
+            }
+            return std::nullopt;
         } catch (...) {
             shutdown.request_stop();
             throw;
@@ -35,6 +50,10 @@ std::vector<protocol::Game> run_remote_games(const ClientConfig& config, PlayerF
             Client client(config);
             while (auto game = acquire_game(client)) {
                 finished.push_back(run_remote_game(client, *player, std::move(*game)));
+                std::lock_guard lock(issuance);
+                --active;
+                waiting = false;
+                available.notify_all();
             }
         } catch (...) {
             shutdown.request_stop();
