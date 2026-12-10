@@ -22,6 +22,7 @@ add_executable(mock_server
     main.cpp
     ${server_src}/server.cpp
     ${server_src}/health_controller.cpp
+    ${server_src}/games_controller.cpp
     ${server_src}/rules_controller.cpp
     ${server_src}/bearer_auth.cpp
     ${server_src}/responses.cpp)

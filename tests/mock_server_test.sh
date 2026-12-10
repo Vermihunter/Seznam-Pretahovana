@@ -43,6 +43,13 @@ for auth in "Bearer local-test-token" "Basic integration-token" "Bearer"; do
 done
 [[ $(request missing -H "Authorization: bearer integration-token") == '404 application/json'* ]]
 jq -e '.error == "not_found"' body
+for side in first second random; do
+    payload=$(jq -nc --arg side "$side" '{level:13,side:$side}')
+    [[ $(request games -H "Authorization: Bearer integration-token" -H 'Content-Type: application/json' -d "$payload") == "201 application/json"* ]]
+    jq -e --arg side "$side" '(.you_are == $side or $side == "random") and .level == 13 and .status == "playing" and .to_move == "you" and (.board|length)==37 and (.legal_moves|length)==37-.ply and ([.last_moves[]|select(.by=="opening")]|length)==4 and ([.last_moves[].hole]|unique|length)==.ply and (if .you_are=="first" then .ply==4 and .last_moves[0].stone=="x" else .ply==5 and .last_moves[0].stone=="o" and .last_moves[4].by=="owl" end)' body
+done
+[[ $(request games -H "Authorization: Bearer integration-token" -H 'Content-Type: application/json' -d '{"level":14}') == "400 application/json"* ]]
+jq -e '.error=="bad_level"' body
 kill -TERM "$pid"
 wait "$pid"
 pid=
