@@ -4,6 +4,7 @@
 #include <protocol/match.hpp>
 #include <protocol/training.hpp>
 #include <optional>
+#include <filesystem>
 
 namespace pretahovana::http {
 
@@ -14,6 +15,7 @@ struct ClientConfig {
     Timeouts timeouts;
     std::chrono::milliseconds submit_reserve{2000};
     int concurrency{1};
+    std::filesystem::path log_directory{"logs"};
 };
 
 ClientConfig client_config();
@@ -25,6 +27,7 @@ class Client {
 public:
     explicit Client(ClientConfig config = client_config());
     std::chrono::milliseconds submit_reserve() const { return config_.submit_reserve; }
+    const std::filesystem::path& log_directory() const { return config_.log_directory; }
 
     // Read account usage and the published rules. Only rules are public.
     protocol::Account me();

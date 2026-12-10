@@ -10,6 +10,7 @@ namespace pretahovana::http {
 namespace {
 
 void check(CURLcode result) {
+    if (result == CURLE_OPERATION_TIMEDOUT) throw RequestTimeout(curl_easy_strerror(result));
     if (result != CURLE_OK) {
         throw TransportError(curl_easy_strerror(result));
     }

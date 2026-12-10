@@ -1,3 +1,4 @@
+#include <http/game_log.hpp>
 #include <http/move_recovery.hpp>
 #include <http/client.hpp>
 #include <http/search_budget.hpp>
@@ -31,20 +32,36 @@ protocol::Game reconcile_http_error(Client& client, const std::string& id, const
 
 } // namespace
 
-protocol::Game submit_turn(Client& client, const protocol::Game& game, Move move) {
+protocol::Game submit_turn(Client& client, const protocol::Game& game, Move move, GameLog* log) {
     using namespace std::chrono;
     for (int attempt = 0; ; ++attempt) {
         protocol::Game current;
         std::exception_ptr failure;
+        const auto started = steady_clock::now();
+        auto log_failure = [&](const char* reason, long status = 0) {
+            if (!log) return;
+            const auto latency = duration_cast<microseconds>(steady_clock::now() - started);
+            nlohmann::json fields{{"reason", reason}, {"ply", game.ply}, {"hole", move.hole},
+                                  {"attempt", attempt + 1}, {"latency_us", latency.count()}};
+            if (status) fields["http_status"] = status;
+            log->write("submission_failed", std::move(fields));
+        };
         try {
             return client.submit_move(game.id, move.hole, game.ply);
         } catch (const HttpError& error) {
             failure = std::current_exception();
+            log_failure(error.status == 408 || error.status == 504 ? "http_timeout" : "http_error", error.status);
             current = reconcile_http_error(client, game.id, error);
+        } catch (const RequestTimeout&) {
+            log_failure("request_timeout");
+            failure = std::current_exception();
+            current = client.game(game.id);
         } catch (const TransportError&) {
+            log_failure("transport_error");
             failure = std::current_exception();
             current = client.game(game.id);
         } catch (const ProtocolError&) {
+            log_failure("protocol_error");
             failure = std::current_exception();
             current = client.game(game.id);
         }

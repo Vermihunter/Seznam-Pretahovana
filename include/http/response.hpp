@@ -15,6 +15,11 @@ public:
     using std::runtime_error::runtime_error;
 };
 
+class RequestTimeout : public TransportError {
+public:
+    using TransportError::TransportError;
+};
+
 // A non-success status may include the API's recovery details.
 class HttpError : public std::runtime_error {
 public:

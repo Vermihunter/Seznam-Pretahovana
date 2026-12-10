@@ -48,7 +48,7 @@ TEST(HttpConnectionTest, TotalTimeoutAbortsAStalledResponseAndAllowsAnotherReque
     EXPECT_EQ(timeouts.connect, 850ms); // From .env.client.local.
     EXPECT_EQ(timeouts.total, 200ms);   // Exported setting overrides the file.
     Transport client;
-    EXPECT_THROW(client.get(std::string(url) + "/stall"), std::runtime_error);
+    EXPECT_THROW(client.get(std::string(url) + "/stall"), pretahovana::http::RequestTimeout);
     EXPECT_EQ(client.get(url).status, 200);
 }
 
