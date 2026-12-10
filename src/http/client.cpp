@@ -31,6 +31,7 @@ void validate_origin(std::string& url) {
 
 Client::Client(ClientConfig config) : config_(std::move(config)), transport_(config_.timeouts) {
     validate_origin(config_.base_url);
+    if (config_.submit_reserve.count() < 0) throw std::invalid_argument("Negative submission reserve");
     if (has_control(config_.token) || config_.token.find(' ') != std::string::npos) {
         throw std::invalid_argument("CLIENT_TOKEN contains invalid characters");
     }

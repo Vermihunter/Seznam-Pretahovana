@@ -12,6 +12,7 @@ struct ClientConfig {
     std::string token;
     std::string user_agent = "pretahovana-client/1";
     Timeouts timeouts;
+    std::chrono::milliseconds submit_reserve{2000};
 };
 
 ClientConfig client_config();
@@ -22,6 +23,7 @@ enum class Access { public_route, authenticated };
 class Client {
 public:
     explicit Client(ClientConfig config = client_config());
+    std::chrono::milliseconds submit_reserve() const { return config_.submit_reserve; }
 
     // Read account usage and the published rules. Only rules are public.
     protocol::Account me();

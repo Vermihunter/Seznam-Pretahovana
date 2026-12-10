@@ -36,7 +36,7 @@ if (( $# > 1 )); then
     wait "$pid"
     pid=
     start_server --test-token integration-token --move-limit-ms 0 --move-grace-ms 0
-    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 "$2" --gtest_filter=RemoteGameTest.*
+    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 "$2" --gtest_filter=RemoteGameTest.SkipsSearchAndReturnsServerTimeout
     kill -TERM "$pid"
     wait "$pid"
     pid=
@@ -312,3 +312,7 @@ if submit "$move" >/dev/null; then exit 1; fi
 jq -e --argjson move "$move" '.error=="wrong_ply" and .game.ply==$move.ply+2 and .game.last_moves[0].hole==$move.hole' body
 [[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
 jq -e '[.moves[]|select(.by=="you")]|length==1' body
+if (( $# > 1 )); then
+    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
+        "$2" --gtest_filter=RemoteGameTest.PassesTheDeadlineToSearchAndPlaysLegalFallbacks
+fi
