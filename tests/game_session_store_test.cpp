@@ -56,9 +56,9 @@ TEST(GameSessionStoreTest, FinishedDetailsKeepHistoryAndClientTiming) {
     GameSessionStore store;
     auto id = store.create();
     store.update(id, [](GameSession& s) {
-        s.history = {{protocol::MoveAuthor::you, protocol::Stone::x, 0, {}, 110},
+        s.history = {{protocol::MoveAuthor::you, protocol::Stone::x, 0, {}, 2'000'000'000},
                      {protocol::MoveAuthor::owl, protocol::Stone::o, 1, {}, {}},
-                     {protocol::MoveAuthor::you, protocol::Stone::x, 2, {}, 70}};
+                     {protocol::MoveAuthor::you, protocol::Stone::x, 2, {}, 1'000'000'000}};
         s.board = Board<>::from_stones(5, 2).value();
         s.status = protocol::GameStatus::lost_on_time;
     });
@@ -70,8 +70,9 @@ TEST(GameSessionStoreTest, FinishedDetailsKeepHistoryAndClientTiming) {
     EXPECT_TRUE(result.contains("finished_at"));
     EXPECT_EQ(result.at("moves").size(), 3u);
     EXPECT_EQ(result.at("last_moves").size(), 1u);
-    EXPECT_EQ(result.at("think_ms").at("total"), 180);
-    EXPECT_EQ(result.at("think_ms").at("max"), 110);
+    EXPECT_EQ(result.at("think_ms").at("total"), 3'000'000'000LL);
+    EXPECT_EQ(result.at("think_ms").get<protocol::ThinkMs>().total, 3'000'000'000LL);
+    EXPECT_EQ(result.at("think_ms").at("max"), 2'000'000'000);
 }
 
 TEST(GameSessionStoreTest, FailedEditRollsBack) {

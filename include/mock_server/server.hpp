@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mock_server/move_timing.hpp>
 #include <cstdint>
 #include <string>
 
@@ -13,6 +14,7 @@ struct Options {
     std::string address = "127.0.0.1";
     std::uint16_t port = 8080;
     std::string opponent = "greedy";
+    MoveTiming timing;
     std::string test_token = "local-test-token";
 };
 

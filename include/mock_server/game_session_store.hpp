@@ -1,6 +1,7 @@
 #pragma once
 
 #include <core/board.hpp>
+#include <mock_server/move_timing.hpp>
 #include <protocol/game.hpp>
 
 #include <chrono>
@@ -15,6 +16,7 @@ struct GameSession {
     Board<> board;
     Side you_are = Side::first;
     int level = 1;
+    MoveTiming timing;
     std::vector<protocol::Move> history;
     std::optional<std::chrono::steady_clock::time_point> deadline;
     std::chrono::system_clock::time_point created_at = std::chrono::system_clock::now();
@@ -24,6 +26,10 @@ struct GameSession {
 
     // Each accepted move fills exactly one hole, including opening moves.
     int ply() const { return std::popcount(board.occupancy()); }
+    // Match scoring forfeits the client stones on timeout; board counts remain available.
+    int awarded_stones() const {
+        return status == protocol::GameStatus::lost_on_time ? 0 : board.stone_count(you_are);
+    }
 };
 
 class GameSessionStore {

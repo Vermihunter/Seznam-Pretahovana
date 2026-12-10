@@ -120,7 +120,7 @@ inline void to_json(nlohmann::json& j, const ThinkMs& value) {
 
 inline void from_json(const nlohmann::json& j, ThinkMs& value) {
     ThinkMs decoded{};
-    decoded.total = detail::integer(j.at("total"), "total");
+    decoded.total = detail::integer<std::int64_t>(j.at("total"), "total");
     decoded.max = detail::integer(j.at("max"), "max");
     value = std::move(decoded);
 }

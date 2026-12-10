@@ -2,6 +2,7 @@
 
 #include <protocol/move.hpp>
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -34,7 +35,7 @@ struct MatchReference {
 
 // Summarizes the client's move times in milliseconds.
 struct ThinkMs {
-    int total;
+    std::int64_t total;
     int max;
 };
 

@@ -1,3 +1,4 @@
+#include <mock_server/rules_controller.hpp>
 #include <core/coordinates.hpp>
 #include <mock_server/responses.hpp>
 
@@ -25,8 +26,8 @@ nlohmann::json board_topology() {
     return holes;
 }
 
-const nlohmann::json& rules() {
-    static const nlohmann::json payload = {
+nlohmann::json rules(MoveTiming timing) {
+    return {
         {"holes", board_topology()},
         {"numbering", "Díry po řádcích shora (r od -3 do 3), v řádku zleva (q roste)."},
         {"move", "Polož svůj kámen do libovolné prázdné díry; pasovat nelze."},
@@ -35,24 +36,17 @@ const nlohmann::json& rules() {
         {"levels", {{"min", 1}, {"max", 13}}},
         {"match_level", 14},
         {"opening_plies", 4},
-        {"move_limit_ms", 5000},
-        {"move_grace_ms", 1000},
+        {"move_limit_ms", timing.limit.count()},
+        {"move_grace_ms", timing.grace.count()},
     };
-    return payload;
 }
 } // namespace
 
-class RulesController final : public drogon::HttpSimpleController<RulesController> {
-public:
-    PATH_LIST_BEGIN
-    PATH_ADD("/rules", drogon::Get);
-    PATH_LIST_END
 
-    void asyncHandleHttpRequest(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply) override;
-};
+RulesController::RulesController(MoveTiming timing) : payload_(rules(timing)) {}
 
 void RulesController::asyncHandleHttpRequest(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply) {
-    reply(json_response(drogon::k200OK, rules()));
+    reply(json_response(drogon::k200OK, payload_));
 }
 
 } // namespace pretahovana::mock_server
