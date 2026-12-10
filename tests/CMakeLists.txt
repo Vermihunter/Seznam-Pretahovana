@@ -51,3 +51,6 @@ set_tests_properties(CompetitionCli.FaultRecovery PROPERTIES TIMEOUT 60)
 add_test(NAME TournamentCli.AlphaBetaMatch COMMAND tournament --player-a alpha-beta --player-b greedy
     --max-depth 3 --node-limit 500 --endgame-empties 5 --games 4 --threads 2)
 set_tests_properties(TournamentCli.AlphaBetaMatch PROPERTIES PASS_REGULAR_EXPRESSION "\"endgame_empties\":5.*\"game_count\":4")
+
+add_test(NAME SearchBenchmark.ComparesEqualDepthResults
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/search_benchmark_test.sh $<TARGET_FILE:search_benchmark>)

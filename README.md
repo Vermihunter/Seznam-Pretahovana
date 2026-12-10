@@ -77,6 +77,20 @@ use the server deadline and their configured submission reserve.
 
 Games come in pairs with swapped sides. Omit `--output` to print JSON to standard output. Add `--move-time-ms 100` for a 100 ms budget per move.
 
+To benchmark search speed, build and run the standalone Release target:
+
+```sh
+cmake -S . -B build/bench-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build/bench-release --target search_benchmark
+./build/bench-release/benchmarks/search_benchmark > build/bench-release/search.json
+```
+
+The benchmark compares a disabled transposition table with a 1 MiB table on
+opening, midgame, and six-empty-hole positions from seeds 42–46. Both searches
+must finish depth six within two million nodes and agree on the move and score.
+The JSON records the positions, build settings, nodes per second, completed
+depth, cutoffs, and wall time. Compare timings from the same machine and build.
+
 Start the local Drogon mock server and check it from another terminal:
 
 ```sh
