@@ -2,46 +2,12 @@
 #include <mock_server/game_state.hpp>
 #include <mock_server/game_turn.hpp>
 #include <mock_server/match_schedule.hpp>
+#include <mock_server/match_score.hpp>
 #include <mock_server/timestamp.hpp>
 
 #include <algorithm>
 
 namespace pretahovana::mock_server {
-namespace {
-
-// Rebuild progress from the authoritative games so repeated polls never count a result twice.
-std::vector<std::string> refresh_progress(MatchSession& match, GameSessionStore& games) {
-    std::vector<std::string> playing;
-    match.first = {};
-    match.second = {};
-    match.games = {2 * MatchSession::pair_count, 0, 0, 0};
-    const auto now = TurnClock::now();
-    auto record = [&](const std::optional<std::string>& id, protocol::MatchSide& side) {
-        if (!id) return;
-        ++match.games.issued;
-        const auto result = games.outcome(*id, now);
-        if (result.status == protocol::GameStatus::playing) {
-            playing.push_back(*id);
-            ++match.games.playing;
-            return;
-        }
-
-        ++match.games.finished;
-        ++side.games;
-        side.won += result.status == protocol::GameStatus::won;
-        side.lost_on_time += result.status == protocol::GameStatus::lost_on_time;
-        side.stones += result.stones;
-        side.avg_stones = static_cast<double>(side.stones) / side.games;
-    };
-
-    for (const auto& pair : match.pairs) {
-        record(pair.as_first, match.first);
-        record(pair.as_second, match.second);
-    }
-    return playing;
-}
-
-} // namespace
 
 protocol::Match match_state(const std::string& id, const MatchSession& session) {
     protocol::Match match{};
@@ -64,7 +30,7 @@ NextGameResult issue_next_game(const std::string& id, MatchSession& match, GameS
     if (match.status == protocol::MatchStatus::finished) {
         return protocol::Next{std::nullopt, match_state(id, match)};
     }
-    auto playing = refresh_progress(match, games);
+    auto playing = refresh_match_score(match, games, TurnClock::now());
     if (match.games.finished == match.games.total) {
         match.status = protocol::MatchStatus::finished;
         match.finished_at = MatchSession::Clock::now();
