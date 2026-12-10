@@ -1,5 +1,5 @@
 find_package(Threads REQUIRED)
-add_library(pretahovana_core STATIC game.cpp)
+add_library(pretahovana_core STATIC game.cpp ../protocol/position.cpp)
 target_compile_features(pretahovana_core PUBLIC cxx_std_23)
 target_include_directories(pretahovana_core PUBLIC "${PROJECT_SOURCE_DIR}/include")
 target_link_libraries(pretahovana_core PUBLIC Threads::Threads)

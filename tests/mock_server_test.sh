@@ -35,6 +35,11 @@ if (( $# > 1 )); then
     kill -TERM "$pid"
     wait "$pid"
     pid=
+    start_server --test-token integration-token --move-limit-ms 0 --move-grace-ms 0
+    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 "$2" --gtest_filter=RemoteGameTest.*
+    kill -TERM "$pid"
+    wait "$pid"
+    pid=
 fi
 start_server --test-token integration-token
 if (( $# > 1 )); then
