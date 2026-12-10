@@ -25,7 +25,7 @@ done
 request() {
     local path=$1
     shift
-    curl --noproxy '*' --max-time 3 --silent --show-error --output body --write-out '%{http_code} %{content_type}' "$@" "http://$address/$path"
+    curl --noproxy '*' --max-time 3 --silent --show-error --output "${response_file:-body}" --write-out '%{http_code} %{content_type}' "$@" "http://$address/$path"
 }
 [[ $(request health) == '200 application/json'* ]]
 jq -e '.status == "ok"' body
@@ -58,6 +58,55 @@ jq -e '.error=="bad_level"' body
 jq -e '.error == "no_game"' body
 # Play the last created game to completion using legal holes from each response.
 [[ $(request "games/$id" -H "Authorization: Bearer integration-token") == "200 application/json"* ]]
+cp body before.json
+auth=(-H "Authorization: Bearer integration-token")
+submit() {
+    local payload=$1
+    shift
+    request "games/$id/moves" "${auth[@]}" -H 'Content-Type: application/json' -d "$payload" "$@"
+}
+reject() {
+    [[ $(submit "$1") == "$2 application/json"* ]]
+    jq -e --arg code "$3" '.error == $code' body
+}
+
+valid=$(jq -c '{hole:.legal_moves[0],ply}' before.json)
+reject '{' 400 bad_json
+reject "$(jq -c 'del(.hole)' <<<"$valid")" 400 missing_hole
+reject "$(jq -c 'del(.ply)' <<<"$valid")" 400 missing_ply
+for hole in -1 37 1.5 '"1"' null; do
+    reject "$(jq -c --argjson hole "$hole" '.hole=$hole' <<<"$valid")" 400 bad_hole
+done
+reject "$(jq -c '.ply="4"' <<<"$valid")" 400 bad_json
+reject "$(jq -c '{hole:.moves[0].hole,ply}' before.json)" 400 hole_taken
+jq -e --slurpfile before before.json '.legal_moves == $before[0].legal_moves' body
+reject "$(jq -c '.ply -= 1' <<<"$valid")" 409 wrong_ply
+jq -e --slurpfile created created.json '.game == $created[0]' body
+[[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
+jq -e --slurpfile before before.json '. == $before[0]' body
+
+# Give each simultaneous request its own output files.
+response_file=retry1.json submit "$valid" > retry1.status &
+first_retry=$!
+response_file=retry2.json submit "$valid" > retry2.status &
+second_retry=$!
+wait "$first_retry"
+wait "$second_retry"
+if [[ $(<retry1.status) == "200 application/json"* ]]; then
+    accepted=retry1
+    duplicate=retry2
+else
+    accepted=retry2
+    duplicate=retry1
+fi
+[[ $(<"$accepted.status") == "200 application/json"* ]]
+[[ $(<"$duplicate.status") == "409 application/json"* ]]
+jq -e --slurpfile accepted "$accepted.json" '.error=="wrong_ply" and .game==$accepted[0]' "$duplicate.json"
+[[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
+jq -e --slurpfile before before.json --slurpfile accepted "$accepted.json" '
+    .ply == $before[0].ply + 2 and
+    .moves == ($before[0].moves + $accepted[0].last_moves) and
+    .board == $accepted[0].board' body
 while payload=$(jq -ce 'select(.status=="playing") | {hole:.legal_moves[0],ply}' body); do
     [[ $(request "games/$id/moves" -H "Authorization: Bearer integration-token" -H "Content-Type: application/json" -d "$payload") == "200 application/json"* ]]
     jq -e --argjson move "$payload" '.last_moves[0].hole==$move.hole and .last_moves[0].by=="you" and .ply==$move.ply+(.last_moves|length)' body
@@ -65,6 +114,11 @@ done
 jq -e '.ply==37 and (.status=="won" or .status=="lost") and .to_move==null and .legal_moves==[]' body
 [[ $(request "games/$id" -H "Authorization: Bearer integration-token") == "200 application/json"* ]]
 jq -e '(.moves|length)==37 and has("finished_at")' body
+cp body finished.json
+reject '{"hole":0,"ply":37}' 409 game_over
+jq -e --slurpfile finished finished.json '.game.board == $finished[0].board and .game.status == $finished[0].status' body
+[[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
+jq -e --slurpfile finished finished.json '. == $finished[0]' body
 kill -TERM "$pid"
 wait "$pid"
 pid=
