@@ -316,3 +316,13 @@ if (( $# > 1 )); then
     TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
         "$2" --gtest_filter=RemoteGameTest.PassesTheDeadlineToSearchAndPlaysLegalFallbacks
 fi
+
+if (( $# > 1 )); then
+    kill -TERM "$pid"
+    wait "$pid"
+    pid=
+    printf 'MOCK_MOVE_FAULTS=unavailable,drop,malformed,unavailable,unavailable\n' > recovery.env
+    start_server --env-file recovery.env --test-token integration-token --move-limit-ms 60000
+    TEST_MOCK_URL="http://$address" no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 \
+        "$2" --gtest_filter=MoveRecoveryTest.*
+fi
