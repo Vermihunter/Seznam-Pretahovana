@@ -13,6 +13,7 @@ struct ClientConfig {
     std::string user_agent = "pretahovana-client/1";
     Timeouts timeouts;
     std::chrono::milliseconds submit_reserve{2000};
+    int concurrency{1};
 };
 
 ClientConfig client_config();

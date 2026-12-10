@@ -1,0 +1,133 @@
+#include <core/greedy_player.hpp>
+#include <http/game_scheduler.hpp>
+
+#include <array>
+#include <condition_variable>
+#include <cstdlib>
+#include <mutex>
+#include <set>
+#include <thread>
+
+#include <gtest/gtest.h>
+
+namespace {
+using namespace pretahovana;
+using namespace std::chrono_literals;
+
+class GameSchedulerTest : public ::testing::Test {
+protected:
+    void SetUp() override {
+        const char* url = std::getenv("TEST_MOCK_URL");
+        ASSERT_NE(url, nullptr);
+        config.base_url = url;
+        config.token = "integration-token";
+        config.concurrency = http::client_config().concurrency;
+        ASSERT_EQ(config.concurrency, 2);
+    }
+    http::ClientConfig config;
+};
+
+struct SearchProbe {
+    std::mutex mutex;
+    std::condition_variable ready;
+    std::array<std::thread::id, 2> owners;
+    int started{};
+};
+
+// Hold each player's first search until both workers are playing a game.
+class ProbedPlayer final : public IPlayer<> {
+public:
+    ProbedPlayer(SearchProbe& probe, int index) : probe_(probe), index_(index) {}
+
+    SearchResult choose_move(const Board<>& board, Side side, SearchLimits limits) override {
+        {
+            std::unique_lock lock(probe_.mutex);
+            auto& owner = probe_.owners.at(index_);
+            if (owner == std::thread::id{}) {
+                owner = std::this_thread::get_id();
+                ++probe_.started;
+                probe_.ready.notify_all();
+                if (!probe_.ready.wait_for(lock, 2s, [&] { return probe_.started == 2; })) {
+                    throw std::runtime_error("Expected two simultaneous games");
+                }
+            }
+            EXPECT_EQ(owner, std::this_thread::get_id());
+        }
+        return greedy_.choose_move(board, side, limits);
+    }
+private:
+    SearchProbe& probe_;
+    int index_;
+    GreedyPlayer<> greedy_;
+};
+
+TEST_F(GameSchedulerTest, RunsTwoGamesAtOnceWithIsolatedWorkersAndRefillsSlots) {
+    SearchProbe probe;
+    int players = 0;
+    int issued = 0;
+    std::set<const http::Client*> clients;
+    auto source = [&](http::Client& client) -> std::optional<protocol::Game> {
+        clients.insert(&client);
+        if (issued == 4) return std::nullopt;
+        ++issued;
+        return client.create_game({1});
+    };
+    const auto games = http::run_remote_games(config, [&] {
+        return std::make_unique<ProbedPlayer>(probe, players++);
+    }, source);
+
+    EXPECT_EQ(players, 2);
+    EXPECT_EQ(clients.size(), 2u);
+    EXPECT_NE(probe.owners[0], probe.owners[1]);
+    ASSERT_EQ(games.size(), 4u);
+    std::set<std::string> ids;
+    for (const auto& game : games) {
+        ids.insert(game.id);
+        EXPECT_EQ(game.ply, board_size);
+    }
+    EXPECT_EQ(ids.size(), 4u);
+}
+
+TEST_F(GameSchedulerTest, StopDrainsIssuedGameAndPreventsNewRequests) {
+    std::stop_source stop;
+    int requests = 0;
+    const auto games = http::run_remote_games(config, [] { return std::make_unique<GreedyPlayer<>>(); },
+        [&](http::Client& client) {
+            ++requests;
+            auto game = client.create_game({1});
+            stop.request_stop();
+            return game;
+        }, stop.get_token());
+    EXPECT_EQ(requests, 1);
+    ASSERT_EQ(games.size(), 1u);
+    EXPECT_EQ(games.front().ply, board_size);
+    EXPECT_TRUE(http::run_remote_games(config, {}, {}, stop.get_token()).empty());
+}
+
+TEST_F(GameSchedulerTest, ReportsIssuanceFailureAfterDrainingOtherWorkers) {
+    std::string issued;
+    auto source = [&](http::Client& client) {
+        if (!issued.empty()) throw std::runtime_error("Issuance failed");
+        auto game = client.create_game({1});
+        issued = game.id;
+        return game;
+    };
+    EXPECT_THROW(http::run_remote_games(config, [] { return std::make_unique<GreedyPlayer<>>(); }, source),
+                 std::runtime_error);
+    ASSERT_FALSE(issued.empty());
+    EXPECT_EQ(http::Client(config).game(issued).ply, board_size);
+}
+
+TEST_F(GameSchedulerTest, RejectsInvalidWorkerCountsAndAcceptsTwenty) {
+    for (int count : {0, 21}) {
+        config.concurrency = count;
+        EXPECT_THROW(http::run_remote_games(config, {}, {}), std::invalid_argument);
+    }
+    config.concurrency = 20;
+    int requests = 0;
+    auto games = http::run_remote_games(config, [] { return std::make_unique<GreedyPlayer<>>(); },
+        [&](http::Client&) { ++requests; return std::nullopt; });
+    EXPECT_TRUE(games.empty());
+    EXPECT_EQ(requests, 1);
+}
+} // namespace

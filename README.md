@@ -91,6 +91,8 @@ The C++ client reads `.env.client.local` from its working directory on first use
 
 The remote game runner reserves `CLIENT_SUBMIT_RESERVE_MS` (default 2000 ms) for submitting the move. If no search time remains, it immediately submits the first legal move.
 
+Set `CLIENT_CONCURRENCY` to the number of remote games to play at once (1–20, default 1). Each worker requests its next game when free.
+
 The C++ HTTP client uses `CLIENT_BASE_URL` (an HTTP or HTTPS origin), `CLIENT_USER_AGENT`, and `CLIENT_TOKEN`. Requests select public or bearer-authenticated access and return redirects to the caller.
 
 For a local HTTP client such as curl, copy `.env.client.example` to
