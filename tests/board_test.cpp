@@ -55,6 +55,31 @@ TYPED_TEST(BoardTest, FullBoardHasNoLegalMoves) {
     EXPECT_EQ(board->legal_moves(), 0u);
 }
 
+TYPED_TEST(BoardTest, OneVacancyExcludesOnlyItsNeighboursFromPermanentStones) {
+    constexpr Bitboard alternating = 0x5555555555555555ULL;
+    for (int hole = 0; hole < TypeParam::board_size; ++hole) {
+        SCOPED_TRACE(hole);
+        const Bitboard occupied = TypeParam::valid_cell_mask ^ (Bitboard{1} << hole);
+        const auto board = Board<TypeParam>::from_stones(occupied & alternating, occupied & ~alternating).value();
+        const Bitboard adjacent = TypeParam::neighbour_masks[hole];
+        EXPECT_EQ(board.permanent_stones(Side::first), board.first_stones() & ~adjacent);
+        EXPECT_EQ(board.permanent_stones(Side::second), board.second_stones() & ~adjacent);
+    }
+}
+
+TYPED_TEST(BoardTest, FillingTheLastNeighbourMakesACornerPermanent) {
+    constexpr Bitboard corner = 1;
+    constexpr Bitboard neighbours = TypeParam::neighbour_masks[0];
+    const int last = std::countr_zero(neighbours);
+    const Bitboard other_neighbours = neighbours ^ (Bitboard{1} << last);
+    // The corner has mixed-colour neighbours. The final placement cannot flip it.
+    auto board = Board<TypeParam>::from_stones(corner | other_neighbours, 0).value();
+    EXPECT_EQ(board.permanent_stones(Side::first), 0u);
+    ASSERT_TRUE(board.play(Side::second, Move{static_cast<std::uint8_t>(last)}));
+    EXPECT_EQ(board.permanent_stones(Side::first), corner);
+    EXPECT_EQ(board.permanent_stones(Side::second), 0u);
+}
+
 TYPED_TEST(BoardTest, EmptyBoardHasZeroScoreAndIsNotTerminal) {
     const Board<TypeParam> board;
     EXPECT_FALSE(board.is_terminal());

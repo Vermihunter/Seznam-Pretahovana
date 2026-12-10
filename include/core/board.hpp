@@ -43,6 +43,16 @@ public:
         return std::popcount(side == Side::first ? first_ : second_);
     }
 
+    // Stones with no empty neighbour keep their colour for the rest of the game.
+    // Other stones may also be safe, depending on which captures are possible.
+    constexpr Bitboard permanent_stones(Side side) const {
+        Bitboard stones = side == Side::first ? first_ : second_;
+        for (Bitboard empty = legal_moves(); empty && stones; empty &= empty - 1) {
+            stones &= ~Geometry::neighbour_masks[std::countr_zero(empty)];
+        }
+        return stones;
+    }
+
     // Return the given side's stone count minus its opponent's, at any point in the game.
     constexpr int score(Side side) const {
         const int difference = stone_count(Side::first) - stone_count(Side::second);
