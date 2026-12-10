@@ -32,5 +32,39 @@ TEST(GameTurnTest, StopsAfterEitherPlayerFillsBoard) {
         EXPECT_FALSE(game.deadline);
     }
 }
+TEST(GameTurnTest, AdvertisesLimitButAcceptsThroughGraceBoundary) {
+    using namespace std::chrono_literals;
+    TurnClock::time_point instant{};
+    const Now now = [&] { return instant; };
+    auto game = start_game({1, protocol::RequestedSide::first}, "greedy", {}, now);
+    ASSERT_EQ(game.deadline, instant + 5s);
+    const int hole = std::countr_zero(game.board.legal_moves());
+    const auto received = instant + 6s;
+    instant = received + 50ms; // Simulate server work before returning the reply.
+    EXPECT_EQ(submit_turn(game, {hole, 4}, "greedy", received, now), TurnResult::accepted);
+    EXPECT_EQ(game.history[4].ms, 6000);
+    EXPECT_EQ(game.deadline, instant + 5s);
+}
+
+TEST(GameTurnTest, InvalidMoveKeepsDeadlineAndLateMoveForfeitsWithoutChangingBoard) {
+    using namespace std::chrono_literals;
+    TurnClock::time_point instant{};
+    const Now now = [&] { return instant; };
+    auto game = start_game({1, protocol::RequestedSide::first}, "greedy", {100ms, 20ms}, now);
+    const auto occupied = game.board.occupancy();
+    const int hole = std::countr_zero(game.board.legal_moves());
+    ASSERT_GT(game.awarded_stones(), 0);
+    EXPECT_EQ(submit_turn(game, {hole, 3}, "greedy", instant + 110ms, now), TurnResult::stale);
+    EXPECT_EQ(game.deadline, instant + 100ms);
+    instant += 121ms;
+    EXPECT_EQ(submit_turn(game, {hole, 4}, "greedy", instant, now), TurnResult::finished);
+    EXPECT_EQ(game.status, protocol::GameStatus::lost_on_time);
+    EXPECT_EQ(game.awarded_stones(), 0);
+    EXPECT_EQ(game.board.occupancy(), occupied);
+    EXPECT_EQ(game.history.size(), 4u);
+    EXPECT_FALSE(game.deadline);
+    EXPECT_EQ(game.finished_at, game.created_at + 120ms);
+}
+
 } // namespace
 } // namespace pretahovana::mock_server

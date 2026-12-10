@@ -34,15 +34,19 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
         return;
     }
 
-    auto session = start_game(request, opponent_);
+    auto session = start_game(request, opponent_, timing_);
     const auto id = store_.create(session);
     const auto state = game_state(id, session, false);
     reply(json_response(drogon::k201Created, state));
 }
 
 void GamesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id) {
-    if (const auto session = store_.get(id)) {
-        reply(json_response(drogon::k200OK, game_state(id, *session, true)));
+    protocol::Game state;
+    if (store_.update(id, [&](GameSession& session) {
+        expire_turn(session, TurnClock::now());
+        state = game_state(id, session, true);
+    })) {
+        reply(json_response(drogon::k200OK, state));
         return;
     }
     protocol::Error error{};
@@ -98,6 +102,10 @@ void GamesController::move(const drogon::HttpRequestPtr& req, drogon::AdviceCall
     } else {
         error.error = result == TurnResult::finished ? "game_over" : "wrong_ply";
         error.message = result == TurnResult::finished ? "Game has finished" : "Move refers to an earlier position";
+        if (state.status == protocol::GameStatus::lost_on_time) {
+            error.error = "lost_on_time";
+            error.message = "Move deadline expired";
+        }
         error.game = std::move(state);
         reply(json_response(drogon::k409Conflict, error));
     }

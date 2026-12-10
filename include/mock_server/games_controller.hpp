@@ -7,7 +7,8 @@ namespace pretahovana::mock_server {
 
 class GamesController final : public drogon::HttpController<GamesController, false> {
 public:
-    explicit GamesController(std::string opponent) : opponent_(std::move(opponent)) {}
+    GamesController(std::string opponent, MoveTiming timing)
+        : opponent_(std::move(opponent)), timing_(timing) {}
 
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(GamesController::create, "/games", drogon::Post);
@@ -22,6 +23,7 @@ public:
 private:
     GameSessionStore store_;
     std::string opponent_;
+    MoveTiming timing_;
 };
 
 } // namespace pretahovana::mock_server

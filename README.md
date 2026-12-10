@@ -51,3 +51,25 @@ curl -s http://127.0.0.1:8080/games -H 'Authorization: Bearer local-test-token' 
 ```
 
 Training levels range from 1 to 13. Select the local opponent at server startup with `--opponent greedy` (default) or `--opponent random`. The chosen strategy applies at every training level.
+
+Mock turns allow 5000 ms plus 1000 ms of network grace. Override them with
+`--move-limit-ms` and `--move-grace-ms`. The advertised deadline excludes grace.
+Reading an expired game or submitting a late move records a timeout. The final
+board preserves its stones, and the client receives zero stones for scoring.
+
+To configure local deadlines, copy `.env.server.example` to `.env.server` in the directory
+where you launch the server. Edit the numeric `KEY=value` entries and restart.
+To select another file, run `./build/app/mock_server/mock_server --env-file path/to/server.env`.
+cpp-dotenv loads the server file at startup. CLI flags override environment variables, which override the file. With no
+overrides the competition defaults apply. Check the effective values at `GET /rules`.
+
+For a local HTTP client such as curl, copy `.env.client.example` to
+`.env.client.local` and load it in the client shell:
+
+```sh
+. ./.env.client.local
+curl -s "$CLIENT_BASE_URL/games" -H "Authorization: Bearer $CLIENT_TOKEN" -H "Content-Type: application/json" -d '{"level":1}'
+```
+
+Set `CLIENT_TOKEN` to the server's local test token. Both local env files are
+ignored by Git.

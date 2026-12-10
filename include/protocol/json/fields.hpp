@@ -11,10 +11,16 @@
 namespace pretahovana::protocol::detail {
 using Json = nlohmann::json;
 
-inline int integer(const Json& value, const char* field, int min = 0,
-                   int max = std::numeric_limits<int>::max()) {
-    if (value.is_number_integer() && value >= min && value <= max)
-        return value.get<int>();
+template<class Integer = int>
+inline Integer integer(const Json& value, const char* field, Integer min = 0,
+                   Integer max = std::numeric_limits<Integer>::max()) {
+    if (value.is_number_unsigned()) {
+        const auto n = value.get<Json::number_unsigned_t>();
+        if (std::cmp_greater_equal(n, min) && std::cmp_less_equal(n, max)) return static_cast<Integer>(n);
+    } else if (value.is_number_integer()) {
+        const auto n = value.get<Json::number_integer_t>();
+        if (n >= min && n <= max) return static_cast<Integer>(n);
+    }
     throw std::invalid_argument(std::string(field) + " must be an integer in range");
 }
 

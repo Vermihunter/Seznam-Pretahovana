@@ -10,6 +10,9 @@ cleanup() {
 }
 trap cleanup EXIT
 cd "$tmp"
+unset MOCK_MOVE_LIMIT_MS MOCK_MOVE_GRACE_MS
+# A client file must never configure the server, even if it contains a server key.
+printf "MOCK_MOVE_LIMIT_MS=invalid\n" > .env.client.local
 if "$server" --address 0.0.0.0 --port 0; then exit 1; fi
 if "$server" --port 65536; then exit 1; fi
 
@@ -122,3 +125,29 @@ jq -e --slurpfile finished finished.json '. == $finished[0]' body
 kill -TERM "$pid"
 wait "$pid"
 pid=
+
+# A zero limit and zero grace make a subsequent HTTP request late without sleeps.
+printf 'MOCK_MOVE_LIMIT_MS="invalid"\n' > .env.server
+if "$server" --port 0 > invalid.log 2>&1; then exit 1; fi
+grep -q "Expected nonnegative milliseconds for MOCK_MOVE_LIMIT_MS" invalid.log
+if "$server" --env-file missing.env > missing.log 2>&1; then exit 1; fi
+grep -q 'Cannot open env file: missing.env' missing.log
+printf '# Timings for this test server\nMOCK_MOVE_LIMIT_MS="0"\nMOCK_MOVE_GRACE_MS=overridden\n' > custom.env
+MOCK_MOVE_GRACE_MS=invalid "$server" --port 0 --move-grace-ms 0 --env-file custom.env > timeout.log 2>&1 &
+pid=$!
+for ((i=0; i<100; ++i)); do
+    address=$(sed -n 's/^Listening on //p' timeout.log)
+    [[ -n $address ]] && break
+    kill -0 "$pid" || { cat timeout.log; exit 1; }
+    sleep 0.05
+done
+[[ $(request rules) == "200 application/json"* ]]
+jq -e '.move_limit_ms==0 and .move_grace_ms==0' body
+auth=(-H "Authorization: Bearer local-test-token")
+[[ $(request games "${auth[@]}" -H 'Content-Type: application/json' -d '{"level":1,"side":"first"}') == "201 application/json"* ]]
+jq -e '.move_limit_ms==0 and .status=="playing"' body
+id=$(jq -r .id body)
+valid=$(jq -c '{hole:.legal_moves[0],ply}' body)
+[[ $(request "games/$id" "${auth[@]}") == "200 application/json"* ]]
+jq -e '.status=="lost_on_time" and .ply==4 and .to_move==null and .legal_moves==[] and has("finished_at") and (has("deadline")|not)' body
+reject "$valid" 409 lost_on_time

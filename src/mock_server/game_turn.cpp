@@ -4,7 +4,6 @@
 
 namespace pretahovana::mock_server {
 namespace {
-constexpr auto move_budget = std::chrono::seconds(5);
 std::vector<int> holes(Bitboard mask) {
     std::vector<int> result;
     while (mask) {
@@ -27,9 +26,12 @@ void play_opponent(GameSession& game, Side mover, const std::string& opponent) {
 }
 } // namespace
 
-GameSession start_game(protocol::CreateGameRequest request, const std::string& opponent) {
+GameSession start_game(protocol::CreateGameRequest request, const std::string& opponent,
+                       MoveTiming timing, const Now& now) {
     std::mt19937 rng(std::random_device{}());
     GameSession game;
+    game.started_at = now();
+    game.timing = timing;
     game.level = request.level;
     const bool second = request.side == protocol::RequestedSide::second ||
         (request.side == protocol::RequestedSide::random && std::bernoulli_distribution{}(rng));
@@ -40,12 +42,22 @@ GameSession start_game(protocol::CreateGameRequest request, const std::string& o
         mover = mover == Side::first ? Side::second : Side::first;
     }
     if (second) play_opponent(game, mover, opponent);
-    game.deadline = std::chrono::steady_clock::now() + move_budget;
+    game.deadline = now() + game.timing.limit;
     return game;
 }
 
+void expire_turn(GameSession& game, TurnClock::time_point now) {
+    if (game.status != protocol::GameStatus::playing || !game.deadline) return;
+    const auto expires = *game.deadline + game.timing.grace;
+    if (now <= expires) return;
+    game.status = protocol::GameStatus::lost_on_time;
+    game.finished_at = game.created_at + (expires - game.started_at);
+    game.deadline.reset();
+}
+
 TurnResult submit_turn(GameSession& game, protocol::MoveRequest request, const std::string& opponent,
-                       std::chrono::steady_clock::time_point received) {
+                       std::chrono::steady_clock::time_point received, const Now& now) {
+    expire_turn(game, received);
     if (game.status != protocol::GameStatus::playing) return TurnResult::finished;
     if (request.ply != game.ply()) return TurnResult::stale;
     if (request.hole < 0 || request.hole >= board_size ||
@@ -53,7 +65,7 @@ TurnResult submit_turn(GameSession& game, protocol::MoveRequest request, const s
 
     play(game, game.you_are, Move{static_cast<std::uint8_t>(request.hole)}, protocol::MoveAuthor::you);
     if (game.deadline) {
-        const auto elapsed = received - (*game.deadline - move_budget);
+        const auto elapsed = received - (*game.deadline - game.timing.limit);
         game.history.back().ms = std::chrono::duration_cast<std::chrono::milliseconds>(
             std::max(elapsed, decltype(received)::duration::zero())).count();
     }
@@ -65,7 +77,7 @@ TurnResult submit_turn(GameSession& game, protocol::MoveRequest request, const s
         game.status = game.board.score(game.you_are) > 0 ? protocol::GameStatus::won : protocol::GameStatus::lost;
         game.deadline.reset();
     } else {
-        game.deadline = std::chrono::steady_clock::now() + move_budget;
+        game.deadline = now() + game.timing.limit;
     }
     return TurnResult::accepted;
 }
