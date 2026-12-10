@@ -11,6 +11,7 @@ struct IterativeDeepeningResult {
     std::uint64_t nodes_visited{}; // Totals include the interrupted iteration.
     std::uint64_t cutoffs{};
     std::chrono::steady_clock::duration elapsed{};
+    std::vector<Move> principal_variation; // Only replaced when a deeper iteration finishes.
 };
 
 // Search one ply deeper per iteration, sharing one deadline and one node budget.
@@ -30,16 +31,18 @@ IterativeDeepeningResult iterative_deepening(const Board<Geometry>& board, Side 
     result.move = Move{static_cast<std::uint8_t>(std::countr_zero(legal))};
     const int target_depth = std::min(max_depth, std::popcount(legal));
     for (int depth = 1; depth <= target_depth && limits.node_limit > 0; ++depth) {
-        const auto iteration = alpha_beta_negamax(board, side, depth, evaluator, limits);
+        auto iteration = alpha_beta_negamax(board, side, depth, evaluator, limits,
+            -Geometry::board_size - 1, Geometry::board_size + 1, result.principal_variation);
         if (const auto* aborted = std::get_if<AbortedSearch>(&iteration)) {
             result.nodes_visited += aborted->nodes_visited;
             result.cutoffs += aborted->cutoffs;
             break;
         }
 
-        const auto& complete = std::get<AlphaBetaResult>(iteration);
+        auto& complete = std::get<AlphaBetaResult>(iteration);
         result.move = complete.move;
         result.score = complete.score;
+        result.principal_variation = std::move(complete.principal_variation);
         result.completed_depth = depth;
         result.nodes_visited += complete.nodes_visited;
         result.cutoffs += complete.cutoffs;
