@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 server=$1
+rules_fixture=$(cd "$(dirname "$0")" && pwd)/fixtures/protocol/rules.json
 tmp=$(mktemp -d)
 pid=
 cleanup() {
@@ -28,7 +29,9 @@ request() {
 }
 [[ $(request health) == '200 application/json'* ]]
 jq -e '.status == "ok"' body
-for path in "" rules openapi.json; do
+[[ $(request rules) == "200 application/json"* ]]
+jq -e --slurpfile official "$rules_fixture" '. == $official[0]' body
+for path in "" openapi.json; do
     [[ $(request "$path") == "404 application/json"* ]]
 done
 for path in games matches me; do
