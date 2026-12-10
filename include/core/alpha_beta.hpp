@@ -3,6 +3,7 @@
 #include <core/evaluator.hpp>
 #include <core/negamax.hpp>
 #include <core/player.hpp>
+#include <core/score_bound.hpp>
 
 #include <algorithm>
 #include <array>
@@ -14,8 +15,6 @@
 #include <stdexcept>
 
 namespace pretahovana {
-
-enum class ScoreBound { exact, lower, upper };
 
 struct AlphaBetaResult {
     int score;
