@@ -56,6 +56,15 @@ done
 jq -e '.error=="bad_level"' body
 [[ $(request games/absent -H "Authorization: Bearer integration-token") == "404 application/json"* ]]
 jq -e '.error == "no_game"' body
+# Play the last created game to completion using legal holes from each response.
+[[ $(request "games/$id" -H "Authorization: Bearer integration-token") == "200 application/json"* ]]
+while payload=$(jq -ce 'select(.status=="playing") | {hole:.legal_moves[0],ply}' body); do
+    [[ $(request "games/$id/moves" -H "Authorization: Bearer integration-token" -H "Content-Type: application/json" -d "$payload") == "200 application/json"* ]]
+    jq -e --argjson move "$payload" '.last_moves[0].hole==$move.hole and .last_moves[0].by=="you" and .ply==$move.ply+(.last_moves|length)' body
+done
+jq -e '.ply==37 and (.status=="won" or .status=="lost") and .to_move==null and .legal_moves==[]' body
+[[ $(request "games/$id" -H "Authorization: Bearer integration-token") == "200 application/json"* ]]
+jq -e '(.moves|length)==37 and has("finished_at")' body
 kill -TERM "$pid"
 wait "$pid"
 pid=

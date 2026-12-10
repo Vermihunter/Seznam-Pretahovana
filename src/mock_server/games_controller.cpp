@@ -1,48 +1,12 @@
 #include <mock_server/games_controller.hpp>
 #include <mock_server/responses.hpp>
 #include <mock_server/game_state.hpp>
-#include <core/greedy_player.hpp>
-#include <core/opening.hpp>
+#include <mock_server/game_turn.hpp>
 #include <protocol/json/error.hpp>
 
 
 namespace pretahovana::mock_server {
 namespace {
-
-std::vector<int> holes(Bitboard mask) {
-    std::vector<int> result;
-    while (mask) {
-        result.push_back(std::countr_zero(mask));
-        mask &= mask - 1;
-    }
-    return result;
-}
-
-void play(GameSession& game, Side mover, Move move, protocol::MoveAuthor author) {
-    const auto stone = mover == game.you_are ? protocol::Stone::x : protocol::Stone::o;
-    game.history.push_back({author, stone, move.hole, holes(game.board.captures(mover, move)), {}});
-    game.board.play_unchecked(mover, move);
-}
-
-GameSession start_game(protocol::CreateGameRequest request, const std::string& opponent) {
-    std::mt19937 rng(std::random_device{}());
-    GameSession game;
-    game.level = request.level;
-    const bool second = request.side == protocol::RequestedSide::second ||
-        (request.side == protocol::RequestedSide::random && std::bernoulli_distribution{}(rng));
-    game.you_are = second ? Side::second : Side::first;
-    Side mover = Side::first;
-    for (auto move : generate_opening(rng()).moves) {
-        play(game, mover, move, protocol::MoveAuthor::opening);
-        mover = mover == Side::first ? Side::second : Side::first;
-    }
-    if (second) {
-        auto choice = opponent == "greedy" ? GreedyPlayer<>{}.choose_move(game.board, mover, {})
-                                           : RandomPlayer<>(rng()).choose_move(game.board, mover, {});
-        play(game, mover, choice.move.value(), protocol::MoveAuthor::owl);
-    }
-    return game;
-}
 
 drogon::HttpResponsePtr bad_request(std::string code, std::string message) {
     protocol::Error error{};
@@ -71,7 +35,6 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
     }
 
     auto session = start_game(request, opponent_);
-    session.deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
     const auto id = store_.create(session);
     const auto state = game_state(id, session, false);
     reply(json_response(drogon::k201Created, state));
@@ -86,6 +49,58 @@ void GamesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&
     error.error = "no_game";
     error.message = "Unknown game ID";
     reply(json_response(drogon::k404NotFound, error));
+}
+
+void GamesController::move(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply, std::string id) {
+    const auto received = std::chrono::steady_clock::now();
+    const auto json = nlohmann::json::parse(req->body(), nullptr, false);
+    if (!json.is_object()) {
+        reply(bad_request("bad_json", "Expected a JSON object"));
+        return;
+    }
+    for (const auto* key : {"hole", "ply"}) {
+        if (!json.contains(key)) {
+            reply(bad_request(std::string("missing_") + key, std::string("Missing ") + key));
+            return;
+        }
+    }
+    protocol::MoveRequest request{};
+    try {
+        request = json.get<protocol::MoveRequest>();
+    } catch (const std::exception&) {
+        const auto& hole = json.at("hole");
+        if (!hole.is_number_integer() || hole < 0 || hole >= board_size)
+            reply(bad_request("bad_hole", "Expected a hole from 0 to 36"));
+        else
+            reply(bad_request("bad_json", "Expected an integer ply from 0 to 37"));
+        return;
+    }
+
+    TurnResult result{};
+    protocol::Game state;
+    const bool found = store_.update(id, [&](GameSession& session) {
+        result = submit_turn(session, request, opponent_, received);
+        state = game_state(id, session, false);
+    });
+
+    protocol::Error error{};
+    if (!found) {
+        error.error = "no_game";
+        error.message = "Unknown game ID";
+        reply(json_response(drogon::k404NotFound, error));
+    } else if (result == TurnResult::accepted) {
+        reply(json_response(drogon::k200OK, state));
+    } else if (result == TurnResult::illegal) {
+        error.error = "hole_taken";
+        error.message = "This hole is occupied";
+        error.legal_moves = state.legal_moves;
+        reply(json_response(drogon::k400BadRequest, error));
+    } else {
+        error.error = result == TurnResult::finished ? "game_over" : "wrong_ply";
+        error.message = result == TurnResult::finished ? "Game has finished" : "Move refers to an earlier position";
+        error.game = std::move(state);
+        reply(json_response(drogon::k409Conflict, error));
+    }
 }
 
 } // namespace pretahovana::mock_server

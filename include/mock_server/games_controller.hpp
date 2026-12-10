@@ -12,10 +12,12 @@ public:
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(GamesController::create, "/games", drogon::Post);
     ADD_METHOD_TO(GamesController::get, "/games/{1}", drogon::Get);
+    ADD_METHOD_TO(GamesController::move, "/games/{1}/moves", drogon::Post);
     METHOD_LIST_END
 
     void create(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply);
     void get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id);
+    void move(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply, std::string id);
 
 private:
     GameSessionStore store_;
