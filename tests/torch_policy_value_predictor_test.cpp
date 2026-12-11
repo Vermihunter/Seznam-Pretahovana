@@ -1,5 +1,5 @@
 #include <core/neural_value_player.hpp>
-#include <core/alpha_beta.hpp>
+#include <core/alpha_beta_player.hpp>
 #include <core/neural_leaf_evaluator.hpp>
 #include <neural/device.hpp>
 #include <neural/torch_policy_value_predictor.hpp>
@@ -107,6 +107,19 @@ TEST(Neural, AlphaBetaUsesTheValueHeadAtTheDepthLimit) {
     const auto board = Board<Geometry>::from_stones(1, 64).value();
     EXPECT_EQ(alpha_beta_negamax(board, Side::first, 0, leaf).score, 5);
     EXPECT_EQ(alpha_beta_negamax(board, Side::second, 0, leaf).score, 0);
+}
+
+TEST(Neural, OrderingAndLeafEvaluationCanShareOneFrozenPredictor) {
+    auto model = std::make_shared<Predictor>(example_network(), select_device("auto"), "shared-test");
+    using Leaf = NeuralLeafEvaluator<Geometry>;
+    const AlphaBetaOptions options{.max_depth = 2};
+    AlphaBetaPlayer<Geometry, Leaf> standard(options, Leaf(model));
+    AlphaBetaPlayer<Geometry, Leaf> guided(options, Leaf(model), model);
+    const auto board = Board<Geometry>::from_stones(1, 64).value();
+    const auto expected = standard.choose_move(board, Side::second, {});
+    const auto actual = guided.choose_move(board, Side::second, {});
+    EXPECT_EQ(actual.completed_depth, 2);
+    EXPECT_EQ(actual.move, expected.move);
 }
 
 TEST(Neural, TerminalPredictionUsesExactMarginAndNeverEvaluatesTheNetwork) {

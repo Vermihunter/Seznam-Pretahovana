@@ -18,7 +18,8 @@ struct IterativeDeepeningResult {
 template<class Geometry>
 IterativeDeepeningResult iterative_deepening(const Board<Geometry>& board, Side side,
                                             const ILeafEvaluator<Geometry>& evaluator, SearchLimits limits,
-                                            int max_depth = Geometry::board_size, std::size_t table_bytes = 0) {
+                                            int max_depth = Geometry::board_size, std::size_t table_bytes = 0,
+                                            const PolicyValuePredictor<Geometry>* policy = nullptr) {
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
     IterativeDeepeningResult result;
@@ -40,7 +41,7 @@ IterativeDeepeningResult iterative_deepening(const Board<Geometry>& board, Side 
     for (int depth = 1; depth <= target_depth && limits.node_limit > 0; ++depth) {
         auto iteration = detail::alpha_beta_iteration(board, side, depth, evaluator, limits,
             -Geometry::board_size - 1, Geometry::board_size + 1, result.principal_variation,
-            table.slot_count() ? &table : nullptr);
+            table.slot_count() ? &table : nullptr, policy);
         if (const auto* aborted = std::get_if<AbortedSearch>(&iteration)) {
             result.nodes_visited += aborted->nodes_visited;
             result.cutoffs += aborted->cutoffs;

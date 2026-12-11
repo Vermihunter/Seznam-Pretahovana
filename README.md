@@ -108,6 +108,21 @@ the network sees the side to move. A prediction of +0.5 on the 37-hole board
 scores +19 stones. Terminal boards use the actual margin. Each move search owns
 its transposition table, so cached scores only apply to that search and checkpoint.
 
+Alpha-beta accepts an optional ordering predictor as its third constructor argument.
+It searches the legal cached move first, then the previous principal variation's
+move, then the remaining legal holes by decreasing policy probability. Ties use
+the lower hole index. Zero-probability moves remain eligible. If inference
+fails or the legal probabilities are invalid, search uses classical ordering.
+
+```cpp
+std::shared_ptr<const PolicyValuePredictor<>> model =
+    neural::load_policy_value_predictor<>("build/teacher-model/best.pt", neural::select_device("cpu"));
+AlphaBetaPlayer<> ordered({}, MaterialEvaluator<>{}, model);
+AlphaBetaPlayer<CompetitionGeometry, NeuralLeafEvaluator<>> both({}, NeuralLeafEvaluator<>(model), model);
+```
+
+Omit the third argument to use classical ordering with either evaluator.
+
 ## Running games
 
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.

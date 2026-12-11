@@ -12,7 +12,7 @@ namespace pretahovana {
 template<class Geometry = CompetitionGeometry>
 class NeuralLeafEvaluator final : public ILeafEvaluator<Geometry> {
 public:
-    explicit NeuralLeafEvaluator(std::unique_ptr<PolicyValuePredictor<Geometry>> predictor)
+    explicit NeuralLeafEvaluator(std::shared_ptr<const PolicyValuePredictor<Geometry>> predictor)
         : predictor_(std::move(predictor)) {
         if (!predictor_) throw std::invalid_argument("A neural leaf evaluator needs a predictor");
     }
@@ -36,7 +36,7 @@ public:
     }
 
 private:
-    std::unique_ptr<PolicyValuePredictor<Geometry>> predictor_;
+    std::shared_ptr<const PolicyValuePredictor<Geometry>> predictor_;
 };
 
 } // namespace pretahovana
