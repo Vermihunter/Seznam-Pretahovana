@@ -1,6 +1,8 @@
 #include <core/mcts_selection.hpp>
 #include <gtest/gtest.h>
 
+#include <limits>
+
 namespace pretahovana {
 namespace {
 using Geometry = HexGeometry<1>;
@@ -75,6 +77,70 @@ TEST(MctsSelectionTest, ReportsAnInconsistentFullyExpandedNodeWithNoChildren) {
     auto tree = make_tree(1);
     tree[0].unexpanded_moves = 0;
     EXPECT_THROW(select_mcts_path(tree, 0, 1.0), std::logic_error);
+}
+
+TEST(PuctSelectionTest, ScoresFromParentPerspectiveAndScalesBonusByVisits) {
+    auto tree = make_tree(0b11);
+    const auto id = add_child(tree, 0, Move{0}, 3, 1.5);
+    // Q = -0.5. Bonus = 2 * 0.25 * sqrt(16) / (1 + 3) = 0.5.
+    EXPECT_DOUBLE_EQ(puct_score(16, tree[id], 2.0, 0.25), 0.0);
+    EXPECT_DOUBLE_EQ(puct_score(16, tree[id], 0.0, 0.25), -0.5);
+    tree[id].visits = 0;
+    tree[id].value_sum = 0;
+    EXPECT_DOUBLE_EQ(puct_score(0, tree[id], 2.0, 0.25), 0.5);
+    EXPECT_DOUBLE_EQ(puct_score(0, tree[id], 2.0, 0.0), 0.0);
+}
+
+TEST(PuctSelectionTest, UsesPriorsAtZeroVisitsAndKeepsExpansionOrderForTies) {
+    auto tree = make_tree(0b101);
+    const auto first = add_child(tree, 0, Move{2}, 0, 0.0);
+    const auto preferred = add_child(tree, 0, Move{0}, 0, 0.0);
+    using Policies = MctsPolicies<Geometry>;
+    Policies::Priors priors{};
+    priors[0] = 1.0;
+    auto policy = Policies::puct([&](auto) { return priors; });
+
+    Path path;
+    select_mcts_path(tree, 0, 1.0, path, policy);
+    EXPECT_EQ(path, (Path{0, preferred}));
+    priors[0] = priors[2] = 0.5;
+    select_mcts_path(tree, 0, 1.0, path, policy);
+    EXPECT_EQ(path, (Path{0, first}));
+}
+
+TEST(PuctSelectionTest, NegatesTheChildMeanAtEachPly) {
+    auto tree = make_tree(0b111);
+    tree[0].visits = 12;
+    add_child(tree, 0, Move{0}, 4, 2.0);
+    const auto best = add_child(tree, 0, Move{1}, 4, -2.0);
+    add_child(tree, 0, Move{2}, 4, 0.0);
+    add_child(tree, best, Move{0}, 2, 1.0);
+    const auto reply = add_child(tree, best, Move{2}, 2, -1.0);
+
+    Path path;
+    select_mcts_path(tree, 0, 1.0, path, MctsPolicies<Geometry>::puct());
+    EXPECT_EQ(path, (Path{0, best, reply}));
+}
+
+TEST(PuctSelectionTest, ReplacesMalformedPriorsWithUniformMassAcrossLegalHoles) {
+    auto tree = make_tree(0b101);
+    const auto child = add_child(tree, 0, Move{2}, 0, 0.0);
+    using Policies = MctsPolicies<Geometry>;
+    Policies::Priors priors{};
+    const auto policy = Policies::puct([&](auto) { return priors; });
+    const auto expect_uniform = [&] {
+        const auto distribution = policy.priors_for_selection(tree[0]);
+        EXPECT_DOUBLE_EQ(policy.selection_score(tree[0], tree[child], Move{2}, 1.0, distribution), 0.5);
+    };
+
+    expect_uniform(); // No probability mass.
+    priors[0] = 0.9;
+    expect_uniform(); // Legal probabilities do not sum to one.
+    priors[1] = 0.1;
+    expect_uniform(); // Unit mass includes an occupied hole.
+    priors[1] = 0;
+    priors[0] = std::numeric_limits<double>::quiet_NaN();
+    expect_uniform();
 }
 
 } // namespace

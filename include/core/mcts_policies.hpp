@@ -2,6 +2,7 @@
 
 #include <core/mcts_position.hpp>
 #include <core/move_probabilities.hpp>
+#include <core/puct_score.hpp>
 #include <core/rollout.hpp>
 #include <core/uct_score.hpp>
 
@@ -9,6 +10,7 @@
 #include <cmath>
 #include <functional>
 #include <stdexcept>
+#include <utility>
 
 namespace pretahovana {
 
@@ -30,11 +32,27 @@ struct MctsPolicies {
     // Only the position can outlive the call. The stop callback belongs to the running search.
     std::function<std::optional<double>(Position, const ShouldStop&)> leaf_value;
 
+    // Custom strategies reject malformed distributions by default. PUCT uses uniform legal priors.
+    bool uniform_on_invalid_priors{};
+
+    static MctsPolicies puct(std::function<Priors(Position)> priors = {}) {
+        MctsPolicies policies;
+        policies.score_child = puct_score<Geometry>;
+        policies.action_priors = std::move(priors);
+        policies.uniform_on_invalid_priors = true;
+        return policies;
+    }
+
     // UCT does not consume priors. Custom selection defaults to a uniform legal prior.
     std::optional<Priors> priors_for_selection(const MctsNode<Geometry>& parent) const {
         if (!score_child || !action_priors) return std::nullopt;
         auto priors = action_priors({parent.board, parent.to_move});
-        validate_mcts_priors(parent.board, priors);
+        try {
+            validate_mcts_priors(parent.board, priors);
+        } catch (const std::invalid_argument&) {
+            if (uniform_on_invalid_priors) return std::nullopt;
+            throw;
+        }
         return priors;
     }
 
