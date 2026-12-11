@@ -82,4 +82,7 @@ add_test(NAME MctsCli.LoadsConfigBeforeStartingGames
 
 if(TARGET neural-check)
     add_test(NAME Neural.LibtorchRuntime COMMAND neural-check)
+    add_executable(neural_device_tests neural_device_test.cpp)
+    target_link_libraries(neural_device_tests PRIVATE GTest::gtest_main pretahovana_neural)
+    gtest_discover_tests(neural_device_tests)
 endif()

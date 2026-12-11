@@ -26,12 +26,14 @@ and a compatible NVIDIA driver.
 ```sh
 cmake -S . -B build-neural -DPRETAHOVANA_ENABLE_NEURAL=ON -DBUILD_TESTING=ON \
   -DCMAKE_PREFIX_PATH=/absolute/path/to/libtorch
-cmake --build build-neural --target neural-check
+cmake --build build-neural --target neural-check neural_device_tests
 ctest --test-dir build-neural -R '^Neural\.' --output-on-failure
+./build-neural/app/neural-check/neural-check --device auto
 ```
 
-`neural-check` creates a CPU tensor to verify that the selected distribution
-loads and executes. It works offline.
+`neural-check` creates a tensor and prints its device. By default, `auto`
+uses CUDA when available and falls back to CPU. Use `--device cpu` to force CPU
+or `--device cuda` to require a visible CUDA device. The check works offline.
 
 ## Running games
 
