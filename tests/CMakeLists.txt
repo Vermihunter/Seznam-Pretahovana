@@ -14,7 +14,7 @@ target_sources(core_tests PRIVATE mcts_root_result_test.cpp mcts_search_test.cpp
 target_sources(core_tests PRIVATE mcts_player_test.cpp mcts_tree_test.cpp mcts_policies_test.cpp mcts_correctness_test.cpp)
 target_sources(core_tests PRIVATE policy_value_predictor_test.cpp)
 target_sources(core_tests PRIVATE training_sample_test.cpp training_dataset_test.cpp teacher_game_test.cpp parallel_generation_test.cpp)
-target_sources(core_tests PRIVATE symmetry_test.cpp)
+target_sources(core_tests PRIVATE symmetry_test.cpp dataset_split_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core pretahovana_training mock_server_sessions)
 
 include(GoogleTest)
@@ -91,7 +91,7 @@ if(TARGET neural-check)
         COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/nn_benchmark_test.sh $<TARGET_FILE:nn-benchmark>)
     add_test(NAME Neural.LibtorchRuntime COMMAND neural-check)
     add_executable(neural_tests neural_device_test.cpp board_encoding_test.cpp legal_move_mask_test.cpp
-        policy_value_network_test.cpp torch_policy_value_predictor_test.cpp model_checkpoint_test.cpp)
+        policy_value_network_test.cpp torch_policy_value_predictor_test.cpp model_checkpoint_test.cpp training_batch_test.cpp)
     target_link_libraries(neural_tests PRIVATE GTest::gtest_main pretahovana_neural)
     gtest_discover_tests(neural_tests)
 endif()

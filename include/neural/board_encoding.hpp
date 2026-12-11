@@ -10,6 +10,17 @@
 
 namespace pretahovana::neural {
 
+// Fill one feature row from already-relative bitboards.
+template<class Geometry>
+void encode_stone_planes(at::TensorAccessor<float, 1> row, Bitboard own, Bitboard opponent) {
+    constexpr int holes = Geometry::board_size;
+    for (int hole = 0; hole < holes; ++hole) {
+        const Bitboard bit = Bitboard{1} << hole;
+        row[hole] = (own & bit) != 0;
+        row[holes + hole] = (opponent & bit) != 0;
+    }
+}
+
 // Encode one CPU float32 row per position: own stones, then opponent stones, in hole order.
 template<class Geometry>
 at::Tensor encode_boards(std::span<const MctsPosition<Geometry>> positions) {
@@ -20,12 +31,7 @@ at::Tensor encode_boards(std::span<const MctsPosition<Geometry>> positions) {
     for (std::size_t i = 0; i < positions.size(); ++i) {
         const auto& position = positions[i];
         const auto stones = PositionKey::from(position.board, position.to_move);
-        auto row = rows[i];
-        for (int hole = 0; hole < holes; ++hole) {
-            const Bitboard bit = Bitboard{1} << hole;
-            row[hole] = (stones.own & bit) != 0;
-            row[holes + hole] = (stones.opponent & bit) != 0;
-        }
+        encode_stone_planes<Geometry>(rows[i], stones.own, stones.opponent);
     }
     return features;
 }
