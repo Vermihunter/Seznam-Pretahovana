@@ -13,6 +13,28 @@ cmake --build build
 ./build/app/pretahovana/pretahovana 18
 ```
 
+## Optional neural build
+
+The default build uses only the classical engine. For neural tools on Linux x86-64,
+extract the pinned LibTorch 2.14.1 shared distribution outside the repository.
+Use the [CPU archive](https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.14.1%2Bcpu.zip)
+or the [CUDA 13.0 archive](https://download.pytorch.org/libtorch/cu130/libtorch-shared-with-deps-2.14.1%2Bcu130.zip).
+Both use the C++11 libstdc++ ABI. Build with a compatible compiler and keep its
+default `_GLIBCXX_USE_CXX11_ABI=1`. For CUDA, install the matching toolkit
+and a compatible NVIDIA driver.
+
+```sh
+cmake -S . -B build-neural -DPRETAHOVANA_ENABLE_NEURAL=ON -DBUILD_TESTING=ON \
+  -DCMAKE_PREFIX_PATH=/absolute/path/to/libtorch
+cmake --build build-neural --target neural-check
+ctest --test-dir build-neural -R '^Neural\.' --output-on-failure
+```
+
+`neural-check` creates a CPU tensor to verify that the selected distribution
+loads and executes. It works offline.
+
+## Running games
+
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.
 
 Train against the running mock server with the URL and token from `.env.client.local`:

@@ -79,3 +79,7 @@ add_test(NAME TrainingCli.CleanRevision
 
 add_test(NAME MctsCli.LoadsConfigBeforeStartingGames
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mcts_cli_test.sh $<TARGET_FILE:tournament> $<TARGET_FILE:train> $<TARGET_FILE:compete> $<TARGET_FILE:mock_server>)
+
+if(TARGET neural-check)
+    add_test(NAME Neural.LibtorchRuntime COMMAND neural-check)
+endif()
