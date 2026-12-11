@@ -87,10 +87,20 @@ Run an offline tournament from the project root and save the JSON report:
 
 The classical MCTS configuration lives in [config/mcts.json](config/mcts.json).
 Edit the UCT exploration constant, per-move simulation cap, seed, or rollout strategy
-there. Call `load_mcts_options()` at startup to read the project defaults, or pass
-an experiment file to `load_mcts_options("path/to/experiment.json")`. Pass the
-returned `MctsOptions` to the search. The current rollout
-strategy is `uniform_random`.
+there. Select `--player mcts` in train or compete, or `--player-a mcts` /
+`--player-b mcts` in tournament. All three commands accept `--mcts-config FILE`
+to load a different configuration. Each move starts a fresh search with the configured seed.
+
+```sh
+./build/app/tournament/tournament --player-a mcts --player-b greedy --games 2
+```
+
+Each MCTS move in a tournament report or a remote `move_chosen` log entry has an
+`mcts` object. It records completed simulations, allocated tree nodes, maximum tree
+depth in plies from the current position, and root visits by hole index. An occupied
+hole has `null` visits. A legal hole with no completed simulation has zero. An interrupted
+expansion counts toward tree size and depth. Move timing is in `thinking_ns` for tournaments
+and `search_us` for remote logs.
 
 Select `alpha-beta` in the tournament, training or competition client to play
 iterative-deepening search with material evaluation. It searches up to four plies

@@ -1,11 +1,14 @@
 #pragma once
 
 #include "alpha_beta_options.hpp"
+#include <config/mcts_config.hpp>
+#include <core/mcts_player.hpp>
 #include <core/alpha_beta_player.hpp>
 #include <core/greedy_player.hpp>
+#include <core/player_factory.hpp>
 #include <core/random_player.hpp>
 #include <core/weighted_evaluator.hpp>
-#include <http/game_scheduler.hpp>
+#include <http/client.hpp>
 
 #include <charconv>
 #include <string_view>
@@ -22,23 +25,36 @@ inline int positive_integer(std::string_view option, std::string_view text, int 
     return value;
 }
 
+struct RemotePlayerOptions {
+    std::string name = "greedy";
+    AlphaBetaOptions search;
+    std::filesystem::path mcts_config = default_mcts_config_path();
+};
+
 // Both remote executables accept the same connection and player options.
 inline bool parse_remote_option(std::string_view key, std::string_view value,
-                                http::ClientConfig& client, std::string& player, AlphaBetaOptions& search) {
-    if (parse_alpha_beta_option(key, value, search)) return true;
+                                http::ClientConfig& client, RemotePlayerOptions& player) {
+    if (parse_alpha_beta_option(key, value, player.search)) return true;
     if (key == "--url") client.base_url = value;
     else if (key == "--concurrency") client.concurrency = positive_integer(key, value, 20);
+    else if (key == "--mcts-config") player.mcts_config = value;
     else if (key == "--player") {
-        if (value != "greedy" && value != "random" && value != "alpha-beta" && value != "alpha-beta-vulnerability")
-            throw std::invalid_argument("Expected --player greedy, random, alpha-beta or alpha-beta-vulnerability");
-        player = value;
+        if (value != "greedy" && value != "random" && value != "alpha-beta" && value != "alpha-beta-vulnerability" && value != "mcts")
+            throw std::invalid_argument("Expected --player greedy, random, alpha-beta, alpha-beta-vulnerability or mcts");
+        player.name = value;
     } else {
         return false;
     }
     return true;
 }
 
-inline http::PlayerFactory player_factory(std::string_view player, AlphaBetaOptions search) {
+inline PlayerFactory player_factory(const RemotePlayerOptions& options) {
+    const auto& player = options.name;
+    const auto& search = options.search;
+    if (player == "mcts") {
+        const auto mcts = load_mcts_options(options.mcts_config);
+        return [mcts, limit = search.node_limit] { return std::make_unique<MctsPlayer<>>(mcts, limit); };
+    }
     if (player == "alpha-beta") return [search] { return std::make_unique<AlphaBetaPlayer<>>(search); };
     if (player == "alpha-beta-vulnerability") {
         return [search] {

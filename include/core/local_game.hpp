@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <utility>
 #include <vector>
 
 namespace pretahovana {
@@ -15,6 +16,7 @@ struct TurnRecord {
     Bitboard flipped;
     Board<Geometry> board_after;
     std::chrono::steady_clock::duration thinking_time;
+    std::optional<MctsSearchStatistics> mcts;
 };
 
 template<class Geometry>
@@ -50,7 +52,7 @@ GameResult<Geometry> run_game(IPlayer<Geometry>& first, IPlayer<Geometry>& secon
                 limits.deadline = start + budget;
             }
         }
-        const auto choice = player.choose_move(game.board, to_move, limits);
+        auto choice = player.choose_move(game.board, to_move, limits);
         const auto finish = Clock::now();
         if (move_budget && finish > limits.deadline) {
             game.timed_out_by = to_move;
@@ -66,7 +68,7 @@ GameResult<Geometry> run_game(IPlayer<Geometry>& first, IPlayer<Geometry>& secon
         }
         // Only previously occupied holes that changed owner were flipped.
         const Bitboard flipped = before.occupancy() & (before.first_stones() ^ game.board.first_stones());
-        game.history.push_back({to_move, *choice.move, flipped, game.board, elapsed});
+        game.history.push_back({to_move, *choice.move, flipped, game.board, elapsed, std::move(choice.mcts)});
         to_move = *next;
     }
     return game;

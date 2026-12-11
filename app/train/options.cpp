@@ -1,6 +1,5 @@
 #include "options.hpp"
 
-#include "../remote_player_options.hpp"
 #include <limits>
 #include <set>
 
@@ -35,7 +34,7 @@ Options parse_options(int argc, char** argv) {
             throw std::invalid_argument("Missing training option value");
         }
         const std::string_view value = argv[i];
-        if (cli::parse_remote_option(key, value, options.client, options.player, options.search)) continue;
+        if (cli::parse_remote_option(key, value, options.client, options.player)) continue;
         if (key == "--level") {
             if (value == "all") options.level.reset();
             else options.level = cli::positive_integer(key, value, training_levels);

@@ -1,5 +1,4 @@
 #include "options.hpp"
-#include "../remote_player_options.hpp"
 
 #include <set>
 
@@ -28,7 +27,7 @@ Options parse_options(int argc, char** argv) {
             throw std::invalid_argument("Missing competition option value");
         }
         const std::string_view value = argv[i++];
-        if (cli::parse_remote_option(key, value, options.client, options.player, options.search)) continue;
+        if (cli::parse_remote_option(key, value, options.client, options.player)) continue;
         if (key == "--checkpoint" && command == "start") options.checkpoint = value;
         else throw std::invalid_argument("Unknown option for " + std::string(command));
     }

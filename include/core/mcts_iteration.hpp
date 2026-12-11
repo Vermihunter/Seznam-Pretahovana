@@ -1,0 +1,44 @@
+#pragma once
+
+#include <core/mcts_backpropagation.hpp>
+#include <core/mcts_expansion.hpp>
+#include <core/mcts_selection.hpp>
+#include <core/rollout.hpp>
+
+namespace pretahovana {
+
+enum class MctsIterationResult { completed, aborted };
+
+/**
+ * @brief Select a path, expand at most one child, evaluate its leaf, and back up the reward.
+ * @param tree Search tree shared by successive iterations.
+ * @param root ID of the position to search.
+ * @param exploration_constant Validated UCT exploration weight.
+ * @param rng Generator for choosing an unexplored action.
+ * @param move_pick Move policy for nonterminal rollout positions.
+ * @param should_stop Cancellation callback, checked before expansion, during rollout, and before backup.
+ * @param reward Terminal reward policy, evaluated from the leaf's side to move.
+ * @return Aborted iterations leave visit counts and rewards untouched. A newly expanded child
+ *         remains in the tree with zero visits.
+ */
+template<class Geometry, class MovePickPolicy, class ShouldStop,
+         TerminalRewardPolicy<Geometry> Reward = NormalizedStoneMarginReward>
+MctsIterationResult run_mcts_iteration(std::vector<MctsNode<Geometry>>& tree, MctsNodeId root,
+                                       double exploration_constant, std::mt19937& rng, MovePickPolicy&& move_pick,
+                                       ShouldStop&& should_stop, Reward&& reward = {}) {
+    if (should_stop()) return MctsIterationResult::aborted;
+    auto path = select_mcts_path(tree, root, exploration_constant);
+    if (should_stop()) return MctsIterationResult::aborted;
+
+    if (const auto child = expand_mcts_node(tree, path.back(), rng)) {
+        path.push_back(*child);
+    }
+    const auto& leaf = tree[path.back()];
+    const auto value = rollout(leaf.board, leaf.to_move, move_pick, should_stop, reward);
+    if (!value || should_stop()) return MctsIterationResult::aborted;
+
+    backpropagate(tree, path, value);
+    return MctsIterationResult::completed;
+}
+
+} // namespace pretahovana

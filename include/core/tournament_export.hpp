@@ -2,6 +2,7 @@
 
 #include <core/alpha_beta_options.hpp>
 #include <core/board_text.hpp>
+#include <core/mcts_statistics_json.hpp>
 #include <core/tournament_statistics.hpp>
 #include <nlohmann/json.hpp>
 
@@ -53,6 +54,7 @@ std::string export_tournament(const TournamentConfig& config, const std::vector<
         for (const auto& turn : game.history) {
             moves.push_back({{"side", side(turn.mover)}, {"hole", turn.move.hole},
                              {"thinking_ns", std::chrono::duration_cast<std::chrono::nanoseconds>(turn.thinking_time).count()}});
+            if (turn.mcts) moves.back()["mcts"] = *turn.mcts;
         }
         records.push_back({
             {"opening_seed", config.opening_seed + static_cast<std::uint32_t>(i / 2)},

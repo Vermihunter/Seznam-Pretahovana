@@ -19,13 +19,7 @@ public:
 
     SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) override {
         limits.node_limit = std::min(limits.node_limit, options_.node_limit);
-        // Leave time to unwind and return the move before the caller's hard deadline.
-        using Clock = std::chrono::steady_clock;
-        const auto now = Clock::now();
-        if (limits.deadline != Clock::time_point::max() && limits.deadline > now) {
-            const Clock::duration reserve = std::chrono::milliseconds(1);
-            limits.deadline -= std::min(reserve, (limits.deadline - now) / 10);
-        }
+        limits.reserve_return_time(std::chrono::steady_clock::now());
         const int empty = std::popcount(board.legal_moves());
         const int target_depth = empty <= options_.endgame_empties ? empty : options_.max_depth;
         const auto search = iterative_deepening(board, side, evaluator_, limits, target_depth, options_.table_bytes);

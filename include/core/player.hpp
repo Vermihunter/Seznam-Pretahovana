@@ -1,7 +1,9 @@
 #pragma once
 
 #include <core/board.hpp>
+#include <core/mcts_search_statistics.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <optional>
@@ -12,8 +14,16 @@ namespace pretahovana {
 struct SearchLimits {
     // Absolute stop time. The default allows an untimed local search.
     std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::time_point::max();
-    // Maximum nodes an alpha-beta search may enter, including its root.
+    // Alpha-beta counts node entries. MCTS counts nodes stored in the tree. Both include the root.
     std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max();
+    // Leave time to return the selected move before the hard deadline.
+    void reserve_return_time(std::chrono::steady_clock::time_point now) {
+        using Clock = std::chrono::steady_clock;
+        if (deadline > now && deadline != Clock::time_point::max()) {
+            const Clock::duration reserve = std::chrono::milliseconds(1);
+            deadline -= std::min(reserve, (deadline - now) / 10);
+        }
+    }
 };
 
 struct SearchResult {
@@ -23,6 +33,7 @@ struct SearchResult {
     std::uint64_t cutoffs{};
     int completed_depth{};
     std::optional<int> exact_score{}; // Final stone margin for the side to move when solved.
+    std::optional<MctsSearchStatistics> mcts; // Populated only by an MCTS search.
 };
 
 template<class Geometry = CompetitionGeometry>

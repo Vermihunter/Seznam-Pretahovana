@@ -20,8 +20,12 @@ Integer read_unsigned(const nlohmann::json& config, const char* key) {
 
 } // namespace
 
+std::filesystem::path default_mcts_config_path() {
+    return MCTS_DEFAULT_CONFIG_FILE;
+}
+
 MctsOptions load_mcts_options() {
-    return load_mcts_options(MCTS_DEFAULT_CONFIG_FILE);
+    return load_mcts_options(default_mcts_config_path());
 }
 
 MctsOptions load_mcts_options(const std::filesystem::path& config_file) {
