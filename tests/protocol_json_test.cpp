@@ -37,6 +37,22 @@ TEST(ProtocolJsonTest, MatchesOfficialPayloads) {
     EXPECT_EQ(Json(error.get<Error>()), error);
 }
 
+TEST(ProtocolJsonTest, FinishedGamesCanOmitTheMoveLimit) {
+    auto game = fixture("game");
+    game.erase("move_limit_ms");
+    EXPECT_THROW(game.get<Game>(), std::exception); // Still playing.
+
+    game["to_move"] = nullptr;
+    game["legal_moves"] = Json::array();
+    game.erase("deadline");
+    for (const char* status : {"won", "lost", "lost_on_time"}) {
+        game["status"] = status;
+        EXPECT_EQ(Json(game.get<Game>()), game);
+    }
+    game["move_limit_ms"] = -1;
+    EXPECT_THROW(game.get<Game>(), std::exception);
+}
+
 TEST(ProtocolJsonTest, DistinguishesRequiredNullFromOmittedFields) {
     auto game = fixture("game");
     game["status"] = "lost_on_time";

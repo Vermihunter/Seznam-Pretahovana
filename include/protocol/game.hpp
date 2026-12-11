@@ -57,7 +57,7 @@ struct Game {
     std::vector<int> legal_moves;
     std::vector<Move> last_moves;
 
-    int move_limit_ms;
+    std::optional<int> move_limit_ms; // Required while playing, may be omitted when finished.
     std::optional<std::string> deadline; // Omitted when finished.
 
     std::optional<MatchReference> match; // Omitted for training games.
