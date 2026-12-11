@@ -26,7 +26,7 @@ and a compatible NVIDIA driver.
 ```sh
 cmake -S . -B build-neural -DPRETAHOVANA_ENABLE_NEURAL=ON -DBUILD_TESTING=ON \
   -DCMAKE_PREFIX_PATH=/absolute/path/to/libtorch
-cmake --build build-neural --target neural-check neural_tests nn-benchmark nn-train generate-dataset
+cmake --build build-neural --target neural-check neural_tests nn-benchmark nn-train generate-dataset neural-tournament neural-train neural-compete
 ctest --test-dir build-neural -R '^Neural' --output-on-failure
 ./build-neural/app/neural-check/neural-check --device auto
 ```
@@ -82,6 +82,70 @@ settings and dataset split. Keep the source datasets at their original paths to
 resume. The second command trains two more epochs. To start a new run from the
 best weights, pass `--warm-start build/teacher-model/best.pt` with a dataset and
 a new output directory.
+
+A neural build can use the trained policy directly through the player interface.
+Load the checkpoint once, then call the same player on each turn.
+
+```cpp
+#include <core/neural_policy_player.hpp>
+#include <neural/device.hpp>
+#include <neural/torch_policy_value_predictor.hpp>
+
+using namespace pretahovana;
+NeuralPolicyPlayer<> player(neural::load_policy_value_predictor<>(
+    "build/teacher-model/best.pt", neural::select_device("auto")));
+auto result = player.choose_move(board, side_to_move, limits);
+```
+
+Use `NeuralValuePlayer<>` from `<core/neural_value_player.hpp>` with the same
+checkpoint loader to look one move ahead. It evaluates legal successor boards
+in a batch and chooses the move with the lowest predicted value for the opponent.
+The final placement uses the exact stone margin.
+
+For deeper search, pass a `NeuralLeafEvaluator<>` holding the loaded predictor to
+`AlphaBetaPlayer<CompetitionGeometry, NeuralLeafEvaluator<>>`. At the depth limit,
+the network sees the side to move. A prediction of +0.5 on the 37-hole board
+scores +19 stones. Terminal boards use the actual margin. Each move search owns
+its transposition table, so cached scores only apply to that search and checkpoint.
+
+Alpha-beta accepts an optional ordering predictor as its third constructor argument.
+It searches the legal cached move first, then the previous principal variation's
+move, then the remaining legal holes by decreasing policy probability. Ties use
+the lower hole index. Zero-probability moves remain eligible. If inference
+fails or the legal probabilities are invalid, search uses classical ordering.
+
+```cpp
+std::shared_ptr<const PolicyValuePredictor<>> model =
+    neural::load_policy_value_predictor<>("build/teacher-model/best.pt", neural::select_device("cpu"));
+AlphaBetaPlayer<> ordered({}, MaterialEvaluator<>{}, model);
+AlphaBetaPlayer<CompetitionGeometry, NeuralLeafEvaluator<>> both({}, NeuralLeafEvaluator<>(model), model);
+```
+
+Omit the third argument to use classical ordering with either evaluator.
+
+For neural MCTS, pass the same predictor and your MCTS options to
+`NeuralMctsPlayer<>` from `<core/neural_mcts_player.hpp>`. PUCT uses the policy
+priors from the first move selection. Each new nonterminal leaf supplies its
+value and priors in one prediction. The player retains these predictions with
+the game tree and clears them when `set_predictor` switches model IDs. The
+configured endgame threshold still switches the root to the exact solver.
+
+The optional build provides `neural-tournament`, `neural-train`, and `neural-compete`.
+They accept the same game and search options as their classical counterparts, plus
+`neural-policy`, `neural-value`, `neural-alphabeta`, and `neural-mcts` as player names.
+Pass a frozen checkpoint with `--model`. The two tournament seats share that checkpoint.
+`--device` accepts `cpu`, `cuda`, or `auto` (default). For example, run an offline pair:
+
+```sh
+./build-neural/app/tournament/neural-tournament --model build/teacher-model/best.pt --device cpu \
+  --player-a neural-mcts --player-b alpha-beta --games 2 --seed 7000 --move-time-ms 100
+```
+
+Neural alpha-beta uses the value head for leaf evaluation. Add `--policy-ordering on` to
+also order moves with the policy head (default off). Use `--mcts-config FILE` to set the
+PUCT exploration constant, simulation cap, and root endgame threshold for neural MCTS.
+The tournament JSON includes the model ID, resolved device, per-seat scores, and move timings.
+[Paired neural-player benchmark](benchmarks/neural-players.md)
 
 ## Running games
 

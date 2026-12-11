@@ -17,6 +17,36 @@ struct MctsSearchResult : MctsRootResult<Geometry> {
     std::array<std::uint64_t, Geometry::board_size> previous_visits{}; // By root move before this search.
 };
 
+// Drive either search strategy with the same retained tree, deadlines and visit accounting.
+template<class Geometry, class Now, class Simulate>
+MctsSearchResult<Geometry> search_mcts_tree(MctsTree<Geometry>& tree, Board<Geometry> board, Side side,
+                                            const MctsOptions& options, SearchLimits limits, Now now, Simulate simulate) {
+    const auto budget = options.budget_for(limits);
+    const auto fallback = unvisited_mcts_root(board);
+    const auto deadline_reached = [&] { return now() >= limits.deadline; };
+    const auto reused_nodes = tree.prepare(board, side, limits.node_limit, deadline_reached);
+    auto& nodes = tree.nodes;
+    if (nodes.empty()) return {fallback};
+    std::array<std::uint64_t, Geometry::board_size> previous_visits{};
+    for (const auto id : nodes.front().children) {
+        const auto& child = nodes[id];
+        previous_visits[child.incoming_move->hole] = child.visits;
+    }
+
+    std::vector<MctsNodeId> path;
+    std::uint64_t completed = 0;
+    while (budget.can_start_simulation(completed, nodes.size(), now())) {
+        const auto iteration = simulate(nodes, path, deadline_reached);
+        // Expansion appends one node. Each new occupied hole is one ply from the root.
+        const auto added_stones = nodes.back().board.occupancy() & ~board.occupancy();
+        tree.max_depth = std::max(tree.max_depth, std::popcount(added_stones));
+        if (iteration == MctsIterationResult::aborted) break;
+        ++completed;
+    }
+
+    return {mcts_root_result(nodes, 0), completed, tree.max_depth, reused_nodes, previous_visits};
+}
+
 /**
  * @brief Search one position and select a move using retained and newly completed visits.
  * @param tree Previous search tree for this game, or an empty tree for a fresh search.
@@ -34,31 +64,11 @@ MctsSearchResult<Geometry> run_mcts_search(MctsTree<Geometry>& tree, Board<Geome
                                            SearchLimits limits, std::mt19937& rng, MovePickPolicy&& move_pick,
                                            Now now = std::chrono::steady_clock::now,
                                            const MctsPolicies<Geometry>& policies = {}) {
-    const auto budget = options.budget_for(limits);
-    const auto fallback = unvisited_mcts_root(board);
-    const auto deadline_reached = [&] { return now() >= limits.deadline; };
-    const auto reused_nodes = tree.prepare(board, side, limits.node_limit, deadline_reached);
-    auto& nodes = tree.nodes;
-    if (nodes.empty()) return {fallback};
-    std::array<std::uint64_t, Geometry::board_size> previous_visits{};
-    for (const auto id : nodes.front().children) {
-        const auto& child = nodes[id];
-        previous_visits[child.incoming_move->hole] = child.visits;
-    }
-
-    std::vector<MctsNodeId> path;
-    std::uint64_t completed = 0;
-    while (budget.can_start_simulation(completed, nodes.size(), now())) {
-        const auto iteration = run_mcts_iteration(nodes, 0, path, options.uct_exploration,
-                                                  rng, move_pick, deadline_reached, NormalizedStoneMarginReward{}, policies);
-        // Expansion appends one node. Each new occupied hole is one ply from the root.
-        const auto added_stones = nodes.back().board.occupancy() & ~board.occupancy();
-        tree.max_depth = std::max(tree.max_depth, std::popcount(added_stones));
-        if (iteration == MctsIterationResult::aborted) break;
-        ++completed;
-    }
-
-    return {mcts_root_result(nodes, 0), completed, tree.max_depth, reused_nodes, previous_visits};
+    const auto simulate = [&](auto& nodes, auto& path, const auto& stop) {
+        return run_mcts_iteration(nodes, 0, path, options.uct_exploration, rng, move_pick, stop,
+                                  NormalizedStoneMarginReward{}, policies);
+    };
+    return search_mcts_tree(tree, board, side, options, limits, now, simulate);
 }
 
 // Standalone searches start with an empty tree.

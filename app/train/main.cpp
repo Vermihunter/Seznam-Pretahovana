@@ -52,7 +52,7 @@ nlohmann::json train_games(train::Options options) {
 int main(int argc, char** argv) {
     using namespace pretahovana;
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
-        std::cout << train::usage << '\n';
+        std::cout << train::usage << cli::neural_help << '\n';
         return 0;
     }
     try {

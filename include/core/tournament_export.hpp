@@ -2,16 +2,27 @@
 
 #include <core/alpha_beta_options.hpp>
 #include <core/board_text.hpp>
+#include <core/mcts_options.hpp>
 #include <core/mcts_statistics_json.hpp>
 #include <core/tournament_statistics.hpp>
 #include <nlohmann/json.hpp>
 
 namespace pretahovana {
 
+struct TournamentModelConfig {
+    std::string checkpoint;
+    std::string id;
+    std::string device;
+    bool policy_ordering;
+};
+
 struct TournamentPlayerConfig {
     std::string type;
     std::optional<std::uint32_t> seed;
     std::optional<AlphaBetaOptions> search;
+    std::optional<TournamentModelConfig> model;
+    std::optional<MctsOptions> mcts;
+    std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max();
 };
 
 struct TournamentConfig {
@@ -33,6 +44,19 @@ std::string export_tournament(const TournamentConfig& config, const std::vector<
             config["endgame_empties"] = p.search->endgame_empties;
             config["node_limit"] = p.search->node_limit;
             config["table_bytes"] = p.search->table_bytes;
+        }
+        if (p.model) {
+            config["node_limit"] = p.node_limit;
+            config["model"] = {{"checkpoint", p.model->checkpoint}, {"id", p.model->id}, {"device", p.model->device}};
+            if (p.type == "neural-alphabeta") config["policy_ordering"] = p.model->policy_ordering;
+        }
+        if (p.mcts) {
+            config["exploration"] = p.mcts->uct_exploration;
+            config["simulation_limit"] = p.mcts->simulation_limit;
+            config["endgame_empties"] = p.mcts->endgame_empties;
+            config["node_limit"] = p.node_limit;
+            if (p.type == "mcts")
+                config["rollout"] = p.mcts->rollout == RolloutStrategy::capture_gain ? "capture_gain" : "uniform_random";
         }
         return config;
     };

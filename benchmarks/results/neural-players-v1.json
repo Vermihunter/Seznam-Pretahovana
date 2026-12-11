@@ -1,0 +1,552 @@
+{
+  "checkpoint_sha256": "d644cce5724f27cf96fdf2beaab8e051e6415cb98918eaaa6795e2a211fc7444",
+  "cpu_threads": 1,
+  "matchups": [
+    {
+      "config": {
+        "a": {
+          "endgame_empties": 0,
+          "max_depth": 6,
+          "model": {
+            "checkpoint": "logs/neural-pretraining/mcts-256-seed42/model/best.pt",
+            "device": "cpu",
+            "id": "model/epoch-4"
+          },
+          "node_limit": null,
+          "policy_ordering": false,
+          "seed": null,
+          "table_bytes": 1048576,
+          "type": "neural-alphabeta"
+        },
+        "b": {
+          "endgame_empties": 0,
+          "max_depth": 6,
+          "node_limit": null,
+          "seed": null,
+          "table_bytes": 1048576,
+          "type": "alpha-beta"
+        },
+        "game_count": 8,
+        "max_workers": 1,
+        "move_budget_ns": 100000000,
+        "opening_seed": 7000
+      },
+      "statistics": {
+        "a": {
+          "as_first": {
+            "stones": 79,
+            "timeouts": 0,
+            "wins": 2
+          },
+          "as_second": {
+            "stones": 58,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "total": {
+            "stones": 137,
+            "timeouts": 0,
+            "wins": 2
+          }
+        },
+        "b": {
+          "as_first": {
+            "stones": 90,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "as_second": {
+            "stones": 69,
+            "timeouts": 0,
+            "wins": 2
+          },
+          "total": {
+            "stones": 159,
+            "timeouts": 0,
+            "wins": 6
+          }
+        }
+      },
+      "mean_move_ms": {
+        "a": 72.61960475,
+        "b": 36.141477098484835
+      }
+    },
+    {
+      "config": {
+        "a": {
+          "endgame_empties": 0,
+          "max_depth": 6,
+          "model": {
+            "checkpoint": "logs/neural-pretraining/mcts-256-seed42/model/best.pt",
+            "device": "cpu",
+            "id": "model/epoch-4"
+          },
+          "node_limit": null,
+          "policy_ordering": false,
+          "seed": null,
+          "table_bytes": 1048576,
+          "type": "neural-alphabeta"
+        },
+        "b": {
+          "endgame_empties": 0,
+          "exploration": 1.4142135623730951,
+          "node_limit": null,
+          "rollout": "uniform_random",
+          "seed": 42,
+          "simulation_limit": 1000,
+          "type": "mcts"
+        },
+        "game_count": 8,
+        "max_workers": 1,
+        "move_budget_ns": 100000000,
+        "opening_seed": 7000
+      },
+      "statistics": {
+        "a": {
+          "as_first": {
+            "stones": 97,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "as_second": {
+            "stones": 63,
+            "timeouts": 0,
+            "wins": 1
+          },
+          "total": {
+            "stones": 160,
+            "timeouts": 0,
+            "wins": 5
+          }
+        },
+        "b": {
+          "as_first": {
+            "stones": 85,
+            "timeouts": 0,
+            "wins": 3
+          },
+          "as_second": {
+            "stones": 51,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "total": {
+            "stones": 136,
+            "timeouts": 0,
+            "wins": 3
+          }
+        }
+      },
+      "mean_move_ms": {
+        "a": 71.01753984090901,
+        "b": 24.375059992424255
+      }
+    },
+    {
+      "config": {
+        "a": {
+          "endgame_empties": 0,
+          "exploration": 1.4142135623730951,
+          "model": {
+            "checkpoint": "logs/neural-pretraining/mcts-256-seed42/model/best.pt",
+            "device": "cpu",
+            "id": "model/epoch-4"
+          },
+          "node_limit": null,
+          "seed": null,
+          "simulation_limit": 1000,
+          "type": "neural-mcts"
+        },
+        "b": {
+          "endgame_empties": 0,
+          "max_depth": 6,
+          "node_limit": null,
+          "seed": null,
+          "table_bytes": 1048576,
+          "type": "alpha-beta"
+        },
+        "game_count": 8,
+        "max_workers": 1,
+        "move_budget_ns": 100000000,
+        "opening_seed": 7000
+      },
+      "statistics": {
+        "a": {
+          "as_first": {
+            "stones": 75,
+            "timeouts": 0,
+            "wins": 2
+          },
+          "as_second": {
+            "stones": 58,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "total": {
+            "stones": 133,
+            "timeouts": 0,
+            "wins": 2
+          }
+        },
+        "b": {
+          "as_first": {
+            "stones": 90,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "as_second": {
+            "stones": 73,
+            "timeouts": 0,
+            "wins": 2
+          },
+          "total": {
+            "stones": 163,
+            "timeouts": 0,
+            "wins": 6
+          }
+        }
+      },
+      "mean_move_ms": {
+        "a": 61.176016803030315,
+        "b": 38.04063568939395
+      }
+    },
+    {
+      "config": {
+        "a": {
+          "endgame_empties": 0,
+          "exploration": 1.4142135623730951,
+          "model": {
+            "checkpoint": "logs/neural-pretraining/mcts-256-seed42/model/best.pt",
+            "device": "cpu",
+            "id": "model/epoch-4"
+          },
+          "node_limit": null,
+          "seed": null,
+          "simulation_limit": 1000,
+          "type": "neural-mcts"
+        },
+        "b": {
+          "endgame_empties": 0,
+          "exploration": 1.4142135623730951,
+          "node_limit": null,
+          "rollout": "uniform_random",
+          "seed": 42,
+          "simulation_limit": 1000,
+          "type": "mcts"
+        },
+        "game_count": 8,
+        "max_workers": 1,
+        "move_budget_ns": 100000000,
+        "opening_seed": 7000
+      },
+      "statistics": {
+        "a": {
+          "as_first": {
+            "stones": 69,
+            "timeouts": 0,
+            "wins": 1
+          },
+          "as_second": {
+            "stones": 58,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "total": {
+            "stones": 127,
+            "timeouts": 0,
+            "wins": 1
+          }
+        },
+        "b": {
+          "as_first": {
+            "stones": 90,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "as_second": {
+            "stones": 79,
+            "timeouts": 0,
+            "wins": 3
+          },
+          "total": {
+            "stones": 169,
+            "timeouts": 0,
+            "wins": 7
+          }
+        }
+      },
+      "mean_move_ms": {
+        "a": 60.71825680303028,
+        "b": 24.417545007575757
+      }
+    },
+    {
+      "config": {
+        "a": {
+          "model": {
+            "checkpoint": "logs/neural-pretraining/mcts-256-seed42/model/best.pt",
+            "device": "cpu",
+            "id": "model/epoch-4"
+          },
+          "node_limit": null,
+          "seed": null,
+          "type": "neural-policy"
+        },
+        "b": {
+          "endgame_empties": 0,
+          "max_depth": 6,
+          "node_limit": null,
+          "seed": null,
+          "table_bytes": 1048576,
+          "type": "alpha-beta"
+        },
+        "game_count": 8,
+        "max_workers": 1,
+        "move_budget_ns": 100000000,
+        "opening_seed": 7000
+      },
+      "statistics": {
+        "a": {
+          "as_first": {
+            "stones": 43,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "stones": 38,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "total": {
+            "stones": 81,
+            "timeouts": 0,
+            "wins": 0
+          }
+        },
+        "b": {
+          "as_first": {
+            "stones": 110,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "as_second": {
+            "stones": 105,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "total": {
+            "stones": 215,
+            "timeouts": 0,
+            "wins": 8
+          }
+        }
+      },
+      "mean_move_ms": {
+        "a": 0.19303337121212116,
+        "b": 38.28177317424241
+      }
+    },
+    {
+      "config": {
+        "a": {
+          "model": {
+            "checkpoint": "logs/neural-pretraining/mcts-256-seed42/model/best.pt",
+            "device": "cpu",
+            "id": "model/epoch-4"
+          },
+          "node_limit": null,
+          "seed": null,
+          "type": "neural-policy"
+        },
+        "b": {
+          "endgame_empties": 0,
+          "exploration": 1.4142135623730951,
+          "node_limit": null,
+          "rollout": "uniform_random",
+          "seed": 42,
+          "simulation_limit": 1000,
+          "type": "mcts"
+        },
+        "game_count": 8,
+        "max_workers": 1,
+        "move_budget_ns": 100000000,
+        "opening_seed": 7000
+      },
+      "statistics": {
+        "a": {
+          "as_first": {
+            "stones": 43,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "stones": 28,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "total": {
+            "stones": 71,
+            "timeouts": 0,
+            "wins": 0
+          }
+        },
+        "b": {
+          "as_first": {
+            "stones": 120,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "as_second": {
+            "stones": 105,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "total": {
+            "stones": 225,
+            "timeouts": 0,
+            "wins": 8
+          }
+        }
+      },
+      "mean_move_ms": {
+        "a": 0.2172171363636363,
+        "b": 24.388082348484836
+      }
+    },
+    {
+      "config": {
+        "a": {
+          "model": {
+            "checkpoint": "logs/neural-pretraining/mcts-256-seed42/model/best.pt",
+            "device": "cpu",
+            "id": "model/epoch-4"
+          },
+          "node_limit": null,
+          "seed": null,
+          "type": "neural-value"
+        },
+        "b": {
+          "endgame_empties": 0,
+          "max_depth": 6,
+          "node_limit": null,
+          "seed": null,
+          "table_bytes": 1048576,
+          "type": "alpha-beta"
+        },
+        "game_count": 8,
+        "max_workers": 1,
+        "move_budget_ns": 100000000,
+        "opening_seed": 7000
+      },
+      "statistics": {
+        "a": {
+          "as_first": {
+            "stones": 44,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "stones": 47,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "total": {
+            "stones": 91,
+            "timeouts": 0,
+            "wins": 0
+          }
+        },
+        "b": {
+          "as_first": {
+            "stones": 101,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "as_second": {
+            "stones": 104,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "total": {
+            "stones": 205,
+            "timeouts": 0,
+            "wins": 8
+          }
+        }
+      },
+      "mean_move_ms": {
+        "a": 0.15703306060606056,
+        "b": 40.256958234848476
+      }
+    },
+    {
+      "config": {
+        "a": {
+          "model": {
+            "checkpoint": "logs/neural-pretraining/mcts-256-seed42/model/best.pt",
+            "device": "cpu",
+            "id": "model/epoch-4"
+          },
+          "node_limit": null,
+          "seed": null,
+          "type": "neural-value"
+        },
+        "b": {
+          "endgame_empties": 0,
+          "exploration": 1.4142135623730951,
+          "node_limit": null,
+          "rollout": "uniform_random",
+          "seed": 42,
+          "simulation_limit": 1000,
+          "type": "mcts"
+        },
+        "game_count": 8,
+        "max_workers": 1,
+        "move_budget_ns": 100000000,
+        "opening_seed": 7000
+      },
+      "statistics": {
+        "a": {
+          "as_first": {
+            "stones": 59,
+            "timeouts": 0,
+            "wins": 1
+          },
+          "as_second": {
+            "stones": 40,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "total": {
+            "stones": 99,
+            "timeouts": 0,
+            "wins": 1
+          }
+        },
+        "b": {
+          "as_first": {
+            "stones": 108,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "as_second": {
+            "stones": 89,
+            "timeouts": 0,
+            "wins": 3
+          },
+          "total": {
+            "stones": 197,
+            "timeouts": 0,
+            "wins": 7
+          }
+        }
+      },
+      "mean_move_ms": {
+        "a": 0.18213009090909088,
+        "b": 24.4781640530303
+      }
+    }
+  ]
+}

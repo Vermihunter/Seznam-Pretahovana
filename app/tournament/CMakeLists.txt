@@ -1,2 +1,6 @@
 add_executable(tournament main.cpp)
 target_link_libraries(tournament PRIVATE pretahovana_core)
+if(PRETAHOVANA_ENABLE_NEURAL)
+    add_executable(neural-tournament main.cpp)
+    target_link_libraries(neural-tournament PRIVATE pretahovana_core neural_player_cli)
+endif()

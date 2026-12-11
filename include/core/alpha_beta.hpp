@@ -5,6 +5,7 @@
 #include <core/move_history.hpp>
 #include <core/negamax.hpp>
 #include <core/player.hpp>
+#include <core/policy_move_order.hpp>
 #include <core/score_bound.hpp>
 
 #include <algorithm>
@@ -77,6 +78,7 @@ struct SearchContext {
 // Siblings share the two most recent distinct quiet cutoffs at this ply.
 struct SearchPly {
     std::vector<Move> line;
+    std::vector<Bitboard> policy_groups; // Reuse storage between sibling nodes.
     Bitboard latest_killer{};
     Bitboard previous_killer{};
 
@@ -89,9 +91,10 @@ struct SearchPly {
 
 template<class Geometry>
 std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Side side, int depth,
-                                const IEvaluator<Geometry>& evaluator, std::int64_t alpha,
+                                const ILeafEvaluator<Geometry>& evaluator, std::int64_t alpha,
                                 std::int64_t beta, SearchContext& context,
-                                std::span<const Move> hint, std::span<SearchPly> plies) {
+                                std::span<const Move> hint, std::span<SearchPly> plies,
+                                const PolicyValuePredictor<Geometry>* policy = nullptr) {
     if (context.nodes >= context.limits.node_limit || context.deadline_reached()) return std::nullopt;
     ++context.nodes;
     auto& ply = plies.front();
@@ -99,7 +102,11 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
     line.clear();
     Bitboard remaining = board.legal_moves();
     if (remaining == 0) return NegamaxResult{board.score(side), std::nullopt};
-    if (depth == 0) return NegamaxResult{evaluator.evaluate(board, side), std::nullopt};
+    if (depth == 0) {
+        const auto score = evaluator.evaluate_leaf(board, side, context.limits.deadline);
+        if (!score) return std::nullopt;
+        return NegamaxResult{*score, std::nullopt};
+    }
 
     const auto key = PositionKey::from(board, side);
     const auto original_alpha = alpha;
@@ -124,8 +131,20 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
     groups[killer_group] = groups[0] & (ply.latest_killer | ply.previous_killer);
     if (!hint.empty()) groups[pv_group] = legal_move_bit(hint.front(), remaining);
     groups[table_group] = table_move;
-    for (auto group = groups.rbegin(); group != groups.rend(); ++group) {
-        for (Bitboard moves = *group & remaining; moves; moves &= moves - 1) {
+    // With a policy, exhaust the two hint groups first. A hint cutoff avoids inference altogether.
+    const std::span<const Bitboard> classical = groups;
+    auto order = policy ? classical.subspan(pv_group) : classical;
+    while (remaining) {
+        if (order.empty()) {
+            order = classical.first(pv_group);
+            if (policy_move_groups(board, side, *policy, [&] { return context.deadline_reached(); },
+                                   remaining, ply.policy_groups)) {
+                order = ply.policy_groups;
+            }
+        }
+        const Bitboard group = order.back();
+        order = order.first(order.size() - 1);
+        for (Bitboard moves = group & remaining; moves; moves &= moves - 1) {
             const Move move{static_cast<std::uint8_t>(std::countr_zero(moves))};
             const Bitboard move_bit = Bitboard{1} << move.hole;
             remaining &= ~move_bit;
@@ -137,7 +156,7 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
             const bool prefer_tie = full_window_root && best.move && move.hole < best.move->hole;
             const auto child_beta = prefer_tie ? 1 - alpha : -alpha;
             const auto reply = alpha_beta_search(child, opponent, depth - 1, evaluator, -beta, child_beta,
-                                                 context, child_hint, plies.subspan(1));
+                                                 context, child_hint, plies.subspan(1), policy);
             if (!reply) return std::nullopt;
             const int score = -reply->score;
             if (score > best.score || (prefer_tie && score == best.score)) {
@@ -170,8 +189,9 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
 
 template<class Geometry>
 std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_iteration(
-    const Board<Geometry>& board, Side side, int depth, const IEvaluator<Geometry>& evaluator,
-    SearchLimits limits, int alpha, int beta, std::span<const Move> hint, TranspositionTable* table) {
+    const Board<Geometry>& board, Side side, int depth, const ILeafEvaluator<Geometry>& evaluator,
+    SearchLimits limits, int alpha, int beta, std::span<const Move> hint, TranspositionTable* table,
+    const PolicyValuePredictor<Geometry>* policy = nullptr) {
     if (depth < 0) throw std::invalid_argument("Search depth must be nonnegative");
     if (alpha >= beta) throw std::invalid_argument("Alpha must be less than beta");
 
@@ -180,7 +200,7 @@ std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_iteration(
     SearchContext context{limits, table};
     const int horizon = std::min(depth, std::popcount(board.legal_moves()));
     std::vector<SearchPly> plies(horizon + 1);
-    const auto best = alpha_beta_search(board, side, horizon, evaluator, alpha, beta, context, hint, plies);
+    const auto best = alpha_beta_search(board, side, horizon, evaluator, alpha, beta, context, hint, plies, policy);
     const auto finish = Clock::now();
     const auto elapsed = finish - start;
     // The final evaluation itself may have crossed the deadline.
@@ -198,18 +218,20 @@ std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_iteration(
 // Standalone fixed-depth search. Only the legal prefix of the hint affects move ordering.
 template<class Geometry>
 std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_negamax(
-    const Board<Geometry>& board, Side side, int depth, const IEvaluator<Geometry>& evaluator,
+    const Board<Geometry>& board, Side side, int depth, const ILeafEvaluator<Geometry>& evaluator,
     SearchLimits limits, int alpha = -Geometry::board_size - 1, int beta = Geometry::board_size + 1,
-    std::span<const Move> hint = {}) {
-    return detail::alpha_beta_iteration(board, side, depth, evaluator, limits, alpha, beta, hint, nullptr);
+    std::span<const Move> hint = {}, const PolicyValuePredictor<Geometry>* policy = nullptr) {
+    return detail::alpha_beta_iteration(board, side, depth, evaluator, limits, alpha, beta, hint, nullptr, policy);
 }
 
-// Unlimited searches always return a completed result.
+// Without a search budget, an unavailable leaf estimate is an evaluation error.
 template<class Geometry>
 AlphaBetaResult alpha_beta_negamax(const Board<Geometry>& board, Side side, int depth,
-                                   const IEvaluator<Geometry>& evaluator,
+                                   const ILeafEvaluator<Geometry>& evaluator,
                                    int alpha = -Geometry::board_size - 1, int beta = Geometry::board_size + 1) {
-    return std::get<AlphaBetaResult>(alpha_beta_negamax(board, side, depth, evaluator, SearchLimits{}, alpha, beta));
+    auto result = alpha_beta_negamax(board, side, depth, evaluator, SearchLimits{}, alpha, beta);
+    if (auto* completed = std::get_if<AlphaBetaResult>(&result)) return std::move(*completed);
+    throw std::runtime_error("Alpha-beta could not evaluate a leaf");
 }
 
 } // namespace pretahovana

@@ -1,2 +1,6 @@
 add_executable(compete main.cpp options.cpp)
 target_link_libraries(compete PRIVATE pretahovana_http)
+if(PRETAHOVANA_ENABLE_NEURAL)
+    add_executable(neural-compete main.cpp options.cpp)
+    target_link_libraries(neural-compete PRIVATE pretahovana_http neural_player_cli)
+endif()

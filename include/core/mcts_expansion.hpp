@@ -5,19 +5,14 @@
 
 namespace pretahovana {
 
-// Append one randomly chosen, previously unexplored legal successor and return its ID.
-// A terminal or fully expanded node has no such successor and leaves the tree unchanged.
+// Append the child of a legal, previously unexplored move.
 template<class Geometry>
-std::optional<MctsNodeId> expand_mcts_node(MctsNodePool<Geometry>& tree,
-                                           MctsNodeId parent_id, std::mt19937& rng) {
+MctsNodeId append_mcts_child(MctsNodePool<Geometry>& tree, MctsNodeId parent_id, Move move) {
     auto& parent = tree.at(parent_id);
-    const auto move = random_move(parent.unexpanded_moves & parent.board.legal_moves(), rng);
-    if (!move) return std::nullopt;
-
     auto board = parent.board;
-    const Side next = board.play_unchecked(parent.to_move, *move);
+    const Side next = board.play_unchecked(parent.to_move, move);
     const MctsNodeId child_id = tree.size();
-    tree.emplace_back(child_id, board, next, *move);
+    tree.emplace_back(child_id, board, next, move);
 
     // Publish the edge before consuming its move.
     try {
@@ -26,8 +21,17 @@ std::optional<MctsNodeId> expand_mcts_node(MctsNodePool<Geometry>& tree,
         tree.pop_back();
         throw;
     }
-    parent.unexpanded_moves &= ~(Bitboard{1} << move->hole);
+    parent.unexpanded_moves &= ~(Bitboard{1} << move.hole);
     return child_id;
+}
+
+// Expand one randomly chosen legal move for classical MCTS.
+template<class Geometry>
+std::optional<MctsNodeId> expand_mcts_node(MctsNodePool<Geometry>& tree, MctsNodeId parent_id, std::mt19937& rng) {
+    const auto& parent = tree.at(parent_id);
+    const auto move = random_move(parent.unexpanded_moves & parent.board.legal_moves(), rng);
+    if (!move) return std::nullopt;
+    return append_mcts_child(tree, parent_id, *move);
 }
 
 } // namespace pretahovana

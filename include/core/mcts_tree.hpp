@@ -60,6 +60,7 @@ private:
             if (stop() || order.size() + old.children.size() > node_limit) return false;
             auto& copy = retained.nodes.emplace_back(id, old.board, old.to_move,
                                                      id == 0 ? std::nullopt : old.incoming_move);
+            copy.prediction = old.prediction;
             copy.visits = old.visits;
             copy.value_sum = old.value_sum; // Still measured from this node's side to move.
             copy.unexpanded_moves = old.unexpanded_moves;

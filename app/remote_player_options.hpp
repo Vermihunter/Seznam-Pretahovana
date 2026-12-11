@@ -1,6 +1,7 @@
 #pragma once
 
 #include "alpha_beta_options.hpp"
+#include "neural_player_options.hpp"
 #include <config/mcts_config.hpp>
 #include <core/mcts_player.hpp>
 #include <core/alpha_beta_player.hpp>
@@ -28,18 +29,20 @@ inline int positive_integer(std::string_view option, std::string_view text, int 
 struct RemotePlayerOptions {
     std::string name = "greedy";
     AlphaBetaOptions search;
+    NeuralOptions neural;
     std::filesystem::path mcts_config = default_mcts_config_path();
 };
 
 // Both remote executables accept the same connection and player options.
 inline bool parse_remote_option(std::string_view key, std::string_view value,
                                 http::ClientConfig& client, RemotePlayerOptions& player) {
+    if (parse_neural_option(key, value, player.neural)) return true;
     if (parse_alpha_beta_option(key, value, player.search)) return true;
     if (key == "--url") client.base_url = value;
     else if (key == "--concurrency") client.concurrency = positive_integer(key, value, 20);
     else if (key == "--mcts-config") player.mcts_config = value;
     else if (key == "--player") {
-        if (value != "greedy" && value != "random" && value != "alpha-beta" && value != "alpha-beta-vulnerability" && value != "mcts")
+        if (value != "greedy" && value != "random" && value != "alpha-beta" && value != "alpha-beta-vulnerability" && value != "mcts" && !is_neural_player(value))
             throw std::invalid_argument("Expected --player greedy, random, alpha-beta, alpha-beta-vulnerability or mcts");
         player.name = value;
     } else {
@@ -51,6 +54,15 @@ inline bool parse_remote_option(std::string_view key, std::string_view value,
 inline PlayerFactory player_factory(const RemotePlayerOptions& options) {
     const auto& player = options.name;
     const auto& search = options.search;
+#ifdef PRETAHOVANA_NEURAL_PLAYERS
+    validate_neural_options(options.neural, player);
+    if (is_neural_player(player)) {
+        const auto model = load_neural_model(options.neural);
+        std::optional<MctsOptions> mcts;
+        if (player == "neural-mcts") mcts = load_mcts_options(options.mcts_config);
+        return neural_player_factory(player, model, search, options.neural.policy_ordering.value_or(false), mcts);
+    }
+#endif
     if (player == "mcts") {
         const auto mcts = load_mcts_options(options.mcts_config);
         return [mcts, limit = search.node_limit] { return std::make_unique<MctsPlayer<>>(mcts, limit); };

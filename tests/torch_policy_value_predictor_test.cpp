@@ -1,3 +1,6 @@
+#include <core/neural_value_player.hpp>
+#include <core/alpha_beta_player.hpp>
+#include <core/neural_leaf_evaluator.hpp>
 #include <neural/device.hpp>
 #include <neural/torch_policy_value_predictor.hpp>
 
@@ -67,6 +70,56 @@ TEST(Neural, PredictorReturnsLegalPriorsAndSideRelativeValueWithoutChangingWeigh
 TEST(Neural, CudaPredictorMatchesKnownPolicyAndValue) {
     if (!torch::cuda::is_available()) GTEST_SKIP() << "CUDA device unavailable";
     check_fixed_weight_predictions(select_device("cuda"));
+}
+
+TEST(Neural, BatchedValuesAgreeWithScalarAndDiscardLateResults) {
+    const auto board = Board<Geometry>::from_stones(1, 64).value();
+    const std::array positions{Position{board, Side::first}, Position{board, Side::second}};
+    Predictor predictor(example_network(), select_device("auto"), "batch-test");
+    const auto values = predictor.predict_values(positions);
+    ASSERT_EQ(values.size(), positions.size());
+    EXPECT_NEAR(values[0], std::tanh(1.0), 1e-6);
+    EXPECT_EQ(values[1], 0);
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        EXPECT_NEAR(values[i], predictor.predict(positions[i])->value, 1e-6);
+    }
+    int checks = 0;
+    EXPECT_TRUE(predictor.predict_values(positions, [&] { return ++checks == 2; }).empty());
+    EXPECT_TRUE(predictor.predict_values({}).empty());
+}
+
+TEST(Neural, ValuePlayerPicksTheSuccessorPreferredByFrozenWeights) {
+    auto network = example_network();
+    {
+        at::NoGradGuard guard;
+        auto params = network->named_parameters();
+        // On the opponent's turn, a mover stone at hole 4 is in the second plane.
+        params["trunk.0.weight"].zero_();
+        params["trunk.0.weight"][0][Geometry::board_size + 4].fill_(1);
+        params["value.weight"].fill_(-1);
+    }
+    NeuralValuePlayer<Geometry> player(std::make_unique<Predictor>(std::move(network), select_device("auto"), "value-test"));
+    EXPECT_EQ(player.choose_move({}, Side::second, {}).move, Move{4});
+}
+
+TEST(Neural, AlphaBetaUsesTheValueHeadAtTheDepthLimit) {
+    NeuralLeafEvaluator<Geometry> leaf(std::make_unique<Predictor>(example_network(), select_device("auto"), "leaf-test"));
+    const auto board = Board<Geometry>::from_stones(1, 64).value();
+    EXPECT_EQ(alpha_beta_negamax(board, Side::first, 0, leaf).score, 5);
+    EXPECT_EQ(alpha_beta_negamax(board, Side::second, 0, leaf).score, 0);
+}
+
+TEST(Neural, OrderingAndLeafEvaluationCanShareOneFrozenPredictor) {
+    auto model = std::make_shared<Predictor>(example_network(), select_device("auto"), "shared-test");
+    using Leaf = NeuralLeafEvaluator<Geometry>;
+    const AlphaBetaOptions options{.max_depth = 2};
+    AlphaBetaPlayer<Geometry, Leaf> standard(options, Leaf(model));
+    AlphaBetaPlayer<Geometry, Leaf> guided(options, Leaf(model), model);
+    const auto board = Board<Geometry>::from_stones(1, 64).value();
+    const auto expected = standard.choose_move(board, Side::second, {});
+    const auto actual = guided.choose_move(board, Side::second, {});
+    EXPECT_EQ(actual.completed_depth, 2);
+    EXPECT_EQ(actual.move, expected.move);
 }
 
 TEST(Neural, TerminalPredictionUsesExactMarginAndNeverEvaluatesTheNetwork) {
