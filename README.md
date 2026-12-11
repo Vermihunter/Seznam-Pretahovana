@@ -26,7 +26,7 @@ and a compatible NVIDIA driver.
 ```sh
 cmake -S . -B build-neural -DPRETAHOVANA_ENABLE_NEURAL=ON -DBUILD_TESTING=ON \
   -DCMAKE_PREFIX_PATH=/absolute/path/to/libtorch
-cmake --build build-neural --target neural-check neural_device_tests
+cmake --build build-neural --target neural-check neural_tests
 ctest --test-dir build-neural -R '^Neural\.' --output-on-failure
 ./build-neural/app/neural-check/neural-check --device auto
 ```
