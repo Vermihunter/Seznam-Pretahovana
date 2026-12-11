@@ -3,6 +3,8 @@
 #include <core/random_player.hpp>
 #include <gtest/gtest.h>
 
+#include <limits>
+
 namespace pretahovana {
 namespace {
 
@@ -22,7 +24,8 @@ TEST(RolloutTest, ReplaysASeededLegalGameFromTheLeafPlayersPerspective) {
             }
 
             std::mt19937 rng(seed);
-            EXPECT_EQ(rollout(leaf, leaf_side, UniformRandomPolicy{rng}, keep_playing), reference.score(leaf_side));
+            EXPECT_EQ(rollout(leaf, leaf_side, UniformRandomPolicy{rng}, keep_playing),
+                      static_cast<double>(reference.score(leaf_side)) / Geometry::board_size);
             EXPECT_EQ(leaf.first_stones(), 1u);
             EXPECT_EQ(leaf.second_stones(), 2u);
         }
@@ -46,8 +49,35 @@ TEST(RolloutTest, UsesTheSuppliedPolicyOnEachPositionAndAlternatesSides) {
         EXPECT_EQ(position.legal_moves(), 1u);
         return Move{0};
     };
-    EXPECT_EQ(rollout(leaf, Side::second, pick_move, keep_playing), expected.score(Side::second));
+    EXPECT_EQ(rollout(leaf, Side::second, pick_move, keep_playing),
+              static_cast<double>(expected.score(Side::second)) / Geometry::board_size);
     EXPECT_EQ(calls, 2);
+}
+
+TEST(RolloutTest, DelegatesTerminalScoringWithTheStartingSidesPerspective) {
+    using Geometry = HexGeometry<1>;
+    const auto leaf = Board<Geometry>::from_stones(Geometry::valid_cell_mask ^ 1, 0).value();
+    std::mt19937 rng(7);
+    int calls = 0;
+    const auto reward = [&](const Board<Geometry>& final, Side perspective) {
+        ++calls;
+        EXPECT_TRUE(final.is_terminal());
+        EXPECT_EQ(perspective, Side::second);
+        return -0.25;
+    };
+    EXPECT_FALSE(rollout(leaf, Side::second, UniformRandomPolicy{rng}, [] { return true; }, reward));
+    EXPECT_EQ(calls, 0);
+    EXPECT_EQ(rollout(leaf, Side::second, UniformRandomPolicy{rng}, keep_playing, reward), -0.25);
+    EXPECT_EQ(calls, 1);
+}
+
+TEST(RolloutTest, RejectsRewardsOutsideTheMctsValueContract) {
+    const auto full = Board<>::from_stones(valid_cell_mask, 0).value();
+    std::mt19937 rng(7);
+    for (double value : {-1.01, 1.01, std::numeric_limits<double>::quiet_NaN()}) {
+        auto reward = [value](const Board<>&, Side) { return value; };
+        EXPECT_THROW(rollout(full, Side::first, UniformRandomPolicy{rng}, keep_playing, reward), std::logic_error);
+    }
 }
 
 TEST(RolloutTest, RejectsAnIllegalPolicyMove) {
@@ -61,7 +91,7 @@ TEST(RolloutTest, LastPlacementCountsBothCapturesForTheStartingPlayer) {
     const Bitboard targets = (Bitboard{1} << 11) | (Bitboard{1} << 12);
     const auto leaf = Board<>::from_stones(targets, valid_cell_mask & ~(targets | empty)).value();
     std::mt19937 rng(7);
-    EXPECT_EQ(rollout(leaf, Side::second, UniformRandomPolicy{rng}, keep_playing), board_size);
+    EXPECT_EQ(rollout(leaf, Side::second, UniformRandomPolicy{rng}, keep_playing), 1.0);
 }
 
 TEST(RolloutTest, ScoresATerminalLeafWithoutDrawingARandomMove) {
@@ -69,8 +99,8 @@ TEST(RolloutTest, ScoresATerminalLeafWithoutDrawingARandomMove) {
     const auto full = Board<Geometry>::from_stones(1, Geometry::valid_cell_mask ^ 1).value();
     std::mt19937 rng(7);
     const auto initial_rng = rng;
-    EXPECT_EQ(rollout(full, Side::first, UniformRandomPolicy{rng}, keep_playing), -5);
-    EXPECT_EQ(rollout(full, Side::second, UniformRandomPolicy{rng}, keep_playing), 5);
+    EXPECT_EQ(rollout(full, Side::first, UniformRandomPolicy{rng}, keep_playing), -5.0 / 7.0);
+    EXPECT_EQ(rollout(full, Side::second, UniformRandomPolicy{rng}, keep_playing), 5.0 / 7.0);
     EXPECT_EQ(rng, initial_rng);
 }
 

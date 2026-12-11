@@ -27,7 +27,7 @@ struct MctsNode {
     Bitboard unexpanded_moves; // Legal moves that do not yet have a child.
 
     std::uint64_t visits{};
-    double value_sum{}; // Sum of rewards for the side to move at this node.
+    double value_sum{}; // Sum of normalized rewards, each in [-1, 1], for the side to move.
 
     // Zero until visited. A parent negates the child's mean to score it from its own side.
     double mean_value() const {
