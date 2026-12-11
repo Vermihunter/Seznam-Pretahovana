@@ -1,4 +1,6 @@
 #include <core/board.hpp>
+#include <core/capture_potential.hpp>
+#include <core/random_player.hpp>
 #include <gtest/gtest.h>
 
 #include <initializer_list>
@@ -71,6 +73,45 @@ TEST(CapturesTest, CapturePlacementsAndVulnerableStonesMatchEverySmallBoardMove)
                 ASSERT_EQ(board->capturing_moves(side), placements);
                 ASSERT_EQ(board->vulnerable_stones(defender), threatened);
             }
+        }
+    }
+}
+
+TEST(CapturePotentialTest, CountsEachPlacementAndTargetPair) {
+    const auto board = Board<>::from_stones(stones({5, 6, 7}), stones({11, 12})).value();
+    // Hole 11 can flip from 10, 17 or 18. Hole 12 can flip from 13, 18 or 19.
+    const auto first = capture_potential(board, Side::first);
+    EXPECT_EQ(first.total_opportunities, 6);
+    EXPECT_EQ(first.distinct_stones, 2);
+
+    // Second can flip hole 6 from either 1 or 2.
+    const auto second = capture_potential(board, Side::second);
+    EXPECT_EQ(second.total_opportunities, 2);
+    EXPECT_EQ(second.distinct_stones, 1);
+}
+
+TEST(CapturePotentialTest, MatchesEveryLegalPlacementInSeededGames) {
+    for (unsigned seed = 0; seed < 20; ++seed) {
+        SCOPED_TRACE(seed);
+        Board<> board;
+        Side turn = Side::first;
+        RandomPlayer<> player(seed);
+        for (;;) {
+            for (Side attacker : {Side::first, Side::second}) {
+                int opportunities = 0;
+                Bitboard targets = 0;
+                for (std::uint8_t hole = 0; hole < board_size; ++hole) {
+                    const Bitboard flips = board.captures(attacker, Move{hole});
+                    opportunities += std::popcount(flips);
+                    targets |= flips;
+                }
+                const auto potential = capture_potential(board, attacker);
+                ASSERT_EQ(potential.total_opportunities, opportunities);
+                ASSERT_EQ(potential.distinct_stones, std::popcount(targets));
+            }
+            if (board.is_terminal()) break;
+            const auto move = player.choose_move(board, turn, {}).move.value();
+            turn = board.play_unchecked(turn, move);
         }
     }
 }
