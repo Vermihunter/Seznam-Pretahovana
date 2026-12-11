@@ -1,5 +1,7 @@
 find_package(Threads REQUIRED)
-add_library(pretahovana_core STATIC game.cpp ../protocol/position.cpp)
+add_library(pretahovana_core STATIC game.cpp mcts_options.cpp ../config/mcts_config.cpp ../protocol/position.cpp)
+set_property(SOURCE ../config/mcts_config.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    MCTS_DEFAULT_CONFIG_FILE="${PROJECT_SOURCE_DIR}/config/mcts.json")
 target_compile_features(pretahovana_core PUBLIC cxx_std_23)
 target_include_directories(pretahovana_core PUBLIC "${PROJECT_SOURCE_DIR}/include")
 target_link_libraries(pretahovana_core PUBLIC Threads::Threads)

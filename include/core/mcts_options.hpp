@@ -1,0 +1,21 @@
+#pragma once
+
+#include <core/mcts_budget.hpp>
+
+namespace pretahovana {
+
+enum class RolloutStrategy { uniform_random };
+
+// Settings shared by searches made by one classical MCTS player.
+struct MctsOptions {
+    double uct_exploration{}; // Zero selects by mean reward alone among visited children.
+    std::int64_t simulation_limit{}; // Maximum completed simulations per move.
+    std::uint32_t seed{};
+    RolloutStrategy rollout{};
+
+    void validate() const;
+    // Retain the caller's node limit and absolute deadline for this search.
+    MctsBudget budget_for(SearchLimits limits) const;
+};
+
+} // namespace pretahovana
