@@ -17,6 +17,8 @@ struct ClientConfig {
     std::chrono::milliseconds submit_reserve{2000};
     int concurrency{1};
     std::filesystem::path log_directory{"logs"};
+    std::string log_commit;
+    std::string log_player;
 };
 
 ClientConfig client_config();
@@ -29,6 +31,8 @@ public:
     explicit Client(ClientConfig config = client_config());
     std::chrono::milliseconds submit_reserve() const { return config_.submit_reserve; }
     const std::filesystem::path& log_directory() const { return config_.log_directory; }
+    const std::string& log_commit() const { return config_.log_commit; }
+    const std::string& log_player() const { return config_.log_player; }
 
     // Read account usage and the published rules. Only rules are public.
     protocol::Account me();

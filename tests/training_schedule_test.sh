@@ -35,6 +35,8 @@ curl -fsS -H "Authorization: Bearer $CLIENT_TOKEN" "$CLIENT_BASE_URL/me" | jq -e
 for side in first second; do
     CLIENT_LOG_DIR="manual-$side" "$train" --level 3 --side "$side" --games 1 \
         --player alpha-beta-vulnerability >"manual-$side.json"
+    jq -se --arg side "$side" 'any(.[]; .event == "game_started" and .level == 3 and
+        .player == "alpha-beta-vulnerability" and .you_are == $side)' "manual-$side"/*.jsonl
     jq -s '[.[] | select(.event == "turn_resolved") | .latency_us]' "manual-$side"/*.jsonl >latencies.json
     jq -e --arg side "$side" --slurpfile us latencies.json '
         . as $run | .games == 1 and (.levels | length) == 1 and

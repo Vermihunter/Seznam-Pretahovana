@@ -1,4 +1,5 @@
 #include "options.hpp"
+#include "official_training.hpp"
 #include "report.hpp"
 
 #include "../remote_player_options.hpp"
@@ -20,6 +21,8 @@ void check_training_quota(const http::ClientConfig& config, int requested) {
 }
 
 nlohmann::json train_games(train::Options options) {
+    train::prepare_official_training(options.client);
+    options.client.log_player = options.player;
     check_training_quota(options.client, options.games);
     options.client.concurrency = std::min(options.client.concurrency, options.games);
     int issued = 0;

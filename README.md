@@ -31,6 +31,13 @@ Before starting, it reads the training quota from `/me`. If fewer than `--games`
 it reports the requested and available counts and exits before creating a game.
 Use `--url` to override `CLIENT_BASE_URL`. Set `CLIENT_TOKEN` in the environment or client file.
 
+Official training on `pretahovana.prcek.io` requires a clean Git checkout and a
+`train` binary built from its current commit. After committing, run
+`cmake --build build --target train`. Before the quota check, the client verifies
+the revision. It groups official game logs under
+`CLIENT_LOG_DIR/YYYYMMDDTHHMMSSZ_<short-sha>/` (default root `logs/`), using the
+UTC commit time. Each game's opening record includes the full SHA, player, level and seat.
+
 To exercise the benchmark schedule against the local mock, run:
 
 ```sh

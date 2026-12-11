@@ -1,0 +1,7 @@
+#pragma once
+
+namespace pretahovana::train {
+inline constexpr char build_revision[] = "@revision@";
+inline constexpr char source_dir[] = R"src(@SOURCE@)src";
+inline constexpr char check_script[] = R"src(@CHECK_SCRIPT@)src";
+}

@@ -70,3 +70,6 @@ add_test(NAME WeightTuning.SelectsOnTuningAndValidatesOneCandidate
 
 add_test(NAME ConcurrentSearch.MeasuresPairedGamesAndDeadlines
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/concurrent_search_test.sh $<TARGET_FILE:concurrent_search_benchmark>)
+
+add_test(NAME TrainingCli.CleanRevision
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/training_revision_test.sh ${PROJECT_SOURCE_DIR}/app/train/clean-revision.sh)
