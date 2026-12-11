@@ -1,5 +1,6 @@
 #include <core/board.hpp>
 #include <core/capture_potential.hpp>
+#include <core/multi_capture_threats.hpp>
 #include <core/random_player.hpp>
 #include <gtest/gtest.h>
 
@@ -114,6 +115,33 @@ TEST(CapturePotentialTest, MatchesEveryLegalPlacementInSeededGames) {
             turn = board.play_unchecked(turn, move);
         }
     }
+}
+
+TEST(MultiCaptureThreatsTest, DistinguishesLargestCaptureFromNumberOfPlacements) {
+    const auto attackers = stones({5, 6, 7, 16, 23});
+    const auto defenders = stones({11, 12, 17});
+    for (Side side : {Side::first, Side::second}) {
+        const auto board = (side == Side::first ? Board<>::from_stones(attackers, defenders)
+                                                : Board<>::from_stones(defenders, attackers)).value();
+        // Hole 10 flips 11 and 17. Hole 18 also flips 12.
+        const auto threats = multi_capture_threats(board, side);
+        EXPECT_EQ(threats.largest_capture, 3);
+        EXPECT_EQ(threats.multi_capture_moves, 2);
+    }
+}
+
+TEST(MultiCaptureThreatsTest, NewlyFlippedStoneCannotCreateASecondCapture) {
+    const auto board = Board<>::from_stones(stones({5, 6}), stones({11, 12})).value();
+    // At 18, flipping 11 cannot supply the third neighbour for flipping 12.
+    const auto threats = multi_capture_threats(board, Side::first);
+    EXPECT_EQ(threats.largest_capture, 1);
+    EXPECT_EQ(threats.multi_capture_moves, 0);
+}
+
+TEST(MultiCaptureThreatsTest, NoCapturingPlacementGivesZeroForBothMeasures) {
+    const auto threats = multi_capture_threats(Board<HexGeometry<1>>{}, Side::first);
+    EXPECT_EQ(threats.largest_capture, 0);
+    EXPECT_EQ(threats.multi_capture_moves, 0);
 }
 
 } // namespace
