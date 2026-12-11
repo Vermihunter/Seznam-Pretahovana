@@ -9,7 +9,7 @@
 namespace pretahovana::http {
 
 std::vector<protocol::Game> run_remote_games(const ClientConfig& config, PlayerFactory make_player,
-                                             GameSource next_game, std::stop_token stop) {
+                                             GameSource next_game, std::stop_token stop, GameFinished on_finished) {
     if (config.concurrency < 1 || config.concurrency > 20) {
         throw std::invalid_argument("Game concurrency must be between 1 and 20");
     }
@@ -49,8 +49,10 @@ std::vector<protocol::Game> run_remote_games(const ClientConfig& config, PlayerF
         try {
             Client client(config);
             while (auto game = acquire_game(client)) {
-                finished.push_back(run_remote_game(client, *player, std::move(*game)));
+                SubmissionTiming timing;
+                finished.push_back(run_remote_game(client, *player, std::move(*game), &timing));
                 std::lock_guard lock(issuance);
+                if (on_finished) on_finished(finished.back(), timing);
                 --active;
                 waiting = false;
                 available.notify_all();

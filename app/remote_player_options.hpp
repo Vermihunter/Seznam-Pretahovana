@@ -4,6 +4,7 @@
 #include <core/alpha_beta_player.hpp>
 #include <core/greedy_player.hpp>
 #include <core/random_player.hpp>
+#include <core/weighted_evaluator.hpp>
 #include <http/game_scheduler.hpp>
 
 #include <charconv>
@@ -28,8 +29,8 @@ inline bool parse_remote_option(std::string_view key, std::string_view value,
     if (key == "--url") client.base_url = value;
     else if (key == "--concurrency") client.concurrency = positive_integer(key, value, 20);
     else if (key == "--player") {
-        if (value != "greedy" && value != "random" && value != "alpha-beta")
-            throw std::invalid_argument("Expected --player greedy, random or alpha-beta");
+        if (value != "greedy" && value != "random" && value != "alpha-beta" && value != "alpha-beta-vulnerability")
+            throw std::invalid_argument("Expected --player greedy, random, alpha-beta or alpha-beta-vulnerability");
         player = value;
     } else {
         return false;
@@ -39,6 +40,12 @@ inline bool parse_remote_option(std::string_view key, std::string_view value,
 
 inline http::PlayerFactory player_factory(std::string_view player, AlphaBetaOptions search) {
     if (player == "alpha-beta") return [search] { return std::make_unique<AlphaBetaPlayer<>>(search); };
+    if (player == "alpha-beta-vulnerability") {
+        return [search] {
+            using Player = AlphaBetaPlayer<CompetitionGeometry, WeightedEvaluator<>>;
+            return std::make_unique<Player>(search, WeightedEvaluator<>({.material = 1, .vulnerability = 1}));
+        };
+    }
     if (player == "random") return [] { return std::make_unique<RandomPlayer<>>(std::random_device{}()); };
     return [] { return std::make_unique<GreedyPlayer<>>(); };
 }
