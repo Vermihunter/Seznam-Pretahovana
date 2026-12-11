@@ -62,3 +62,6 @@ add_test(NAME EvaluationAblation.PairedFeaturesAndHeldOutSelection
 add_test(NAME WeightTuning.SelectsOnTuningAndValidatesOneCandidate
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/weight_tuning_test.sh $<TARGET_FILE:weight_tuning>
         ${PROJECT_SOURCE_DIR}/benchmarks/weight-grid.json)
+
+add_test(NAME ConcurrentSearch.MeasuresPairedGamesAndDeadlines
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/concurrent_search_test.sh $<TARGET_FILE:concurrent_search_benchmark>)

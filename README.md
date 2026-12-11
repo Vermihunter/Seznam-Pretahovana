@@ -131,6 +131,8 @@ the same Release directory. The [evaluation experiment](benchmarks/evaluation-ab
 includes the commands and paired-game results.
 To tune combinations against the vulnerability baseline, run the
 [weight search](benchmarks/weight-tuning.md).
+Compare search latency and scoring at 1–8 workers with the
+[concurrent search benchmark](benchmarks/concurrent-search.md).
 
 Start the local Drogon mock server and check it from another terminal:
 

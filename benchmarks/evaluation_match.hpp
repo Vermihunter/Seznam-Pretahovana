@@ -4,6 +4,7 @@
 #include <nlohmann/json.hpp>
 
 #include <chrono>
+#include <array>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -16,20 +17,26 @@ struct MatchOpening {
     Side side;
 };
 
+inline std::array<GameResult<CompetitionGeometry>, 2> play_opening_pair(
+    const MatchOpening& opening, IPlayer<>& candidate, IPlayer<>& baseline,
+    std::chrono::milliseconds move_budget) {
+    const auto play = [&](IPlayer<>& first, IPlayer<>& second) {
+        auto game = run_game(first, second, opening.board, opening.side, move_budget);
+        if (game.illegal_move_by)
+            throw std::runtime_error("Illegal benchmark move at seed " + std::to_string(opening.seed));
+        return game;
+    };
+    return {play(candidate, baseline), play(baseline, candidate)};
+}
+
 inline TournamentStatistics play_pairs(IPlayer<>& candidate, IPlayer<>& baseline,
                                       const std::vector<MatchOpening>& openings,
                                       std::chrono::milliseconds move_budget) {
     std::vector<GameResult<CompetitionGeometry>> games;
     games.reserve(2 * openings.size());
     for (const auto& opening : openings) {
-        const auto play = [&](IPlayer<>& first, IPlayer<>& second) {
-            auto game = run_game(first, second, opening.board, opening.side, move_budget);
-            if (game.illegal_move_by)
-                throw std::runtime_error("Illegal benchmark move at seed " + std::to_string(opening.seed));
+        for (auto& game : play_opening_pair(opening, candidate, baseline, move_budget))
             games.push_back(std::move(game));
-        };
-        play(candidate, baseline);
-        play(baseline, candidate);
     }
     return summarize_tournament(games);
 }

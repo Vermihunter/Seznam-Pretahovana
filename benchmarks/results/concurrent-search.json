@@ -1,0 +1,496 @@
+{
+  "depth_four_control": {
+    "build": {
+      "compiler": "GNU 11.4.0",
+      "cxx_flags": " -O3 -DNDEBUG",
+      "cxx_standard": 202100,
+      "type": "Release"
+    },
+    "dataset_version": 1,
+    "hardware": {
+      "architecture": "x86_64",
+      "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics",
+      "logical_cpus": 16
+    },
+    "move_budget_ms": 5000,
+    "opponent": "greedy",
+    "runs": [
+      {
+        "depth_counts": {
+          "1": 16,
+          "2": 16,
+          "3": 16,
+          "4": 480
+        },
+        "games": 32,
+        "games_per_second": 19.153007525277108,
+        "greedy": {
+          "as_first": {
+            "mean_stones": 8.75,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "mean_stones": 5.375,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "mean_stones": 7.0625,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "latency_ms": {
+          "max": 36.102868,
+          "p50": 2.21308,
+          "p95": 8.797282,
+          "p99": 11.547794
+        },
+        "moves": 528,
+        "nodes": 1065682,
+        "search": {
+          "as_first": {
+            "mean_stones": 31.625,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "as_second": {
+            "mean_stones": 28.25,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "mean_stones": 29.9375,
+          "timeouts": 0,
+          "wins": 32
+        },
+        "wall_seconds": 1.670755883,
+        "workers": 1
+      },
+      {
+        "depth_counts": {
+          "1": 16,
+          "2": 16,
+          "3": 16,
+          "4": 480
+        },
+        "games": 32,
+        "games_per_second": 35.55152468418517,
+        "greedy": {
+          "as_first": {
+            "mean_stones": 8.75,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "mean_stones": 5.375,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "mean_stones": 7.0625,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "latency_ms": {
+          "max": 38.495092,
+          "p50": 2.337188,
+          "p95": 9.567288,
+          "p99": 12.611626
+        },
+        "moves": 528,
+        "nodes": 1065682,
+        "search": {
+          "as_first": {
+            "mean_stones": 31.625,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "as_second": {
+            "mean_stones": 28.25,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "mean_stones": 29.9375,
+          "timeouts": 0,
+          "wins": 32
+        },
+        "wall_seconds": 0.900102043,
+        "workers": 2
+      },
+      {
+        "depth_counts": {
+          "1": 16,
+          "2": 16,
+          "3": 16,
+          "4": 480
+        },
+        "games": 32,
+        "games_per_second": 67.84011379229328,
+        "greedy": {
+          "as_first": {
+            "mean_stones": 8.75,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "mean_stones": 5.375,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "mean_stones": 7.0625,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "latency_ms": {
+          "max": 38.331873,
+          "p50": 2.324617,
+          "p95": 9.714865,
+          "p99": 12.57
+        },
+        "moves": 528,
+        "nodes": 1065682,
+        "search": {
+          "as_first": {
+            "mean_stones": 31.625,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "as_second": {
+            "mean_stones": 28.25,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "mean_stones": 29.9375,
+          "timeouts": 0,
+          "wins": 32
+        },
+        "wall_seconds": 0.471697322,
+        "workers": 4
+      },
+      {
+        "depth_counts": {
+          "1": 16,
+          "2": 16,
+          "3": 16,
+          "4": 480
+        },
+        "games": 32,
+        "games_per_second": 126.32939232344842,
+        "greedy": {
+          "as_first": {
+            "mean_stones": 8.75,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "mean_stones": 5.375,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "mean_stones": 7.0625,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "latency_ms": {
+          "max": 38.230741,
+          "p50": 2.362192,
+          "p95": 9.680991,
+          "p99": 13.091649
+        },
+        "moves": 528,
+        "nodes": 1065682,
+        "search": {
+          "as_first": {
+            "mean_stones": 31.625,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "as_second": {
+            "mean_stones": 28.25,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "mean_stones": 29.9375,
+          "timeouts": 0,
+          "wins": 32
+        },
+        "wall_seconds": 0.253306055,
+        "workers": 8
+      }
+    ],
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57
+    ],
+    "split": "tuning",
+    "table_bytes_per_search": 1048576,
+    "target_depth": 4,
+    "weights": {
+      "material": 1,
+      "vulnerability": 1
+    }
+  },
+  "timed_depth_six": {
+    "build": {
+      "compiler": "GNU 11.4.0",
+      "cxx_flags": " -O3 -DNDEBUG",
+      "cxx_standard": 202100,
+      "type": "Release"
+    },
+    "dataset_version": 1,
+    "hardware": {
+      "architecture": "x86_64",
+      "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics",
+      "logical_cpus": 16
+    },
+    "move_budget_ms": 25,
+    "opponent": "greedy",
+    "runs": [
+      {
+        "depth_counts": {
+          "1": 16,
+          "2": 16,
+          "3": 18,
+          "4": 140,
+          "5": 141,
+          "6": 197
+        },
+        "games": 32,
+        "games_per_second": 4.105509466638711,
+        "greedy": {
+          "as_first": {
+            "mean_stones": 9.3125,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "mean_stones": 6,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "mean_stones": 7.65625,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "latency_ms": {
+          "max": 24.094328,
+          "p50": 21.020098,
+          "p95": 24.005558,
+          "p99": 24.009679
+        },
+        "moves": 528,
+        "nodes": 5090205,
+        "search": {
+          "as_first": {
+            "mean_stones": 31,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "as_second": {
+            "mean_stones": 27.6875,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "mean_stones": 29.34375,
+          "timeouts": 0,
+          "wins": 32
+        },
+        "wall_seconds": 7.794404144,
+        "workers": 1
+      },
+      {
+        "depth_counts": {
+          "1": 16,
+          "2": 16,
+          "3": 18,
+          "4": 144,
+          "5": 144,
+          "6": 190
+        },
+        "games": 32,
+        "games_per_second": 8.105768332894636,
+        "greedy": {
+          "as_first": {
+            "mean_stones": 9.125,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "mean_stones": 5.9375,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "mean_stones": 7.53125,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "latency_ms": {
+          "max": 24.010098,
+          "p50": 22.128069,
+          "p95": 24.004721,
+          "p99": 24.006676
+        },
+        "moves": 528,
+        "nodes": 4849916,
+        "search": {
+          "as_first": {
+            "mean_stones": 31.0625,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "as_second": {
+            "mean_stones": 27.875,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "mean_stones": 29.46875,
+          "timeouts": 0,
+          "wins": 32
+        },
+        "wall_seconds": 3.947805894,
+        "workers": 2
+      },
+      {
+        "depth_counts": {
+          "1": 16,
+          "2": 16,
+          "3": 18,
+          "4": 146,
+          "5": 142,
+          "6": 190
+        },
+        "games": 32,
+        "games_per_second": 15.962813779272055,
+        "greedy": {
+          "as_first": {
+            "mean_stones": 9.125,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "mean_stones": 5.9375,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "mean_stones": 7.53125,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "latency_ms": {
+          "max": 24.008841,
+          "p50": 22.166552,
+          "p95": 24.005,
+          "p99": 24.007514
+        },
+        "moves": 528,
+        "nodes": 4815778,
+        "search": {
+          "as_first": {
+            "mean_stones": 31.0625,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "as_second": {
+            "mean_stones": 27.875,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "mean_stones": 29.46875,
+          "timeouts": 0,
+          "wins": 32
+        },
+        "wall_seconds": 2.004659106,
+        "workers": 4
+      },
+      {
+        "depth_counts": {
+          "1": 16,
+          "2": 16,
+          "3": 18,
+          "4": 147,
+          "5": 141,
+          "6": 190
+        },
+        "games": 32,
+        "games_per_second": 31.803961115177156,
+        "greedy": {
+          "as_first": {
+            "mean_stones": 9.125,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "as_second": {
+            "mean_stones": 5.9375,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "mean_stones": 7.53125,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "latency_ms": {
+          "max": 24.011775,
+          "p50": 22.247778,
+          "p95": 24.00479,
+          "p99": 24.007235
+        },
+        "moves": 528,
+        "nodes": 4795210,
+        "search": {
+          "as_first": {
+            "mean_stones": 31.0625,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "as_second": {
+            "mean_stones": 27.875,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "mean_stones": 29.46875,
+          "timeouts": 0,
+          "wins": 32
+        },
+        "wall_seconds": 1.006163977,
+        "workers": 8
+      }
+    ],
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57
+    ],
+    "split": "tuning",
+    "table_bytes_per_search": 1048576,
+    "target_depth": 6,
+    "weights": {
+      "material": 1,
+      "vulnerability": 1
+    }
+  }
+}
