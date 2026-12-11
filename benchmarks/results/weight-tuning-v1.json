@@ -1,0 +1,816 @@
+{
+  "baseline_weights": {
+    "capture_opportunities": 0,
+    "largest_capture": 0,
+    "material": 1,
+    "vulnerability": 1
+  },
+  "config": {
+    "depth": 3,
+    "grid": {
+      "capture_opportunities": [
+        0,
+        1
+      ],
+      "largest_capture": [
+        0,
+        1
+      ],
+      "vulnerability": [
+        1,
+        0,
+        2
+      ]
+    },
+    "move_budget_ms": 5000,
+    "pairs": 50
+  },
+  "dataset_version": 1,
+  "selected": {
+    "capture_opportunities": 0,
+    "largest_capture": 0,
+    "material": 1,
+    "vulnerability": 1
+  },
+  "timeout_penalty_stones": 37,
+  "tuning": {
+    "candidates": [
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 20.58,
+            "timeouts": 0,
+            "wins": 37
+          },
+          "as_second": {
+            "mean_stones": 16.42,
+            "timeouts": 0,
+            "wins": 13
+          },
+          "mean_stones": 18.5,
+          "timeouts": 0,
+          "wins": 50
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 20.58,
+            "timeouts": 0,
+            "wins": 37
+          },
+          "as_second": {
+            "mean_stones": 16.42,
+            "timeouts": 0,
+            "wins": 13
+          },
+          "mean_stones": 18.5,
+          "timeouts": 0,
+          "wins": 50
+        },
+        "mean_margin": 0.0,
+        "selection_score": 0.0,
+        "weights": {
+          "capture_opportunities": 0,
+          "largest_capture": 0,
+          "material": 1,
+          "vulnerability": 1
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 21.3,
+            "timeouts": 0,
+            "wins": 40
+          },
+          "as_second": {
+            "mean_stones": 18.04,
+            "timeouts": 0,
+            "wins": 24
+          },
+          "mean_stones": 19.67,
+          "timeouts": 0,
+          "wins": 64
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 18.96,
+            "timeouts": 0,
+            "wins": 26
+          },
+          "as_second": {
+            "mean_stones": 15.7,
+            "timeouts": 0,
+            "wins": 10
+          },
+          "mean_stones": 17.33,
+          "timeouts": 0,
+          "wins": 36
+        },
+        "mean_margin": -2.34,
+        "selection_score": -2.34,
+        "weights": {
+          "capture_opportunities": 1,
+          "largest_capture": 0,
+          "material": 1,
+          "vulnerability": 1
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 22.22,
+            "timeouts": 0,
+            "wins": 41
+          },
+          "as_second": {
+            "mean_stones": 16.18,
+            "timeouts": 0,
+            "wins": 10
+          },
+          "mean_stones": 19.2,
+          "timeouts": 0,
+          "wins": 51
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 20.82,
+            "timeouts": 0,
+            "wins": 40
+          },
+          "as_second": {
+            "mean_stones": 14.78,
+            "timeouts": 0,
+            "wins": 9
+          },
+          "mean_stones": 17.8,
+          "timeouts": 0,
+          "wins": 49
+        },
+        "mean_margin": -1.4,
+        "selection_score": -1.4,
+        "weights": {
+          "capture_opportunities": 0,
+          "largest_capture": 1,
+          "material": 1,
+          "vulnerability": 1
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 20.88,
+            "timeouts": 0,
+            "wins": 39
+          },
+          "as_second": {
+            "mean_stones": 17.52,
+            "timeouts": 0,
+            "wins": 20
+          },
+          "mean_stones": 19.2,
+          "timeouts": 0,
+          "wins": 59
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 19.48,
+            "timeouts": 0,
+            "wins": 30
+          },
+          "as_second": {
+            "mean_stones": 16.12,
+            "timeouts": 0,
+            "wins": 11
+          },
+          "mean_stones": 17.8,
+          "timeouts": 0,
+          "wins": 41
+        },
+        "mean_margin": -1.4,
+        "selection_score": -1.4,
+        "weights": {
+          "capture_opportunities": 1,
+          "largest_capture": 1,
+          "material": 1,
+          "vulnerability": 1
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 24.26,
+            "timeouts": 0,
+            "wins": 46
+          },
+          "as_second": {
+            "mean_stones": 20.68,
+            "timeouts": 0,
+            "wins": 40
+          },
+          "mean_stones": 22.47,
+          "timeouts": 0,
+          "wins": 86
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 16.32,
+            "timeouts": 0,
+            "wins": 10
+          },
+          "as_second": {
+            "mean_stones": 12.74,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "mean_stones": 14.53,
+          "timeouts": 0,
+          "wins": 14
+        },
+        "mean_margin": -7.94,
+        "selection_score": -7.94,
+        "weights": {
+          "capture_opportunities": 0,
+          "largest_capture": 0,
+          "material": 1,
+          "vulnerability": 0
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 20.18,
+            "timeouts": 0,
+            "wins": 40
+          },
+          "as_second": {
+            "mean_stones": 17.42,
+            "timeouts": 0,
+            "wins": 20
+          },
+          "mean_stones": 18.8,
+          "timeouts": 0,
+          "wins": 60
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 19.58,
+            "timeouts": 0,
+            "wins": 30
+          },
+          "as_second": {
+            "mean_stones": 16.82,
+            "timeouts": 0,
+            "wins": 10
+          },
+          "mean_stones": 18.2,
+          "timeouts": 0,
+          "wins": 40
+        },
+        "mean_margin": -0.6,
+        "selection_score": -0.6,
+        "weights": {
+          "capture_opportunities": 1,
+          "largest_capture": 0,
+          "material": 1,
+          "vulnerability": 0
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 22.68,
+            "timeouts": 0,
+            "wins": 45
+          },
+          "as_second": {
+            "mean_stones": 18.0,
+            "timeouts": 0,
+            "wins": 26
+          },
+          "mean_stones": 20.34,
+          "timeouts": 0,
+          "wins": 71
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 19.0,
+            "timeouts": 0,
+            "wins": 24
+          },
+          "as_second": {
+            "mean_stones": 14.32,
+            "timeouts": 0,
+            "wins": 5
+          },
+          "mean_stones": 16.66,
+          "timeouts": 0,
+          "wins": 29
+        },
+        "mean_margin": -3.68,
+        "selection_score": -3.68,
+        "weights": {
+          "capture_opportunities": 0,
+          "largest_capture": 1,
+          "material": 1,
+          "vulnerability": 0
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 21.04,
+            "timeouts": 0,
+            "wins": 38
+          },
+          "as_second": {
+            "mean_stones": 17.66,
+            "timeouts": 0,
+            "wins": 23
+          },
+          "mean_stones": 19.35,
+          "timeouts": 0,
+          "wins": 61
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 19.34,
+            "timeouts": 0,
+            "wins": 27
+          },
+          "as_second": {
+            "mean_stones": 15.96,
+            "timeouts": 0,
+            "wins": 12
+          },
+          "mean_stones": 17.65,
+          "timeouts": 0,
+          "wins": 39
+        },
+        "mean_margin": -1.7,
+        "selection_score": -1.7,
+        "weights": {
+          "capture_opportunities": 1,
+          "largest_capture": 1,
+          "material": 1,
+          "vulnerability": 0
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 22.38,
+            "timeouts": 0,
+            "wins": 41
+          },
+          "as_second": {
+            "mean_stones": 17.78,
+            "timeouts": 0,
+            "wins": 17
+          },
+          "mean_stones": 20.08,
+          "timeouts": 0,
+          "wins": 58
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 19.22,
+            "timeouts": 0,
+            "wins": 33
+          },
+          "as_second": {
+            "mean_stones": 14.62,
+            "timeouts": 0,
+            "wins": 9
+          },
+          "mean_stones": 16.92,
+          "timeouts": 0,
+          "wins": 42
+        },
+        "mean_margin": -3.16,
+        "selection_score": -3.16,
+        "weights": {
+          "capture_opportunities": 0,
+          "largest_capture": 0,
+          "material": 1,
+          "vulnerability": 2
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 21.6,
+            "timeouts": 0,
+            "wins": 40
+          },
+          "as_second": {
+            "mean_stones": 18.2,
+            "timeouts": 0,
+            "wins": 22
+          },
+          "mean_stones": 19.9,
+          "timeouts": 0,
+          "wins": 62
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 18.8,
+            "timeouts": 0,
+            "wins": 28
+          },
+          "as_second": {
+            "mean_stones": 15.4,
+            "timeouts": 0,
+            "wins": 10
+          },
+          "mean_stones": 17.1,
+          "timeouts": 0,
+          "wins": 38
+        },
+        "mean_margin": -2.8,
+        "selection_score": -2.8,
+        "weights": {
+          "capture_opportunities": 1,
+          "largest_capture": 0,
+          "material": 1,
+          "vulnerability": 2
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 22.68,
+            "timeouts": 0,
+            "wins": 42
+          },
+          "as_second": {
+            "mean_stones": 17.58,
+            "timeouts": 0,
+            "wins": 19
+          },
+          "mean_stones": 20.13,
+          "timeouts": 0,
+          "wins": 61
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 19.42,
+            "timeouts": 0,
+            "wins": 31
+          },
+          "as_second": {
+            "mean_stones": 14.32,
+            "timeouts": 0,
+            "wins": 8
+          },
+          "mean_stones": 16.87,
+          "timeouts": 0,
+          "wins": 39
+        },
+        "mean_margin": -3.26,
+        "selection_score": -3.26,
+        "weights": {
+          "capture_opportunities": 0,
+          "largest_capture": 1,
+          "material": 1,
+          "vulnerability": 2
+        }
+      },
+      {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 22.02,
+            "timeouts": 0,
+            "wins": 42
+          },
+          "as_second": {
+            "mean_stones": 18.62,
+            "timeouts": 0,
+            "wins": 23
+          },
+          "mean_stones": 20.32,
+          "timeouts": 0,
+          "wins": 65
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 18.38,
+            "timeouts": 0,
+            "wins": 27
+          },
+          "as_second": {
+            "mean_stones": 14.98,
+            "timeouts": 0,
+            "wins": 8
+          },
+          "mean_stones": 16.68,
+          "timeouts": 0,
+          "wins": 35
+        },
+        "mean_margin": -3.64,
+        "selection_score": -3.64,
+        "weights": {
+          "capture_opportunities": 1,
+          "largest_capture": 1,
+          "material": 1,
+          "vulnerability": 2
+        }
+      }
+    ],
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91
+    ]
+  },
+  "validation": {
+    "openings": [
+      {
+        "board": "x............o......x.......o........",
+        "seed": 45100
+      },
+      {
+        "board": "...xx.............o............o.....",
+        "seed": 45101
+      },
+      {
+        "board": "...o........x.....xo.................",
+        "seed": 45102
+      },
+      {
+        "board": "....ox.........................o..x..",
+        "seed": 45103
+      },
+      {
+        "board": "...o...o..........x...x..............",
+        "seed": 45104
+      },
+      {
+        "board": "...............o....x..o....x........",
+        "seed": 45105
+      },
+      {
+        "board": ".......o...o.......x............x....",
+        "seed": 45106
+      },
+      {
+        "board": ".............x.......o...x........o..",
+        "seed": 45107
+      },
+      {
+        "board": ".o...................o.xx............",
+        "seed": 45108
+      },
+      {
+        "board": "........o...............x......o..x..",
+        "seed": 45109
+      },
+      {
+        "board": "..o..........................x..x..o.",
+        "seed": 45110
+      },
+      {
+        "board": "o.o..............x....x..............",
+        "seed": 45111
+      },
+      {
+        "board": "................x......o.....o...x...",
+        "seed": 45112
+      },
+      {
+        "board": "o............x.....o......x..........",
+        "seed": 45113
+      },
+      {
+        "board": "......o.......x......x.o.............",
+        "seed": 45114
+      },
+      {
+        "board": "...x............o.......o......x.....",
+        "seed": 45115
+      },
+      {
+        "board": ".........x....o................x.o...",
+        "seed": 45116
+      },
+      {
+        "board": "................xx.........o.o.......",
+        "seed": 45117
+      },
+      {
+        "board": ".........o.......x.................xo",
+        "seed": 45118
+      },
+      {
+        "board": "........xo.................x.o.......",
+        "seed": 45119
+      },
+      {
+        "board": ".............o........o.x..x.........",
+        "seed": 45120
+      },
+      {
+        "board": "x.........x........o...............o.",
+        "seed": 45121
+      },
+      {
+        "board": "......x...x..........o.......o.......",
+        "seed": 45122
+      },
+      {
+        "board": ".x.......o..........o.........x......",
+        "seed": 45123
+      },
+      {
+        "board": ".o...o..........x.x..................",
+        "seed": 45124
+      },
+      {
+        "board": "........o.......o..x......x..........",
+        "seed": 45125
+      },
+      {
+        "board": "......o............x.......x.o.......",
+        "seed": 45126
+      },
+      {
+        "board": "o.................x......o.....x.....",
+        "seed": 45127
+      },
+      {
+        "board": "......x.................x.o.........o",
+        "seed": 45128
+      },
+      {
+        "board": "......x.....................o.o...x..",
+        "seed": 45129
+      },
+      {
+        "board": "............o........x...........ox..",
+        "seed": 45130
+      },
+      {
+        "board": "...x..............o...........o....x.",
+        "seed": 45131
+      },
+      {
+        "board": ".x..o....................x..o........",
+        "seed": 45132
+      },
+      {
+        "board": "o.................x...........o.x....",
+        "seed": 45133
+      },
+      {
+        "board": ".....o.o...............x.x...........",
+        "seed": 45134
+      },
+      {
+        "board": ".......oo.....x.......x..............",
+        "seed": 45135
+      },
+      {
+        "board": ".o......o......x....................x",
+        "seed": 45136
+      },
+      {
+        "board": ".......o....x.............ox.........",
+        "seed": 45137
+      },
+      {
+        "board": "x.x.....................o..........o.",
+        "seed": 45138
+      },
+      {
+        "board": ".................x......o......xo....",
+        "seed": 45139
+      },
+      {
+        "board": "..........x....x....o..o.............",
+        "seed": 45140
+      },
+      {
+        "board": "........x......x.......o.o...........",
+        "seed": 45141
+      },
+      {
+        "board": "...........x..........o.......o.....x",
+        "seed": 45142
+      },
+      {
+        "board": "..o.....o..............x..x..........",
+        "seed": 45143
+      },
+      {
+        "board": ".xx.........o.................o......",
+        "seed": 45144
+      },
+      {
+        "board": ".x..o.............o..x...............",
+        "seed": 45145
+      },
+      {
+        "board": "....o..............x.....x...o.......",
+        "seed": 45146
+      },
+      {
+        "board": "........oo...........x.......x.......",
+        "seed": 45147
+      },
+      {
+        "board": "..........o...xx..........o..........",
+        "seed": 45148
+      },
+      {
+        "board": "..........xx....o.o..................",
+        "seed": 45149
+      }
+    ],
+    "result": {
+      "baseline": {
+        "as_first": {
+          "mean_stones": 20.6,
+          "timeouts": 0,
+          "wins": 35
+        },
+        "as_second": {
+          "mean_stones": 16.4,
+          "timeouts": 0,
+          "wins": 15
+        },
+        "mean_stones": 18.5,
+        "timeouts": 0,
+        "wins": 50
+      },
+      "candidate": {
+        "as_first": {
+          "mean_stones": 20.6,
+          "timeouts": 0,
+          "wins": 35
+        },
+        "as_second": {
+          "mean_stones": 16.4,
+          "timeouts": 0,
+          "wins": 15
+        },
+        "mean_stones": 18.5,
+        "timeouts": 0,
+        "wins": 50
+      },
+      "mean_margin": 0.0,
+      "selection_score": 0.0,
+      "weights": {
+        "capture_opportunities": 0,
+        "largest_capture": 0,
+        "material": 1,
+        "vulnerability": 1
+      }
+    }
+  }
+}

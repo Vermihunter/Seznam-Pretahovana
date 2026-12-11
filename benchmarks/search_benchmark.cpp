@@ -1,7 +1,7 @@
 #include <core/board_text.hpp>
 #include <core/iterative_deepening.hpp>
 #include <core/material_evaluator.hpp>
-#include <core/opening.hpp>
+#include "tuning_positions.hpp"
 #include <nlohmann/json.hpp>
 
 #include <chrono>
@@ -55,29 +55,26 @@ Json compare(const Board<>& board, Side side, unsigned seed, const char* phase) 
             {"cached", (cached_first ? first : second).report()}};
 }
 
-void benchmark_game(Json& positions, unsigned seed) {
-    auto board = generate_opening(seed).board;
-    Side side = Side::first;
-    RandomPlayer<> player(seed);
-    positions.push_back(compare(board, side, seed, "opening"));
-    const int midgame_empty = std::popcount(board.legal_moves()) - 12;
-    while (std::popcount(board.legal_moves()) > target_depth) {
-        const auto move = player.choose_move(board, side, {}).move.value();
-        side = board.play_unchecked(side, move);
-        if (std::popcount(board.legal_moves()) == midgame_empty)
-            positions.push_back(compare(board, side, seed, "midgame"));
+void benchmark_game(Json& positions, const Json& game) {
+    for (const char* phase : {"opening", "midgame", "endgame"}) {
+        const auto& position = game.at("positions").at(phase);
+        const auto board = decode_board(position.at("board").get<std::string>(), Side::first).value();
+        const Side side = position.at("side") == "first" ? Side::first : Side::second;
+        positions.push_back(compare(board, side, game.at("seed").get<unsigned>(), phase));
     }
-    positions.push_back(compare(board, side, seed, "endgame"));
 }
 }
 
 int main() {
     try {
         Json positions = Json::array();
-        for (unsigned seed = 42; seed <= 46; ++seed) benchmark_game(positions, seed);
+        const Json dataset = Json::parse(tuning_positions);
+        // Keep the original five-opening workload for comparisons across revisions.
+        for (int i = 0; i < 5; ++i) benchmark_game(positions, dataset.at("games").at(i));
         const Json report{{"build_type", BENCH_BUILD_TYPE}, {"compiler", BENCH_COMPILER},
                           {"cxx_flags", BENCH_CXX_FLAGS}, {"cxx_standard", __cplusplus},
                           {"node_limit", node_limit}, {"cached_table_bytes", cache_bytes},
+                          {"dataset_version", dataset.at("version")}, {"split", dataset.at("split")},
                           {"positions", std::move(positions)}};
         std::cout << report.dump(2) << '\n';
     } catch (const std::exception& error) {

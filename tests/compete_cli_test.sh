@@ -25,10 +25,13 @@ export CLIENT_BASE_URL="http://${BASH_REMATCH[1]}"
 matches_used() {
     curl -fsS -H "Authorization: Bearer $CLIENT_TOKEN" "$CLIENT_BASE_URL/me" | jq -r .matches
 }
+if "$train" --games 3 --concurrency 2 2>error; then exit 1; fi
+curl -fsS -H "Authorization: Bearer $CLIENT_TOKEN" "$CLIENT_BASE_URL/me" | jq -e '.games == 0'
+grep -q 'requested 3, available 2' error
 "$train" --games 2 --concurrency 2 --player alpha-beta --max-depth 2 --node-limit 1000 >training.json
 jq -e '.games == 2 and .won + .lost == 2 and .lost_on_time == 0' training.json
 if "$train" --games 1 2>error; then exit 1; fi
-grep -q 'HTTP 403' error
+grep -q 'requested 1, available 0' error
 
 if "$compete" start 2>error; then exit 1; fi
 grep -q -- '--confirm-start' error

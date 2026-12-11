@@ -1,12 +1,38 @@
 add_executable(search_benchmark search_benchmark.cpp)
 target_link_libraries(search_benchmark PRIVATE pretahovana_core)
 
+# Embed frozen fixtures so benchmarks run from any working directory.
+foreach(split IN ITEMS tuning held-out)
+    string(REPLACE "-" "_" name "${split}")
+    set(fixture "${CMAKE_CURRENT_SOURCE_DIR}/positions/v1/${split}.json")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${fixture}")
+    file(READ "${fixture}" contents)
+    file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${name}_positions.hpp"
+        CONTENT "constexpr char ${name}_positions[] = R\"fixture(${contents})fixture\";\n")
+endforeach()
+target_include_directories(search_benchmark PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
+add_executable(evaluation_ablation evaluation_ablation.cpp)
+target_link_libraries(evaluation_ablation PRIVATE pretahovana_core)
+target_include_directories(evaluation_ablation PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
+add_executable(weight_tuning weight_tuning.cpp)
+target_link_libraries(weight_tuning PRIVATE pretahovana_core)
+target_include_directories(weight_tuning PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
+add_executable(concurrent_search_benchmark concurrent_search.cpp)
+target_link_libraries(concurrent_search_benchmark PRIVATE pretahovana_core)
+target_include_directories(concurrent_search_benchmark PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_compile_definitions(concurrent_search_benchmark PRIVATE BENCH_ARCHITECTURE="${CMAKE_SYSTEM_PROCESSOR}")
+
 set(build_flags "${CMAKE_CXX_FLAGS}")
 foreach(config IN ITEMS ${CMAKE_BUILD_TYPE} ${CMAKE_CONFIGURATION_TYPES})
     string(TOUPPER "${config}" upper)
     string(APPEND build_flags "$<$<CONFIG:${config}>: ${CMAKE_CXX_FLAGS_${upper}}>")
 endforeach()
-target_compile_definitions(search_benchmark PRIVATE
-    BENCH_BUILD_TYPE="$<CONFIG>"
-    BENCH_COMPILER="${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}"
-    BENCH_CXX_FLAGS="${build_flags}")
+foreach(target IN ITEMS search_benchmark concurrent_search_benchmark)
+    target_compile_definitions(${target} PRIVATE
+        BENCH_BUILD_TYPE="$<CONFIG>"
+        BENCH_COMPILER="${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}"
+        BENCH_CXX_FLAGS="${build_flags}")
+endforeach()

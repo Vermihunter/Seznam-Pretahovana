@@ -1,0 +1,456 @@
+{
+  "version": 1,
+  "split": "held-out",
+  "games": [
+    {
+      "seed": 7000,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..x..............oo.................x"},
+        "midgame": {"ply": 16, "side": "first", "board": ".xx....x....o.o.oooo...oo..xo...x..xx"},
+        "endgame": {"ply": 31, "side": "second", "board": "oxxx.xxx.o.xooo.ooooxxxoooxxo..xxooxx"}
+      },
+      "moves": [2, 18, 36, 17, 1, 19, 35, 16, 27, 24, 32, 14, 23, 12, 7, 28, 3, 9, 31, 0, 22, 33, 21, 34, 11, 26, 6, 25, 5, 13, 20]
+    },
+    {
+      "seed": 7001,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".......o.......x....o.x.............."},
+        "midgame": {"ply": 16, "side": "first", "board": "......oo...x..xx.x..ooxx..o.ox.o.xo.."},
+        "endgame": {"ply": 31, "side": "second", "board": "oo...ooooxxooxoxxx.oooxxx.oxoxxx.xxxx"}
+      },
+      "moves": [15, 20, 22, 7, 14, 21, 23, 6, 29, 31, 11, 26, 33, 34, 17, 28, 19, 12, 36, 0, 35, 1, 9, 10, 16, 8, 27, 24, 30, 5, 13]
+    },
+    {
+      "seed": 7002,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "ox........................o...x......"},
+        "midgame": {"ply": 16, "side": "first", "board": "oxox......xoo...x....x...oo..xxo...xo"},
+        "endgame": {"ply": 31, "side": "second", "board": "oxxxoxx..oxxox.oxx.oox.x.oooxxxxxooxo"}
+      },
+      "moves": [30, 26, 1, 0, 29, 25, 3, 2, 10, 11, 35, 36, 16, 31, 21, 12, 20, 4, 13, 15, 28, 19, 5, 9, 6, 33, 17, 27, 32, 34, 23]
+    },
+    {
+      "seed": 7003,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..o......x......xo..................."},
+        "midgame": {"ply": 16, "side": "first", "board": "x.oo.xo.oxx..x..xxx.o...xo.........o."},
+        "endgame": {"ply": 31, "side": "second", "board": "xooooxxxoxxxxo.xxxxxoxx.xx..o.oxxooo."}
+      },
+      "moves": [9, 2, 16, 17, 10, 3, 18, 20, 13, 8, 5, 6, 24, 35, 0, 25, 32, 28, 15, 33, 7, 19, 11, 34, 21, 4, 22, 1, 31, 30, 12]
+    },
+    {
+      "seed": 7004,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "............o.......o........x..x...."},
+        "midgame": {"ply": 16, "side": "first", "board": "o.o.xo.....oo...o..oxx.x..xx.x.xx...."},
+        "endgame": {"ply": 31, "side": "second", "board": "oxooooxoooooo..oooxxxxoo..xxoooxxx..x"}
+      },
+      "moves": [29, 20, 32, 12, 27, 19, 31, 11, 4, 2, 21, 0, 23, 16, 26, 5, 3, 8, 36, 7, 10, 17, 15, 9, 33, 30, 6, 22, 1, 28, 18]
+    },
+    {
+      "seed": 7005,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..........o.o...........x.x.........."},
+        "midgame": {"ply": 16, "side": "first", "board": "..oox..o.oo.oox....x...xx.xx..o..x..."},
+        "endgame": {"ply": 31, "side": "second", "board": "x.oooo.o.oo.ooxxoxxooxoox.xxooo.xxoox"}
+      },
+      "moves": [26, 12, 24, 10, 27, 13, 23, 9, 19, 3, 4, 2, 33, 7, 14, 30, 16, 32, 34, 22, 17, 29, 21, 5, 0, 28, 36, 20, 18, 35, 15]
+    },
+    {
+      "seed": 7006,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".x.........o....o...................x"},
+        "midgame": {"ply": 16, "side": "first", "board": ".xx.......ooo...oox....oo...oo.xx..xx"},
+        "endgame": {"ply": 31, "side": "second", "board": "oxxx.oxxxoooxx.ooooox..oo.xxoooxxx.xx"}
+      },
+      "moves": [1, 11, 36, 16, 2, 12, 35, 17, 18, 23, 24, 10, 32, 28, 31, 29, 3, 15, 27, 0, 8, 5, 13, 20, 6, 30, 26, 19, 33, 9, 7]
+    },
+    {
+      "seed": 7007,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".............o....o..........x......x"},
+        "midgame": {"ply": 16, "side": "first", "board": ".o..o...o...oo...oo.x.x.x.o.xx....xxx"},
+        "endgame": {"ply": 31, "side": "second", "board": ".oxxooxxooooooox.oo.ooxoo.o.xox.xoxxx"}
+      },
+      "moves": [36, 13, 29, 18, 35, 12, 28, 17, 34, 4, 22, 1, 24, 26, 20, 8, 14, 7, 30, 23, 15, 33, 11, 5, 2, 10, 32, 21, 6, 9, 3]
+    },
+    {
+      "seed": 7008,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "............oox................x....."},
+        "midgame": {"ply": 16, "side": "first", "board": "..ox.o.....oooxxox...o..xx...oxx....."},
+        "endgame": {"ply": 31, "side": "second", "board": "xxoxxx..x.xxoooxxxxooox.xxoooxxo..xoo"}
+      },
+      "moves": [14, 13, 31, 12, 15, 16, 30, 11, 3, 29, 24, 5, 25, 2, 17, 21, 8, 19, 34, 36, 22, 20, 1, 27, 10, 35, 0, 28, 4, 26, 18]
+    },
+    {
+      "seed": 7009,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".....o..................x.....x.o...."},
+        "midgame": {"ply": 16, "side": "first", "board": "....oooo.xxo.....x.ox.x.x....xx.oo..."},
+        "endgame": {"ply": 31, "side": "second", "board": "x.o.xoooxxxo.x..xooxx.xoooxxooooooooo"}
+      },
+      "moves": [24, 5, 30, 32, 22, 4, 29, 33, 9, 11, 20, 7, 10, 6, 17, 19, 16, 35, 26, 28, 0, 23, 36, 18, 25, 31, 13, 2, 27, 34, 8]
+    },
+    {
+      "seed": 7010,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..x........x...........o.......o....."},
+        "midgame": {"ply": 16, "side": "first", "board": "..xxx...o..xx.xx....o.oo..o.ox.oo...."},
+        "endgame": {"ply": 31, "side": "second", "board": "ooxxxoo.xx.xxxxx.xxxxxooo.oxooooo..oo"}
+      },
+      "moves": [11, 31, 2, 23, 12, 32, 3, 22, 29, 20, 4, 28, 15, 8, 14, 26, 18, 0, 35, 19, 5, 30, 17, 24, 9, 6, 27, 1, 13, 36, 21]
+    },
+    {
+      "seed": 7011,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..x............o....o.x.............."},
+        "midgame": {"ply": 16, "side": "first", "board": "x.xx.o.o.x....oo...oo.oox.x.o.....x.."},
+        "endgame": {"ply": 31, "side": "second", "board": "xxxxxxxxxx.o.oooooooo.oooxx.ooxx..xxo"}
+      },
+      "moves": [2, 15, 22, 20, 3, 14, 24, 19, 0, 28, 9, 5, 34, 23, 26, 7, 4, 17, 1, 16, 6, 13, 25, 29, 35, 36, 30, 18, 31, 11, 8]
+    },
+    {
+      "seed": 7012,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".........o.....o.................xx.."},
+        "midgame": {"ply": 16, "side": "first", "board": ".......xoo.o.xoo.oox...x.......xxxx.o"},
+        "endgame": {"ply": 31, "side": "second", "board": "ooxx.ooxxo.oxxxoxxxxxx.xxxo.o.xoxxx.o"}
+      },
+      "moves": [33, 15, 34, 9, 31, 14, 32, 8, 7, 36, 19, 11, 23, 17, 13, 18, 20, 0, 30, 26, 21, 2, 3, 28, 16, 25, 12, 1, 6, 5, 24]
+    },
+    {
+      "seed": 7013,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..............x.....x......o...o....."},
+        "midgame": {"ply": 16, "side": "first", "board": "o.....xo.xx.x.x....xx...oxxo..oo...o."},
+        "endgame": {"ply": 31, "side": "second", "board": "o.oox.xoxxx.xoxx.o.xxxxooxxxoooooooo."}
+      },
+      "moves": [20, 27, 14, 31, 19, 26, 12, 30, 10, 24, 6, 35, 25, 7, 9, 0, 29, 2, 4, 17, 21, 3, 8, 32, 28, 23, 34, 33, 15, 13, 22]
+    },
+    {
+      "seed": 7014,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".........oo....x...........x........."},
+        "midgame": {"ply": 16, "side": "first", "board": "x...o..oooo....xoox..o....xxxxo......"},
+        "endgame": {"ply": 31, "side": "second", "board": "x.oxooooooooxoooooo.xoo..oxxxxooxx..o"}
+      },
+      "moves": [27, 9, 15, 10, 28, 8, 16, 7, 29, 21, 0, 4, 18, 30, 26, 17, 33, 13, 6, 14, 20, 25, 5, 2, 3, 11, 31, 22, 32, 36, 12]
+    },
+    {
+      "seed": 7015,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..x...........................ox.o..."},
+        "midgame": {"ply": 16, "side": "first", "board": "x.xx....o.........xoo...oo..oooxoo.x."},
+        "endgame": {"ply": 31, "side": "second", "board": "xoox..oooxxx..x..xxoxxoooxxoooxxxoxxx"}
+      },
+      "moves": [31, 33, 2, 30, 29, 32, 3, 28, 18, 8, 0, 24, 25, 19, 35, 20, 14, 27, 26, 10, 21, 7, 9, 22, 36, 6, 17, 1, 11, 23, 34]
+    },
+    {
+      "seed": 7016,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".....xxo.......o....................."},
+        "midgame": {"ply": 16, "side": "first", "board": "....xxxox.xo.o.ox.o..o.x.....x..o.x.."},
+        "endgame": {"ply": 31, "side": "second", "board": "xo.oxxxooxxxxooxxxx.ooxxx.o..x.ooxxxo"}
+      },
+      "moves": [5, 15, 6, 7, 8, 18, 4, 10, 23, 21, 34, 13, 16, 32, 29, 11, 0, 1, 24, 31, 33, 14, 35, 36, 22, 3, 9, 20, 17, 26, 12]
+    },
+    {
+      "seed": 7017,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".............o....o.......x...x......"},
+        "midgame": {"ply": 16, "side": "first", "board": "o.x........o.o.o.oooox..oxx..xxx....."},
+        "endgame": {"ply": 31, "side": "second", "board": "oxx.oxxo.ooooo.o.ooxxxx.oxxxxxxooo.oo"}
+      },
+      "moves": [30, 18, 26, 13, 31, 17, 25, 11, 2, 15, 29, 0, 21, 24, 19, 20, 12, 32, 1, 33, 28, 35, 6, 7, 5, 36, 27, 4, 10, 9, 22]
+    },
+    {
+      "seed": 7018,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".................x.o...o...........x."},
+        "midgame": {"ply": 16, "side": "first", "board": "x.o.o....x.x...x.xoo..oo...o..o.x.xx."},
+        "endgame": {"ply": 31, "side": "second", "board": "ooo.oooxxx.xxx.xxxxxxxxx.xxxxoxxx.xx."}
+      },
+      "moves": [35, 23, 17, 19, 34, 22, 15, 18, 9, 2, 0, 30, 11, 27, 32, 4, 16, 26, 21, 7, 13, 6, 20, 31, 25, 5, 28, 29, 12, 1, 8]
+    },
+    {
+      "seed": 7019,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..xx................o..............o."},
+        "midgame": {"ply": 16, "side": "first", "board": "..xxxx.xx....xo..xo.oox.....o.....oo."},
+        "endgame": {"ply": 31, "side": "second", "board": ".xxxxxxxxxxoxxoxxooxooxo...xoooo.ooo."}
+      },
+      "moves": [2, 35, 3, 20, 4, 34, 5, 21, 8, 7, 22, 14, 17, 18, 13, 28, 9, 6, 10, 33, 27, 31, 30, 29, 15, 23, 1, 11, 16, 12, 19]
+    },
+    {
+      "seed": 7020,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..........x..............o...xo......"},
+        "midgame": {"ply": 16, "side": "first", "board": ".....oo..xxoo....oo.....oo.xxxoo.x..."},
+        "endgame": {"ply": 31, "side": "second", "board": "x.xxooo.xooooxxoooooxx..oo.xxxoo.xxoo"}
+      },
+      "moves": [10, 25, 29, 30, 9, 24, 28, 31, 17, 18, 27, 5, 33, 11, 12, 6, 34, 21, 3, 35, 19, 13, 2, 16, 20, 4, 8, 15, 0, 36, 14]
+    },
+    {
+      "seed": 7021,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "......o.................o...x...x...."},
+        "midgame": {"ply": 16, "side": "first", "board": "....ooo....oo.....oo..xoo.oxx.xxx...."},
+        "endgame": {"ply": 31, "side": "second", "board": ".oxooooo.x.oox.x..ooxxxxooxxxoooxoooo"}
+      },
+      "moves": [28, 6, 32, 24, 27, 5, 31, 23, 11, 12, 19, 26, 22, 18, 30, 4, 13, 36, 7, 34, 9, 3, 20, 25, 15, 1, 2, 35, 29, 33, 21]
+    },
+    {
+      "seed": 7022,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".........x.......x.....o.........o..."},
+        "midgame": {"ply": 16, "side": "first", "board": "..o...o.xx.xx...xxx.x..oo.......oooo."},
+        "endgame": {"ply": 31, "side": "second", "board": "x.ooo.xoox.xxoo.xxxoo.oxxx.oxxxxoooxx"}
+      },
+      "moves": [17, 33, 9, 23, 16, 32, 8, 24, 18, 2, 12, 35, 11, 34, 20, 6, 25, 22, 36, 19, 7, 14, 28, 3, 0, 27, 31, 4, 29, 13, 30]
+    },
+    {
+      "seed": 7023,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "...............x.......x.....o.....o."},
+        "midgame": {"ply": 16, "side": "first", "board": "...xo...o.o..x.x.o....xx.x.o.ox...oox"},
+        "endgame": {"ply": 31, "side": "second", "board": "...xoo.xx.ooxxxxoooxxoooooxxoooxx.oxx"}
+      },
+      "moves": [15, 29, 23, 35, 13, 27, 22, 34, 3, 10, 30, 17, 36, 4, 25, 8, 19, 16, 11, 32, 31, 5, 14, 21, 12, 28, 7, 24, 26, 18, 20]
+    },
+    {
+      "seed": 7024,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".x..............o.....o....x........."},
+        "midgame": {"ply": 16, "side": "first", "board": ".xx..o.....x.o.ooo.x.ooo..xxx.x......"},
+        "endgame": {"ply": 31, "side": "second", "board": "xxx.oo..xoooxxxoooxxxooooxxxx.xx..oxx"}
+      },
+      "moves": [27, 16, 1, 22, 28, 17, 2, 23, 11, 5, 19, 13, 30, 15, 26, 21, 36, 25, 18, 34, 35, 24, 12, 14, 20, 10, 8, 4, 31, 9, 0]
+    },
+    {
+      "seed": 7025,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "......................o.....x.x.o...."},
+        "midgame": {"ply": 16, "side": "first", "board": "ox....xx...x......oo..o...oxx.xoo..oo"},
+        "endgame": {"ply": 31, "side": "second", "board": "oooxxooo..ooo.o.oooo.xooxooxx.oooxxoo"}
+      },
+      "moves": [30, 32, 28, 22, 27, 31, 26, 19, 1, 0, 11, 18, 7, 35, 6, 36, 33, 25, 23, 16, 3, 17, 4, 12, 10, 5, 21, 14, 24, 2, 34]
+    },
+    {
+      "seed": 7026,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..............o.......o....x...x....."},
+        "midgame": {"ply": 16, "side": "first", "board": "...o...o.o..o.oxx...xxo.x.xx...xx...o"},
+        "endgame": {"ply": 31, "side": "second", "board": "x..ox.oooxoooxxxooo.xxo.xxxx.xxxxxxxo"}
+      },
+      "moves": [31, 22, 27, 14, 32, 20, 26, 12, 15, 7, 16, 3, 24, 36, 21, 9, 18, 25, 4, 10, 30, 17, 29, 35, 34, 8, 33, 6, 13, 11, 0]
+    },
+    {
+      "seed": 7027,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".o.......................x.o........x"},
+        "midgame": {"ply": 16, "side": "first", "board": "oo..o...ox.........xxxox.xxx...o...xx"},
+        "endgame": {"ply": 31, "side": "second", "board": "oo.oooo.oxoooox..xxxxxooxxxxoo.o.ooxx"}
+      },
+      "moves": [25, 27, 36, 1, 23, 26, 35, 0, 20, 31, 9, 4, 19, 22, 21, 8, 14, 3, 33, 29, 11, 28, 5, 34, 24, 6, 12, 10, 18, 13, 17]
+    },
+    {
+      "seed": 7028,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "....xo....x....o....................."},
+        "midgame": {"ply": 16, "side": "first", "board": "..ooxxx..ox.x..o..o......xxo.x.....ox"},
+        "endgame": {"ply": 31, "side": "second", "board": "x.ooxxxoooxoxo.o.xx.ox.xoxxxoooxxx.ox"}
+      },
+      "moves": [4, 5, 10, 15, 6, 3, 12, 18, 36, 35, 29, 27, 26, 2, 25, 9, 17, 7, 13, 30, 23, 11, 0, 24, 32, 28, 33, 8, 31, 20, 21]
+    },
+    {
+      "seed": 7029,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "......x......x........o..........o..."},
+        "midgame": {"ply": 16, "side": "first", "board": "....o.xx..ooxxxx.....xoo......o.oox.."},
+        "endgame": {"ply": 31, "side": "second", "board": ".x.oo.xx.ooxxxxooxo.xxoo.oxxoxxoooxxo"}
+      },
+      "moves": [13, 22, 6, 33, 12, 23, 7, 32, 15, 30, 21, 4, 34, 11, 14, 10, 26, 16, 1, 18, 17, 36, 20, 28, 35, 9, 31, 25, 29, 3, 27]
+    },
+    {
+      "seed": 7030,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "...x.........o...........x..o........"},
+        "midgame": {"ply": 16, "side": "first", "board": "..xxo...x.o..oo.o..o....xxx.oo....xx."},
+        "endgame": {"ply": 31, "side": "second", "board": "xxxxooxxooo.ooooo.oo.o.xxoxxxxo..xxxx"}
+      },
+      "moves": [25, 28, 3, 13, 26, 29, 2, 14, 8, 10, 34, 19, 24, 16, 35, 4, 5, 1, 9, 30, 36, 15, 0, 12, 23, 18, 33, 7, 6, 21, 27]
+    },
+    {
+      "seed": 7031,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".o.............x.o.........x........."},
+        "midgame": {"ply": 16, "side": "first", "board": ".oo.....xxo...xxxoox..x..o.xx...o...."},
+        "endgame": {"ply": 31, "side": "second", "board": ".ooo.xx.xxxxxxxxxxxxxoxx.o.xxxooox.oo"}
+      },
+      "moves": [27, 17, 15, 1, 28, 18, 14, 2, 9, 16, 19, 25, 22, 10, 8, 32, 35, 20, 13, 36, 23, 31, 33, 5, 11, 30, 12, 3, 6, 21, 29]
+    },
+    {
+      "seed": 7032,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".................x...x....o.........o"},
+        "midgame": {"ply": 16, "side": "first", "board": "o.....x.xo.x...x.x..xx...oo..xoo...oo"},
+        "endgame": {"ply": 31, "side": "second", "board": "ooxx.ooxxo.xoo.xxxoooxx.xooo.xoo.xooo"}
+      },
+      "moves": [17, 36, 21, 26, 15, 35, 20, 25, 29, 31, 6, 30, 8, 9, 11, 0, 13, 18, 24, 5, 3, 27, 7, 34, 16, 19, 22, 12, 2, 1, 33]
+    },
+    {
+      "seed": 7033,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "............x...............o..o....x"},
+        "midgame": {"ply": 16, "side": "first", "board": ".xx.o......xxo....o.x..o..o.oo.o.x.xx"},
+        "endgame": {"ply": 31, "side": "second", "board": "xxxxox.xoooxxo..o.xooxooxxooooxx.x.xx"}
+      },
+      "moves": [12, 31, 36, 28, 11, 29, 35, 26, 33, 4, 2, 18, 20, 13, 1, 23, 16, 30, 3, 9, 24, 22, 25, 27, 7, 19, 0, 8, 21, 10, 5]
+    },
+    {
+      "seed": 7034,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".o...x.........x.......o............."},
+        "midgame": {"ply": 16, "side": "first", "board": ".oo.oooxx..o.x.xx..x.x.o.o....o......"},
+        "endgame": {"ply": 31, "side": "second", "board": ".ooxooooxo.oxx.xxxxx.xxxoxx.xooooo.oo"}
+      },
+      "moves": [15, 23, 5, 1, 16, 25, 6, 2, 21, 30, 7, 4, 8, 13, 19, 11, 24, 36, 3, 12, 22, 17, 35, 9, 29, 33, 28, 31, 18, 32, 26]
+    },
+    {
+      "seed": 7035,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..ox...........x..............o......"},
+        "midgame": {"ply": 16, "side": "first", "board": "x.oxox.........x.x.o.ox..oo.o.oox...."},
+        "endgame": {"ply": 31, "side": "second", "board": "x.oxoxoox..xo..xxxooxox.ooooxooooxooo"}
+      },
+      "moves": [3, 2, 15, 30, 5, 4, 17, 31, 25, 26, 0, 19, 32, 28, 22, 21, 18, 27, 8, 36, 33, 34, 29, 35, 7, 6, 20, 12, 16, 24, 11]
+    },
+    {
+      "seed": 7036,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".......o...o..............x....x....."},
+        "midgame": {"ply": 16, "side": "first", "board": "......oo.xooo....xo...x..xx..oxx.x.o."},
+        "endgame": {"ply": 31, "side": "second", "board": ".xooxxoooxxoox..oooxxxxx.xxoxxxx.xoo."}
+      },
+      "moves": [31, 11, 26, 7, 30, 12, 25, 6, 33, 18, 22, 10, 9, 29, 17, 35, 5, 3, 23, 34, 28, 20, 1, 27, 21, 2, 4, 8, 13, 16, 19]
+    },
+    {
+      "seed": 7037,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".o........o...x................x....."},
+        "midgame": {"ply": 16, "side": "first", "board": ".ooo.....oo..oxxoox..ox.....x..xx...."},
+        "endgame": {"ply": 31, "side": "second", "board": "ooooooooooooxooxooxx.oxxxx..xx.xx.xx."}
+      },
+      "moves": [14, 1, 31, 10, 16, 2, 32, 9, 18, 13, 15, 17, 22, 21, 28, 3, 34, 8, 7, 23, 25, 0, 29, 5, 24, 6, 19, 4, 35, 11, 12]
+    },
+    {
+      "seed": 7038,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "........x.o...............o...x......"},
+        "midgame": {"ply": 16, "side": "first", "board": "...x.o.xx.oo.......x.xoo.oo..xx....ox"},
+        "endgame": {"ply": 31, "side": "second", "board": ".xxxxxxxxxxxo.xoxx.ooxox.oo.oxoox.oox"}
+      },
+      "moves": [30, 26, 8, 10, 29, 25, 7, 11, 19, 23, 36, 35, 3, 5, 21, 22, 17, 28, 16, 15, 32, 1, 9, 34, 4, 31, 14, 12, 6, 20, 2]
+    },
+    {
+      "seed": 7039,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "........x............x......o...o...."},
+        "midgame": {"ply": 16, "side": "first", "board": "...oo..xx.........xxxx.xx.ooo.o.oo..."},
+        "endgame": {"ply": 31, "side": "second", "board": "xoxxoo.xxooxox.x.xxxxxoox.oooxxooo.x."}
+      },
+      "moves": [21, 28, 8, 32, 20, 27, 7, 33, 18, 30, 19, 3, 24, 4, 23, 26, 2, 31, 29, 17, 0, 22, 13, 11, 10, 12, 15, 9, 5, 1, 35]
+    },
+    {
+      "seed": 7040,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "............o........xo........x....."},
+        "midgame": {"ply": 16, "side": "first", "board": "xo....o..oo.o.x....xxxoox....o.xx...."},
+        "endgame": {"ply": 31, "side": "second", "board": "xoo.o.oooooxooxxx..xxxxooxxxxooxxx..o"}
+      },
+      "moves": [31, 22, 21, 12, 32, 23, 20, 10, 14, 6, 0, 1, 24, 29, 19, 9, 26, 4, 28, 13, 27, 8, 11, 30, 33, 2, 15, 7, 25, 36, 16]
+    },
+    {
+      "seed": 7041,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "o.................x...o.........x...."},
+        "midgame": {"ply": 16, "side": "first", "board": "oo.xx.........o..xxo.oo....xxo..xx..o"},
+        "endgame": {"ply": 31, "side": "second", "board": "oxxxxxxxxxx..oo.oxxoooo.xo.xxxooxxo.o"}
+      },
+      "moves": [18, 0, 32, 22, 17, 1, 33, 21, 4, 14, 28, 19, 3, 36, 27, 29, 6, 30, 5, 34, 10, 20, 9, 13, 31, 25, 2, 7, 8, 16, 24]
+    },
+    {
+      "seed": 7042,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "......................xx.o...o......."},
+        "midgame": {"ply": 16, "side": "first", "board": "o....x.x.oo.x......x.xxxoo.o.oo....x."},
+        "endgame": {"ply": 31, "side": "second", "board": "oox..oxx.ooxxxooxo.x.xxoooxxooo.xooxo"}
+      },
+      "moves": [23, 25, 22, 29, 21, 24, 19, 30, 5, 27, 7, 10, 35, 0, 12, 9, 26, 15, 11, 36, 6, 14, 32, 28, 2, 17, 34, 33, 13, 1, 16]
+    },
+    {
+      "seed": 7043,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".....x...............x.o......o......"},
+        "midgame": {"ply": 16, "side": "first", "board": "o...oxxx.x.x.x....xx.x.oo.....oo....o"},
+        "endgame": {"ply": 31, "side": "second", "board": "ox.oxxxxxxxxxxxx..xxxx.oooo.oooo.oooo"}
+      },
+      "moves": [5, 23, 21, 30, 6, 24, 19, 31, 13, 11, 9, 36, 7, 0, 18, 4, 26, 3, 1, 29, 28, 20, 34, 8, 10, 25, 12, 35, 15, 33, 14]
+    },
+    {
+      "seed": 7044,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "........o...........o.....x..x......."},
+        "midgame": {"ply": 16, "side": "first", "board": "ox.....oo.....oox..oo...oxx.xxxx....."},
+        "endgame": {"ply": 31, "side": "second", "board": "ooooo.ooox.oooooxxxxxo.xxxxxxxxx...xx"}
+      },
+      "moves": [29, 20, 26, 8, 30, 19, 25, 7, 28, 14, 31, 15, 16, 0, 1, 24, 9, 4, 3, 21, 23, 13, 35, 6, 11, 17, 36, 12, 18, 2, 27]
+    },
+    {
+      "seed": 7045,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "..x.......x........o...............o."},
+        "midgame": {"ply": 16, "side": "first", "board": "..xx.....oxx.o.x.o.oo.x...x..xo...oo."},
+        "endgame": {"ply": 31, "side": "second", "board": "xxxx.x..oxxx.ooxxxooooxx..ooxoooooooo"}
+      },
+      "moves": [2, 19, 10, 35, 3, 20, 11, 34, 29, 13, 22, 9, 15, 30, 26, 17, 21, 14, 0, 18, 31, 33, 28, 36, 5, 8, 23, 27, 16, 32, 1]
+    },
+    {
+      "seed": 7046,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "......o..........x......xo..........."},
+        "midgame": {"ply": 16, "side": "first", "board": "xo.x.ooooo.....xxx.....xxoo....x....."},
+        "endgame": {"ply": 31, "side": "second", "board": "xoxxxooxoxxxx..xxxxxxx.xxoo..x.ooxxoo"}
+      },
+      "moves": [17, 25, 24, 6, 16, 26, 23, 7, 31, 8, 3, 5, 0, 1, 15, 9, 21, 10, 18, 32, 2, 36, 33, 11, 4, 29, 20, 35, 34, 19, 12]
+    },
+    {
+      "seed": 7047,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".................xx.......o..o......."},
+        "midgame": {"ply": 16, "side": "first", "board": ".....o..xx...o.xxxxo..o...oo.oo.xx..."},
+        "endgame": {"ply": 31, "side": "second", "board": "ooooooooxx.x.x.xxxxoxxxx.oxxxxoxxx.o."}
+      },
+      "moves": [17, 26, 18, 29, 15, 27, 16, 30, 9, 22, 33, 13, 8, 19, 32, 5, 0, 1, 11, 35, 28, 3, 20, 4, 23, 25, 31, 6, 7, 2, 21]
+    },
+    {
+      "seed": 7048,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": ".x.o...............o...............x."},
+        "midgame": {"ply": 16, "side": "first", "board": "xx.oxx.....o.....x.ooo.......x.oo.xxx"},
+        "endgame": {"ply": 31, "side": "second", "board": "xxxxxxxxx.xxxxooxxxxoo.xoo...x.oooxxx"}
+      },
+      "moves": [35, 19, 1, 3, 34, 20, 0, 5, 29, 31, 36, 32, 17, 21, 4, 11, 12, 14, 13, 15, 2, 16, 18, 6, 7, 33, 10, 25, 23, 24, 8]
+    },
+    {
+      "seed": 7049,
+      "positions": {
+        "opening": {"ply": 4, "side": "first", "board": "........o........x.x..........o......"},
+        "midgame": {"ply": 16, "side": "first", "board": "..x...xxo...x..ooxxxx.x......ooo....o"},
+        "endgame": {"ply": 31, "side": "second", "board": ".oxxx.xxx.xxxxxoooxxxoooo.x..oooxxooo"}
+      },
+      "moves": [17, 8, 19, 30, 18, 7, 20, 31, 6, 15, 12, 16, 2, 36, 22, 29, 33, 26, 34, 21, 11, 1, 13, 10, 4, 23, 32, 35, 3, 24, 14]
+    }
+  ]
+}

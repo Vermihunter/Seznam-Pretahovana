@@ -10,10 +10,13 @@
 
 namespace pretahovana::http {
 
-protocol::Game run_remote_game(Client& client, IPlayer<>& player, protocol::Game game) {
+protocol::Game run_remote_game(Client& client, IPlayer<>& player, protocol::Game game, SubmissionTiming* timing) {
     using namespace std::chrono;
     GameLog log(client.log_directory(), game.id);
-    log.write("game_started", {{"ply", game.ply}, {"level", game.level}});
+    nlohmann::json start{{"ply", game.ply}, {"level", game.level}, {"you_are", game.you_are}};
+    if (!client.log_commit().empty()) start["git_commit"] = client.log_commit();
+    if (!client.log_player().empty()) start["player"] = client.log_player();
+    log.write("game_started", std::move(start));
     for (;;) {
         const auto position = protocol::to_position(game);
         if (!position.to_move) {
@@ -42,6 +45,10 @@ protocol::Game run_remote_game(Client& client, IPlayer<>& player, protocol::Game
         const auto started = steady_clock::now();
         auto next = submit_turn(client, game, move, &log);
         const auto latency = duration_cast<microseconds>(steady_clock::now() - started);
+        if (timing) {
+            ++timing->count;
+            timing->total += latency;
+        }
         if (next.id != game.id || next.you_are != game.you_are) {
             throw std::invalid_argument("Move response belongs to a different game or side");
         }

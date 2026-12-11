@@ -1,4 +1,6 @@
 #include "options.hpp"
+#include "official_training.hpp"
+#include "report.hpp"
 
 #include "../remote_player_options.hpp"
 #include <http/game_scheduler.hpp>
@@ -9,14 +11,26 @@
 namespace {
 using namespace pretahovana;
 
+void check_training_quota(const http::ClientConfig& config, int requested) {
+    const auto account = http::Client(config).me();
+    const int available = std::max(0, account.max_games - account.games);
+    if (requested > available) {
+        throw std::runtime_error("Insufficient training quota: requested " + std::to_string(requested)
+                                 + ", available " + std::to_string(available));
+    }
+}
+
 nlohmann::json train_games(train::Options options) {
+    train::prepare_official_training(options.client);
+    options.client.log_player = options.player;
+    check_training_quota(options.client, options.games);
     options.client.concurrency = std::min(options.client.concurrency, options.games);
-    int remaining = options.games;
+    int issued = 0;
     auto next_game = [&](http::Client& client) -> http::GameRequest {
-        if (!remaining) return std::nullopt;
+        if (issued == options.games) return std::nullopt;
         try {
-            auto game = client.create_game(options.request);
-            --remaining;
+            auto game = client.create_game(options.request_for_game(issued));
+            ++issued;
             return game;
         } catch (const http::HttpError& error) {
             if (error.status == 429 && error.details && error.details->error == "too_many_games") {
@@ -26,17 +40,12 @@ nlohmann::json train_games(train::Options options) {
         }
     };
 
-    const auto games = http::run_remote_games(options.client, cli::player_factory(options.player, options.search), next_game);
-    int won = 0, lost = 0, lost_on_time = 0;
-    for (const auto& game : games) {
-        switch (game.status) {
-        case protocol::GameStatus::won: ++won; break;
-        case protocol::GameStatus::lost: ++lost; break;
-        case protocol::GameStatus::lost_on_time: ++lost_on_time; break;
-        case protocol::GameStatus::playing: throw std::logic_error("Training game is still playing");
-        }
-    }
-    return {{"games", games.size()}, {"won", won}, {"lost", lost}, {"lost_on_time", lost_on_time}};
+    train::Report report;
+    auto on_finished = [&](const protocol::Game& game, const http::SubmissionTiming& timing) {
+        report.record(game, timing);
+    };
+    http::run_remote_games(options.client, cli::player_factory(options.player, options.search), next_game, {}, on_finished);
+    return report.json();
 }
 } // namespace
 

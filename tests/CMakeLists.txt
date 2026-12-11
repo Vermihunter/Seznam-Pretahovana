@@ -8,7 +8,7 @@ set(BUILD_GMOCK OFF CACHE BOOL "Build GoogleMock")
 set(INSTALL_GTEST OFF CACHE BOOL "Install GoogleTest")
 FetchContent_MakeAvailable(googletest)
 
-add_executable(core_tests phase_evaluator_test.cpp weighted_evaluator_test.cpp positional_evaluation_test.cpp connectivity_test.cpp move_history_test.cpp cached_search_test.cpp transposition_table_test.cpp position_key_test.cpp alpha_beta_player_test.cpp iterative_deepening_test.cpp alpha_beta_test.cpp negamax_test.cpp depth_limited_negamax_test.cpp material_evaluator_test.cpp evaluator_test.cpp protocol_position_test.cpp network_delay_test.cpp match_score_test.cpp match_issuance_test.cpp match_schedule_test.cpp match_session_store_test.cpp game_turn_test.cpp game_session_store_test.cpp protocol_json_test.cpp protocol_types_test.cpp game_test.cpp types_test.cpp coordinates_test.cpp neighbours_test.cpp geometry_test.cpp board_test.cpp captures_test.cpp move_execution_test.cpp reference_engine_test.cpp board_text_test.cpp board_render_test.cpp player_test.cpp random_player_test.cpp greedy_player_test.cpp opening_test.cpp local_game_test.cpp tournament_test.cpp tournament_export_test.cpp)
+add_executable(core_tests weight_tuning_score_test.cpp position_dataset_test.cpp exact_search_test.cpp phase_evaluator_test.cpp weighted_evaluator_test.cpp positional_evaluation_test.cpp connectivity_test.cpp move_history_test.cpp cached_search_test.cpp transposition_table_test.cpp position_key_test.cpp alpha_beta_player_test.cpp iterative_deepening_test.cpp alpha_beta_test.cpp negamax_test.cpp depth_limited_negamax_test.cpp material_evaluator_test.cpp evaluator_test.cpp protocol_position_test.cpp network_delay_test.cpp match_score_test.cpp match_issuance_test.cpp match_schedule_test.cpp match_session_store_test.cpp game_turn_test.cpp game_session_store_test.cpp protocol_json_test.cpp protocol_types_test.cpp game_test.cpp types_test.cpp coordinates_test.cpp neighbours_test.cpp geometry_test.cpp board_test.cpp captures_test.cpp move_execution_test.cpp reference_engine_test.cpp board_text_test.cpp board_render_test.cpp player_test.cpp random_player_test.cpp greedy_player_test.cpp opening_test.cpp local_game_test.cpp tournament_test.cpp tournament_export_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core mock_server_sessions)
 
 include(GoogleTest)
@@ -19,6 +19,7 @@ set_tests_properties(TournamentCli.OfflineMatch PROPERTIES PASS_REGULAR_EXPRESSI
 add_test(NAME TournamentCli.RejectsOddGameCount COMMAND tournament --games 3)
 set_tests_properties(TournamentCli.RejectsOddGameCount PROPERTIES WILL_FAIL TRUE)
 target_compile_definitions(core_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
+set_property(SOURCE position_dataset_test.cpp APPEND PROPERTY COMPILE_DEFINITIONS POSITION_DATASET_DIR="${PROJECT_SOURCE_DIR}/benchmarks/positions/v1")
 
 add_executable(http_transport_tests http_transport_test.cpp match_checkpoint_test.cpp remote_match_test.cpp game_scheduler_test.cpp move_recovery_test.cpp remote_game_test.cpp training_client_test.cpp match_client_test.cpp)
 target_link_libraries(http_transport_tests PRIVATE GTest::gtest_main pretahovana_http)
@@ -35,7 +36,8 @@ add_test(NAME Http.PersistentConnections
     COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/http_connection_fixture.mjs $<TARGET_FILE:http_transport_tests>)
 set_tests_properties(Http.PersistentConnections PROPERTIES TIMEOUT 10)
 
-add_executable(http_response_tests http_response_test.cpp search_budget_test.cpp)
+add_executable(http_response_tests http_response_test.cpp search_budget_test.cpp remote_player_options_test.cpp)
+target_sources(http_response_tests PRIVATE training_report_test.cpp "${PROJECT_SOURCE_DIR}/app/train/report.cpp")
 target_link_libraries(http_response_tests PRIVATE GTest::gtest_main pretahovana_http)
 target_compile_definitions(http_response_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
 gtest_discover_tests(http_response_tests)
@@ -43,6 +45,10 @@ gtest_discover_tests(http_response_tests)
 add_test(NAME CompetitionCli.StartAndResume
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/compete_cli_test.sh $<TARGET_FILE:mock_server> $<TARGET_FILE:compete> $<TARGET_FILE:train>)
 set_tests_properties(CompetitionCli.StartAndResume PROPERTIES TIMEOUT 60)
+
+add_test(NAME TrainingCli.SchedulesLevelsAndSeats
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/training_schedule_test.sh $<TARGET_FILE:mock_server> $<TARGET_FILE:train>)
+set_tests_properties(TrainingCli.SchedulesLevelsAndSeats PROPERTIES TIMEOUT 30)
 
 add_test(NAME CompetitionCli.FaultRecovery
     COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/competition_fault_recovery.mjs $<TARGET_FILE:mock_server> $<TARGET_FILE:compete>)
@@ -54,3 +60,16 @@ set_tests_properties(TournamentCli.AlphaBetaMatch PROPERTIES PASS_REGULAR_EXPRES
 
 add_test(NAME SearchBenchmark.ComparesEqualDepthResults
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/search_benchmark_test.sh $<TARGET_FILE:search_benchmark>)
+
+add_test(NAME EvaluationAblation.PairedFeaturesAndHeldOutSelection
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/evaluation_ablation_test.sh $<TARGET_FILE:evaluation_ablation>)
+
+add_test(NAME WeightTuning.SelectsOnTuningAndValidatesOneCandidate
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/weight_tuning_test.sh $<TARGET_FILE:weight_tuning>
+        ${PROJECT_SOURCE_DIR}/benchmarks/weight-grid.json)
+
+add_test(NAME ConcurrentSearch.MeasuresPairedGamesAndDeadlines
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/concurrent_search_test.sh $<TARGET_FILE:concurrent_search_benchmark>)
+
+add_test(NAME TrainingCli.CleanRevision
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/training_revision_test.sh ${PROJECT_SOURCE_DIR}/app/train/clean-revision.sh)
