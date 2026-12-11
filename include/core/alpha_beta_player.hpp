@@ -13,8 +13,7 @@ class AlphaBetaPlayer final : public IPlayer<Geometry> {
 public:
     explicit AlphaBetaPlayer(AlphaBetaOptions options = {}, Evaluator evaluator = {})
         : options_(options), evaluator_(std::move(evaluator)) {
-        if (options_.max_depth < 1) throw std::invalid_argument("Search depth must be positive");
-        if (options_.endgame_empties < 0) throw std::invalid_argument("Endgame threshold must be nonnegative");
+        options_.validate();
     }
 
     SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) override {

@@ -1,4 +1,4 @@
-#include <training/dataset.hpp>
+#include "dataset_files.hpp"
 
 #include <nlohmann/json.hpp>
 #include <zlib.h>
@@ -126,6 +126,37 @@ TrainingSample<Geometry> decode_sample(const Json& row, std::uint64_t game_id) {
 }
 } // namespace
 
+void detail::write_manifest(const fs::path& path, int holes, const ShardIndex& index) {
+    Json shards = Json::array();
+    for (const auto& [id, info] : index) {
+        shards.push_back({{"game_id", id}, {"samples", info.samples}, {"bytes", info.bytes}, {"crc32", info.crc32}});
+    }
+    const Json manifest = {{"format", format}, {"version", schema_version}, {"holes", holes},
+                           {"shards", std::move(shards)}};
+    const auto text = manifest.dump(2) + "\n";
+    write_bytes(path, text.data(), text.size());
+}
+
+void detail::check_generation_plan(const fs::path& directory, unsigned games, std::uint32_t seed,
+                                   int holes, const std::string& teacher, const SearchBudget& budget) {
+    const Json plan = {{"version", 1}, {"holes", holes}, {"games", games}, {"seed", seed},
+                       {"teacher", teacher}, {"budget", encode_budget(budget)}};
+    const auto path = directory / "generation.json";
+    if (fs::exists(path)) {
+        if (Json::parse(std::ifstream(path)) != plan) {
+            throw std::invalid_argument("Dataset was started with different generation settings");
+        }
+        return;
+    }
+    const auto partial = directory / ".generation.tmp";
+    for (const auto& entry : fs::directory_iterator(directory)) {
+        if (entry.path() != partial) throw std::runtime_error("Generation requires a new or resumable directory");
+    }
+    const auto text = plan.dump(2) + "\n";
+    write_bytes(partial, text.data(), text.size());
+    fs::rename(partial, path);
+}
+
 template<class Geometry>
 DatasetWriter<Geometry>::DatasetWriter(const fs::path& destination) : destination_(fs::absolute(destination)) {
     if (fs::exists(destination_)) throw std::runtime_error("Training dataset destination already exists");
@@ -173,14 +204,7 @@ template<class Geometry>
 void DatasetWriter<Geometry>::publish() {
     if (staging_.empty()) throw std::logic_error("Training dataset already published");
     fs::remove(staging_ / ".partial"); // Discard any failed add_game write.
-    Json shards = Json::array();
-    for (const auto& [id, info] : index_) {
-        shards.push_back({{"game_id", id}, {"samples", info.samples}, {"bytes", info.bytes}, {"crc32", info.crc32}});
-    }
-    const Json manifest = {{"format", format}, {"version", schema_version}, {"holes", Geometry::board_size},
-                           {"shards", std::move(shards)}};
-    const auto text = manifest.dump(2) + "\n";
-    write_bytes(staging_ / "manifest.json", text.data(), text.size());
+    detail::write_manifest(staging_ / "manifest.json", Geometry::board_size, index_);
     fs::rename(staging_, destination_);
     staging_.clear();
 }
