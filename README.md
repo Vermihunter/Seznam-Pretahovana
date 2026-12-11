@@ -92,6 +92,9 @@ there. Select `--player mcts` in train or compete, or `--player-a mcts` /
 to load a different configuration. After a move and its reply, MCTS keeps the subtree
 that matches both stone colors and the side to move. Each turn gets a fresh simulation
 budget and uses the configured seed. Starting a new game clears the tree.
+Use `--node-limit N` to cap stored nodes per player, including the root and retained
+descendants. A full tree selects by completed visits, with the lowest legal hole as
+the fallback when no child has a visit.
 The default `"rollout": "uniform_random"` samples all legal moves during simulation.
 Set `"rollout": "capture_gain"` to prefer the move that immediately flips the most
 opponent stones. Ties are sampled uniformly, including positions where no move captures.

@@ -44,9 +44,11 @@ MctsSearchResult<Geometry> run_mcts_search(MctsTree<Geometry>& tree, Board<Geome
         previous_visits[child.incoming_move->hole] = child.visits;
     }
 
+    std::vector<MctsNodeId> path;
     std::uint64_t completed = 0;
     while (budget.can_start_simulation(completed, nodes.size(), now())) {
-        const auto iteration = run_mcts_iteration(nodes, 0, options.uct_exploration, rng, move_pick, deadline_reached);
+        const auto iteration = run_mcts_iteration(nodes, 0, path, options.uct_exploration,
+                                                  rng, move_pick, deadline_reached);
         // Expansion appends one node. Each new occupied hole is one ply from the root.
         const auto added_stones = nodes.back().board.occupancy() & ~board.occupancy();
         tree.max_depth = std::max(tree.max_depth, std::popcount(added_stones));

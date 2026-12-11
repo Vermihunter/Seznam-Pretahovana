@@ -10,7 +10,7 @@ namespace pretahovana {
 // Node IDs are local to one root. Preparing a new root compacts the retained subtree.
 template<class Geometry>
 struct MctsTree {
-    std::vector<MctsNode<Geometry>> nodes;
+    MctsNodePool<Geometry> nodes;
     int max_depth{};
 
     // Return the number of retained nodes. A miss starts a new tree at the requested position.

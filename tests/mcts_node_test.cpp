@@ -37,8 +37,8 @@ TYPED_TEST(MctsNodeTest, TerminalPositionHasNoUnexpandedMovesOrActionPriors) {
     EXPECT_DOUBLE_EQ(leaf.action_prior(Move{255}), 0.0);
 }
 
-TEST(MctsTreeLinksTest, ChildIdSurvivesRelocationAndIdentifiesTheIncomingMove) {
-    std::vector<MctsNode<>> tree;
+TEST(MctsTreeLinksTest, LinksAndNodeReferencesSurvivePoolGrowth) {
+    MctsNodePool<> tree;
     tree.emplace_back(0, Board<>{}, Side::first);
     const Move move{3};
     auto next = tree.front().board;
@@ -46,8 +46,12 @@ TEST(MctsTreeLinksTest, ChildIdSurvivesRelocationAndIdentifiesTheIncomingMove) {
     const MctsNodeId child_id = tree.size();
     tree.front().children.push_back(child_id);
     tree.front().unexpanded_moves &= ~(Bitboard{1} << move.hole);
-    tree.reserve(tree.capacity() + 1);
+    const auto* original_root = &tree.front();
     tree.emplace_back(child_id, next, next_side, move);
+    const auto* original_child = &tree.back();
+    for (int i = 0; i < 1024; ++i) tree.emplace_back(tree.size(), next, next_side, move);
+    ASSERT_EQ(&tree.front(), original_root);
+    ASSERT_EQ(&tree.at(child_id), original_child);
 
     const auto& parent = tree.front();
     auto& child = tree.at(parent.children.front());

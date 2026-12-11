@@ -5,7 +5,7 @@
 namespace pretahovana {
 namespace {
 using Geometry = HexGeometry<1>;
-using Tree = std::vector<MctsNode<Geometry>>;
+using Tree = MctsNodePool<Geometry>;
 constexpr auto keep_playing = [] { return false; };
 
 TEST(MctsIterationTest, ExpandsAndBacksUpOneSeededSimulation) {

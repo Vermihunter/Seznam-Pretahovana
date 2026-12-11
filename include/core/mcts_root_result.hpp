@@ -46,7 +46,7 @@ MctsRootResult<Geometry> unvisited_mcts_root(const Board<Geometry>& board) {
 
 // Choose the most visited legal move. Ties (including all-zero counts) favor the lowest hole.
 template<class Geometry>
-MctsRootResult<Geometry> mcts_root_result(const std::vector<MctsNode<Geometry>>& tree, MctsNodeId root_id) {
+MctsRootResult<Geometry> mcts_root_result(const MctsNodePool<Geometry>& tree, MctsNodeId root_id) {
     const auto& root = tree.at(root_id);
     auto result = unvisited_mcts_root(root.board);
     result.tree_nodes = tree.size();

@@ -5,6 +5,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <deque>
 #include <optional>
 #include <vector>
 
@@ -43,5 +44,9 @@ struct MctsNode {
         return 1.0 / std::popcount(legal);
     }
 };
+
+// Nodes grow in blocks. IDs and node references survive appends and expire on reroot or reset.
+template<class Geometry = CompetitionGeometry>
+using MctsNodePool = std::deque<MctsNode<Geometry>>;
 
 } // namespace pretahovana

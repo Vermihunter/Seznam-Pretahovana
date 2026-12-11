@@ -19,7 +19,7 @@ namespace pretahovana {
  *        passes std::nullopt and leaves all statistics unchanged.
  */
 template<class Geometry>
-void backpropagate(std::vector<MctsNode<Geometry>>& tree, std::span<const MctsNodeId> path,
+void backpropagate(MctsNodePool<Geometry>& tree, std::span<const MctsNodeId> path,
                    std::optional<double> leaf_value) {
     if (!leaf_value) return;
     if (!is_valid_mcts_reward(*leaf_value)) {

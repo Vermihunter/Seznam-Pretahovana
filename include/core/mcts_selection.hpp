@@ -12,13 +12,14 @@ namespace pretahovana {
 // Follow UCT from root to the first terminal or expandable node, returning both endpoints.
 // Equal scores keep child insertion order, so a seeded expansion order gives repeatable paths.
 template<class Geometry>
-std::vector<MctsNodeId> select_mcts_path(const std::vector<MctsNode<Geometry>>& tree,
-                                         MctsNodeId root, double exploration_constant) {
-    std::vector<MctsNodeId> path{root};
+void select_mcts_path(const MctsNodePool<Geometry>& tree, MctsNodeId root, double exploration_constant,
+                      std::vector<MctsNodeId>& path) {
+    path.clear();
+    path.push_back(root);
     for (;;) {
         const auto& parent = tree.at(path.back());
         const Bitboard legal = parent.board.legal_moves();
-        if (legal == 0 || (parent.unexpanded_moves & legal) != 0) return path;
+        if (legal == 0 || (parent.unexpanded_moves & legal) != 0) return;
 
         std::optional<MctsNodeId> best_child;
         double best_score = -std::numeric_limits<double>::infinity();
@@ -39,6 +40,14 @@ std::vector<MctsNodeId> select_mcts_path(const std::vector<MctsNode<Geometry>>& 
         if (!best_child) throw std::logic_error("Fully expanded MCTS node has no legal child");
         path.push_back(*best_child);
     }
+}
+
+template<class Geometry>
+std::vector<MctsNodeId> select_mcts_path(const MctsNodePool<Geometry>& tree, MctsNodeId root,
+                                         double exploration_constant) {
+    std::vector<MctsNodeId> path;
+    select_mcts_path(tree, root, exploration_constant, path);
+    return path;
 }
 
 } // namespace pretahovana
