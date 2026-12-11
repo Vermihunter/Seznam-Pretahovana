@@ -23,7 +23,13 @@ public:
 
         std::mt19937 rng(options_.seed);
         const auto root = run_mcts_search(board, side, options_, limits, rng, UniformRandomPolicy{rng});
-        return {root.move, root.tree_nodes, Clock::now() - start};
+        SearchResult result;
+        result.move = root.move;
+        result.nodes_visited = root.tree_nodes;
+        result.mcts = MctsSearchStatistics{root.completed_simulations, root.tree_nodes, root.max_depth,
+                                           {root.visits.begin(), root.visits.end()}};
+        result.elapsed = Clock::now() - start;
+        return result;
     }
 
 private:

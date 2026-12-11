@@ -61,6 +61,9 @@ TEST(MctsSearchTest, DeadlineDuringSecondRolloutKeepsOnlyTheFirstRootVisit) {
     const auto result = run_mcts_search(board, Side::first, options, {.deadline = deadline}, rng, pick,
                                         [&] { return time; });
     EXPECT_EQ(calls, 2);
+    EXPECT_EQ(result.completed_simulations, 1u);
+    EXPECT_EQ(result.tree_nodes, 3u);
+    EXPECT_EQ(result.max_depth, 1);
     EXPECT_EQ(result.move, first_expansion);
     EXPECT_EQ(result.visits[first_expansion.hole], 1u);
     EXPECT_EQ(result.visits[1 - first_expansion.hole], 0u);

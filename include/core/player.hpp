@@ -1,6 +1,7 @@
 #pragma once
 
 #include <core/board.hpp>
+#include <core/mcts_search_statistics.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -32,6 +33,7 @@ struct SearchResult {
     std::uint64_t cutoffs{};
     int completed_depth{};
     std::optional<int> exact_score{}; // Final stone margin for the side to move when solved.
+    std::optional<MctsSearchStatistics> mcts; // Populated only by an MCTS search.
 };
 
 template<class Geometry = CompetitionGeometry>

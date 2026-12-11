@@ -15,12 +15,35 @@ TEST(MctsPlayerTest, SharesTheConfiguredSeedButKeepsSearchWorkLocalToEachMove) {
         const auto result = player.choose_move(board, Side::first, {});
         EXPECT_EQ(result.move, expected);
         EXPECT_EQ(result.nodes_visited, 2u);
+        ASSERT_TRUE(result.mcts);
+        EXPECT_EQ(result.mcts->completed_simulations, 1u);
+        EXPECT_EQ(result.mcts->max_depth, 1);
+        EXPECT_EQ(result.mcts->root_visits.at(expected->hole), 1u);
     }
 
     // A caller can impose a tighter budget on this turn.
     const auto fallback = player.choose_move(board, Side::first, {.node_limit = 0});
     EXPECT_EQ(fallback.move, Move{0});
     EXPECT_EQ(fallback.nodes_visited, 0u);
+    ASSERT_TRUE(fallback.mcts);
+    EXPECT_EQ(fallback.mcts->completed_simulations, 0u);
+    EXPECT_EQ(fallback.mcts->max_depth, 0);
+    for (auto visits : fallback.mcts->root_visits) EXPECT_EQ(visits, 0u);
+}
+
+TEST(MctsPlayerTest, ReportsTreeDepthAndRootVisitsForTheCurrentPosition) {
+    using Geometry = HexGeometry<1>;
+    const auto board = Board<Geometry>::from_stones(Geometry::valid_cell_mask ^ 3, 0).value();
+    MctsPlayer<Geometry> player({.uct_exploration = 1, .simulation_limit = 5, .seed = 19});
+    const auto result = player.choose_move(board, Side::first, {});
+    ASSERT_TRUE(result.mcts);
+    const auto& stats = *result.mcts;
+    EXPECT_EQ(stats.completed_simulations, 5u);
+    EXPECT_EQ(stats.max_depth, 2);
+    EXPECT_EQ(stats.tree_nodes, result.nodes_visited);
+    ASSERT_EQ(stats.root_visits.size(), Geometry::board_size);
+    EXPECT_EQ(stats.root_visits[0].value() + stats.root_visits[1].value(), 5u);
+    EXPECT_FALSE(stats.root_visits[2].has_value());
 }
 
 } // namespace pretahovana

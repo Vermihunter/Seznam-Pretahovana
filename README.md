@@ -95,6 +95,13 @@ to load a different configuration. Each move starts a fresh search with the conf
 ./build/app/tournament/tournament --player-a mcts --player-b greedy --games 2
 ```
 
+Each MCTS move in a tournament report or a remote `move_chosen` log entry has an
+`mcts` object. It records completed simulations, allocated tree nodes, maximum tree
+depth in plies from the current position, and root visits by hole index. An occupied
+hole has `null` visits. A legal hole with no completed simulation has zero. An interrupted
+expansion counts toward tree size and depth. Move timing is in `thinking_ns` for tournaments
+and `search_us` for remote logs.
+
 Select `alpha-beta` in the tournament, training or competition client to play
 iterative-deepening search with material evaluation. It searches up to four plies
 by default. Use `--max-depth N` to set the usual depth and `--node-limit N` to cap work per move.

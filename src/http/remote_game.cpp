@@ -1,3 +1,4 @@
+#include <core/mcts_statistics_json.hpp>
 #include <http/game_log.hpp>
 #include <http/remote_game.hpp>
 #include <http/client.hpp>
@@ -38,10 +39,12 @@ protocol::Game run_remote_game(Client& client, IPlayer<>& player, protocol::Game
             }
         }
 
-        log.write("move_chosen", {{"ply", game.ply}, {"hole", move.hole}, {"fallback", fallback},
-                                  {"nodes_visited", choice.nodes_visited}, {"cutoffs", choice.cutoffs},
-                                  {"completed_depth", choice.completed_depth},
-                                  {"search_us", duration_cast<microseconds>(choice.elapsed).count()}});
+        nlohmann::json fields{{"ply", game.ply}, {"hole", move.hole}, {"fallback", fallback},
+                              {"nodes_visited", choice.nodes_visited}, {"cutoffs", choice.cutoffs},
+                              {"completed_depth", choice.completed_depth},
+                              {"search_us", duration_cast<microseconds>(choice.elapsed).count()}};
+        if (choice.mcts) fields["mcts"] = *choice.mcts;
+        log.write("move_chosen", std::move(fields));
         const auto started = steady_clock::now();
         auto next = submit_turn(client, game, move, &log);
         const auto latency = duration_cast<microseconds>(steady_clock::now() - started);

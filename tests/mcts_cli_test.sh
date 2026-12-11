@@ -13,6 +13,11 @@ export CLIENT_BASE_URL=http://127.0.0.1:1 CLIENT_TOKEN=offline-test
 "$tournament" --player-a mcts --node-limit 5 --games 2 > default.json
 jq -e '.config.a.type == "mcts" and (.games | length == 2) and
        all(.games[]; .illegal_move_by == null and .timed_out_by == null)' default.json
+jq -e 'all(.games[]; .first_player as $first | all(.moves[];
+    if ((.side == "first") == ($first == "a")) then
+        .thinking_ns >= 0 and (.mcts | .tree_nodes <= 5 and .max_depth >= 1 and
+        .completed_simulations > 0 and .completed_simulations == (.root_visits | add))
+    else (has("mcts") | not) end))' default.json
 
 echo '{"uct_exploration":0.5,"simulation_limit":3,"seed":97,"rollout":"uniform_random"}' > custom.json
 "$tournament" --player-b mcts --games 4 --threads 2 --mcts-config custom.json > custom-run.json
@@ -43,8 +48,11 @@ trap cleanup EXIT
 read -r -t 10 greeting <&"${MOCK[0]}"
 [[ $greeting =~ ^Listening\ on\ (127\.0\.0\.1:[0-9]+)$ ]]
 export CLIENT_BASE_URL="http://${BASH_REMATCH[1]}"
-"$train" --player mcts --games 2 --concurrency 2 --node-limit 5 > training.json
+CLIENT_LOG_DIR=training-logs "$train" --player mcts --games 2 --concurrency 2 --node-limit 5 > training.json
 jq -e '.games == 2 and .won + .lost == 2' training.json
+jq -se '[.[] | select(.event == "move_chosen")] | length > 0 and all(.[];
+    .search_us >= 0 and .nodes_visited == .mcts.tree_nodes and
+    (.mcts.root_visits | length) == 37 and .mcts.completed_simulations == (.mcts.root_visits | add))' training-logs/*.jsonl
 "$compete" start --confirm-start --player mcts --mcts-config custom.json --concurrency 4 > score.json
 jq -e '.status == "finished" and .games.finished == 100
        and .first.lost_on_time == 0 and .second.lost_on_time == 0' score.json
