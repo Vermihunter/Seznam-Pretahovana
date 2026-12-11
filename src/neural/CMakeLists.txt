@@ -1,6 +1,6 @@
 find_package(Torch 2.14.1 EXACT CONFIG REQUIRED)
 
-add_library(pretahovana_neural STATIC device.cpp legal_move_mask.cpp)
+add_library(pretahovana_neural STATIC device.cpp legal_move_mask.cpp policy_value_network.cpp)
 target_include_directories(pretahovana_neural PUBLIC "${PROJECT_SOURCE_DIR}/include")
 target_compile_features(pretahovana_neural PUBLIC cxx_std_23)
 target_link_libraries(pretahovana_neural PUBLIC ${TORCH_LIBRARIES})
