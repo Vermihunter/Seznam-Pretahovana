@@ -3,6 +3,7 @@
 #include <core/mcts_iteration.hpp>
 #include <core/mcts_options.hpp>
 #include <core/mcts_root_result.hpp>
+#include <core/mcts_tree.hpp>
 #include <algorithm>
 #include <bit>
 
@@ -12,10 +13,13 @@ template<class Geometry>
 struct MctsSearchResult : MctsRootResult<Geometry> {
     std::uint64_t completed_simulations{};
     int max_depth{};
+    std::size_t reused_nodes{};
+    std::array<std::uint64_t, Geometry::board_size> previous_visits{}; // By root move before this search.
 };
 
 /**
- * @brief Search one position and return the most visited legal move.
+ * @brief Search one position and select a move using retained and newly completed visits.
+ * @param tree Previous search tree for this game, or an empty tree for a fresh search.
  * @param limits Absolute deadline and maximum tree size, including the root.
  *        An iteration adds at most one node. Its rollout can finish in the last slot.
  * @param rng Generator for expansion, which the rollout policy may also share.
@@ -24,25 +28,42 @@ struct MctsSearchResult : MctsRootResult<Geometry> {
  * @return Completed root visits, with the lowest legal move as a fallback until a visit completes.
  */
 template<class Geometry, class MovePickPolicy, class Now = decltype(&std::chrono::steady_clock::now)>
-MctsSearchResult<Geometry> run_mcts_search(const Board<Geometry>& board, Side side, const MctsOptions& options,
+MctsSearchResult<Geometry> run_mcts_search(MctsTree<Geometry>& tree, Board<Geometry> board,
+                                           Side side, const MctsOptions& options,
                                            SearchLimits limits, std::mt19937& rng, MovePickPolicy&& move_pick,
                                            Now now = std::chrono::steady_clock::now) {
     const auto budget = options.budget_for(limits);
     const auto fallback = unvisited_mcts_root(board);
-    if (!fallback.move || limits.node_limit == 0) return {fallback};
-
-    std::vector<MctsNode<Geometry>> tree{{0, board, side}};
     const auto deadline_reached = [&] { return now() >= limits.deadline; };
-    int max_depth = 0;
-    while (budget.can_start_simulation(tree.front().visits, tree.size(), now())) {
-        const auto iteration = run_mcts_iteration(tree, 0, options.uct_exploration, rng, move_pick, deadline_reached);
-        // Expansion appends one node. Each new occupied hole is one ply from the root.
-        const auto added_stones = tree.back().board.occupancy() & ~board.occupancy();
-        max_depth = std::max(max_depth, std::popcount(added_stones));
-        if (iteration == MctsIterationResult::aborted) break;
+    const auto reused_nodes = tree.prepare(board, side, limits.node_limit, deadline_reached);
+    auto& nodes = tree.nodes;
+    if (nodes.empty()) return {fallback};
+    std::array<std::uint64_t, Geometry::board_size> previous_visits{};
+    for (const auto id : nodes.front().children) {
+        const auto& child = nodes[id];
+        previous_visits[child.incoming_move->hole] = child.visits;
     }
 
-    return {mcts_root_result(tree, 0), tree.front().visits, max_depth};
+    std::uint64_t completed = 0;
+    while (budget.can_start_simulation(completed, nodes.size(), now())) {
+        const auto iteration = run_mcts_iteration(nodes, 0, options.uct_exploration, rng, move_pick, deadline_reached);
+        // Expansion appends one node. Each new occupied hole is one ply from the root.
+        const auto added_stones = nodes.back().board.occupancy() & ~board.occupancy();
+        tree.max_depth = std::max(tree.max_depth, std::popcount(added_stones));
+        if (iteration == MctsIterationResult::aborted) break;
+        ++completed;
+    }
+
+    return {mcts_root_result(nodes, 0), completed, tree.max_depth, reused_nodes, previous_visits};
+}
+
+// Standalone searches start with an empty tree.
+template<class Geometry, class MovePickPolicy, class Now = decltype(&std::chrono::steady_clock::now)>
+MctsSearchResult<Geometry> run_mcts_search(const Board<Geometry>& board, Side side, const MctsOptions& options,
+                                           SearchLimits limits, std::mt19937& rng, MovePickPolicy&& move_pick,
+                                           Now now = std::chrono::steady_clock::now) {
+    MctsTree<Geometry> tree;
+    return run_mcts_search(tree, board, side, options, limits, rng, move_pick, now);
 }
 
 } // namespace pretahovana

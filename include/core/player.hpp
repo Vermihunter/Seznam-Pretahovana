@@ -41,6 +41,9 @@ class IPlayer {
 public:
     virtual ~IPlayer() = default;
 
+    // Drop game-specific search state before a new game or after the evaluator changes.
+    virtual void reset() {}
+
     // Choose a legal move for side within the search limits, leaving board unchanged.
     virtual SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) = 0;
 };

@@ -29,3 +29,8 @@ With `"simulation_limit": 10000`, both policies played the same openings and sea
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Uniform random | 11/20 | 8/10 | 3/10 | 18.55 | 250 ms |
 | Capture gain | 14/20 | 9/10 | 5/10 | 20.15 | 847 ms |
+
+Repeating the 10,000-simulation capture-guided matchup with tree reuse produced
+17/20 wins (10/10 as first, 7/10 as second) and 20.00 mean stones. MCTS kept a matching
+subtree on all 310 turns after its first turn in each game. Each of the 330 turns still
+completed 10,000 new simulations. The fresh-tree baseline above won 14/20 on the same openings.

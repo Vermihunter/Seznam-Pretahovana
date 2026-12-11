@@ -62,4 +62,27 @@ TEST(MctsPlayerTest, UsesTheConfiguredRolloutPolicyForSearch) {
     }
 }
 
+TEST(MctsPlayerTest, ReusesThePlayedReplyWithAFreshSimulationBudgetUnlessReset) {
+    using Geometry = HexGeometry<1>;
+    const auto opening = Board<Geometry>::from_stones(Geometry::valid_cell_mask ^ 7, 0).value();
+    for (bool reset : {false, true}) {
+        MctsPlayer<Geometry> player({.uct_exploration = 1, .simulation_limit = 150, .seed = 31});
+        const auto first = player.choose_move(opening, Side::first, {});
+        ASSERT_TRUE(first.move);
+        auto board = opening;
+        board.play(Side::first, *first.move).value();
+        const Move reply{static_cast<std::uint8_t>(std::countr_zero(board.legal_moves()))};
+        board.play(Side::second, reply).value();
+
+        if (reset) player.reset();
+        const auto next = player.choose_move(board, Side::first, {});
+        ASSERT_TRUE(next.move);
+        ASSERT_TRUE(next.mcts);
+        EXPECT_EQ(next.mcts->reused_nodes, reset ? 0u : 2u);
+        EXPECT_EQ(next.mcts->tree_nodes, 2u);
+        EXPECT_EQ(next.mcts->completed_simulations, 150u);
+        EXPECT_EQ(next.mcts->root_visits[next.move->hole], 150u);
+    }
+}
+
 } // namespace pretahovana

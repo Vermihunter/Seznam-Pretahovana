@@ -13,6 +13,7 @@ namespace pretahovana::http {
 
 protocol::Game run_remote_game(Client& client, IPlayer<>& player, protocol::Game game, SubmissionTiming* timing) {
     using namespace std::chrono;
+    player.reset();
     GameLog log(client.log_directory(), game.id);
     nlohmann::json start{{"ply", game.ply}, {"level", game.level}, {"you_are", game.you_are}};
     if (!client.log_commit().empty()) start["git_commit"] = client.log_commit();
