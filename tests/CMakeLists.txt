@@ -13,6 +13,7 @@ target_sources(core_tests PRIVATE mcts_options_test.cpp mcts_config_test.cpp mct
 target_sources(core_tests PRIVATE mcts_root_result_test.cpp mcts_search_test.cpp)
 target_sources(core_tests PRIVATE mcts_player_test.cpp mcts_tree_test.cpp mcts_policies_test.cpp mcts_correctness_test.cpp)
 target_sources(core_tests PRIVATE policy_value_predictor_test.cpp)
+target_sources(core_tests PRIVATE training_sample_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core mock_server_sessions)
 
 include(GoogleTest)
