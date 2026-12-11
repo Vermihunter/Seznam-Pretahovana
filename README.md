@@ -85,6 +85,13 @@ Run an offline tournament from the project root and save the JSON report:
 ./build/app/tournament/tournament --player-a random --player-b greedy --games 10 --seed 42 --threads 2 --output results.json
 ```
 
+The classical MCTS configuration lives in [config/mcts.json](config/mcts.json).
+Edit the UCT exploration constant, per-move simulation cap, seed, or rollout strategy
+there. Call `load_mcts_options()` at startup to read the project defaults, or pass
+an experiment file to `load_mcts_options("path/to/experiment.json")`. Pass the
+returned `MctsOptions` to the search. The current rollout
+strategy is `uniform_random`.
+
 Select `alpha-beta` in the tournament, training or competition client to play
 iterative-deepening search with material evaluation. It searches up to four plies
 by default. Use `--max-depth N` to set the usual depth and `--node-limit N` to cap work per move.

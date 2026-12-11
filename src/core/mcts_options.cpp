@@ -1,0 +1,20 @@
+#include <core/mcts_options.hpp>
+
+#include <cmath>
+#include <stdexcept>
+
+namespace pretahovana {
+
+void MctsOptions::validate() const {
+    if (!std::isfinite(uct_exploration) || uct_exploration < 0) {
+        throw std::invalid_argument("UCT exploration must be finite and nonnegative");
+    }
+    if (simulation_limit <= 0) throw std::invalid_argument("MCTS simulation limit must be positive");
+}
+
+MctsBudget MctsOptions::budget_for(SearchLimits limits) const {
+    validate();
+    return {limits, static_cast<std::uint64_t>(simulation_limit)};
+}
+
+} // namespace pretahovana
