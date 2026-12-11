@@ -41,6 +41,8 @@ GameResult<Geometry> run_game(IPlayer<Geometry>& first, IPlayer<Geometry>& secon
                               Board<Geometry> board = {}, Side to_move = Side::first,
                               std::optional<std::chrono::steady_clock::duration> move_budget = std::nullopt) {
     using Clock = std::chrono::steady_clock;
+    first.reset();
+    second.reset();
     GameResult<Geometry> game{board, std::nullopt, board, {}, std::nullopt};
     while (!game.board.is_terminal()) {
         auto& player = to_move == Side::first ? first : second;

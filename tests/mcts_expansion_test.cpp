@@ -7,7 +7,7 @@ namespace {
 TEST(MctsExpansionTest, AddsOneChildPerVacancyInRepeatableSeededOrder) {
     using Geometry = HexGeometry<1>;
     const auto board = Board<Geometry>::from_stones(1, 2).value();
-    std::vector<MctsNode<Geometry>> tree{{0, board, Side::first}};
+    MctsNodePool<Geometry> tree{{0, board, Side::first}};
     auto replay = tree;
     std::mt19937 rng(37), replay_rng(37);
     Bitboard remaining = board.legal_moves();
@@ -38,7 +38,7 @@ TEST(MctsExpansionTest, AddsOneChildPerVacancyInRepeatableSeededOrder) {
 
 TEST(MctsExpansionTest, ExpandsTheSelectedNonRootNode) {
     using Geometry = HexGeometry<1>;
-    std::vector<MctsNode<Geometry>> tree{{0, Board<Geometry>{}, Side::first}};
+    MctsNodePool<Geometry> tree{{0, Board<Geometry>{}, Side::first}};
     std::mt19937 rng(11);
     const auto child = expand_mcts_node(tree, 0, rng).value();
     const auto reply = expand_mcts_node(tree, child, rng).value();
@@ -52,7 +52,7 @@ TEST(MctsExpansionTest, AppliesSimultaneousCapturesAndStopsAtTheTerminalChild) {
     const Bitboard empty = Bitboard{1} << 18;
     const Bitboard targets = (Bitboard{1} << 11) | (Bitboard{1} << 12);
     const auto board = Board<>::from_stones(targets, valid_cell_mask & ~(targets | empty)).value();
-    std::vector<MctsNode<>> tree{{0, board, Side::second}};
+    MctsNodePool<> tree{{0, board, Side::second}};
     std::mt19937 rng(42);
     const auto id = expand_mcts_node(tree, 0, rng).value();
     EXPECT_EQ(tree[id].incoming_move, Move{18});

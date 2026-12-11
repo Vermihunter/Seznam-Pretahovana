@@ -8,6 +8,12 @@
 namespace pretahovana {
 namespace {
 
+RolloutStrategy read_rollout(const nlohmann::json& value) {
+    if (value == "uniform_random") return RolloutStrategy::uniform_random;
+    if (value == "capture_gain") return RolloutStrategy::capture_gain;
+    throw std::invalid_argument("Unknown MCTS rollout strategy");
+}
+
 // JSON permits implicit narrowing. Check the range before converting budget and seed.
 template<class Integer>
 Integer read_unsigned(const nlohmann::json& config, const char* key) {
@@ -36,14 +42,16 @@ MctsOptions load_mcts_options(const std::filesystem::path& config_file) {
         const auto config = nlohmann::json::parse(input);
         const auto& exploration = config.at("uct_exploration");
         if (!exploration.is_number()) throw std::invalid_argument("uct_exploration must be a number");
-        if (config.at("rollout") != "uniform_random") throw std::invalid_argument("Unknown MCTS rollout strategy");
 
         MctsOptions options{
             .uct_exploration = exploration.get<double>(),
             .simulation_limit = read_unsigned<std::int64_t>(config, "simulation_limit"),
             .seed = read_unsigned<std::uint32_t>(config, "seed"),
-            .rollout = RolloutStrategy::uniform_random,
+            .rollout = read_rollout(config.at("rollout")),
         };
+        if (config.contains("endgame_empties")) {
+            options.endgame_empties = read_unsigned<int>(config, "endgame_empties");
+        }
         options.validate();
         return options;
     } catch (const nlohmann::json::exception& error) {

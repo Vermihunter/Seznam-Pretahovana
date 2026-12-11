@@ -12,7 +12,7 @@ using Geometry = HexGeometry<1>;
 
 TEST(MctsBackpropagationTest, UpdatesOnlyTheSelectedPathAndAlternatesPerspective) {
     const auto board = Board<Geometry>::from_stones(Geometry::valid_cell_mask ^ 3, 0).value();
-    std::vector<MctsNode<Geometry>> tree{{0, board, Side::first}};
+    MctsNodePool<Geometry> tree{{0, board, Side::first}};
     std::mt19937 rng(43);
     const auto child = expand_mcts_node(tree, 0, rng).value();
     const auto sibling = expand_mcts_node(tree, 0, rng).value();
@@ -41,7 +41,7 @@ TEST(MctsBackpropagationTest, UpdatesOnlyTheSelectedPathAndAlternatesPerspective
 }
 
 TEST(MctsBackpropagationTest, CountsAZeroRewardButSkipsACanceledSimulation) {
-    std::vector<MctsNode<Geometry>> tree{{0, Board<Geometry>{}, Side::second}};
+    MctsNodePool<Geometry> tree{{0, Board<Geometry>{}, Side::second}};
     const std::array path{MctsNodeId{0}};
     backpropagate(tree, path, 0.0);
     EXPECT_EQ(tree[0].visits, 1u);
@@ -51,7 +51,7 @@ TEST(MctsBackpropagationTest, CountsAZeroRewardButSkipsACanceledSimulation) {
 }
 
 TEST(MctsBackpropagationTest, RejectsInvalidRewardsBeforeChangingStatistics) {
-    std::vector<MctsNode<Geometry>> tree{{0, Board<Geometry>{}, Side::first}};
+    MctsNodePool<Geometry> tree{{0, Board<Geometry>{}, Side::first}};
     const std::array path{MctsNodeId{0}};
     for (double invalid : {std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity(),
                            -std::numeric_limits<double>::infinity(), -1.01, 1.01}) {
@@ -62,7 +62,7 @@ TEST(MctsBackpropagationTest, RejectsInvalidRewardsBeforeChangingStatistics) {
 }
 
 TEST(MctsBackpropagationTest, InvalidNodeIdLeavesTheRestOfThePathUntouched) {
-    std::vector<MctsNode<Geometry>> tree{{0, Board<Geometry>{}, Side::first}};
+    MctsNodePool<Geometry> tree{{0, Board<Geometry>{}, Side::first}};
     const std::array path{MctsNodeId{42}, MctsNodeId{0}};
     EXPECT_THROW(backpropagate(tree, path, 1.0), std::out_of_range);
     EXPECT_EQ(tree[0].visits, 0u);

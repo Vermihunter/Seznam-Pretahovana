@@ -11,7 +11,7 @@ FetchContent_MakeAvailable(googletest)
 add_executable(core_tests weight_tuning_score_test.cpp position_dataset_test.cpp exact_search_test.cpp phase_evaluator_test.cpp weighted_evaluator_test.cpp positional_evaluation_test.cpp connectivity_test.cpp move_history_test.cpp cached_search_test.cpp transposition_table_test.cpp position_key_test.cpp alpha_beta_player_test.cpp iterative_deepening_test.cpp alpha_beta_test.cpp negamax_test.cpp depth_limited_negamax_test.cpp material_evaluator_test.cpp evaluator_test.cpp protocol_position_test.cpp network_delay_test.cpp match_score_test.cpp match_issuance_test.cpp match_schedule_test.cpp match_session_store_test.cpp game_turn_test.cpp game_session_store_test.cpp protocol_json_test.cpp protocol_types_test.cpp game_test.cpp types_test.cpp coordinates_test.cpp neighbours_test.cpp geometry_test.cpp board_test.cpp captures_test.cpp move_execution_test.cpp reference_engine_test.cpp board_text_test.cpp board_render_test.cpp player_test.cpp random_player_test.cpp greedy_player_test.cpp opening_test.cpp local_game_test.cpp tournament_test.cpp tournament_export_test.cpp)
 target_sources(core_tests PRIVATE mcts_options_test.cpp mcts_config_test.cpp mcts_node_test.cpp uct_score_test.cpp mcts_selection_test.cpp mcts_expansion_test.cpp rollout_test.cpp mcts_reward_test.cpp mcts_backpropagation_test.cpp mcts_iteration_test.cpp)
 target_sources(core_tests PRIVATE mcts_root_result_test.cpp mcts_search_test.cpp)
-target_sources(core_tests PRIVATE mcts_player_test.cpp)
+target_sources(core_tests PRIVATE mcts_player_test.cpp mcts_tree_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core mock_server_sessions)
 
 include(GoogleTest)

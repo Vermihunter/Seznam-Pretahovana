@@ -8,9 +8,9 @@ namespace pretahovana {
 // Append one randomly chosen, previously unexplored legal successor and return its ID.
 // A terminal or fully expanded node has no such successor and leaves the tree unchanged.
 template<class Geometry>
-std::optional<MctsNodeId> expand_mcts_node(std::vector<MctsNode<Geometry>>& tree,
+std::optional<MctsNodeId> expand_mcts_node(MctsNodePool<Geometry>& tree,
                                            MctsNodeId parent_id, std::mt19937& rng) {
-    const auto& parent = tree.at(parent_id);
+    auto& parent = tree.at(parent_id);
     const auto move = random_move(parent.unexpanded_moves & parent.board.legal_moves(), rng);
     if (!move) return std::nullopt;
 
@@ -19,15 +19,14 @@ std::optional<MctsNodeId> expand_mcts_node(std::vector<MctsNode<Geometry>>& tree
     const MctsNodeId child_id = tree.size();
     tree.emplace_back(child_id, board, next, *move);
 
-    // Appending can relocate the parent. Publish the edge before consuming its move.
-    auto& updated_parent = tree[parent_id];
+    // Publish the edge before consuming its move.
     try {
-        updated_parent.children.push_back(child_id);
+        parent.children.push_back(child_id);
     } catch (...) {
         tree.pop_back();
         throw;
     }
-    updated_parent.unexpanded_moves &= ~(Bitboard{1} << move->hole);
+    parent.unexpanded_moves &= ~(Bitboard{1} << move->hole);
     return child_id;
 }
 

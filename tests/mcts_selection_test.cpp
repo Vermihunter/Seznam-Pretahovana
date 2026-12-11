@@ -4,7 +4,7 @@
 namespace pretahovana {
 namespace {
 using Geometry = HexGeometry<1>;
-using Tree = std::vector<MctsNode<Geometry>>;
+using Tree = MctsNodePool<Geometry>;
 using Path = std::vector<MctsNodeId>;
 
 Tree make_tree(Bitboard vacant) {

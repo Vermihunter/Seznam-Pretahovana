@@ -5,7 +5,7 @@ namespace pretahovana {
 namespace {
 
 using Geometry = HexGeometry<1>;
-using Tree = std::vector<MctsNode<Geometry>>;
+using Tree = MctsNodePool<Geometry>;
 
 void add_child(Tree& tree, Move move, std::uint64_t visits) {
     auto board = tree.front().board;

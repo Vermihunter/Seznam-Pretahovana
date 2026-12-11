@@ -2,5 +2,6 @@
   "uct_exploration": 1.4142135623730951,
   "simulation_limit": 1000,
   "seed": 42,
-  "rollout": "uniform_random"
+  "rollout": "uniform_random",
+  "endgame_empties": 0
 }

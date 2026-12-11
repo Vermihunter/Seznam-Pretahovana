@@ -1,11 +1,13 @@
 #pragma once
 
+#include <core/alpha_beta_player.hpp>
+#include <core/capture_gain_policy.hpp>
 #include <core/mcts_search.hpp>
 #include <core/uniform_random_policy.hpp>
 
 namespace pretahovana {
 
-// Each move starts a fresh, reproducible search using the configured seed.
+// One game-local tree per player. Each turn uses a reproducible stream of new simulations.
 template<class Geometry = CompetitionGeometry>
 class MctsPlayer final : public IPlayer<Geometry> {
 public:
@@ -15,26 +17,55 @@ public:
         options_.validate();
     }
 
+    void reset() override { tree_ = {}; }
+
     SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) override {
         using Clock = std::chrono::steady_clock;
         const auto start = Clock::now();
         limits.node_limit = std::min(limits.node_limit, node_limit_);
+        if (options_.endgame_empties > 0 && std::popcount(board.legal_moves()) <= options_.endgame_empties) {
+            if (!tree_.nodes.empty()) reset();
+            auto result = solve_endgame(board, side, limits);
+            result.elapsed = Clock::now() - start;
+            return result;
+        }
         limits.reserve_return_time(start);
 
         std::mt19937 rng(options_.seed);
-        const auto root = run_mcts_search(board, side, options_, limits, rng, UniformRandomPolicy{rng});
+        const auto search = [&](auto policy) { return run_mcts_search(tree_, board, side, options_, limits, rng, policy); };
+        const auto root = options_.rollout == RolloutStrategy::capture_gain
+            ? search(CaptureGainPolicy{rng}) : search(UniformRandomPolicy{rng});
         SearchResult result;
         result.move = root.move;
         result.nodes_visited = root.tree_nodes;
         result.mcts = MctsSearchStatistics{root.completed_simulations, root.tree_nodes, root.max_depth,
-                                           {root.visits.begin(), root.visits.end()}};
+                                           {root.visits.begin(), root.visits.end()}, root.reused_nodes};
+        auto& visits = result.mcts->root_visits;
+        for (std::size_t hole = 0; hole < visits.size(); ++hole) {
+            if (visits[hole]) *visits[hole] -= root.previous_visits[hole];
+        }
         result.elapsed = Clock::now() - start;
         return result;
     }
 
 private:
+    // The solver owns this turn's budget. An interrupted solve can still return a legal move.
+    SearchResult solve_endgame(const Board<Geometry>& board, Side side, SearchLimits limits) const {
+        AlphaBetaPlayer<Geometry> solver({.endgame_empties = options_.endgame_empties});
+        auto result = solver.choose_move(board, side, limits);
+        auto& stats = result.mcts.emplace();
+        const auto root = unvisited_mcts_root(board);
+        stats.root_visits.assign(root.visits.begin(), root.visits.end());
+        auto& endgame = stats.endgame.emplace();
+        endgame.nodes_visited = result.nodes_visited;
+        endgame.completed_depth = result.completed_depth;
+        if (result.exact_score) endgame.exact_reward = mcts_reward<Geometry>(*result.exact_score);
+        return result;
+    }
+
     MctsOptions options_;
     std::uint64_t node_limit_;
+    MctsTree<Geometry> tree_;
 };
 
 } // namespace pretahovana
