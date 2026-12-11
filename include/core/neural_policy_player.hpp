@@ -11,8 +11,9 @@ namespace pretahovana {
 template<class Geometry = CompetitionGeometry>
 class NeuralPolicyPlayer final : public IPlayer<Geometry> {
 public:
-    explicit NeuralPolicyPlayer(std::unique_ptr<PolicyValuePredictor<Geometry>> predictor)
-        : predictor_(std::move(predictor)) {
+    explicit NeuralPolicyPlayer(std::shared_ptr<const PolicyValuePredictor<Geometry>> predictor,
+                               std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max())
+        : predictor_(std::move(predictor)), node_limit_(node_limit) {
         if (!predictor_) throw std::invalid_argument("A neural policy player needs a predictor");
     }
 
@@ -22,6 +23,7 @@ public:
         using Clock = std::chrono::steady_clock;
         const auto start = Clock::now();
         limits.reserve_return_time(start);
+        limits.node_limit = std::min(limits.node_limit, node_limit_);
         const auto expired = [&] { return Clock::now() >= limits.deadline; };
         const Bitboard legal = board.legal_moves();
         SearchResult result;
@@ -52,7 +54,8 @@ private:
         return Move{best};
     }
 
-    std::unique_ptr<PolicyValuePredictor<Geometry>> predictor_;
+    std::shared_ptr<const PolicyValuePredictor<Geometry>> predictor_;
+    std::uint64_t node_limit_;
 };
 
 } // namespace pretahovana

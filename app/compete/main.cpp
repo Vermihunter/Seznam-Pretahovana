@@ -19,7 +19,7 @@ std::string start_match(const compete::Options& options) {
 int main(int argc, char** argv) {
     using namespace pretahovana;
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
-        std::cout << compete::usage << '\n';
+        std::cout << compete::usage << cli::neural_help << '\n';
         return 0;
     }
     try {
