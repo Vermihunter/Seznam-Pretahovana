@@ -1,0 +1,595 @@
+{
+  "fixture": "positions/v1",
+  "workers": 1,
+  "compiler": "11.4.0",
+  "flags": "-std=c++23 -O3 -DNDEBUG",
+  "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+  "opponent": {
+    "material": 1,
+    "vulnerability": 1,
+    "max_depth": 4,
+    "endgame_empties": 0,
+    "table_bytes": 1048576
+  },
+  "tuning": [
+    {
+      "alpha_beta": {
+        "as_first": {
+          "mean_stones": 25.2,
+          "timeouts": 0,
+          "wins": 10
+        },
+        "as_second": {
+          "mean_stones": 19.1,
+          "timeouts": 0,
+          "wins": 5
+        },
+        "mean_stones": 22.15,
+        "timeouts": 0,
+        "wins": 15
+      },
+      "config": {
+        "endgame_empties": 0,
+        "move_ms": 30,
+        "pairs": 10,
+        "reuse": true,
+        "rollout": "uniform_random",
+        "seed": 42,
+        "simulation_limit": 10000,
+        "uct_exploration": 1.4142135623730951
+      },
+      "games": 20,
+      "mcts": {
+        "as_first": {
+          "mean_stones": 17.9,
+          "timeouts": 0,
+          "wins": 5
+        },
+        "as_second": {
+          "mean_stones": 11.8,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "mean_stones": 14.85,
+        "timeouts": 0,
+        "wins": 5
+      },
+      "mcts_seconds": 9.571460416999997,
+      "mean_margin": -7.3,
+      "process_peak_rss_kib": 5632,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "selection_score": -7.3,
+      "simulations": 594736,
+      "simulations_per_second": 62136.39027788085,
+      "name": "reference",
+      "revision": "1ba137960d9fbcf87a7a713677cdc48db4025c8c"
+    },
+    {
+      "alpha_beta": {
+        "as_first": {
+          "mean_stones": 25.5,
+          "timeouts": 0,
+          "wins": 9
+        },
+        "as_second": {
+          "mean_stones": 21.9,
+          "timeouts": 0,
+          "wins": 7
+        },
+        "mean_stones": 23.7,
+        "timeouts": 0,
+        "wins": 16
+      },
+      "config": {
+        "endgame_empties": 0,
+        "move_ms": 30,
+        "pairs": 10,
+        "reuse": true,
+        "rollout": "capture_gain",
+        "seed": 42,
+        "simulation_limit": 10000,
+        "uct_exploration": 1.4142135623730951
+      },
+      "games": 20,
+      "mcts": {
+        "as_first": {
+          "mean_stones": 15.1,
+          "timeouts": 0,
+          "wins": 3
+        },
+        "as_second": {
+          "mean_stones": 11.5,
+          "timeouts": 0,
+          "wins": 1
+        },
+        "mean_stones": 13.3,
+        "timeouts": 0,
+        "wins": 4
+      },
+      "mcts_seconds": 9.571322961000002,
+      "mean_margin": -10.4,
+      "process_peak_rss_kib": 6180,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "selection_score": -10.4,
+      "simulations": 361243,
+      "simulations_per_second": 37742.22241501479,
+      "name": "capture_gain",
+      "revision": "1ba137960d9fbcf87a7a713677cdc48db4025c8c"
+    },
+    {
+      "alpha_beta": {
+        "as_first": {
+          "mean_stones": 24.4,
+          "timeouts": 0,
+          "wins": 10
+        },
+        "as_second": {
+          "mean_stones": 19.6,
+          "timeouts": 0,
+          "wins": 5
+        },
+        "mean_stones": 22,
+        "timeouts": 0,
+        "wins": 15
+      },
+      "config": {
+        "endgame_empties": 0,
+        "move_ms": 30,
+        "pairs": 10,
+        "reuse": true,
+        "rollout": "uniform_random",
+        "seed": 42,
+        "simulation_limit": 10000,
+        "uct_exploration": 0.7
+      },
+      "games": 20,
+      "mcts": {
+        "as_first": {
+          "mean_stones": 17.4,
+          "timeouts": 0,
+          "wins": 5
+        },
+        "as_second": {
+          "mean_stones": 12.6,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "mean_stones": 15,
+        "timeouts": 0,
+        "wins": 5
+      },
+      "mcts_seconds": 9.571362721,
+      "mean_margin": -7,
+      "process_peak_rss_kib": 5504,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "selection_score": -7,
+      "simulations": 600272,
+      "simulations_per_second": 62715.41655014038,
+      "name": "low_exploration",
+      "revision": "1ba137960d9fbcf87a7a713677cdc48db4025c8c"
+    },
+    {
+      "alpha_beta": {
+        "as_first": {
+          "mean_stones": 23.9,
+          "timeouts": 0,
+          "wins": 10
+        },
+        "as_second": {
+          "mean_stones": 19.1,
+          "timeouts": 0,
+          "wins": 5
+        },
+        "mean_stones": 21.5,
+        "timeouts": 0,
+        "wins": 15
+      },
+      "config": {
+        "endgame_empties": 0,
+        "move_ms": 30,
+        "pairs": 10,
+        "reuse": true,
+        "rollout": "uniform_random",
+        "seed": 42,
+        "simulation_limit": 10000,
+        "uct_exploration": 2
+      },
+      "games": 20,
+      "mcts": {
+        "as_first": {
+          "mean_stones": 17.9,
+          "timeouts": 0,
+          "wins": 5
+        },
+        "as_second": {
+          "mean_stones": 13.1,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "mean_stones": 15.5,
+        "timeouts": 0,
+        "wins": 5
+      },
+      "mcts_seconds": 9.571381563000003,
+      "mean_margin": -6,
+      "process_peak_rss_kib": 5376,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "selection_score": -6,
+      "simulations": 598706,
+      "simulations_per_second": 62551.68034616988,
+      "name": "high_exploration",
+      "revision": "1ba137960d9fbcf87a7a713677cdc48db4025c8c"
+    },
+    {
+      "alpha_beta": {
+        "as_first": {
+          "mean_stones": 24.9,
+          "timeouts": 0,
+          "wins": 10
+        },
+        "as_second": {
+          "mean_stones": 19.5,
+          "timeouts": 0,
+          "wins": 6
+        },
+        "mean_stones": 22.2,
+        "timeouts": 0,
+        "wins": 16
+      },
+      "config": {
+        "endgame_empties": 0,
+        "move_ms": 30,
+        "pairs": 10,
+        "reuse": false,
+        "rollout": "uniform_random",
+        "seed": 42,
+        "simulation_limit": 10000,
+        "uct_exploration": 1.4142135623730951
+      },
+      "games": 20,
+      "mcts": {
+        "as_first": {
+          "mean_stones": 17.5,
+          "timeouts": 0,
+          "wins": 4
+        },
+        "as_second": {
+          "mean_stones": 12.1,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "mean_stones": 14.8,
+        "timeouts": 0,
+        "wins": 4
+      },
+      "mcts_seconds": 9.571352225999991,
+      "mean_margin": -7.4,
+      "process_peak_rss_kib": 5648,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "selection_score": -7.4,
+      "simulations": 595830,
+      "simulations_per_second": 62251.392063648476,
+      "name": "fresh_tree",
+      "revision": "1ba137960d9fbcf87a7a713677cdc48db4025c8c"
+    },
+    {
+      "alpha_beta": {
+        "as_first": {
+          "mean_stones": 24.8,
+          "timeouts": 0,
+          "wins": 10
+        },
+        "as_second": {
+          "mean_stones": 20.5,
+          "timeouts": 0,
+          "wins": 6
+        },
+        "mean_stones": 22.65,
+        "timeouts": 0,
+        "wins": 16
+      },
+      "config": {
+        "endgame_empties": 6,
+        "move_ms": 30,
+        "pairs": 10,
+        "reuse": true,
+        "rollout": "uniform_random",
+        "seed": 42,
+        "simulation_limit": 10000,
+        "uct_exploration": 1.4142135623730951
+      },
+      "games": 20,
+      "mcts": {
+        "as_first": {
+          "mean_stones": 16.5,
+          "timeouts": 0,
+          "wins": 4
+        },
+        "as_second": {
+          "mean_stones": 12.2,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "mean_stones": 14.35,
+        "timeouts": 0,
+        "wins": 4
+      },
+      "mcts_seconds": 7.850405421000002,
+      "mean_margin": -8.3,
+      "process_peak_rss_kib": 5868,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "selection_score": -8.3,
+      "simulations": 331427,
+      "simulations_per_second": 42217.81961902575,
+      "name": "exact_six",
+      "revision": "1ba137960d9fbcf87a7a713677cdc48db4025c8c"
+    }
+  ],
+  "allocation": [
+    {
+      "alpha_beta": {
+        "as_first": {
+          "mean_stones": 25.5,
+          "timeouts": 0,
+          "wins": 10
+        },
+        "as_second": {
+          "mean_stones": 18,
+          "timeouts": 0,
+          "wins": 5
+        },
+        "mean_stones": 21.75,
+        "timeouts": 0,
+        "wins": 15
+      },
+      "config": {
+        "endgame_empties": 0,
+        "move_ms": 30,
+        "pairs": 10,
+        "reuse": true,
+        "rollout": "uniform_random",
+        "seed": 42,
+        "simulation_limit": 10000,
+        "uct_exploration": 1.4142135623730951
+      },
+      "games": 20,
+      "mcts": {
+        "as_first": {
+          "mean_stones": 19,
+          "timeouts": 0,
+          "wins": 5
+        },
+        "as_second": {
+          "mean_stones": 11.5,
+          "timeouts": 0,
+          "wins": 0
+        },
+        "mean_stones": 15.25,
+        "timeouts": 0,
+        "wins": 5
+      },
+      "mcts_seconds": 9.571151863000003,
+      "mean_margin": -6.5,
+      "process_peak_rss_kib": 6016,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "selection_score": -6.5,
+      "simulations": 598865,
+      "simulations_per_second": 62569.7939570975,
+      "name": "before_pool",
+      "revision": "52da6f28a3740683fadc7562dc8723d219bca682"
+    },
+    {
+      "alpha_beta": {
+        "as_first": {
+          "mean_stones": 23.8,
+          "timeouts": 0,
+          "wins": 9
+        },
+        "as_second": {
+          "mean_stones": 20.6,
+          "timeouts": 0,
+          "wins": 8
+        },
+        "mean_stones": 22.2,
+        "timeouts": 0,
+        "wins": 17
+      },
+      "config": {
+        "endgame_empties": 0,
+        "move_ms": 30,
+        "pairs": 10,
+        "reuse": true,
+        "rollout": "uniform_random",
+        "seed": 42,
+        "simulation_limit": 10000,
+        "uct_exploration": 1.4142135623730951
+      },
+      "games": 20,
+      "mcts": {
+        "as_first": {
+          "mean_stones": 16.4,
+          "timeouts": 0,
+          "wins": 2
+        },
+        "as_second": {
+          "mean_stones": 13.2,
+          "timeouts": 0,
+          "wins": 1
+        },
+        "mean_stones": 14.8,
+        "timeouts": 0,
+        "wins": 3
+      },
+      "mcts_seconds": 9.571388755000003,
+      "mean_margin": -7.4,
+      "process_peak_rss_kib": 6528,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "selection_score": -7.4,
+      "simulations": 600176,
+      "simulations_per_second": 62705.21607289995,
+      "name": "after_pool",
+      "revision": "422007d4467a03ace384eef936eaa3ce4e8cf46b"
+    }
+  ],
+  "validation": {
+    "alpha_beta": {
+      "as_first": {
+        "mean_stones": 24.2,
+        "timeouts": 0,
+        "wins": 18
+      },
+      "as_second": {
+        "mean_stones": 19.65,
+        "timeouts": 0,
+        "wins": 14
+      },
+      "mean_stones": 21.925,
+      "timeouts": 0,
+      "wins": 32
+    },
+    "config": {
+      "endgame_empties": 0,
+      "move_ms": 30,
+      "pairs": 20,
+      "reuse": true,
+      "rollout": "uniform_random",
+      "seed": 42,
+      "simulation_limit": 10000,
+      "uct_exploration": 2
+    },
+    "games": 40,
+    "mcts": {
+      "as_first": {
+        "mean_stones": 17.35,
+        "timeouts": 0,
+        "wins": 6
+      },
+      "as_second": {
+        "mean_stones": 12.8,
+        "timeouts": 0,
+        "wins": 2
+      },
+      "mean_stones": 15.075,
+      "timeouts": 0,
+      "wins": 8
+    },
+    "mcts_seconds": 19.14298450899998,
+    "mean_margin": -6.85,
+    "process_peak_rss_kib": 5888,
+    "seeds": [
+      7000,
+      7001,
+      7002,
+      7003,
+      7004,
+      7005,
+      7006,
+      7007,
+      7008,
+      7009,
+      7010,
+      7011,
+      7012,
+      7013,
+      7014,
+      7015,
+      7016,
+      7017,
+      7018,
+      7019
+    ],
+    "selection_score": -6.85,
+    "simulations": 1200010,
+    "simulations_per_second": 62686.67246927046,
+    "name": "high_exploration",
+    "revision": "1ba137960d9fbcf87a7a713677cdc48db4025c8c"
+  }
+}

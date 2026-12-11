@@ -201,6 +201,8 @@ To tune combinations against the vulnerability baseline, run the
 [weight search](benchmarks/weight-tuning.md).
 Compare search latency and scoring at 1–8 workers with the
 [concurrent search benchmark](benchmarks/concurrent-search.md).
+Compare MCTS configurations against the frozen vulnerability player with the
+[paired MCTS benchmark](benchmarks/mcts-tuning.md).
 
 Start the local Drogon mock server and check it from another terminal:
 

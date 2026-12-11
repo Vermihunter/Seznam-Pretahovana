@@ -1,0 +1,474 @@
+{
+  "revision": "1ba137960d9fbcf87a7a713677cdc48db4025c8c",
+  "fixture": "benchmarks/positions/v1/held-out.json",
+  "pair_workers": 4,
+  "compiler": "11.4.0",
+  "flags": "-std=c++23 -O3 -DNDEBUG",
+  "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+  "nominal_move_ms": 5000,
+  "submit_reserve_ms": 2000,
+  "search_budget_ms": 3000,
+  "minimax": {
+    "material": 1,
+    "vulnerability": 1,
+    "max_depth": 4,
+    "endgame_empties": 0,
+    "table_bytes": 1048576
+  },
+  "uniform": {
+    "config": {
+      "endgame_empties": 0,
+      "move_ms": 3000,
+      "pairs": 20,
+      "reuse": true,
+      "rollout": "uniform_random",
+      "seed": 42,
+      "simulation_limit": 10000,
+      "uct_exploration": 2
+    },
+    "games": 40,
+    "mcts": {
+      "wins": 15,
+      "timeouts": 0,
+      "mean_stones": 16.975,
+      "as_first": {
+        "wins": 11,
+        "timeouts": 0,
+        "mean_stones": 19.2
+      },
+      "as_second": {
+        "wins": 4,
+        "timeouts": 0,
+        "mean_stones": 14.75
+      }
+    },
+    "minimax": {
+      "wins": 25,
+      "timeouts": 0,
+      "mean_stones": 20.025,
+      "as_first": {
+        "wins": 16,
+        "timeouts": 0,
+        "mean_stones": 22.25
+      },
+      "as_second": {
+        "wins": 9,
+        "timeouts": 0,
+        "mean_stones": 17.8
+      }
+    },
+    "mean_mcts_margin": -3.05,
+    "mcts_seconds": 163.24740065600002,
+    "simulations": 6600000,
+    "pairs": [
+      {
+        "seed": 7000,
+        "mcts_stones_first": 14,
+        "mcts_stones_second": 14,
+        "minimax_stones_first": 23,
+        "minimax_stones_second": 23,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7001,
+        "mcts_stones_first": 16,
+        "mcts_stones_second": 20,
+        "minimax_stones_first": 17,
+        "minimax_stones_second": 21,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7002,
+        "mcts_stones_first": 17,
+        "mcts_stones_second": 10,
+        "minimax_stones_first": 27,
+        "minimax_stones_second": 20,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7003,
+        "mcts_stones_first": 27,
+        "mcts_stones_second": 8,
+        "minimax_stones_first": 29,
+        "minimax_stones_second": 10,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7004,
+        "mcts_stones_first": 15,
+        "mcts_stones_second": 15,
+        "minimax_stones_first": 22,
+        "minimax_stones_second": 22,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7005,
+        "mcts_stones_first": 22,
+        "mcts_stones_second": 21,
+        "minimax_stones_first": 16,
+        "minimax_stones_second": 15,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7006,
+        "mcts_stones_first": 21,
+        "mcts_stones_second": 16,
+        "minimax_stones_first": 21,
+        "minimax_stones_second": 16,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7007,
+        "mcts_stones_first": 23,
+        "mcts_stones_second": 13,
+        "minimax_stones_first": 24,
+        "minimax_stones_second": 14,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7008,
+        "mcts_stones_first": 14,
+        "mcts_stones_second": 11,
+        "minimax_stones_first": 26,
+        "minimax_stones_second": 23,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7009,
+        "mcts_stones_first": 17,
+        "mcts_stones_second": 13,
+        "minimax_stones_first": 24,
+        "minimax_stones_second": 20,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7010,
+        "mcts_stones_first": 17,
+        "mcts_stones_second": 18,
+        "minimax_stones_first": 19,
+        "minimax_stones_second": 20,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7011,
+        "mcts_stones_first": 19,
+        "mcts_stones_second": 13,
+        "minimax_stones_first": 24,
+        "minimax_stones_second": 18,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7012,
+        "mcts_stones_first": 23,
+        "mcts_stones_second": 18,
+        "minimax_stones_first": 19,
+        "minimax_stones_second": 14,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7013,
+        "mcts_stones_first": 11,
+        "mcts_stones_second": 18,
+        "minimax_stones_first": 19,
+        "minimax_stones_second": 26,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7014,
+        "mcts_stones_first": 22,
+        "mcts_stones_second": 12,
+        "minimax_stones_first": 25,
+        "minimax_stones_second": 15,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7015,
+        "mcts_stones_first": 23,
+        "mcts_stones_second": 13,
+        "minimax_stones_first": 24,
+        "minimax_stones_second": 14,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7016,
+        "mcts_stones_first": 21,
+        "mcts_stones_second": 19,
+        "minimax_stones_first": 18,
+        "minimax_stones_second": 16,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7017,
+        "mcts_stones_first": 23,
+        "mcts_stones_second": 16,
+        "minimax_stones_first": 21,
+        "minimax_stones_second": 14,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7018,
+        "mcts_stones_first": 23,
+        "mcts_stones_second": 6,
+        "minimax_stones_first": 31,
+        "minimax_stones_second": 14,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7019,
+        "mcts_stones_first": 16,
+        "mcts_stones_second": 21,
+        "minimax_stones_first": 16,
+        "minimax_stones_second": 21,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      }
+    ]
+  },
+  "capture": {
+    "config": {
+      "endgame_empties": 6,
+      "move_ms": 3000,
+      "pairs": 20,
+      "reuse": true,
+      "rollout": "capture_gain",
+      "seed": 42,
+      "simulation_limit": 10000,
+      "uct_exploration": 1.4142135623730951
+    },
+    "games": 40,
+    "mcts": {
+      "wins": 23,
+      "timeouts": 0,
+      "mean_stones": 18.825,
+      "as_first": {
+        "wins": 17,
+        "timeouts": 0,
+        "mean_stones": 21
+      },
+      "as_second": {
+        "wins": 6,
+        "timeouts": 0,
+        "mean_stones": 16.65
+      }
+    },
+    "minimax": {
+      "wins": 17,
+      "timeouts": 0,
+      "mean_stones": 18.175,
+      "as_first": {
+        "wins": 14,
+        "timeouts": 0,
+        "mean_stones": 20.35
+      },
+      "as_second": {
+        "wins": 3,
+        "timeouts": 0,
+        "mean_stones": 16
+      }
+    },
+    "mean_mcts_margin": 0.65,
+    "mcts_seconds": 551.2489598039999,
+    "simulations": 5400000,
+    "pairs": [
+      {
+        "seed": 7000,
+        "mcts_stones_first": 19,
+        "mcts_stones_second": 20,
+        "minimax_stones_first": 17,
+        "minimax_stones_second": 18,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7001,
+        "mcts_stones_first": 24,
+        "mcts_stones_second": 16,
+        "minimax_stones_first": 21,
+        "minimax_stones_second": 13,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7002,
+        "mcts_stones_first": 21,
+        "mcts_stones_second": 16,
+        "minimax_stones_first": 21,
+        "minimax_stones_second": 16,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7003,
+        "mcts_stones_first": 25,
+        "mcts_stones_second": 15,
+        "minimax_stones_first": 22,
+        "minimax_stones_second": 12,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7004,
+        "mcts_stones_first": 21,
+        "mcts_stones_second": 20,
+        "minimax_stones_first": 17,
+        "minimax_stones_second": 16,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7005,
+        "mcts_stones_first": 19,
+        "mcts_stones_second": 21,
+        "minimax_stones_first": 16,
+        "minimax_stones_second": 18,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7006,
+        "mcts_stones_first": 19,
+        "mcts_stones_second": 17,
+        "minimax_stones_first": 20,
+        "minimax_stones_second": 18,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7007,
+        "mcts_stones_first": 19,
+        "mcts_stones_second": 17,
+        "minimax_stones_first": 20,
+        "minimax_stones_second": 18,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7008,
+        "mcts_stones_first": 23,
+        "mcts_stones_second": 14,
+        "minimax_stones_first": 23,
+        "minimax_stones_second": 14,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7009,
+        "mcts_stones_first": 20,
+        "mcts_stones_second": 10,
+        "minimax_stones_first": 27,
+        "minimax_stones_second": 17,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7010,
+        "mcts_stones_first": 16,
+        "mcts_stones_second": 22,
+        "minimax_stones_first": 15,
+        "minimax_stones_second": 21,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7011,
+        "mcts_stones_first": 21,
+        "mcts_stones_second": 17,
+        "minimax_stones_first": 20,
+        "minimax_stones_second": 16,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7012,
+        "mcts_stones_first": 21,
+        "mcts_stones_second": 19,
+        "minimax_stones_first": 18,
+        "minimax_stones_second": 16,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7013,
+        "mcts_stones_first": 22,
+        "mcts_stones_second": 17,
+        "minimax_stones_first": 20,
+        "minimax_stones_second": 15,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7014,
+        "mcts_stones_first": 23,
+        "mcts_stones_second": 17,
+        "minimax_stones_first": 20,
+        "minimax_stones_second": 14,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7015,
+        "mcts_stones_first": 27,
+        "mcts_stones_second": 11,
+        "minimax_stones_first": 26,
+        "minimax_stones_second": 10,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7016,
+        "mcts_stones_first": 17,
+        "mcts_stones_second": 17,
+        "minimax_stones_first": 20,
+        "minimax_stones_second": 20,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7017,
+        "mcts_stones_first": 25,
+        "mcts_stones_second": 16,
+        "minimax_stones_first": 21,
+        "minimax_stones_second": 12,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7018,
+        "mcts_stones_first": 18,
+        "mcts_stones_second": 10,
+        "minimax_stones_first": 27,
+        "minimax_stones_second": 19,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      },
+      {
+        "seed": 7019,
+        "mcts_stones_first": 20,
+        "mcts_stones_second": 21,
+        "minimax_stones_first": 16,
+        "minimax_stones_second": 17,
+        "mcts_timeouts": 0,
+        "minimax_timeouts": 0
+      }
+    ]
+  }
+}
