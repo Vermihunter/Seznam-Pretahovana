@@ -43,6 +43,6 @@ jobs:
           cmake -S . -B build-neural -DBUILD_TESTING=ON -DPRETAHOVANA_ENABLE_NEURAL=ON \
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/libtorch"
       - name: Build neural targets
-        run: cmake --build build-neural --target neural_tests neural-check --parallel 2
+        run: cmake --build build-neural --target neural_tests neural-check nn-benchmark --parallel 2
       - name: Test neural modules
         run: ctest --test-dir build-neural -R '^Neural' --output-on-failure --no-tests=error

@@ -30,6 +30,7 @@ add_subdirectory(benchmarks)
 if(PRETAHOVANA_ENABLE_NEURAL)
     add_subdirectory(src/neural)
     add_subdirectory(app/neural-check)
+    add_subdirectory(app/nn-benchmark)
 endif()
 
 include(CTest)

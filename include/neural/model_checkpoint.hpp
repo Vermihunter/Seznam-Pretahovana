@@ -4,6 +4,7 @@
 
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace pretahovana::neural {
@@ -18,8 +19,8 @@ struct ModelCheckpoint {
 void save_model_checkpoint(const std::filesystem::path& path, const PolicyValueNetworkImpl& network,
                            const std::string& model_id);
 
-// Check the format, feature encoding, board size, and weights before returning the restored model.
+// Check the format, encoding and weights. Pass nullopt to accept the checkpoint's own board size.
 ModelCheckpoint load_model_checkpoint(const std::filesystem::path& path,
-                                      int expected_holes = CompetitionGeometry::board_size);
+                                      std::optional<int> expected_holes = CompetitionGeometry::board_size);
 
 } // namespace pretahovana::neural

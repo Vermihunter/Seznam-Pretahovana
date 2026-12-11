@@ -103,7 +103,7 @@ void save_model_checkpoint(const fs::path& path, const PolicyValueNetworkImpl& n
     publish(path, std::move(stream).str());
 }
 
-ModelCheckpoint load_model_checkpoint(const fs::path& path, int expected_holes) {
+ModelCheckpoint load_model_checkpoint(const fs::path& path, std::optional<int> expected_holes) {
     const auto bytes = read_file(path);
     const auto newline = bytes.find('\n');
     if (newline == std::string::npos) throw std::runtime_error("Missing model checkpoint header");
@@ -120,7 +120,7 @@ ModelCheckpoint load_model_checkpoint(const fs::path& path, int expected_holes) 
     if (model_id.empty()) throw std::runtime_error("Missing checkpoint model ID");
     const PolicyValueOptions options{positive_dimension(archive, "holes"), positive_dimension(archive, "hidden_width"),
                                      positive_dimension(archive, "hidden_depth")};
-    if (options.holes != expected_holes) throw std::runtime_error("Incompatible checkpoint board size");
+    if (expected_holes && options.holes != *expected_holes) throw std::runtime_error("Incompatible checkpoint board size");
 
     const auto weights = field(archive, "weights").toGenericDict();
     if (weights.size() != 2ULL * (static_cast<unsigned>(options.hidden_depth) + 2)) {

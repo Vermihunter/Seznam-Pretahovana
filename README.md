@@ -26,7 +26,7 @@ and a compatible NVIDIA driver.
 ```sh
 cmake -S . -B build-neural -DPRETAHOVANA_ENABLE_NEURAL=ON -DBUILD_TESTING=ON \
   -DCMAKE_PREFIX_PATH=/absolute/path/to/libtorch
-cmake --build build-neural --target neural-check neural_tests
+cmake --build build-neural --target neural-check neural_tests nn-benchmark
 ctest --test-dir build-neural -R '^Neural' --output-on-failure
 ./build-neural/app/neural-check/neural-check --device auto
 ```
@@ -41,6 +41,19 @@ contains the hex board size, feature encoding, network dimensions, and named flo
 `load_model_checkpoint(path, expected_holes)` checks the file and restores the
 network on CPU, including checkpoints saved from CUDA. Pass the restored network
 and model ID to the predictor along with the desired inference device.
+
+Benchmark the model's forward pass offline:
+
+```sh
+./build-neural/app/nn-benchmark/nn-benchmark --device cpu --batch-size 32 --warmup 10 --repetitions 100 --seed 42
+```
+
+Add `--model FILE` to measure a saved checkpoint. Without it, the benchmark uses
+the default network initialized with the seed. Each timed forward pass uses the same
+seeded batch of synthetic board features already on the device. JSON reports batch
+latency in milliseconds and throughput in positions per second. CUDA timings wait
+for the device to finish each batch. Model loading, input preparation, and warmup
+are outside the measurement.
 
 ## Running games
 
