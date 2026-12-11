@@ -1,5 +1,4 @@
 #include "options.hpp"
-#include "../remote_player_options.hpp"
 #include <http/match_checkpoint.hpp>
 
 #include <iostream>
@@ -25,8 +24,9 @@ int main(int argc, char** argv) {
     }
     try {
         const auto options = compete::parse_options(argc, argv);
+        const auto make_player = cli::player_factory(options.player);
         const auto id = options.resume_id ? *options.resume_id : start_match(options);
-        const auto result = http::run_remote_match(options.client, id, cli::player_factory(options.player, options.search));
+        const auto result = http::run_remote_match(options.client, id, make_player);
         const auto& match = result.match;
         const nlohmann::json score{{"match_id", match.id}, {"status", match.status}, {"stones", match.stones},
                                    {"games", match.games}, {"first", match.first}, {"second", match.second}};

@@ -13,6 +13,7 @@ namespace pretahovana {
 template<class Geometry>
 struct MctsRootResult {
     std::optional<Move> move;
+    std::uint64_t tree_nodes{}; // Allocated nodes, including any interrupted expansion.
     std::array<std::optional<std::uint64_t>, Geometry::board_size> visits{}; // Empty for illegal holes.
 
     // Fraction of child visits per hole. Unavailable until a child has a completed visit.
@@ -48,6 +49,7 @@ template<class Geometry>
 MctsRootResult<Geometry> mcts_root_result(const std::vector<MctsNode<Geometry>>& tree, MctsNodeId root_id) {
     const auto& root = tree.at(root_id);
     auto result = unvisited_mcts_root(root.board);
+    result.tree_nodes = tree.size();
     for (const auto id : root.children) {
         const auto& child = tree.at(id);
         const auto move = child.incoming_move;

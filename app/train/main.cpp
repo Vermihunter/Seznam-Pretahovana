@@ -2,7 +2,6 @@
 #include "official_training.hpp"
 #include "report.hpp"
 
-#include "../remote_player_options.hpp"
 #include <http/game_scheduler.hpp>
 
 #include <algorithm>
@@ -21,8 +20,9 @@ void check_training_quota(const http::ClientConfig& config, int requested) {
 }
 
 nlohmann::json train_games(train::Options options) {
+    const auto make_player = cli::player_factory(options.player);
     train::prepare_official_training(options.client);
-    options.client.log_player = options.player;
+    options.client.log_player = options.player.name;
     check_training_quota(options.client, options.games);
     options.client.concurrency = std::min(options.client.concurrency, options.games);
     int issued = 0;
@@ -44,7 +44,7 @@ nlohmann::json train_games(train::Options options) {
     auto on_finished = [&](const protocol::Game& game, const http::SubmissionTiming& timing) {
         report.record(game, timing);
     };
-    http::run_remote_games(options.client, cli::player_factory(options.player, options.search), next_game, {}, on_finished);
+    http::run_remote_games(options.client, make_player, next_game, {}, on_finished);
     return report.json();
 }
 } // namespace

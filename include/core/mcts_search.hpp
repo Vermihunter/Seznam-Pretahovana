@@ -30,7 +30,6 @@ MctsRootResult<Geometry> run_mcts_search(const Board<Geometry>& board, Side side
         if (iteration == MctsIterationResult::aborted) break;
     }
 
-    if (tree.front().visits == 0) return fallback;
     return mcts_root_result(tree, 0);
 }
 

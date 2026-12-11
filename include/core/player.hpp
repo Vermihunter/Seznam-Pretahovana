@@ -2,6 +2,7 @@
 
 #include <core/board.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <optional>
@@ -14,6 +15,14 @@ struct SearchLimits {
     std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::time_point::max();
     // Alpha-beta counts node entries. MCTS counts nodes stored in the tree. Both include the root.
     std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max();
+    // Leave time to return the selected move before the hard deadline.
+    void reserve_return_time(std::chrono::steady_clock::time_point now) {
+        using Clock = std::chrono::steady_clock;
+        if (deadline > now && deadline != Clock::time_point::max()) {
+            const Clock::duration reserve = std::chrono::milliseconds(1);
+            deadline -= std::min(reserve, (deadline - now) / 10);
+        }
+    }
 };
 
 struct SearchResult {

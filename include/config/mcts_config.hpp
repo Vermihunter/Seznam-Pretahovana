@@ -5,7 +5,10 @@
 
 namespace pretahovana {
 
-// Load the project's config/mcts.json or a caller-supplied experiment file.
+// Location of config/mcts.json in the project used to build the executable.
+std::filesystem::path default_mcts_config_path();
+
+// Load the project's defaults or a caller-supplied experiment file.
 MctsOptions load_mcts_options();
 MctsOptions load_mcts_options(const std::filesystem::path& config_file);
 
