@@ -47,10 +47,12 @@ TEST_F(MctsConfigFileTest, ReadsAnExplicitFileIncludingChangesBetweenLoads) {
     EXPECT_EQ(options.rollout, RolloutStrategy::uniform_random);
 
     config["seed"] = 0;
+    config["rollout"] = "capture_gain";
     config["simulation_limit"] = 1;
     save();
     const auto edited = load_mcts_options(path);
     EXPECT_EQ(edited.seed, 0u);
+    EXPECT_EQ(edited.rollout, RolloutStrategy::capture_gain);
     EXPECT_EQ(edited.simulation_limit, 1);
 }
 

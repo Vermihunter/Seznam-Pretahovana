@@ -1,5 +1,6 @@
 #pragma once
 
+#include <core/capture_gain_policy.hpp>
 #include <core/mcts_search.hpp>
 #include <core/uniform_random_policy.hpp>
 
@@ -22,7 +23,9 @@ public:
         limits.reserve_return_time(start);
 
         std::mt19937 rng(options_.seed);
-        const auto root = run_mcts_search(board, side, options_, limits, rng, UniformRandomPolicy{rng});
+        const auto search = [&](auto policy) { return run_mcts_search(board, side, options_, limits, rng, policy); };
+        const auto root = options_.rollout == RolloutStrategy::capture_gain
+            ? search(CaptureGainPolicy{rng}) : search(UniformRandomPolicy{rng});
         SearchResult result;
         result.move = root.move;
         result.nodes_visited = root.tree_nodes;

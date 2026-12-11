@@ -3,6 +3,7 @@
 #include <core/board.hpp>
 #include <core/mcts_reward.hpp>
 
+#include <concepts>
 #include <optional>
 #include <stdexcept>
 #include <utility>
@@ -15,6 +16,8 @@ namespace pretahovana {
  * @param board Starting position, copied for the simulation.
  * @param leaf_side Player to move at the start of the rollout.
  * @param move_pick Callable that takes the current board and side and returns a legal move.
+ *        A policy that evaluates candidates can also accept should_stop as a third argument
+ *        and return std::nullopt when it cancels.
  * @param should_stop Zero-argument cancellation callback of deduced type `ShouldStop`.
  *        Checked before each move and before scoring. Return true to cancel.
  *        For a deadline, pass `[&] { return std::chrono::steady_clock::now() >= limits.deadline; }`.
@@ -35,7 +38,14 @@ std::optional<double> rollout(Board<Geometry> board, Side leaf_side, MovePickPol
             }
             return value;
         }
-        const Move move = move_pick(std::as_const(board), to_move);
+        Move move;
+        if constexpr (std::invocable<MovePickPolicy&, const Board<Geometry>&, Side, ShouldStop&>) {
+            const auto picked = move_pick(std::as_const(board), to_move, should_stop);
+            if (!picked) return std::nullopt;
+            move = *picked;
+        } else {
+            move = move_pick(std::as_const(board), to_move);
+        }
         const auto next = board.play(to_move, move);
         if (!next) throw std::logic_error("Rollout policy chose an illegal move");
         to_move = *next;

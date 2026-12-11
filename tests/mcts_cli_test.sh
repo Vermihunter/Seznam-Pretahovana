@@ -19,7 +19,7 @@ jq -e 'all(.games[]; .first_player as $first | all(.moves[];
         .completed_simulations > 0 and .completed_simulations == (.root_visits | add))
     else (has("mcts") | not) end))' default.json
 
-echo '{"uct_exploration":0.5,"simulation_limit":3,"seed":97,"rollout":"uniform_random"}' > custom.json
+echo '{"uct_exploration":0.5,"simulation_limit":3,"seed":97,"rollout":"capture_gain"}' > custom.json
 "$tournament" --player-b mcts --games 4 --threads 2 --mcts-config custom.json > custom-run.json
 jq -e '.config.b.seed == 97 and (.games | length == 4) and
        all(.games[]; .illegal_move_by == null and .timed_out_by == null)' custom-run.json

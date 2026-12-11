@@ -6,7 +6,9 @@
 namespace pretahovana {
 
 void MctsOptions::validate() const {
-    if (rollout != RolloutStrategy::uniform_random) throw std::invalid_argument("Unknown MCTS rollout strategy");
+    if (rollout != RolloutStrategy::uniform_random && rollout != RolloutStrategy::capture_gain) {
+        throw std::invalid_argument("Unknown MCTS rollout strategy");
+    }
     if (!std::isfinite(uct_exploration) || uct_exploration < 0) {
         throw std::invalid_argument("UCT exploration must be finite and nonnegative");
     }

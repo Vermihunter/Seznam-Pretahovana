@@ -1,4 +1,5 @@
 #include <core/rollout.hpp>
+#include <core/capture_gain_policy.hpp>
 #include <core/uniform_random_policy.hpp>
 #include <core/random_player.hpp>
 #include <gtest/gtest.h>
@@ -117,6 +118,38 @@ TEST(RolloutTest, CancellationBeforeOrDuringPlayReturnsNoScore) {
     int checks = 0;
     EXPECT_FALSE(rollout(leaf, Side::first, UniformRandomPolicy{rng}, [&] { return ++checks == 2; }));
     EXPECT_EQ(rng, after_one_move);
+}
+
+TEST(CaptureGainPolicyTest, PicksTheBestLegalCaptureForEitherSideWithSeededTies) {
+    // First can capture both 11 and 12 at hole 18. Second can capture 6 from 1 or 2.
+    const Bitboard first = (1ULL << 5) | (1ULL << 6) | (1ULL << 7);
+    const Bitboard second = (1ULL << 11) | (1ULL << 12);
+    const auto board = Board<>::from_stones(first, second).value();
+
+    for (std::uint32_t seed : {0u, 42u, 113u}) {
+        std::mt19937 rng(seed), reference_rng(seed);
+        CaptureGainPolicy policy{rng};
+        EXPECT_EQ(policy(board, Side::first, keep_playing), Move{18});
+        std::mt19937 tie_rng(seed);
+        EXPECT_EQ((CaptureGainPolicy{tie_rng})(board, Side::second, keep_playing),
+                  random_move((1ULL << 1) | (1ULL << 2), reference_rng));
+    }
+}
+
+TEST(CaptureGainPolicyTest, SamplesAllVacanciesWhenNoPlacementCaptures) {
+    const auto board = Board<HexGeometry<1>>::from_stones(1, 2).value();
+    std::mt19937 rng(31), reference_rng(31);
+    EXPECT_EQ((CaptureGainPolicy{rng})(board, Side::first, keep_playing),
+              random_move(board.legal_moves(), reference_rng));
+}
+
+TEST(CaptureGainPolicyTest, CancelingDuringMoveEvaluationDiscardsTheRollout) {
+    const auto board = Board<>::from_stones((1ULL << 5) | (1ULL << 6), 1ULL << 11).value();
+    std::mt19937 rng(19);
+    const auto initial_rng = rng;
+    int checks = 0;
+    EXPECT_FALSE(rollout(board, Side::first, CaptureGainPolicy{rng}, [&] { return ++checks >= 4; }));
+    EXPECT_EQ(rng, initial_rng);
 }
 
 } // namespace

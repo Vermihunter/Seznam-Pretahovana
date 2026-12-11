@@ -46,4 +46,20 @@ TEST(MctsPlayerTest, ReportsTreeDepthAndRootVisitsForTheCurrentPosition) {
     EXPECT_FALSE(stats.root_visits[2].has_value());
 }
 
+TEST(MctsPlayerTest, UsesTheConfiguredRolloutPolicyForSearch) {
+    const auto board = Board<HexGeometry<1>>::from_stones(1, 2).value();
+    for (auto strategy : {RolloutStrategy::uniform_random, RolloutStrategy::capture_gain}) {
+        MctsOptions options{.uct_exploration = 1, .simulation_limit = 25, .seed = 42, .rollout = strategy};
+        std::mt19937 rng(options.seed);
+        const auto expected = strategy == RolloutStrategy::capture_gain
+            ? run_mcts_search(board, Side::first, options, {}, rng, CaptureGainPolicy{rng})
+            : run_mcts_search(board, Side::first, options, {}, rng, UniformRandomPolicy{rng});
+        MctsPlayer<HexGeometry<1>> player(options);
+        const auto result = player.choose_move(board, Side::first, {});
+        EXPECT_EQ(result.move, expected.move);
+        ASSERT_TRUE(result.mcts);
+        EXPECT_TRUE(std::ranges::equal(result.mcts->root_visits, expected.visits));
+    }
+}
+
 } // namespace pretahovana

@@ -90,6 +90,9 @@ Edit the UCT exploration constant, per-move simulation cap, seed, or rollout str
 there. Select `--player mcts` in train or compete, or `--player-a mcts` /
 `--player-b mcts` in tournament. All three commands accept `--mcts-config FILE`
 to load a different configuration. Each move starts a fresh search with the configured seed.
+The default `"rollout": "uniform_random"` samples all legal moves during simulation.
+Set `"rollout": "capture_gain"` to prefer the move that immediately flips the most
+opponent stones. Ties are sampled uniformly, including positions where no move captures.
 
 ```sh
 ./build/app/tournament/tournament --player-a mcts --player-b greedy --games 2

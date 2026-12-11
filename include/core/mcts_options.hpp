@@ -4,7 +4,7 @@
 
 namespace pretahovana {
 
-enum class RolloutStrategy { uniform_random };
+enum class RolloutStrategy { uniform_random, capture_gain };
 
 // Settings shared by searches made by one classical MCTS player.
 struct MctsOptions {
