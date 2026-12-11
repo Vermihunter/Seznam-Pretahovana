@@ -100,3 +100,26 @@ count can change. One generator at a time owns an output directory.
 An optional stop token cancels unfinished games. An optional progress callback
 receives the number of games recovered, games newly saved, and total samples
 after each new checkpoint. The return value contains the same counts.
+
+## Symmetry augmentation
+
+For a training position, draw one of the hex board's 12 orientations in memory.
+Both relative stone masks and the teacher's move probabilities follow the same
+rotation or reflection. The final stone margin still belongs to the original
+mover. The dataset stores one copy of each position.
+
+```cpp
+#include <training/dataset.hpp>
+#include <training/symmetry_augmentation.hpp>
+
+using namespace pretahovana::training;
+
+TrainingDataset<> dataset("build/teacher-demo");
+auto game = dataset.load_game(0);
+std::mt19937 rng(42); // Keep this generator across draws.
+auto sample = augment_sample(game.samples.front(), rng);
+```
+
+For a specific orientation, pass an entry from
+`pretahovana::HexSymmetry<>::all()` to `transform_sample`. Entry zero is the
+original orientation. Use the same seed and sample order to replay random draws.
