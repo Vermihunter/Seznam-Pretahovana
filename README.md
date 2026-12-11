@@ -123,6 +123,13 @@ AlphaBetaPlayer<CompetitionGeometry, NeuralLeafEvaluator<>> both({}, NeuralLeafE
 
 Omit the third argument to use classical ordering with either evaluator.
 
+For neural MCTS, pass the same predictor and your MCTS options to
+`NeuralMctsPlayer<>` from `<core/neural_mcts_player.hpp>`. PUCT uses the policy
+priors from the first move selection. Each new nonterminal leaf supplies its
+value and priors in one prediction. The player retains these predictions with
+the game tree and clears them when `set_predictor` switches model IDs. The
+configured endgame threshold still switches the root to the exact solver.
+
 ## Running games
 
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.

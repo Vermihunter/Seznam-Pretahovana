@@ -1,12 +1,14 @@
 #pragma once
 
 #include <core/board.hpp>
+#include <core/policy_value_prediction.hpp>
 
 #include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
 #include <optional>
+#include <memory>
 #include <vector>
 
 namespace pretahovana {
@@ -26,6 +28,9 @@ struct MctsNode {
 
     std::vector<MctsNodeId> children;
     Bitboard unexpanded_moves; // Legal moves that do not yet have a child.
+
+    // Allocated only for nonterminal nodes evaluated by the frozen network.
+    std::shared_ptr<const PolicyValuePrediction<Geometry>> prediction;
 
     std::uint64_t visits{};
     double value_sum{}; // Sum of normalized rewards, each in [-1, 1], for the side to move.
