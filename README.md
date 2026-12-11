@@ -129,6 +129,8 @@ depth, cutoffs, and wall time. Compare timings from the same machine and build.
 To compare strategic features by final stones, build `evaluation_ablation` in
 the same Release directory. The [evaluation experiment](benchmarks/evaluation-ablation.md)
 includes the commands and paired-game results.
+To tune combinations against the vulnerability baseline, run the
+[weight search](benchmarks/weight-tuning.md).
 
 Start the local Drogon mock server and check it from another terminal:
 

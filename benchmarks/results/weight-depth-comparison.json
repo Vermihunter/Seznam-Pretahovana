@@ -1,0 +1,2243 @@
+{
+  "dataset_version": 1,
+  "baseline_weights": {
+    "capture_opportunities": 0,
+    "largest_capture": 0,
+    "material": 1,
+    "vulnerability": 1
+  },
+  "timeout_penalty_stones": 37,
+  "tuning_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91
+  ],
+  "validation_openings": [
+    {
+      "board": "x............o......x.......o........",
+      "seed": 45100
+    },
+    {
+      "board": "...xx.............o............o.....",
+      "seed": 45101
+    },
+    {
+      "board": "...o........x.....xo.................",
+      "seed": 45102
+    },
+    {
+      "board": "....ox.........................o..x..",
+      "seed": 45103
+    },
+    {
+      "board": "...o...o..........x...x..............",
+      "seed": 45104
+    },
+    {
+      "board": "...............o....x..o....x........",
+      "seed": 45105
+    },
+    {
+      "board": ".......o...o.......x............x....",
+      "seed": 45106
+    },
+    {
+      "board": ".............x.......o...x........o..",
+      "seed": 45107
+    },
+    {
+      "board": ".o...................o.xx............",
+      "seed": 45108
+    },
+    {
+      "board": "........o...............x......o..x..",
+      "seed": 45109
+    },
+    {
+      "board": "..o..........................x..x..o.",
+      "seed": 45110
+    },
+    {
+      "board": "o.o..............x....x..............",
+      "seed": 45111
+    },
+    {
+      "board": "................x......o.....o...x...",
+      "seed": 45112
+    },
+    {
+      "board": "o............x.....o......x..........",
+      "seed": 45113
+    },
+    {
+      "board": "......o.......x......x.o.............",
+      "seed": 45114
+    },
+    {
+      "board": "...x............o.......o......x.....",
+      "seed": 45115
+    },
+    {
+      "board": ".........x....o................x.o...",
+      "seed": 45116
+    },
+    {
+      "board": "................xx.........o.o.......",
+      "seed": 45117
+    },
+    {
+      "board": ".........o.......x.................xo",
+      "seed": 45118
+    },
+    {
+      "board": "........xo.................x.o.......",
+      "seed": 45119
+    },
+    {
+      "board": ".............o........o.x..x.........",
+      "seed": 45120
+    },
+    {
+      "board": "x.........x........o...............o.",
+      "seed": 45121
+    },
+    {
+      "board": "......x...x..........o.......o.......",
+      "seed": 45122
+    },
+    {
+      "board": ".x.......o..........o.........x......",
+      "seed": 45123
+    },
+    {
+      "board": ".o...o..........x.x..................",
+      "seed": 45124
+    },
+    {
+      "board": "........o.......o..x......x..........",
+      "seed": 45125
+    },
+    {
+      "board": "......o............x.......x.o.......",
+      "seed": 45126
+    },
+    {
+      "board": "o.................x......o.....x.....",
+      "seed": 45127
+    },
+    {
+      "board": "......x.................x.o.........o",
+      "seed": 45128
+    },
+    {
+      "board": "......x.....................o.o...x..",
+      "seed": 45129
+    },
+    {
+      "board": "............o........x...........ox..",
+      "seed": 45130
+    },
+    {
+      "board": "...x..............o...........o....x.",
+      "seed": 45131
+    },
+    {
+      "board": ".x..o....................x..o........",
+      "seed": 45132
+    },
+    {
+      "board": "o.................x...........o.x....",
+      "seed": 45133
+    },
+    {
+      "board": ".....o.o...............x.x...........",
+      "seed": 45134
+    },
+    {
+      "board": ".......oo.....x.......x..............",
+      "seed": 45135
+    },
+    {
+      "board": ".o......o......x....................x",
+      "seed": 45136
+    },
+    {
+      "board": ".......o....x.............ox.........",
+      "seed": 45137
+    },
+    {
+      "board": "x.x.....................o..........o.",
+      "seed": 45138
+    },
+    {
+      "board": ".................x......o......xo....",
+      "seed": 45139
+    },
+    {
+      "board": "..........x....x....o..o.............",
+      "seed": 45140
+    },
+    {
+      "board": "........x......x.......o.o...........",
+      "seed": 45141
+    },
+    {
+      "board": "...........x..........o.......o.....x",
+      "seed": 45142
+    },
+    {
+      "board": "..o.....o..............x..x..........",
+      "seed": 45143
+    },
+    {
+      "board": ".xx.........o.................o......",
+      "seed": 45144
+    },
+    {
+      "board": ".x..o.............o..x...............",
+      "seed": 45145
+    },
+    {
+      "board": "....o..............x.....x...o.......",
+      "seed": 45146
+    },
+    {
+      "board": "........oo...........x.......x.......",
+      "seed": 45147
+    },
+    {
+      "board": "..........o...xx..........o..........",
+      "seed": 45148
+    },
+    {
+      "board": "..........xx....o.o..................",
+      "seed": 45149
+    }
+  ],
+  "matchups": [
+    {
+      "config": {
+        "depth": 3,
+        "grid": {
+          "capture_opportunities": [
+            -1
+          ],
+          "largest_capture": [
+            0
+          ],
+          "vulnerability": [
+            2
+          ]
+        },
+        "move_budget_ms": 5000,
+        "pairs": 50
+      },
+      "weights": {
+        "capture_opportunities": -1,
+        "largest_capture": 0,
+        "material": 1,
+        "vulnerability": 2
+      },
+      "tuning": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 29.36,
+            "timeouts": 0,
+            "wins": 50
+          },
+          "as_second": {
+            "mean_stones": 22.54,
+            "timeouts": 0,
+            "wins": 39
+          },
+          "mean_stones": 25.95,
+          "timeouts": 0,
+          "wins": 89
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 14.46,
+            "timeouts": 0,
+            "wins": 11
+          },
+          "as_second": {
+            "mean_stones": 7.64,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "mean_stones": 11.05,
+          "timeouts": 0,
+          "wins": 11
+        },
+        "mean_margin": -14.9,
+        "selection_score": -14.9
+      },
+      "validation": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 28.46,
+            "timeouts": 0,
+            "wins": 49
+          },
+          "as_second": {
+            "mean_stones": 23.7,
+            "timeouts": 0,
+            "wins": 44
+          },
+          "mean_stones": 26.08,
+          "timeouts": 0,
+          "wins": 93
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 13.3,
+            "timeouts": 0,
+            "wins": 6
+          },
+          "as_second": {
+            "mean_stones": 8.54,
+            "timeouts": 0,
+            "wins": 1
+          },
+          "mean_stones": 10.92,
+          "timeouts": 0,
+          "wins": 7
+        },
+        "mean_margin": -15.16,
+        "selection_score": -15.16
+      }
+    },
+    {
+      "config": {
+        "depth": 3,
+        "grid": {
+          "capture_opportunities": [
+            0
+          ],
+          "largest_capture": [
+            1
+          ],
+          "vulnerability": [
+            1
+          ]
+        },
+        "move_budget_ms": 5000,
+        "pairs": 50
+      },
+      "weights": {
+        "capture_opportunities": 0,
+        "largest_capture": 1,
+        "material": 1,
+        "vulnerability": 1
+      },
+      "tuning": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 22.22,
+            "timeouts": 0,
+            "wins": 41
+          },
+          "as_second": {
+            "mean_stones": 16.18,
+            "timeouts": 0,
+            "wins": 10
+          },
+          "mean_stones": 19.2,
+          "timeouts": 0,
+          "wins": 51
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 20.82,
+            "timeouts": 0,
+            "wins": 40
+          },
+          "as_second": {
+            "mean_stones": 14.78,
+            "timeouts": 0,
+            "wins": 9
+          },
+          "mean_stones": 17.8,
+          "timeouts": 0,
+          "wins": 49
+        },
+        "mean_margin": -1.4,
+        "selection_score": -1.4
+      },
+      "validation": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 21.54,
+            "timeouts": 0,
+            "wins": 40
+          },
+          "as_second": {
+            "mean_stones": 16.48,
+            "timeouts": 0,
+            "wins": 13
+          },
+          "mean_stones": 19.01,
+          "timeouts": 0,
+          "wins": 53
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 20.52,
+            "timeouts": 0,
+            "wins": 37
+          },
+          "as_second": {
+            "mean_stones": 15.46,
+            "timeouts": 0,
+            "wins": 10
+          },
+          "mean_stones": 17.99,
+          "timeouts": 0,
+          "wins": 47
+        },
+        "mean_margin": -1.02,
+        "selection_score": -1.02
+      }
+    },
+    {
+      "config": {
+        "depth": 3,
+        "grid": {
+          "capture_opportunities": [
+            1
+          ],
+          "largest_capture": [
+            0
+          ],
+          "vulnerability": [
+            0
+          ]
+        },
+        "move_budget_ms": 5000,
+        "pairs": 50
+      },
+      "weights": {
+        "capture_opportunities": 1,
+        "largest_capture": 0,
+        "material": 1,
+        "vulnerability": 0
+      },
+      "tuning": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 20.18,
+            "timeouts": 0,
+            "wins": 40
+          },
+          "as_second": {
+            "mean_stones": 17.42,
+            "timeouts": 0,
+            "wins": 20
+          },
+          "mean_stones": 18.8,
+          "timeouts": 0,
+          "wins": 60
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 19.58,
+            "timeouts": 0,
+            "wins": 30
+          },
+          "as_second": {
+            "mean_stones": 16.82,
+            "timeouts": 0,
+            "wins": 10
+          },
+          "mean_stones": 18.2,
+          "timeouts": 0,
+          "wins": 40
+        },
+        "mean_margin": -0.6,
+        "selection_score": -0.6
+      },
+      "validation": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 20.5,
+            "timeouts": 0,
+            "wins": 36
+          },
+          "as_second": {
+            "mean_stones": 17.1,
+            "timeouts": 0,
+            "wins": 16
+          },
+          "mean_stones": 18.8,
+          "timeouts": 0,
+          "wins": 52
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 19.9,
+            "timeouts": 0,
+            "wins": 34
+          },
+          "as_second": {
+            "mean_stones": 16.5,
+            "timeouts": 0,
+            "wins": 14
+          },
+          "mean_stones": 18.2,
+          "timeouts": 0,
+          "wins": 48
+        },
+        "mean_margin": -0.6,
+        "selection_score": -0.6
+      }
+    },
+    {
+      "config": {
+        "depth": 4,
+        "grid": {
+          "capture_opportunities": [
+            -1
+          ],
+          "largest_capture": [
+            0
+          ],
+          "vulnerability": [
+            2
+          ]
+        },
+        "move_budget_ms": 5000,
+        "pairs": 50
+      },
+      "weights": {
+        "capture_opportunities": -1,
+        "largest_capture": 0,
+        "material": 1,
+        "vulnerability": 2
+      },
+      "tuning": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 23.4,
+            "timeouts": 0,
+            "wins": 50
+          },
+          "as_second": {
+            "mean_stones": 20.7,
+            "timeouts": 0,
+            "wins": 38
+          },
+          "mean_stones": 22.05,
+          "timeouts": 0,
+          "wins": 88
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 16.3,
+            "timeouts": 0,
+            "wins": 12
+          },
+          "as_second": {
+            "mean_stones": 13.6,
+            "timeouts": 0,
+            "wins": 0
+          },
+          "mean_stones": 14.95,
+          "timeouts": 0,
+          "wins": 12
+        },
+        "mean_margin": -7.1,
+        "selection_score": -7.1
+      },
+      "validation": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 23.24,
+            "timeouts": 0,
+            "wins": 47
+          },
+          "as_second": {
+            "mean_stones": 19.06,
+            "timeouts": 0,
+            "wins": 30
+          },
+          "mean_stones": 21.15,
+          "timeouts": 0,
+          "wins": 77
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 17.94,
+            "timeouts": 0,
+            "wins": 20
+          },
+          "as_second": {
+            "mean_stones": 13.76,
+            "timeouts": 0,
+            "wins": 3
+          },
+          "mean_stones": 15.85,
+          "timeouts": 0,
+          "wins": 23
+        },
+        "mean_margin": -5.3,
+        "selection_score": -5.3
+      }
+    },
+    {
+      "config": {
+        "depth": 4,
+        "grid": {
+          "capture_opportunities": [
+            0
+          ],
+          "largest_capture": [
+            1
+          ],
+          "vulnerability": [
+            1
+          ]
+        },
+        "move_budget_ms": 5000,
+        "pairs": 50
+      },
+      "weights": {
+        "capture_opportunities": 0,
+        "largest_capture": 1,
+        "material": 1,
+        "vulnerability": 1
+      },
+      "tuning": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 20.92,
+            "timeouts": 0,
+            "wins": 46
+          },
+          "as_second": {
+            "mean_stones": 16.92,
+            "timeouts": 0,
+            "wins": 9
+          },
+          "mean_stones": 18.92,
+          "timeouts": 0,
+          "wins": 55
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 20.08,
+            "timeouts": 0,
+            "wins": 41
+          },
+          "as_second": {
+            "mean_stones": 16.08,
+            "timeouts": 0,
+            "wins": 4
+          },
+          "mean_stones": 18.08,
+          "timeouts": 0,
+          "wins": 45
+        },
+        "mean_margin": -0.84,
+        "selection_score": -0.84
+      },
+      "validation": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 20.48,
+            "timeouts": 0,
+            "wins": 42
+          },
+          "as_second": {
+            "mean_stones": 17.48,
+            "timeouts": 0,
+            "wins": 18
+          },
+          "mean_stones": 18.98,
+          "timeouts": 0,
+          "wins": 60
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 19.52,
+            "timeouts": 0,
+            "wins": 32
+          },
+          "as_second": {
+            "mean_stones": 16.52,
+            "timeouts": 0,
+            "wins": 8
+          },
+          "mean_stones": 18.02,
+          "timeouts": 0,
+          "wins": 40
+        },
+        "mean_margin": -0.96,
+        "selection_score": -0.96
+      }
+    },
+    {
+      "config": {
+        "depth": 4,
+        "grid": {
+          "capture_opportunities": [
+            1
+          ],
+          "largest_capture": [
+            0
+          ],
+          "vulnerability": [
+            0
+          ]
+        },
+        "move_budget_ms": 5000,
+        "pairs": 50
+      },
+      "weights": {
+        "capture_opportunities": 1,
+        "largest_capture": 0,
+        "material": 1,
+        "vulnerability": 0
+      },
+      "tuning": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 20.64,
+            "timeouts": 0,
+            "wins": 43
+          },
+          "as_second": {
+            "mean_stones": 17,
+            "timeouts": 0,
+            "wins": 10
+          },
+          "mean_stones": 18.82,
+          "timeouts": 0,
+          "wins": 53
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 20,
+            "timeouts": 0,
+            "wins": 40
+          },
+          "as_second": {
+            "mean_stones": 16.36,
+            "timeouts": 0,
+            "wins": 7
+          },
+          "mean_stones": 18.18,
+          "timeouts": 0,
+          "wins": 47
+        },
+        "mean_margin": -0.64,
+        "selection_score": -0.64
+      },
+      "validation": {
+        "baseline": {
+          "as_first": {
+            "mean_stones": 19.94,
+            "timeouts": 0,
+            "wins": 37
+          },
+          "as_second": {
+            "mean_stones": 16.62,
+            "timeouts": 0,
+            "wins": 9
+          },
+          "mean_stones": 18.28,
+          "timeouts": 0,
+          "wins": 46
+        },
+        "candidate": {
+          "as_first": {
+            "mean_stones": 20.38,
+            "timeouts": 0,
+            "wins": 41
+          },
+          "as_second": {
+            "mean_stones": 17.06,
+            "timeouts": 0,
+            "wins": 13
+          },
+          "mean_stones": 18.72,
+          "timeouts": 0,
+          "wins": 54
+        },
+        "mean_margin": 0.44,
+        "selection_score": 0.44
+      }
+    }
+  ],
+  "confirmation": {
+    "approximate_95pct_interval": [
+      -0.35637876648237315,
+      0.36637876648237316
+    ],
+    "baseline": {
+      "material": 1,
+      "vulnerability": 1
+    },
+    "candidate": {
+      "capture_opportunities": 1,
+      "material": 1
+    },
+    "depth": 4,
+    "mean_margin": 0.005,
+    "move_budget_ms": 5000,
+    "pairs": [
+      {
+        "board": ".x........................o...o...x..",
+        "candidate_as_first": 21,
+        "candidate_as_second": 15,
+        "mean_margin": -1,
+        "seed": 96000
+      },
+      {
+        "board": ".....x..ox.........o.................",
+        "candidate_as_first": 22,
+        "candidate_as_second": 19,
+        "mean_margin": 4,
+        "seed": 96001
+      },
+      {
+        "board": "....x..x.....oo......................",
+        "candidate_as_first": 21,
+        "candidate_as_second": 17,
+        "mean_margin": 1,
+        "seed": 96002
+      },
+      {
+        "board": "........o...................o.....x.x",
+        "candidate_as_first": 22,
+        "candidate_as_second": 16,
+        "mean_margin": 1,
+        "seed": 96003
+      },
+      {
+        "board": "........x.....oo................x....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96004
+      },
+      {
+        "board": ".x.o.....x..........................o",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96005
+      },
+      {
+        "board": "........o.............x.........o..x.",
+        "candidate_as_first": 19,
+        "candidate_as_second": 15,
+        "mean_margin": -3,
+        "seed": 96006
+      },
+      {
+        "board": ".......o.......o.............x.x.....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 20,
+        "mean_margin": 3,
+        "seed": 96007
+      },
+      {
+        "board": "........o..x...............o..x......",
+        "candidate_as_first": 20,
+        "candidate_as_second": 15,
+        "mean_margin": -2,
+        "seed": 96008
+      },
+      {
+        "board": "....x..........x...........o..o......",
+        "candidate_as_first": 15,
+        "candidate_as_second": 20,
+        "mean_margin": -2,
+        "seed": 96009
+      },
+      {
+        "board": "...........x.o..x..............o.....",
+        "candidate_as_first": 22,
+        "candidate_as_second": 15,
+        "mean_margin": 0,
+        "seed": 96010
+      },
+      {
+        "board": "o.......xx....................o......",
+        "candidate_as_first": 17,
+        "candidate_as_second": 21,
+        "mean_margin": 1,
+        "seed": 96011
+      },
+      {
+        "board": "...................o..o......xx......",
+        "candidate_as_first": 16,
+        "candidate_as_second": 17,
+        "mean_margin": -4,
+        "seed": 96012
+      },
+      {
+        "board": "............x..x......o..........o...",
+        "candidate_as_first": 16,
+        "candidate_as_second": 16,
+        "mean_margin": -5,
+        "seed": 96013
+      },
+      {
+        "board": "..........o.ox....x..................",
+        "candidate_as_first": 21,
+        "candidate_as_second": 17,
+        "mean_margin": 1,
+        "seed": 96014
+      },
+      {
+        "board": "...ox.....o...x......................",
+        "candidate_as_first": 22,
+        "candidate_as_second": 18,
+        "mean_margin": 3,
+        "seed": 96015
+      },
+      {
+        "board": ".............ox.x.o..................",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96016
+      },
+      {
+        "board": ".....xxo........o....................",
+        "candidate_as_first": 19,
+        "candidate_as_second": 15,
+        "mean_margin": -3,
+        "seed": 96017
+      },
+      {
+        "board": ".................o..x..........o..x..",
+        "candidate_as_first": 18,
+        "candidate_as_second": 18,
+        "mean_margin": -1,
+        "seed": 96018
+      },
+      {
+        "board": ".............xo......x...o...........",
+        "candidate_as_first": 20,
+        "candidate_as_second": 17,
+        "mean_margin": 0,
+        "seed": 96019
+      },
+      {
+        "board": "...x..........o.................o..x.",
+        "candidate_as_first": 21,
+        "candidate_as_second": 17,
+        "mean_margin": 1,
+        "seed": 96020
+      },
+      {
+        "board": "....x...........o....o....x..........",
+        "candidate_as_first": 17,
+        "candidate_as_second": 15,
+        "mean_margin": -5,
+        "seed": 96021
+      },
+      {
+        "board": ".x..........o..x...................o.",
+        "candidate_as_first": 19,
+        "candidate_as_second": 18,
+        "mean_margin": 0,
+        "seed": 96022
+      },
+      {
+        "board": ".....x....x...o.....o................",
+        "candidate_as_first": 17,
+        "candidate_as_second": 16,
+        "mean_margin": -4,
+        "seed": 96023
+      },
+      {
+        "board": ".......o.x...o.........x.............",
+        "candidate_as_first": 22,
+        "candidate_as_second": 17,
+        "mean_margin": 2,
+        "seed": 96024
+      },
+      {
+        "board": "..........oxx.....................o..",
+        "candidate_as_first": 20,
+        "candidate_as_second": 15,
+        "mean_margin": -2,
+        "seed": 96025
+      },
+      {
+        "board": ".............xx.....o............o...",
+        "candidate_as_first": 19,
+        "candidate_as_second": 14,
+        "mean_margin": -4,
+        "seed": 96026
+      },
+      {
+        "board": "..........xx..........o.......o......",
+        "candidate_as_first": 18,
+        "candidate_as_second": 18,
+        "mean_margin": -1,
+        "seed": 96027
+      },
+      {
+        "board": ".............xx.o................o...",
+        "candidate_as_first": 20,
+        "candidate_as_second": 17,
+        "mean_margin": 0,
+        "seed": 96028
+      },
+      {
+        "board": "x...................ox........o......",
+        "candidate_as_first": 22,
+        "candidate_as_second": 17,
+        "mean_margin": 2,
+        "seed": 96029
+      },
+      {
+        "board": "......x..o........o................x.",
+        "candidate_as_first": 22,
+        "candidate_as_second": 19,
+        "mean_margin": 4,
+        "seed": 96030
+      },
+      {
+        "board": ".o.........x.....o.......x...........",
+        "candidate_as_first": 20,
+        "candidate_as_second": 14,
+        "mean_margin": -3,
+        "seed": 96031
+      },
+      {
+        "board": "..o....xo...........................x",
+        "candidate_as_first": 21,
+        "candidate_as_second": 16,
+        "mean_margin": 0,
+        "seed": 96032
+      },
+      {
+        "board": "...............x...o.o....x..........",
+        "candidate_as_first": 22,
+        "candidate_as_second": 21,
+        "mean_margin": 6,
+        "seed": 96033
+      },
+      {
+        "board": "..x.........o.........o.x............",
+        "candidate_as_first": 16,
+        "candidate_as_second": 16,
+        "mean_margin": -5,
+        "seed": 96034
+      },
+      {
+        "board": ".....ox..ox..........................",
+        "candidate_as_first": 21,
+        "candidate_as_second": 14,
+        "mean_margin": -2,
+        "seed": 96035
+      },
+      {
+        "board": "....x.........................xoo....",
+        "candidate_as_first": 15,
+        "candidate_as_second": 17,
+        "mean_margin": -5,
+        "seed": 96036
+      },
+      {
+        "board": ".....................x.xo..o.........",
+        "candidate_as_first": 19,
+        "candidate_as_second": 16,
+        "mean_margin": -2,
+        "seed": 96037
+      },
+      {
+        "board": ".x.o.............x.............o.....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 18,
+        "mean_margin": 1,
+        "seed": 96038
+      },
+      {
+        "board": ".................x...........o.x.o...",
+        "candidate_as_first": 18,
+        "candidate_as_second": 15,
+        "mean_margin": -4,
+        "seed": 96039
+      },
+      {
+        "board": "................x...o......o........x",
+        "candidate_as_first": 22,
+        "candidate_as_second": 15,
+        "mean_margin": 0,
+        "seed": 96040
+      },
+      {
+        "board": "x.............x.o............o.......",
+        "candidate_as_first": 21,
+        "candidate_as_second": 17,
+        "mean_margin": 1,
+        "seed": 96041
+      },
+      {
+        "board": "...o......x..x...................o...",
+        "candidate_as_first": 19,
+        "candidate_as_second": 17,
+        "mean_margin": -1,
+        "seed": 96042
+      },
+      {
+        "board": "...............x.x.......o.........o.",
+        "candidate_as_first": 21,
+        "candidate_as_second": 18,
+        "mean_margin": 2,
+        "seed": 96043
+      },
+      {
+        "board": ".o..o...............x...........x....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96044
+      },
+      {
+        "board": ".....x........x............o.......o.",
+        "candidate_as_first": 16,
+        "candidate_as_second": 19,
+        "mean_margin": -2,
+        "seed": 96045
+      },
+      {
+        "board": "........x........o...........x...o...",
+        "candidate_as_first": 16,
+        "candidate_as_second": 19,
+        "mean_margin": -2,
+        "seed": 96046
+      },
+      {
+        "board": ".........xo...............x.......o..",
+        "candidate_as_first": 21,
+        "candidate_as_second": 19,
+        "mean_margin": 3,
+        "seed": 96047
+      },
+      {
+        "board": "..........x...o..........x........o..",
+        "candidate_as_first": 21,
+        "candidate_as_second": 15,
+        "mean_margin": -1,
+        "seed": 96048
+      },
+      {
+        "board": "....o.x.x..............o.............",
+        "candidate_as_first": 19,
+        "candidate_as_second": 19,
+        "mean_margin": 1,
+        "seed": 96049
+      },
+      {
+        "board": "..................x....xo.........o..",
+        "candidate_as_first": 19,
+        "candidate_as_second": 18,
+        "mean_margin": 0,
+        "seed": 96050
+      },
+      {
+        "board": ".....o..o.....x.................x....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96051
+      },
+      {
+        "board": "........ox..o........x...............",
+        "candidate_as_first": 18,
+        "candidate_as_second": 16,
+        "mean_margin": -3,
+        "seed": 96052
+      },
+      {
+        "board": "..........x......x....o........o.....",
+        "candidate_as_first": 18,
+        "candidate_as_second": 17,
+        "mean_margin": -2,
+        "seed": 96053
+      },
+      {
+        "board": "..........x....o..............x.o....",
+        "candidate_as_first": 18,
+        "candidate_as_second": 16,
+        "mean_margin": -3,
+        "seed": 96054
+      },
+      {
+        "board": "................x............x...oo..",
+        "candidate_as_first": 17,
+        "candidate_as_second": 22,
+        "mean_margin": 2,
+        "seed": 96055
+      },
+      {
+        "board": "....x..o..o..............x...........",
+        "candidate_as_first": 24,
+        "candidate_as_second": 16,
+        "mean_margin": 3,
+        "seed": 96056
+      },
+      {
+        "board": ".o................xo.....x...........",
+        "candidate_as_first": 21,
+        "candidate_as_second": 15,
+        "mean_margin": -1,
+        "seed": 96057
+      },
+      {
+        "board": "...x............o.......o...........x",
+        "candidate_as_first": 21,
+        "candidate_as_second": 15,
+        "mean_margin": -1,
+        "seed": 96058
+      },
+      {
+        "board": "................o...........x.o.x....",
+        "candidate_as_first": 17,
+        "candidate_as_second": 15,
+        "mean_margin": -5,
+        "seed": 96059
+      },
+      {
+        "board": "................x..o...x.......o.....",
+        "candidate_as_first": 26,
+        "candidate_as_second": 19,
+        "mean_margin": 8,
+        "seed": 96060
+      },
+      {
+        "board": "..x.......................o......xo..",
+        "candidate_as_first": 17,
+        "candidate_as_second": 13,
+        "mean_margin": -7,
+        "seed": 96061
+      },
+      {
+        "board": "....x.o.x.......o....................",
+        "candidate_as_first": 18,
+        "candidate_as_second": 15,
+        "mean_margin": -4,
+        "seed": 96062
+      },
+      {
+        "board": "............x..o...x...........o.....",
+        "candidate_as_first": 17,
+        "candidate_as_second": 20,
+        "mean_margin": 0,
+        "seed": 96063
+      },
+      {
+        "board": ".o............o.....x.............x..",
+        "candidate_as_first": 22,
+        "candidate_as_second": 15,
+        "mean_margin": 0,
+        "seed": 96064
+      },
+      {
+        "board": ".....o....x.....o.......x............",
+        "candidate_as_first": 18,
+        "candidate_as_second": 17,
+        "mean_margin": -2,
+        "seed": 96065
+      },
+      {
+        "board": "....x....x...................o...o...",
+        "candidate_as_first": 18,
+        "candidate_as_second": 20,
+        "mean_margin": 1,
+        "seed": 96066
+      },
+      {
+        "board": "........................o..x...xo....",
+        "candidate_as_first": 22,
+        "candidate_as_second": 16,
+        "mean_margin": 1,
+        "seed": 96067
+      },
+      {
+        "board": "....ox.x......................o......",
+        "candidate_as_first": 19,
+        "candidate_as_second": 17,
+        "mean_margin": -1,
+        "seed": 96068
+      },
+      {
+        "board": ".....o..x................x.....o.....",
+        "candidate_as_first": 21,
+        "candidate_as_second": 15,
+        "mean_margin": -1,
+        "seed": 96069
+      },
+      {
+        "board": ".oxo.........................x.......",
+        "candidate_as_first": 18,
+        "candidate_as_second": 23,
+        "mean_margin": 4,
+        "seed": 96070
+      },
+      {
+        "board": ".......o....x........x....o..........",
+        "candidate_as_first": 23,
+        "candidate_as_second": 22,
+        "mean_margin": 8,
+        "seed": 96071
+      },
+      {
+        "board": "......x..........o..........o....x...",
+        "candidate_as_first": 23,
+        "candidate_as_second": 17,
+        "mean_margin": 3,
+        "seed": 96072
+      },
+      {
+        "board": "..x....x..o.......o..................",
+        "candidate_as_first": 22,
+        "candidate_as_second": 19,
+        "mean_margin": 4,
+        "seed": 96073
+      },
+      {
+        "board": ".....................oo.....x.......x",
+        "candidate_as_first": 25,
+        "candidate_as_second": 17,
+        "mean_margin": 5,
+        "seed": 96074
+      },
+      {
+        "board": ".x..o.................o..x...........",
+        "candidate_as_first": 22,
+        "candidate_as_second": 15,
+        "mean_margin": 0,
+        "seed": 96075
+      },
+      {
+        "board": "o....o....x..............x...........",
+        "candidate_as_first": 22,
+        "candidate_as_second": 19,
+        "mean_margin": 4,
+        "seed": 96076
+      },
+      {
+        "board": "........o...o..........x....x........",
+        "candidate_as_first": 19,
+        "candidate_as_second": 17,
+        "mean_margin": -1,
+        "seed": 96077
+      },
+      {
+        "board": "......ox........x...................o",
+        "candidate_as_first": 20,
+        "candidate_as_second": 19,
+        "mean_margin": 2,
+        "seed": 96078
+      },
+      {
+        "board": "x................o......x.o..........",
+        "candidate_as_first": 22,
+        "candidate_as_second": 13,
+        "mean_margin": -2,
+        "seed": 96079
+      },
+      {
+        "board": "...........ox............o....x......",
+        "candidate_as_first": 22,
+        "candidate_as_second": 20,
+        "mean_margin": 5,
+        "seed": 96080
+      },
+      {
+        "board": ".....o...o........x...x..............",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96081
+      },
+      {
+        "board": "............x.xo..............o......",
+        "candidate_as_first": 18,
+        "candidate_as_second": 17,
+        "mean_margin": -2,
+        "seed": 96082
+      },
+      {
+        "board": "......o......o..................xx...",
+        "candidate_as_first": 21,
+        "candidate_as_second": 14,
+        "mean_margin": -2,
+        "seed": 96083
+      },
+      {
+        "board": ".........x.o...x.....o...............",
+        "candidate_as_first": 19,
+        "candidate_as_second": 19,
+        "mean_margin": 1,
+        "seed": 96084
+      },
+      {
+        "board": "...x............x....o.o.............",
+        "candidate_as_first": 23,
+        "candidate_as_second": 15,
+        "mean_margin": 1,
+        "seed": 96085
+      },
+      {
+        "board": "...x.......oo.............x..........",
+        "candidate_as_first": 19,
+        "candidate_as_second": 16,
+        "mean_margin": -2,
+        "seed": 96086
+      },
+      {
+        "board": "..o....................x.........ox..",
+        "candidate_as_first": 24,
+        "candidate_as_second": 16,
+        "mean_margin": 3,
+        "seed": 96087
+      },
+      {
+        "board": "....................o.x......o.x.....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 20,
+        "mean_margin": 3,
+        "seed": 96088
+      },
+      {
+        "board": ".o..........x..................x...o.",
+        "candidate_as_first": 22,
+        "candidate_as_second": 13,
+        "mean_margin": -2,
+        "seed": 96089
+      },
+      {
+        "board": "........o..........ox...............x",
+        "candidate_as_first": 23,
+        "candidate_as_second": 14,
+        "mean_margin": 0,
+        "seed": 96090
+      },
+      {
+        "board": "....o.........xx.....o...............",
+        "candidate_as_first": 23,
+        "candidate_as_second": 16,
+        "mean_margin": 2,
+        "seed": 96091
+      },
+      {
+        "board": "..x............x..o......o...........",
+        "candidate_as_first": 18,
+        "candidate_as_second": 17,
+        "mean_margin": -2,
+        "seed": 96092
+      },
+      {
+        "board": "............x.oo.................x...",
+        "candidate_as_first": 22,
+        "candidate_as_second": 16,
+        "mean_margin": 1,
+        "seed": 96093
+      },
+      {
+        "board": "......o.............o...x...x........",
+        "candidate_as_first": 19,
+        "candidate_as_second": 16,
+        "mean_margin": -2,
+        "seed": 96094
+      },
+      {
+        "board": "..x................o......o...x......",
+        "candidate_as_first": 17,
+        "candidate_as_second": 20,
+        "mean_margin": 0,
+        "seed": 96095
+      },
+      {
+        "board": "............x.....o...........x.....o",
+        "candidate_as_first": 22,
+        "candidate_as_second": 20,
+        "mean_margin": 5,
+        "seed": 96096
+      },
+      {
+        "board": "..........x..............o....o..x...",
+        "candidate_as_first": 16,
+        "candidate_as_second": 18,
+        "mean_margin": -3,
+        "seed": 96097
+      },
+      {
+        "board": ".x.o................x.............o..",
+        "candidate_as_first": 19,
+        "candidate_as_second": 18,
+        "mean_margin": 0,
+        "seed": 96098
+      },
+      {
+        "board": ".....x.............o...x..........o..",
+        "candidate_as_first": 18,
+        "candidate_as_second": 17,
+        "mean_margin": -2,
+        "seed": 96099
+      },
+      {
+        "board": "...o....x...x...o....................",
+        "candidate_as_first": 25,
+        "candidate_as_second": 17,
+        "mean_margin": 5,
+        "seed": 96100
+      },
+      {
+        "board": "......x..o.................o.......x.",
+        "candidate_as_first": 20,
+        "candidate_as_second": 18,
+        "mean_margin": 1,
+        "seed": 96101
+      },
+      {
+        "board": "o..o.....x......................x....",
+        "candidate_as_first": 22,
+        "candidate_as_second": 14,
+        "mean_margin": -1,
+        "seed": 96102
+      },
+      {
+        "board": "......x.........o...........x......o.",
+        "candidate_as_first": 22,
+        "candidate_as_second": 17,
+        "mean_margin": 2,
+        "seed": 96103
+      },
+      {
+        "board": "o...x..........o.......x.............",
+        "candidate_as_first": 21,
+        "candidate_as_second": 18,
+        "mean_margin": 2,
+        "seed": 96104
+      },
+      {
+        "board": "........o.......o.x..........x.......",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96105
+      },
+      {
+        "board": "........o......x............x.o......",
+        "candidate_as_first": 19,
+        "candidate_as_second": 20,
+        "mean_margin": 2,
+        "seed": 96106
+      },
+      {
+        "board": "o.........o.....xx...................",
+        "candidate_as_first": 21,
+        "candidate_as_second": 19,
+        "mean_margin": 3,
+        "seed": 96107
+      },
+      {
+        "board": ".x...........o........o.........x....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 15,
+        "mean_margin": -2,
+        "seed": 96108
+      },
+      {
+        "board": ".........o...........x.x...........o.",
+        "candidate_as_first": 19,
+        "candidate_as_second": 15,
+        "mean_margin": -3,
+        "seed": 96109
+      },
+      {
+        "board": ".......xo......x....o................",
+        "candidate_as_first": 21,
+        "candidate_as_second": 17,
+        "mean_margin": 1,
+        "seed": 96110
+      },
+      {
+        "board": ".................o.x............x...o",
+        "candidate_as_first": 21,
+        "candidate_as_second": 15,
+        "mean_margin": -1,
+        "seed": 96111
+      },
+      {
+        "board": "......x..xo...................o......",
+        "candidate_as_first": 16,
+        "candidate_as_second": 16,
+        "mean_margin": -5,
+        "seed": 96112
+      },
+      {
+        "board": "..........x.o...o.....x..............",
+        "candidate_as_first": 20,
+        "candidate_as_second": 18,
+        "mean_margin": 1,
+        "seed": 96113
+      },
+      {
+        "board": "..........ox.o.......x...............",
+        "candidate_as_first": 22,
+        "candidate_as_second": 15,
+        "mean_margin": 0,
+        "seed": 96114
+      },
+      {
+        "board": "....x...o........x........o..........",
+        "candidate_as_first": 18,
+        "candidate_as_second": 18,
+        "mean_margin": -1,
+        "seed": 96115
+      },
+      {
+        "board": "..x.......o.....x.............o......",
+        "candidate_as_first": 21,
+        "candidate_as_second": 18,
+        "mean_margin": 2,
+        "seed": 96116
+      },
+      {
+        "board": "........o.........o...x...........x..",
+        "candidate_as_first": 21,
+        "candidate_as_second": 17,
+        "mean_margin": 1,
+        "seed": 96117
+      },
+      {
+        "board": "..............o..o.........x....x....",
+        "candidate_as_first": 21,
+        "candidate_as_second": 19,
+        "mean_margin": 3,
+        "seed": 96118
+      },
+      {
+        "board": "....o.....x.....o...............x....",
+        "candidate_as_first": 18,
+        "candidate_as_second": 16,
+        "mean_margin": -3,
+        "seed": 96119
+      },
+      {
+        "board": "........o.x.........x..............o.",
+        "candidate_as_first": 21,
+        "candidate_as_second": 17,
+        "mean_margin": 1,
+        "seed": 96120
+      },
+      {
+        "board": "........x.........o..o.............x.",
+        "candidate_as_first": 21,
+        "candidate_as_second": 19,
+        "mean_margin": 3,
+        "seed": 96121
+      },
+      {
+        "board": ".....o.x.........x..........o........",
+        "candidate_as_first": 20,
+        "candidate_as_second": 19,
+        "mean_margin": 2,
+        "seed": 96122
+      },
+      {
+        "board": "...............oox........x..........",
+        "candidate_as_first": 18,
+        "candidate_as_second": 17,
+        "mean_margin": -2,
+        "seed": 96123
+      },
+      {
+        "board": "................xx.........o.....o...",
+        "candidate_as_first": 20,
+        "candidate_as_second": 19,
+        "mean_margin": 2,
+        "seed": 96124
+      },
+      {
+        "board": "................o.x.........o......x.",
+        "candidate_as_first": 21,
+        "candidate_as_second": 18,
+        "mean_margin": 2,
+        "seed": 96125
+      },
+      {
+        "board": "o.......................o..x.....x...",
+        "candidate_as_first": 21,
+        "candidate_as_second": 20,
+        "mean_margin": 4,
+        "seed": 96126
+      },
+      {
+        "board": "o.......................o....x.....x.",
+        "candidate_as_first": 22,
+        "candidate_as_second": 17,
+        "mean_margin": 2,
+        "seed": 96127
+      },
+      {
+        "board": "..................oo.....x..x........",
+        "candidate_as_first": 17,
+        "candidate_as_second": 21,
+        "mean_margin": 1,
+        "seed": 96128
+      },
+      {
+        "board": "..............x..............o.o..x..",
+        "candidate_as_first": 24,
+        "candidate_as_second": 15,
+        "mean_margin": 2,
+        "seed": 96129
+      },
+      {
+        "board": "..o.........................ox....x..",
+        "candidate_as_first": 21,
+        "candidate_as_second": 14,
+        "mean_margin": -2,
+        "seed": 96130
+      },
+      {
+        "board": ".x...o..........................xo...",
+        "candidate_as_first": 22,
+        "candidate_as_second": 13,
+        "mean_margin": -2,
+        "seed": 96131
+      },
+      {
+        "board": "....o...........ox....x..............",
+        "candidate_as_first": 19,
+        "candidate_as_second": 16,
+        "mean_margin": -2,
+        "seed": 96132
+      },
+      {
+        "board": "......o..o..............x...x........",
+        "candidate_as_first": 21,
+        "candidate_as_second": 14,
+        "mean_margin": -2,
+        "seed": 96133
+      },
+      {
+        "board": ".....o..........x..............o...x.",
+        "candidate_as_first": 20,
+        "candidate_as_second": 20,
+        "mean_margin": 3,
+        "seed": 96134
+      },
+      {
+        "board": "....o........x.........o....x........",
+        "candidate_as_first": 22,
+        "candidate_as_second": 16,
+        "mean_margin": 1,
+        "seed": 96135
+      },
+      {
+        "board": "...........................x....oo..x",
+        "candidate_as_first": 21,
+        "candidate_as_second": 16,
+        "mean_margin": 0,
+        "seed": 96136
+      },
+      {
+        "board": "....o........x...........x.........o.",
+        "candidate_as_first": 21,
+        "candidate_as_second": 19,
+        "mean_margin": 3,
+        "seed": 96137
+      },
+      {
+        "board": "....o...................x....x.o.....",
+        "candidate_as_first": 22,
+        "candidate_as_second": 14,
+        "mean_margin": -1,
+        "seed": 96138
+      },
+      {
+        "board": ".x..............o.o....x.............",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96139
+      },
+      {
+        "board": ".....x.........o.....o.x.............",
+        "candidate_as_first": 22,
+        "candidate_as_second": 16,
+        "mean_margin": 1,
+        "seed": 96140
+      },
+      {
+        "board": "x...............o...o...x............",
+        "candidate_as_first": 23,
+        "candidate_as_second": 14,
+        "mean_margin": 0,
+        "seed": 96141
+      },
+      {
+        "board": "....o.x......o.................x.....",
+        "candidate_as_first": 18,
+        "candidate_as_second": 19,
+        "mean_margin": 0,
+        "seed": 96142
+      },
+      {
+        "board": "...................o..x...........o.x",
+        "candidate_as_first": 22,
+        "candidate_as_second": 17,
+        "mean_margin": 2,
+        "seed": 96143
+      },
+      {
+        "board": ".....x...................o.......o..x",
+        "candidate_as_first": 19,
+        "candidate_as_second": 19,
+        "mean_margin": 1,
+        "seed": 96144
+      },
+      {
+        "board": "...........o..xo...................x.",
+        "candidate_as_first": 18,
+        "candidate_as_second": 16,
+        "mean_margin": -3,
+        "seed": 96145
+      },
+      {
+        "board": ".................x........x....o..o..",
+        "candidate_as_first": 27,
+        "candidate_as_second": 14,
+        "mean_margin": 4,
+        "seed": 96146
+      },
+      {
+        "board": "..............x..o...o............x..",
+        "candidate_as_first": 20,
+        "candidate_as_second": 15,
+        "mean_margin": -2,
+        "seed": 96147
+      },
+      {
+        "board": "o..................o.....x......x....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 15,
+        "mean_margin": -2,
+        "seed": 96148
+      },
+      {
+        "board": "............o........o..........x.x..",
+        "candidate_as_first": 20,
+        "candidate_as_second": 13,
+        "mean_margin": -4,
+        "seed": 96149
+      },
+      {
+        "board": "...........x...x.......o..........o..",
+        "candidate_as_first": 16,
+        "candidate_as_second": 16,
+        "mean_margin": -5,
+        "seed": 96150
+      },
+      {
+        "board": "........x.....o.x..o.................",
+        "candidate_as_first": 24,
+        "candidate_as_second": 15,
+        "mean_margin": 2,
+        "seed": 96151
+      },
+      {
+        "board": "..........o....o....x.......x........",
+        "candidate_as_first": 20,
+        "candidate_as_second": 17,
+        "mean_margin": 0,
+        "seed": 96152
+      },
+      {
+        "board": ".o.....o...........x.............x...",
+        "candidate_as_first": 22,
+        "candidate_as_second": 17,
+        "mean_margin": 2,
+        "seed": 96153
+      },
+      {
+        "board": "......x..o.x.....o...................",
+        "candidate_as_first": 21,
+        "candidate_as_second": 15,
+        "mean_margin": -1,
+        "seed": 96154
+      },
+      {
+        "board": "............x...x....o....o..........",
+        "candidate_as_first": 20,
+        "candidate_as_second": 18,
+        "mean_margin": 1,
+        "seed": 96155
+      },
+      {
+        "board": "......x....................o...xo....",
+        "candidate_as_first": 18,
+        "candidate_as_second": 16,
+        "mean_margin": -3,
+        "seed": 96156
+      },
+      {
+        "board": "...o....x...........o...........x....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96157
+      },
+      {
+        "board": ".......o..x.....x....o...............",
+        "candidate_as_first": 22,
+        "candidate_as_second": 18,
+        "mean_margin": 3,
+        "seed": 96158
+      },
+      {
+        "board": ".x..............x...o......o.........",
+        "candidate_as_first": 19,
+        "candidate_as_second": 18,
+        "mean_margin": 0,
+        "seed": 96159
+      },
+      {
+        "board": "....x...o......................o.x...",
+        "candidate_as_first": 22,
+        "candidate_as_second": 18,
+        "mean_margin": 3,
+        "seed": 96160
+      },
+      {
+        "board": "......ox.....................x.o.....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 19,
+        "mean_margin": 2,
+        "seed": 96161
+      },
+      {
+        "board": "..o.....o.........x..........x.......",
+        "candidate_as_first": 20,
+        "candidate_as_second": 18,
+        "mean_margin": 1,
+        "seed": 96162
+      },
+      {
+        "board": ".............x.o..........x......o...",
+        "candidate_as_first": 19,
+        "candidate_as_second": 17,
+        "mean_margin": -1,
+        "seed": 96163
+      },
+      {
+        "board": "...........x..................ox.o...",
+        "candidate_as_first": 21,
+        "candidate_as_second": 14,
+        "mean_margin": -2,
+        "seed": 96164
+      },
+      {
+        "board": "o...................x...o........x...",
+        "candidate_as_first": 21,
+        "candidate_as_second": 18,
+        "mean_margin": 2,
+        "seed": 96165
+      },
+      {
+        "board": ".....x........x...............o.o....",
+        "candidate_as_first": 19,
+        "candidate_as_second": 22,
+        "mean_margin": 4,
+        "seed": 96166
+      },
+      {
+        "board": "................o..x...........x...o.",
+        "candidate_as_first": 23,
+        "candidate_as_second": 15,
+        "mean_margin": 1,
+        "seed": 96167
+      },
+      {
+        "board": "..........oxo.......x................",
+        "candidate_as_first": 16,
+        "candidate_as_second": 18,
+        "mean_margin": -3,
+        "seed": 96168
+      },
+      {
+        "board": "....o............x......x...o........",
+        "candidate_as_first": 21,
+        "candidate_as_second": 17,
+        "mean_margin": 1,
+        "seed": 96169
+      },
+      {
+        "board": "..x..........o...............x.....o.",
+        "candidate_as_first": 20,
+        "candidate_as_second": 19,
+        "mean_margin": 2,
+        "seed": 96170
+      },
+      {
+        "board": ".x..........oo......................x",
+        "candidate_as_first": 21,
+        "candidate_as_second": 19,
+        "mean_margin": 3,
+        "seed": 96171
+      },
+      {
+        "board": "....x.........o.....o..............x.",
+        "candidate_as_first": 21,
+        "candidate_as_second": 16,
+        "mean_margin": 0,
+        "seed": 96172
+      },
+      {
+        "board": ".................x...........oo.x....",
+        "candidate_as_first": 22,
+        "candidate_as_second": 19,
+        "mean_margin": 4,
+        "seed": 96173
+      },
+      {
+        "board": "...o.............x.....x....o........",
+        "candidate_as_first": 22,
+        "candidate_as_second": 13,
+        "mean_margin": -2,
+        "seed": 96174
+      },
+      {
+        "board": "......x...................o...x....o.",
+        "candidate_as_first": 21,
+        "candidate_as_second": 14,
+        "mean_margin": -2,
+        "seed": 96175
+      },
+      {
+        "board": ".x.......o..xo.......................",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96176
+      },
+      {
+        "board": "...........x..............o...ox.....",
+        "candidate_as_first": 15,
+        "candidate_as_second": 18,
+        "mean_margin": -4,
+        "seed": 96177
+      },
+      {
+        "board": "................o..o..x.......x......",
+        "candidate_as_first": 26,
+        "candidate_as_second": 15,
+        "mean_margin": 4,
+        "seed": 96178
+      },
+      {
+        "board": "o.x.x..................o.............",
+        "candidate_as_first": 16,
+        "candidate_as_second": 15,
+        "mean_margin": -6,
+        "seed": 96179
+      },
+      {
+        "board": "....................ox....x.o........",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96180
+      },
+      {
+        "board": ".....o..............x....o......x....",
+        "candidate_as_first": 23,
+        "candidate_as_second": 13,
+        "mean_margin": -1,
+        "seed": 96181
+      },
+      {
+        "board": "x.x.........o...........o............",
+        "candidate_as_first": 20,
+        "candidate_as_second": 21,
+        "mean_margin": 4,
+        "seed": 96182
+      },
+      {
+        "board": "...............o...........x.....o..x",
+        "candidate_as_first": 20,
+        "candidate_as_second": 17,
+        "mean_margin": 0,
+        "seed": 96183
+      },
+      {
+        "board": "...o....x.............x..o...........",
+        "candidate_as_first": 24,
+        "candidate_as_second": 16,
+        "mean_margin": 3,
+        "seed": 96184
+      },
+      {
+        "board": ".x...............o..........o.x......",
+        "candidate_as_first": 20,
+        "candidate_as_second": 15,
+        "mean_margin": -2,
+        "seed": 96185
+      },
+      {
+        "board": "..........o...x..........x......o....",
+        "candidate_as_first": 18,
+        "candidate_as_second": 18,
+        "mean_margin": -1,
+        "seed": 96186
+      },
+      {
+        "board": "..o......................x..o....x...",
+        "candidate_as_first": 22,
+        "candidate_as_second": 13,
+        "mean_margin": -2,
+        "seed": 96187
+      },
+      {
+        "board": "..o......x.........o........x........",
+        "candidate_as_first": 21,
+        "candidate_as_second": 16,
+        "mean_margin": 0,
+        "seed": 96188
+      },
+      {
+        "board": ".......x.........o.o..x..............",
+        "candidate_as_first": 18,
+        "candidate_as_second": 21,
+        "mean_margin": 2,
+        "seed": 96189
+      },
+      {
+        "board": "x.o................x.............o...",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96190
+      },
+      {
+        "board": "...o..............x..x.......o.......",
+        "candidate_as_first": 20,
+        "candidate_as_second": 16,
+        "mean_margin": -1,
+        "seed": 96191
+      },
+      {
+        "board": "...........o.....x.x.........o.......",
+        "candidate_as_first": 20,
+        "candidate_as_second": 18,
+        "mean_margin": 1,
+        "seed": 96192
+      },
+      {
+        "board": ".....x...........xoo.................",
+        "candidate_as_first": 17,
+        "candidate_as_second": 17,
+        "mean_margin": -3,
+        "seed": 96193
+      },
+      {
+        "board": "......x....x.o.................o.....",
+        "candidate_as_first": 20,
+        "candidate_as_second": 17,
+        "mean_margin": 0,
+        "seed": 96194
+      },
+      {
+        "board": "..........o.....x........o..........x",
+        "candidate_as_first": 21,
+        "candidate_as_second": 13,
+        "mean_margin": -3,
+        "seed": 96195
+      },
+      {
+        "board": ".x......o.................o....x.....",
+        "candidate_as_first": 23,
+        "candidate_as_second": 17,
+        "mean_margin": 3,
+        "seed": 96196
+      },
+      {
+        "board": ".....x.......x.............o.o.......",
+        "candidate_as_first": 19,
+        "candidate_as_second": 18,
+        "mean_margin": 0,
+        "seed": 96197
+      },
+      {
+        "board": "........x...x......o.....o...........",
+        "candidate_as_first": 18,
+        "candidate_as_second": 20,
+        "mean_margin": 1,
+        "seed": 96198
+      },
+      {
+        "board": "..o......x...................x..o....",
+        "candidate_as_first": 18,
+        "candidate_as_second": 17,
+        "mean_margin": -2,
+        "seed": 96199
+      }
+    ],
+    "standard_error_by_pair": 0.1843769216746802,
+    "timeouts": 0,
+    "games": 400,
+    "candidate_wins": 198,
+    "candidate_mean_stones": 18.5025,
+    "baseline_mean_stones": 18.4975
+  }
+}

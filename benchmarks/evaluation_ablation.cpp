@@ -1,6 +1,6 @@
 #include <core/alpha_beta_player.hpp>
 #include <core/board_text.hpp>
-#include <core/tournament_statistics.hpp>
+#include "evaluation_match.hpp"
 #include <core/weighted_evaluator.hpp>
 #include "held_out_positions.hpp"
 #include "tuning_positions.hpp"
@@ -16,6 +16,7 @@
 
 namespace {
 using namespace pretahovana;
+using namespace pretahovana::benchmark;
 using Json = nlohmann::json;
 
 constexpr AlphaBetaOptions search_options{.max_depth = 3};
@@ -89,40 +90,14 @@ EvaluationCost measure_cost(const IEvaluator<>& evaluator, const std::vector<Sam
     return {elapsed.count() / (repetitions * 3 * samples.size()), checksum};
 }
 
-Json score_report(const TournamentScore& score, std::size_t games) {
-    return {{"mean_stones", static_cast<double>(score.stones) / games},
-            {"wins", score.wins}, {"timeouts", score.timeouts}};
-}
-
-Json player_report(const PlayerStatistics& stats, std::size_t pairs) {
-    Json result = score_report(stats.total(), 2 * pairs);
-    result["as_first"] = score_report(stats.as_first, pairs);
-    result["as_second"] = score_report(stats.as_second, pairs);
-    return result;
-}
-
-GameResult<CompetitionGeometry> play(const Sample& sample, IPlayer<>& first, IPlayer<>& second) {
-    auto game = run_game(first, second, sample.opening.board, sample.opening.side, move_budget);
-    if (game.illegal_move_by)
-        throw std::runtime_error("Illegal benchmark move at seed " + std::to_string(sample.seed));
-    return game;
-}
-
-Json compare(const Feature& feature, const std::vector<Sample>& samples) {
+Json compare(const Feature& feature, const std::vector<Sample>& samples, const std::vector<MatchOpening>& openings) {
     const WeightedEvaluator<> evaluator(feature.weights);
     AlphaBetaPlayer<CompetitionGeometry, WeightedEvaluator<>> candidate(search_options, evaluator);
     AlphaBetaPlayer<> baseline(search_options);
-    std::vector<GameResult<CompetitionGeometry>> games;
-    for (const auto& sample : samples) {
-        games.push_back(play(sample, candidate, baseline));
-        games.push_back(play(sample, baseline, candidate));
-    }
-
-    const auto [a, b] = summarize_tournament(games);
-    const double stone_difference = static_cast<double>(a.total().stones) - b.total().stones;
+    const auto stats = play_pairs(candidate, baseline, openings, move_budget);
     const auto cost = measure_cost(evaluator, samples);
-    return {{"feature", feature.name}, {"candidate", player_report(a, samples.size())},
-            {"baseline", player_report(b, samples.size())}, {"mean_margin", stone_difference / games.size()},
+    return {{"feature", feature.name}, {"candidate", player_report(stats.a, samples.size())},
+            {"baseline", player_report(stats.b, samples.size())}, {"mean_margin", mean_margin(stats, openings.size())},
             {"ns_per_eval", cost.ns_per_eval}, {"eval_checksum", cost.checksum}};
 }
 
@@ -148,9 +123,11 @@ int main(int argc, char** argv) {
         const auto dataset = Json::parse(split == "tuning" ? tuning_positions : held_out_positions);
         const auto& games = dataset.at("games");
         const auto samples = read_samples(games, argc == 4 ? parse_count(argv[3]) : static_cast<int>(games.size()));
+        std::vector<MatchOpening> openings;
+        for (const auto& game : samples) openings.push_back({game.seed, game.opening.board, game.opening.side});
         Json results = Json::array();
         for (const auto& feature : features) {
-            if (selection == "all" || selection == feature.name) results.push_back(compare(feature, samples));
+            if (selection == "all" || selection == feature.name) results.push_back(compare(feature, samples, openings));
         }
         if (results.empty()) throw std::invalid_argument("Unknown evaluation feature");
 

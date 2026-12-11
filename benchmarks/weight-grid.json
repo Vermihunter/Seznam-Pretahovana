@@ -1,0 +1,10 @@
+{
+  "depth": 3,
+  "move_budget_ms": 5000,
+  "pairs": 50,
+  "grid": {
+    "vulnerability": [1, 0, 2],
+    "largest_capture": [0, 1],
+    "capture_opportunities": [0, 1]
+  }
+}

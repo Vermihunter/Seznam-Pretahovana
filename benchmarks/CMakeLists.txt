@@ -16,6 +16,10 @@ add_executable(evaluation_ablation evaluation_ablation.cpp)
 target_link_libraries(evaluation_ablation PRIVATE pretahovana_core)
 target_include_directories(evaluation_ablation PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 
+add_executable(weight_tuning weight_tuning.cpp)
+target_link_libraries(weight_tuning PRIVATE pretahovana_core)
+target_include_directories(weight_tuning PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
 set(build_flags "${CMAKE_CXX_FLAGS}")
 foreach(config IN ITEMS ${CMAKE_BUILD_TYPE} ${CMAKE_CONFIGURATION_TYPES})
     string(TOUPPER "${config}" upper)
