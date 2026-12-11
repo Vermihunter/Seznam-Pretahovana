@@ -25,13 +25,15 @@ struct MctsSearchResult : MctsRootResult<Geometry> {
  * @param rng Generator for expansion, which the rollout policy may also share.
  * @param move_pick Policy for choosing moves during a rollout.
  * @param now Steady-clock time source, replaceable for deterministic deadline tests.
+ * @param policies Strategies used throughout this search. Reset a retained tree when they change.
  * @return Completed root visits, with the lowest legal move as a fallback until a visit completes.
  */
 template<class Geometry, class MovePickPolicy, class Now = decltype(&std::chrono::steady_clock::now)>
 MctsSearchResult<Geometry> run_mcts_search(MctsTree<Geometry>& tree, Board<Geometry> board,
                                            Side side, const MctsOptions& options,
                                            SearchLimits limits, std::mt19937& rng, MovePickPolicy&& move_pick,
-                                           Now now = std::chrono::steady_clock::now) {
+                                           Now now = std::chrono::steady_clock::now,
+                                           const MctsPolicies<Geometry>& policies = {}) {
     const auto budget = options.budget_for(limits);
     const auto fallback = unvisited_mcts_root(board);
     const auto deadline_reached = [&] { return now() >= limits.deadline; };
@@ -48,7 +50,7 @@ MctsSearchResult<Geometry> run_mcts_search(MctsTree<Geometry>& tree, Board<Geome
     std::uint64_t completed = 0;
     while (budget.can_start_simulation(completed, nodes.size(), now())) {
         const auto iteration = run_mcts_iteration(nodes, 0, path, options.uct_exploration,
-                                                  rng, move_pick, deadline_reached);
+                                                  rng, move_pick, deadline_reached, NormalizedStoneMarginReward{}, policies);
         // Expansion appends one node. Each new occupied hole is one ply from the root.
         const auto added_stones = nodes.back().board.occupancy() & ~board.occupancy();
         tree.max_depth = std::max(tree.max_depth, std::popcount(added_stones));
@@ -63,9 +65,10 @@ MctsSearchResult<Geometry> run_mcts_search(MctsTree<Geometry>& tree, Board<Geome
 template<class Geometry, class MovePickPolicy, class Now = decltype(&std::chrono::steady_clock::now)>
 MctsSearchResult<Geometry> run_mcts_search(const Board<Geometry>& board, Side side, const MctsOptions& options,
                                            SearchLimits limits, std::mt19937& rng, MovePickPolicy&& move_pick,
-                                           Now now = std::chrono::steady_clock::now) {
+                                           Now now = std::chrono::steady_clock::now,
+                                           const MctsPolicies<Geometry>& policies = {}) {
     MctsTree<Geometry> tree;
-    return run_mcts_search(tree, board, side, options, limits, rng, move_pick, now);
+    return run_mcts_search(tree, board, side, options, limits, rng, move_pick, now, policies);
 }
 
 } // namespace pretahovana

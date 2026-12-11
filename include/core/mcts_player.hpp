@@ -19,6 +19,18 @@ public:
 
     void reset() override { tree_ = {}; }
 
+    // Statistics collected under the old evaluator cannot guide the new one.
+    void set_policies(MctsPolicies<Geometry> policies) {
+        reset();
+        policies_ = std::move(policies);
+    }
+
+    // Includes visits retained from earlier turns. Empty until a root child has a visit.
+    std::optional<std::array<double, Geometry::board_size>> root_visit_distribution() const {
+        if (tree_.nodes.empty()) return std::nullopt;
+        return mcts_root_result(tree_.nodes, 0).visit_distribution();
+    }
+
     SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) override {
         using Clock = std::chrono::steady_clock;
         const auto start = Clock::now();
@@ -32,7 +44,9 @@ public:
         limits.reserve_return_time(start);
 
         std::mt19937 rng(options_.seed);
-        const auto search = [&](auto policy) { return run_mcts_search(tree_, board, side, options_, limits, rng, policy); };
+        const auto search = [&](auto policy) {
+            return run_mcts_search(tree_, board, side, options_, limits, rng, policy, Clock::now, policies_);
+        };
         const auto root = options_.rollout == RolloutStrategy::capture_gain
             ? search(CaptureGainPolicy{rng}) : search(UniformRandomPolicy{rng});
         SearchResult result;
@@ -64,6 +78,7 @@ private:
     }
 
     MctsOptions options_;
+    MctsPolicies<Geometry> policies_;
     std::uint64_t node_limit_;
     MctsTree<Geometry> tree_;
 };

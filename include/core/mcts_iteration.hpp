@@ -19,6 +19,7 @@ enum class MctsIterationResult { completed, aborted };
  * @param move_pick Move policy for nonterminal rollout positions.
  * @param should_stop Cancellation callback, checked before expansion, during rollout, and before backup.
  * @param reward Terminal reward policy, evaluated from the leaf's side to move.
+ * @param policies Optional selection, prior and nonterminal leaf evaluation policies.
  * @return Aborted iterations leave visit counts and rewards untouched. A newly expanded child
  *         remains in the tree with zero visits.
  */
@@ -26,16 +27,17 @@ template<class Geometry, class MovePickPolicy, class ShouldStop,
          TerminalRewardPolicy<Geometry> Reward = NormalizedStoneMarginReward>
 MctsIterationResult run_mcts_iteration(MctsNodePool<Geometry>& tree, MctsNodeId root,
                                        std::vector<MctsNodeId>& path, double exploration_constant, std::mt19937& rng,
-                                       MovePickPolicy&& move_pick, ShouldStop&& should_stop, Reward&& reward = {}) {
+                                       MovePickPolicy&& move_pick, ShouldStop&& should_stop, Reward&& reward = {},
+                                       const MctsPolicies<Geometry>& policies = {}) {
     if (should_stop()) return MctsIterationResult::aborted;
-    select_mcts_path(tree, root, exploration_constant, path);
+    select_mcts_path(tree, root, exploration_constant, path, policies);
     if (should_stop()) return MctsIterationResult::aborted;
 
     if (const auto child = expand_mcts_node(tree, path.back(), rng)) {
         path.push_back(*child);
     }
     const auto& leaf = tree[path.back()];
-    const auto value = rollout(leaf.board, leaf.to_move, move_pick, should_stop, reward);
+    const auto value = policies.evaluate_leaf(leaf, move_pick, should_stop, reward);
     if (!value || should_stop()) return MctsIterationResult::aborted;
 
     backpropagate(tree, path, value);
@@ -47,9 +49,9 @@ template<class Geometry, class MovePickPolicy, class ShouldStop,
          TerminalRewardPolicy<Geometry> Reward = NormalizedStoneMarginReward>
 MctsIterationResult run_mcts_iteration(MctsNodePool<Geometry>& tree, MctsNodeId root, double exploration_constant,
                                        std::mt19937& rng, MovePickPolicy&& move_pick, ShouldStop&& should_stop,
-                                       Reward&& reward = {}) {
+                                       Reward&& reward = {}, const MctsPolicies<Geometry>& policies = {}) {
     std::vector<MctsNodeId> path;
-    return run_mcts_iteration(tree, root, path, exploration_constant, rng, move_pick, should_stop, reward);
+    return run_mcts_iteration(tree, root, path, exploration_constant, rng, move_pick, should_stop, reward, policies);
 }
 
 } // namespace pretahovana

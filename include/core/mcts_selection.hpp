@@ -1,5 +1,6 @@
 #pragma once
 
+#include <core/mcts_policies.hpp>
 #include <core/uct_score.hpp>
 
 #include <limits>
@@ -9,17 +10,19 @@
 
 namespace pretahovana {
 
-// Follow UCT from root to the first terminal or expandable node, returning both endpoints.
+// Follow the selection policy from root to the first terminal or expandable node.
 // Equal scores keep child insertion order, so a seeded expansion order gives repeatable paths.
 template<class Geometry>
 void select_mcts_path(const MctsNodePool<Geometry>& tree, MctsNodeId root, double exploration_constant,
-                      std::vector<MctsNodeId>& path) {
+                      std::vector<MctsNodeId>& path, const MctsPolicies<Geometry>& policies = {}) {
     path.clear();
     path.push_back(root);
     for (;;) {
         const auto& parent = tree.at(path.back());
         const Bitboard legal = parent.board.legal_moves();
         if (legal == 0 || (parent.unexpanded_moves & legal) != 0) return;
+
+        const auto priors = policies.priors_for_selection(parent);
 
         std::optional<MctsNodeId> best_child;
         double best_score = -std::numeric_limits<double>::infinity();
@@ -30,7 +33,7 @@ void select_mcts_path(const MctsNodePool<Geometry>& tree, MctsNodeId root, doubl
                 continue;
             }
 
-            const double score = uct_score(parent.visits, child, exploration_constant);
+            const double score = policies.selection_score(parent, child, *move, exploration_constant, priors);
             if (score > best_score) {
                 best_score = score;
                 best_child = id;
