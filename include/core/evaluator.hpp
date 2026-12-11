@@ -1,11 +1,11 @@
 #pragma once
 
-#include <core/board.hpp>
+#include <core/leaf_evaluator.hpp>
 
 namespace pretahovana {
 
 template<class Geometry = CompetitionGeometry>
-class IEvaluator {
+class IEvaluator : public ILeafEvaluator<Geometry> {
 public:
     virtual ~IEvaluator() = default;
 
@@ -15,6 +15,12 @@ public:
         if (board.is_terminal()) return board.score(side);
         const int estimate = estimate_for_first(board);
         return side == Side::first ? estimate : -estimate;
+    }
+
+    // Handcrafted estimates finish synchronously. Search checks its deadline around the evaluation.
+    std::optional<int> evaluate_leaf(const Board<Geometry>& board, Side side,
+                                     typename ILeafEvaluator<Geometry>::Deadline) const final {
+        return evaluate(board, side);
     }
 
 private:

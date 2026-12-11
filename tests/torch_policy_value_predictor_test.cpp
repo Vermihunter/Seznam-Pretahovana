@@ -1,4 +1,6 @@
 #include <core/neural_value_player.hpp>
+#include <core/alpha_beta.hpp>
+#include <core/neural_leaf_evaluator.hpp>
 #include <neural/device.hpp>
 #include <neural/torch_policy_value_predictor.hpp>
 
@@ -98,6 +100,13 @@ TEST(Neural, ValuePlayerPicksTheSuccessorPreferredByFrozenWeights) {
     }
     NeuralValuePlayer<Geometry> player(std::make_unique<Predictor>(std::move(network), select_device("auto"), "value-test"));
     EXPECT_EQ(player.choose_move({}, Side::second, {}).move, Move{4});
+}
+
+TEST(Neural, AlphaBetaUsesTheValueHeadAtTheDepthLimit) {
+    NeuralLeafEvaluator<Geometry> leaf(std::make_unique<Predictor>(example_network(), select_device("auto"), "leaf-test"));
+    const auto board = Board<Geometry>::from_stones(1, 64).value();
+    EXPECT_EQ(alpha_beta_negamax(board, Side::first, 0, leaf).score, 5);
+    EXPECT_EQ(alpha_beta_negamax(board, Side::second, 0, leaf).score, 0);
 }
 
 TEST(Neural, TerminalPredictionUsesExactMarginAndNeverEvaluatesTheNetwork) {

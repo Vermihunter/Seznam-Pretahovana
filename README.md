@@ -102,6 +102,12 @@ checkpoint loader to look one move ahead. It evaluates legal successor boards
 in a batch and chooses the move with the lowest predicted value for the opponent.
 The final placement uses the exact stone margin.
 
+For deeper search, pass a `NeuralLeafEvaluator<>` holding the loaded predictor to
+`AlphaBetaPlayer<CompetitionGeometry, NeuralLeafEvaluator<>>`. At the depth limit,
+the network sees the side to move. A prediction of +0.5 on the 37-hole board
+scores +19 stones. Terminal boards use the actual margin. Each move search owns
+its transposition table, so cached scores only apply to that search and checkpoint.
+
 ## Running games
 
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.

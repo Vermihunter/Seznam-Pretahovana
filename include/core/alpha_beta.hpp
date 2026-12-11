@@ -89,7 +89,7 @@ struct SearchPly {
 
 template<class Geometry>
 std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Side side, int depth,
-                                const IEvaluator<Geometry>& evaluator, std::int64_t alpha,
+                                const ILeafEvaluator<Geometry>& evaluator, std::int64_t alpha,
                                 std::int64_t beta, SearchContext& context,
                                 std::span<const Move> hint, std::span<SearchPly> plies) {
     if (context.nodes >= context.limits.node_limit || context.deadline_reached()) return std::nullopt;
@@ -99,7 +99,11 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
     line.clear();
     Bitboard remaining = board.legal_moves();
     if (remaining == 0) return NegamaxResult{board.score(side), std::nullopt};
-    if (depth == 0) return NegamaxResult{evaluator.evaluate(board, side), std::nullopt};
+    if (depth == 0) {
+        const auto score = evaluator.evaluate_leaf(board, side, context.limits.deadline);
+        if (!score) return std::nullopt;
+        return NegamaxResult{*score, std::nullopt};
+    }
 
     const auto key = PositionKey::from(board, side);
     const auto original_alpha = alpha;
@@ -170,7 +174,7 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
 
 template<class Geometry>
 std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_iteration(
-    const Board<Geometry>& board, Side side, int depth, const IEvaluator<Geometry>& evaluator,
+    const Board<Geometry>& board, Side side, int depth, const ILeafEvaluator<Geometry>& evaluator,
     SearchLimits limits, int alpha, int beta, std::span<const Move> hint, TranspositionTable* table) {
     if (depth < 0) throw std::invalid_argument("Search depth must be nonnegative");
     if (alpha >= beta) throw std::invalid_argument("Alpha must be less than beta");
@@ -198,18 +202,20 @@ std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_iteration(
 // Standalone fixed-depth search. Only the legal prefix of the hint affects move ordering.
 template<class Geometry>
 std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_negamax(
-    const Board<Geometry>& board, Side side, int depth, const IEvaluator<Geometry>& evaluator,
+    const Board<Geometry>& board, Side side, int depth, const ILeafEvaluator<Geometry>& evaluator,
     SearchLimits limits, int alpha = -Geometry::board_size - 1, int beta = Geometry::board_size + 1,
     std::span<const Move> hint = {}) {
     return detail::alpha_beta_iteration(board, side, depth, evaluator, limits, alpha, beta, hint, nullptr);
 }
 
-// Unlimited searches always return a completed result.
+// Without a search budget, an unavailable leaf estimate is an evaluation error.
 template<class Geometry>
 AlphaBetaResult alpha_beta_negamax(const Board<Geometry>& board, Side side, int depth,
-                                   const IEvaluator<Geometry>& evaluator,
+                                   const ILeafEvaluator<Geometry>& evaluator,
                                    int alpha = -Geometry::board_size - 1, int beta = Geometry::board_size + 1) {
-    return std::get<AlphaBetaResult>(alpha_beta_negamax(board, side, depth, evaluator, SearchLimits{}, alpha, beta));
+    auto result = alpha_beta_negamax(board, side, depth, evaluator, SearchLimits{}, alpha, beta);
+    if (auto* completed = std::get_if<AlphaBetaResult>(&result)) return std::move(*completed);
+    throw std::runtime_error("Alpha-beta could not evaluate a leaf");
 }
 
 } // namespace pretahovana
