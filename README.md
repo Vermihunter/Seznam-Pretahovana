@@ -57,7 +57,15 @@ are outside the measurement.
 
 ## Offline training datasets
 
-The classical training library saves finalized samples in checksummed binary shards, one per game. It requires zlib 1.2.9 or later (Ubuntu package `zlib1g-dev`). See the [dataset format and reader/writer API](docs/training-dataset.md).
+Generate offline MCTS self-play games with the classical build. The dataset tools require zlib 1.2.9 or later (Ubuntu package `zlib1g-dev`).
+
+```sh
+cmake -S . -B build
+cmake --build build --target generate-dataset --parallel
+./build/app/generate-dataset/generate-dataset --output build/teacher-demo --games 4 --threads 2 --seed 42 --simulations 64
+```
+
+Four completed games produce 132 training samples. The command writes a manifest and one checksummed binary shard per game. Progress goes to stderr and the final JSON summary goes to stdout. Rerun the same command to resume. For alpha-beta self-play, use a fresh output directory and replace `--simulations 64` with `--teacher alphabeta --max-depth 2`. Run with `--help` for all options. [Dataset format and API](docs/training-dataset.md)
 
 ## Running games
 
