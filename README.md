@@ -99,6 +99,14 @@ The default `"rollout": "uniform_random"` samples all legal moves during simulat
 Set `"rollout": "capture_gain"` to prefer the move that immediately flips the most
 opponent stones. Ties are sampled uniformly, including positions where no move captures.
 
+Set `"endgame_empties": 6` in the MCTS config to switch to alpha-beta when six or fewer
+holes remain at the start of a turn. Zero (the default) disables the switch. The solver
+uses the same move deadline and node limit. If time or nodes run out, it plays the
+best move from its deepest completed search, or the lowest legal hole if none finished.
+On solver turns, `mcts.endgame` reports nodes visited, completed depth and the exact
+stone margin divided by board size from the mover's perspective. This `exact_reward`
+is null until the search reaches the end of the game.
+
 ```sh
 ./build/app/tournament/tournament --player-a mcts --player-b greedy --games 2
 ```

@@ -45,15 +45,18 @@ TEST_F(MctsConfigFileTest, ReadsAnExplicitFileIncludingChangesBetweenLoads) {
     EXPECT_EQ(options.simulation_limit, 8);
     EXPECT_EQ(options.seed, 7u);
     EXPECT_EQ(options.rollout, RolloutStrategy::uniform_random);
+    EXPECT_EQ(options.endgame_empties, 0);
 
     config["seed"] = 0;
     config["rollout"] = "capture_gain";
     config["simulation_limit"] = 1;
+    config["endgame_empties"] = 6;
     save();
     const auto edited = load_mcts_options(path);
     EXPECT_EQ(edited.seed, 0u);
     EXPECT_EQ(edited.rollout, RolloutStrategy::capture_gain);
     EXPECT_EQ(edited.simulation_limit, 1);
+    EXPECT_EQ(edited.endgame_empties, 6);
 }
 
 TEST_F(MctsConfigFileTest, ReportsMissingAndMalformedFiles) {
@@ -78,6 +81,9 @@ TEST_F(MctsConfigFileTest, RejectsInvalidValuesWithoutTruncatingOrWrapping) {
     reject("seed", -1);
     reject("seed", 4294967296ULL);
     reject("rollout", "unknown");
+    config["endgame_empties"] = 4;
+    reject("endgame_empties", -1);
+    reject("endgame_empties", 2.5);
     config.erase("seed");
     save();
     EXPECT_THROW(load_mcts_options(path), std::invalid_argument);

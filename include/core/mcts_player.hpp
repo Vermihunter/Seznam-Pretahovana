@@ -1,5 +1,6 @@
 #pragma once
 
+#include <core/alpha_beta_player.hpp>
 #include <core/capture_gain_policy.hpp>
 #include <core/mcts_search.hpp>
 #include <core/uniform_random_policy.hpp>
@@ -22,6 +23,12 @@ public:
         using Clock = std::chrono::steady_clock;
         const auto start = Clock::now();
         limits.node_limit = std::min(limits.node_limit, node_limit_);
+        if (options_.endgame_empties > 0 && std::popcount(board.legal_moves()) <= options_.endgame_empties) {
+            if (!tree_.nodes.empty()) reset();
+            auto result = solve_endgame(board, side, limits);
+            result.elapsed = Clock::now() - start;
+            return result;
+        }
         limits.reserve_return_time(start);
 
         std::mt19937 rng(options_.seed);
@@ -42,6 +49,20 @@ public:
     }
 
 private:
+    // The solver owns this turn's budget. An interrupted solve can still return a legal move.
+    SearchResult solve_endgame(const Board<Geometry>& board, Side side, SearchLimits limits) const {
+        AlphaBetaPlayer<Geometry> solver({.endgame_empties = options_.endgame_empties});
+        auto result = solver.choose_move(board, side, limits);
+        auto& stats = result.mcts.emplace();
+        const auto root = unvisited_mcts_root(board);
+        stats.root_visits.assign(root.visits.begin(), root.visits.end());
+        auto& endgame = stats.endgame.emplace();
+        endgame.nodes_visited = result.nodes_visited;
+        endgame.completed_depth = result.completed_depth;
+        if (result.exact_score) endgame.exact_reward = mcts_reward<Geometry>(*result.exact_score);
+        return result;
+    }
+
     MctsOptions options_;
     std::uint64_t node_limit_;
     MctsTree<Geometry> tree_;

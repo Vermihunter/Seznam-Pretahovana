@@ -12,6 +12,7 @@ struct MctsOptions {
     std::int64_t simulation_limit{}; // Maximum completed simulations per move.
     std::uint32_t seed{};
     RolloutStrategy rollout{};
+    int endgame_empties{}; // Solve at the root with this many vacancies or fewer. Zero disables it.
 
     void validate() const;
     // Retain the caller's node limit and absolute deadline for this search.

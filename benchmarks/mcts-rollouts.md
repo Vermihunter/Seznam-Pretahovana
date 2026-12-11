@@ -77,3 +77,12 @@ which simulation finishes last and which move each player selects.
 
 Repeating the 20 games without a deadline gave identical moves, MCTS visit counts and
 final boards on both revisions. Each won 17/20 and averaged 20.00 stones.
+
+## Exact root endgames
+
+With `"endgame_empties": 6`, the solver completed all 60 eligible turns in the
+same 20-game, 10,000-simulation matchup against depth-4 material alpha-beta
+(seeds 42–51, both seats, four workers, no deadline). Both configurations won
+17/20 and averaged 20.00 stones. On the eligible turns, mean thinking time
+was 0.17 ms with the solver and 66.71 ms with MCTS alone. These timings are
+from separate local runs.

@@ -49,6 +49,9 @@ MctsOptions load_mcts_options(const std::filesystem::path& config_file) {
             .seed = read_unsigned<std::uint32_t>(config, "seed"),
             .rollout = read_rollout(config.at("rollout")),
         };
+        if (config.contains("endgame_empties")) {
+            options.endgame_empties = read_unsigned<int>(config, "endgame_empties");
+        }
         options.validate();
         return options;
     } catch (const nlohmann::json::exception& error) {
