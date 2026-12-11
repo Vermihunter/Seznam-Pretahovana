@@ -2,6 +2,7 @@
 set -euo pipefail
 
 "$1" | jq -e '
+  .dataset_version == 1 and .split == "tuning" and
   (.positions | length) == 15 and
   (.positions | map(.seed) | unique | length) == 5 and
   all(.positions[];

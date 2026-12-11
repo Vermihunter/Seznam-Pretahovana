@@ -120,6 +120,7 @@ cmake --build build/bench-release --target search_benchmark
 ```
 
 The benchmark compares a disabled transposition table with a 1 MiB table on
+the first five games of the [versioned position dataset](benchmarks/positions/README.md), covering
 opening, midgame, and six-empty-hole positions from seeds 42–46. Both searches
 must finish depth six within two million nodes and agree on the move and score.
 The JSON records the positions, build settings, nodes per second, completed
