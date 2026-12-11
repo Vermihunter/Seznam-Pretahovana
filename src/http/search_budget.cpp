@@ -42,7 +42,7 @@ std::optional<sys_time<milliseconds>> utc_deadline(std::string_view text) {
 } // namespace
 
 SearchLimits search_limits(const protocol::Game& game, std::chrono::milliseconds reserve) {
-    if (!game.received_at || !game.deadline) return {steady_clock::time_point::min()};
+    if (!game.received_at || !game.deadline || !game.move_limit_ms) return {steady_clock::time_point::min()};
     const auto receipt = *game.received_at;
     const auto deadline = utc_deadline(*game.deadline);
     if (!deadline)
@@ -50,7 +50,7 @@ SearchLimits search_limits(const protocol::Game& game, std::chrono::milliseconds
 
     // A server clock ahead of ours must never grant more than one nominal turn.
     const auto wall_remaining = *deadline - ceil<milliseconds>(receipt.wall);
-    const auto remaining = std::min(wall_remaining, milliseconds{game.move_limit_ms});
+    const auto remaining = std::min(wall_remaining, milliseconds{*game.move_limit_ms});
     if (remaining <= reserve)
         return {receipt.steady};
 
