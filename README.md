@@ -107,6 +107,13 @@ On solver turns, `mcts.endgame` reports nodes visited, completed depth and the e
 stone margin divided by board size from the mover's perspective. This `exact_reward`
 is null until the search reaches the end of the game.
 
+In C++, `MctsPlayer::set_policies` accepts optional callbacks for child selection,
+action priors indexed by hole, and nonterminal leaf values. The leaf callback receives
+an owned board and side to move. It returns a finite value in `[-1, 1]` for that side,
+or `std::nullopt` to cancel the iteration. Terminal leaves use the terminal reward.
+Replacing policies clears the tree. After a search, `root_visit_distribution()` gives
+the normalized cumulative child visits, including visits retained from earlier turns.
+
 ```sh
 ./build/app/tournament/tournament --player-a mcts --player-b greedy --games 2
 ```
