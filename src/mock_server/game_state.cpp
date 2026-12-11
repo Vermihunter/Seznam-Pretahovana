@@ -21,8 +21,8 @@ protocol::Game game_state(const std::string& id, const GameSession& session, boo
     for (std::string row; std::getline(picture, row);) state.picture.push_back(row);
     state.stones = {session.board.stone_count(session.you_are),
                     session.board.stone_count(first ? Side::second : Side::first)};
-    state.move_limit_ms = session.timing.limit.count();
     if (session.status == protocol::GameStatus::playing) {
+        state.move_limit_ms = session.timing.limit.count();
         state.to_move = protocol::ToMove::you;
         for (auto mask = session.board.legal_moves(); mask; mask &= mask - 1)
             state.legal_moves.push_back(std::countr_zero(mask));

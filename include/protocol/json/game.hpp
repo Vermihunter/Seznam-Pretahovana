@@ -137,9 +137,9 @@ inline void to_json(nlohmann::json& j, const Game& value) {
         {"picture", value.picture},
         {"stones", value.stones},
         {"legal_moves", value.legal_moves},
-        {"last_moves", value.last_moves},
-        {"move_limit_ms", value.move_limit_ms}
+        {"last_moves", value.last_moves}
     };
+    detail::put(j, "move_limit_ms", value.move_limit_ms);
     detail::put(j, "deadline", value.deadline);
     detail::put(j, "match", value.match);
     detail::put(j, "moves", value.moves);
@@ -161,7 +161,9 @@ inline void from_json(const nlohmann::json& j, Game& value) {
     decoded.stones = j.at("stones").get<Stones>();
     decoded.legal_moves = detail::holes(j.at("legal_moves"), "legal_moves");
     decoded.last_moves = j.at("last_moves").get<std::vector<Move>>();
-    decoded.move_limit_ms = detail::integer(j.at("move_limit_ms"), "move_limit_ms");
+    const bool playing = decoded.status == GameStatus::playing;
+    if (playing || j.contains("move_limit_ms"))
+        decoded.move_limit_ms = detail::integer(j.at("move_limit_ms"), "move_limit_ms");
     decoded.deadline = detail::omitted<std::string>(j, "deadline");
     decoded.match = detail::omitted<MatchReference>(j, "match");
     decoded.moves = detail::omitted<std::vector<Move>>(j, "moves");
@@ -170,7 +172,6 @@ inline void from_json(const nlohmann::json& j, Game& value) {
     decoded.finished_at = detail::omitted<std::string>(j, "finished_at");
     if (decoded.board.size() != 37 || decoded.board.find_first_not_of("xo.") != std::string::npos)
         throw std::invalid_argument("Invalid board encoding");
-    const bool playing = decoded.status == GameStatus::playing;
     if (playing != decoded.to_move.has_value() || playing != decoded.deadline.has_value())
         throw std::invalid_argument("to_move and deadline must agree with game status");
     value = std::move(decoded);
