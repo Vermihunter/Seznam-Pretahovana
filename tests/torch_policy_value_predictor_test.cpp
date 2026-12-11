@@ -3,6 +3,7 @@
 
 #include <ATen/core/grad_mode.h>
 #include <gtest/gtest.h>
+#include <torch/cuda.h>
 
 #include <cmath>
 #include <limits>
@@ -28,10 +29,9 @@ auto example_network() {
     return network;
 }
 
-TEST(Neural, PredictorReturnsLegalPriorsAndSideRelativeValueWithoutChangingWeights) {
+void check_fixed_weight_predictions(c10::Device device) {
     auto network = example_network();
     const auto* model = network.get();
-    const auto device = select_device("auto");
     Predictor predictor(std::move(network), device, "weights-v1");
     const PolicyValuePredictor<Geometry>& api = predictor;
     EXPECT_EQ(api.model_id(), "weights-v1");
@@ -58,6 +58,15 @@ TEST(Neural, PredictorReturnsLegalPriorsAndSideRelativeValueWithoutChangingWeigh
         EXPECT_TRUE(after[i].equal(before[i]));
         EXPECT_FALSE(after[i].grad().defined());
     }
+}
+
+TEST(Neural, PredictorReturnsLegalPriorsAndSideRelativeValueWithoutChangingWeights) {
+    check_fixed_weight_predictions(c10::kCPU);
+}
+
+TEST(Neural, CudaPredictorMatchesKnownPolicyAndValue) {
+    if (!torch::cuda::is_available()) GTEST_SKIP() << "CUDA device unavailable";
+    check_fixed_weight_predictions(select_device("cuda"));
 }
 
 TEST(Neural, TerminalPredictionUsesExactMarginAndNeverEvaluatesTheNetwork) {

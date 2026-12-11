@@ -2,6 +2,7 @@
 #include <neural/device.hpp>
 #include <neural/policy_value_network.hpp>
 
+#include <ATen/Context.h>
 #include <ATen/core/grad_mode.h>
 #include <gtest/gtest.h>
 
@@ -20,6 +21,7 @@ TEST(Neural, DefaultNetworkPredictsPolicyAndValueForEachCompetitionBoard) {
         Position{Board<>::from_stones(1, 2).value(), Side::second}
     };
     const auto features = encode_boards<CompetitionGeometry>(positions);
+    at::manual_seed(42);
     PolicyValueNetwork network;
     const auto [logits, value] = network->forward(features);
     ASSERT_EQ(logits.sizes(), (at::IntArrayRef{2, 37}));
@@ -35,6 +37,7 @@ TEST(Neural, DefaultNetworkPredictsPolicyAndValueForEachCompetitionBoard) {
 TEST(Neural, CustomNetworkMovesAndTrainsAllLayersOnSelectedDevice) {
     using Geometry = HexGeometry<1>;
     const auto device = select_device("auto");
+    at::manual_seed(42);
     PolicyValueNetwork network(PolicyValueOptions{.holes = Geometry::board_size, .hidden_width = 5, .hidden_depth = 2});
     network->to(device);
     const auto features = encode_board(MctsPosition{Board<Geometry>{}, Side::first}).to(device);

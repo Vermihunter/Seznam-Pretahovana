@@ -2,6 +2,7 @@
 #include <neural/device.hpp>
 #include <neural/model_checkpoint.hpp>
 
+#include <ATen/Context.h>
 #include <ATen/core/grad_mode.h>
 #include <gtest/gtest.h>
 
@@ -17,9 +18,11 @@ class NeuralCheckpoint : public ::testing::Test {
 protected:
     fs::path directory;
     fs::path path;
-    PolicyValueNetwork network{PolicyValueOptions{.holes = 7, .hidden_width = 5, .hidden_depth = 2}};
+    PolicyValueNetwork network{nullptr};
 
     void SetUp() override {
+        at::manual_seed(42);
+        network = PolicyValueNetwork(PolicyValueOptions{.holes = 7, .hidden_width = 5, .hidden_depth = 2});
         auto pattern = (fs::temp_directory_path() / "pretahovana-model-XXXXXX").string();
         ASSERT_NE(mkdtemp(pattern.data()), nullptr);
         directory = pattern;
