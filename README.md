@@ -97,6 +97,11 @@ NeuralPolicyPlayer<> player(neural::load_policy_value_predictor<>(
 auto result = player.choose_move(board, side_to_move, limits);
 ```
 
+Use `NeuralValuePlayer<>` from `<core/neural_value_player.hpp>` with the same
+checkpoint loader to look one move ahead. It evaluates legal successor boards
+in a batch and chooses the move with the lowest predicted value for the opponent.
+The final placement uses the exact stone margin.
+
 ## Running games
 
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.

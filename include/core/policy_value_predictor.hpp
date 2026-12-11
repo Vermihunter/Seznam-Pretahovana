@@ -6,10 +6,12 @@
 
 #include <functional>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace pretahovana {
 
@@ -40,6 +42,20 @@ public:
         auto prediction = predict_nonterminal(position);
         if (should_stop && should_stop()) return std::nullopt;
         return prediction;
+    }
+
+    // Return side-to-move values in input order. On cancellation, return the completed prefix.
+    // Backends with batch inference can evaluate several positions in one forward pass.
+    virtual std::vector<double> predict_values(std::span<const Position> positions,
+                                               const ShouldStop& should_stop = {}) const {
+        std::vector<double> values;
+        values.reserve(positions.size());
+        for (const auto& position : positions) {
+            const auto prediction = predict(position, should_stop);
+            if (!prediction) break;
+            values.push_back(prediction->value);
+        }
+        return values;
     }
 
 protected:

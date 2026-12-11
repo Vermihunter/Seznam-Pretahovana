@@ -26,6 +26,30 @@ public:
         network_->eval();
     }
 
+    std::vector<double> predict_values(std::span<const MctsPosition<Geometry>> positions,
+                                       const typename PolicyValuePredictor<Geometry>::ShouldStop& should_stop = {}) const override {
+        if (positions.empty() || (should_stop && should_stop())) return {};
+        // A final placement needs the exact stone margin. The scalar path already handles terminal boards.
+        if (std::ranges::any_of(positions, [](const auto& p) { return p.board.is_terminal(); })) {
+            return PolicyValuePredictor<Geometry>::predict_values(positions, should_stop);
+        }
+
+        c10::InferenceMode inference;
+        const auto features = encode_boards<Geometry>(positions).to(device_);
+        const auto values = network_->forward(features).value;
+        if (!values.is_floating_point() || values.sizes() != at::IntArrayRef{std::ssize(positions), 1}) {
+            throw std::runtime_error("Expected one floating-point value per position");
+        }
+        const at::Tensor cpu = values.to(at::kCPU, at::kDouble).contiguous();
+        if (should_stop && should_stop()) return {};
+        const auto* begin = cpu.const_data_ptr<double>();
+        std::vector<double> result(begin, begin + positions.size());
+        if (!std::ranges::all_of(result, is_valid_mcts_reward)) {
+            throw std::runtime_error("Position values must be finite and in [-1, 1]");
+        }
+        return result;
+    }
+
 private:
     PolicyValuePrediction<Geometry> predict_nonterminal(const MctsPosition<Geometry>& position) const override {
         c10::InferenceMode inference;
