@@ -3,9 +3,10 @@
 #include "alpha_beta_options.hpp"
 #include <core/alpha_beta_player.hpp>
 #include <core/greedy_player.hpp>
+#include <core/player_factory.hpp>
 #include <core/random_player.hpp>
 #include <core/weighted_evaluator.hpp>
-#include <http/game_scheduler.hpp>
+#include <http/client.hpp>
 
 #include <charconv>
 #include <string_view>
@@ -38,7 +39,7 @@ inline bool parse_remote_option(std::string_view key, std::string_view value,
     return true;
 }
 
-inline http::PlayerFactory player_factory(std::string_view player, AlphaBetaOptions search) {
+inline PlayerFactory player_factory(std::string_view player, AlphaBetaOptions search) {
     if (player == "alpha-beta") return [search] { return std::make_unique<AlphaBetaPlayer<>>(search); };
     if (player == "alpha-beta-vulnerability") {
         return [search] {

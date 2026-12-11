@@ -1,18 +1,16 @@
 #pragma once
 
-#include <core/player.hpp>
+#include <core/player_factory.hpp>
 #include <http/client.hpp>
 #include <http/remote_game.hpp>
 
 #include <functional>
-#include <memory>
 #include <stop_token>
 #include <vector>
 #include <variant>
 
 namespace pretahovana::http {
 
-using PlayerFactory = std::function<std::unique_ptr<IPlayer<>>()>;
 struct WaitForGameCompletion {};
 using GameRequest = std::variant<std::optional<protocol::Game>, WaitForGameCompletion>;
 using GameSource = std::function<GameRequest(Client&)>;
