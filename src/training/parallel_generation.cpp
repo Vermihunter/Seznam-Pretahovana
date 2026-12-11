@@ -1,39 +1,16 @@
 #include <training/parallel_generation.hpp>
 #include <training/teacher_game.hpp>
+#include <training/run_lock.hpp>
 
 #include "dataset_files.hpp"
 
 #include <atomic>
-#include <cerrno>
-#include <fcntl.h>
 #include <future>
 #include <mutex>
-#include <sys/file.h>
-#include <unistd.h>
 
 namespace pretahovana::training {
 namespace fs = std::filesystem;
 namespace {
-
-// The OS releases the directory lock even if a generator is killed.
-class RunLock {
-public:
-    explicit RunLock(const fs::path& directory) {
-        fs::create_directory(directory);
-        fd_ = open(directory.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-        if (fd_ < 0) throw std::system_error(errno, std::generic_category(), "Open generation directory");
-        if (flock(fd_, LOCK_EX | LOCK_NB) < 0) {
-            const int error = errno;
-            close(fd_);
-            throw std::system_error(error, std::generic_category(), "Lock generation directory");
-        }
-    }
-    ~RunLock() { close(fd_); }
-    RunLock(const RunLock&) = delete;
-    RunLock& operator=(const RunLock&) = delete;
-private:
-    int fd_;
-};
 
 auto game_teacher(const GenerationOptions& options, std::uint32_t id) {
     auto teacher = options.teacher;
