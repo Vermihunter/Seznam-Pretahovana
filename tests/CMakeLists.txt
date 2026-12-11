@@ -55,3 +55,6 @@ set_tests_properties(TournamentCli.AlphaBetaMatch PROPERTIES PASS_REGULAR_EXPRES
 
 add_test(NAME SearchBenchmark.ComparesEqualDepthResults
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/search_benchmark_test.sh $<TARGET_FILE:search_benchmark>)
+
+add_test(NAME EvaluationAblation.PairedFeaturesAndHeldOutSelection
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/evaluation_ablation_test.sh $<TARGET_FILE:evaluation_ablation>)
