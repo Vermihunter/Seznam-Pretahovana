@@ -53,6 +53,22 @@ public:
         return stones;
     }
 
+    // Return this side's stones that the opponent could flip on their next placement.
+    constexpr Bitboard vulnerable_stones(Side side) const {
+        Bitboard stones = side == Side::first ? first_ : second_;
+        const Bitboard opponent = side == Side::first ? second_ : first_;
+        const Bitboard empty = legal_moves();
+        Bitboard vulnerable = 0;
+        for (; stones; stones &= stones - 1) {
+            const int hole = std::countr_zero(stones);
+            const Bitboard neighbours = Geometry::neighbour_masks[hole];
+            if ((neighbours & empty) && can_flip_from_adjacent_hole(neighbours, opponent)) {
+                vulnerable |= Bitboard{1} << hole;
+            }
+        }
+        return vulnerable;
+    }
+
     // Return the given side's stone count minus its opponent's, at any point in the game.
     constexpr int score(Side side) const {
         const int difference = stone_count(Side::first) - stone_count(Side::second);

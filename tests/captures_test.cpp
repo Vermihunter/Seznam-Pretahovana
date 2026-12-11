@@ -45,18 +45,31 @@ TEST(CapturesTest, IllegalPlacementReturnsNoCaptures) {
     EXPECT_EQ(board.captures(Side::first, Move{255}), 0u);
 }
 
-TEST(CapturesTest, CapturingMovesMatchesIndividualFlipsOnEverySmallBoard) {
+TEST(CapturesTest, SeveralPlacementsThreatenTheSameStoneWithoutChaining) {
+    const auto board = Board<>::from_stones(stones({5, 6}), stones({11, 12})).value();
+    // Both 10 and 18 can flip 11. Flipping 11 cannot help flip 12 on that turn.
+    EXPECT_EQ(board.captures(Side::first, Move{10}), stones({11}));
+    EXPECT_EQ(board.captures(Side::first, Move{18}), stones({11}));
+    EXPECT_EQ(board.vulnerable_stones(Side::second), stones({11}));
+}
+
+TEST(CapturesTest, CapturePlacementsAndVulnerableStonesMatchEverySmallBoardMove) {
     using Geometry = HexGeometry<1>;
     for (Bitboard first = 0; first <= Geometry::valid_cell_mask; ++first) {
         for (Bitboard second = 0; second <= Geometry::valid_cell_mask; ++second) {
             const auto board = Board<Geometry>::from_stones(first, second);
             if (!board) continue;
             for (Side side : {Side::first, Side::second}) {
-                Bitboard expected = 0;
+                Bitboard placements = 0;
+                Bitboard threatened = 0;
                 for (std::uint8_t hole = 0; hole < Geometry::board_size; ++hole) {
-                    if (board->captures(side, Move{hole})) expected |= Bitboard{1} << hole;
+                    const Bitboard flips = board->captures(side, Move{hole});
+                    if (flips) placements |= Bitboard{1} << hole;
+                    threatened |= flips;
                 }
-                ASSERT_EQ(board->capturing_moves(side), expected);
+                const Side defender = side == Side::first ? Side::second : Side::first;
+                ASSERT_EQ(board->capturing_moves(side), placements);
+                ASSERT_EQ(board->vulnerable_stones(defender), threatened);
             }
         }
     }
