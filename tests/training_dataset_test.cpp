@@ -1,4 +1,5 @@
 #include <training/dataset.hpp>
+#include <training/teacher_game.hpp>
 
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
@@ -46,6 +47,24 @@ protected:
         writer.publish();
     }
 };
+
+TEST_F(TrainingDatasetTest, RoundTripsACompletedCompetitionBoardTeacherGame) {
+    const MctsTeacherOptions options{.search = {.uct_exploration = 1.4, .simulation_limit = 32, .seed = 7}};
+    const auto game = collect_teacher_game(42, 19, options);
+    ASSERT_TRUE(game);
+    DatasetWriter<> writer(dataset);
+    writer.add_game(game->metadata, game->samples);
+    writer.publish();
+
+    const auto loaded = TrainingDataset<>(dataset).load_game(42);
+    ASSERT_EQ(loaded.samples.size(), CompetitionGeometry::board_size - 4);
+    EXPECT_EQ(loaded.metadata.teacher, game->metadata.teacher);
+    EXPECT_EQ(loaded.metadata.budget.simulations, 32u);
+    for (std::size_t i = 0; i < loaded.samples.size(); ++i) {
+        EXPECT_EQ(loaded.samples[i].policy, game->samples[i].policy);
+        EXPECT_EQ(loaded.samples[i].value, game->samples[i].value);
+    }
+}
 
 TEST_F(TrainingDatasetTest, ReadsIndividualGamesWithExactTargetsAndMetadata) {
     Writer writer(dataset);

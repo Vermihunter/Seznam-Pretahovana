@@ -41,3 +41,37 @@ A new writer can retry with the same destination.
 Open `TrainingDataset<Geometry>` on the published directory. Iterate `index()`
 to see game IDs and sample counts, then call `load_game(id)` for the games
 you need. Only the manifest and the selected game's data are needed in memory.
+
+## Collecting a teacher game
+
+`collect_teacher_game(game_id, opening_seed, teacher_options)` plays both sides
+offline. The seed determines four random opening placements. On the competition
+board, that leaves 33 pre-move samples. Each sample's value is the mover's
+final stone count minus the opponent's, divided by the board size.
+
+```cpp
+#include <config/mcts_config.hpp>
+#include <training/teacher_game.hpp>
+
+using namespace pretahovana;
+using namespace pretahovana::training;
+
+void write_example(const std::filesystem::path& output) {
+    MctsTeacherOptions teacher{.search = load_mcts_options()};
+    if (auto game = collect_teacher_game(1, 42, teacher)) {
+        DatasetWriter<> writer(output);
+        writer.add_game(game->metadata, game->samples);
+        writer.publish();
+    }
+}
+```
+
+MCTS records the full normalized root visit distribution. By default it plays
+the most visited move. Set `teacher.sample_visits = true` to draw a move from
+that same distribution. Use `endgame_empties = 0` so MCTS supplies visits
+through the final move. Pass `AlphaBetaOptions` instead to collect material
+alpha-beta games with a one-hot target for the chosen move.
+
+An optional fourth argument is a cancellation callback, checked between moves
+and before finalization. Cancellation or a search with no usable target returns
+`std::nullopt` and discards every position from that game.
