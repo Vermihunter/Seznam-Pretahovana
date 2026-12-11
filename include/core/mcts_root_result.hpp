@@ -29,16 +29,25 @@ struct MctsRootResult {
     }
 };
 
+// Prepare zero visit counts and a legal fallback before starting search.
+template<class Geometry>
+MctsRootResult<Geometry> unvisited_mcts_root(const Board<Geometry>& board) {
+    MctsRootResult<Geometry> result;
+    const Bitboard legal = board.legal_moves();
+    for (std::size_t hole = 0; hole < result.visits.size(); ++hole) {
+        if (legal & (Bitboard{1} << hole)) {
+            result.visits[hole] = 0;
+            if (!result.move) result.move = Move{static_cast<std::uint8_t>(hole)};
+        }
+    }
+    return result;
+}
+
 // Choose the most visited legal move. Ties (including all-zero counts) favor the lowest hole.
 template<class Geometry>
 MctsRootResult<Geometry> mcts_root_result(const std::vector<MctsNode<Geometry>>& tree, MctsNodeId root_id) {
     const auto& root = tree.at(root_id);
-    MctsRootResult<Geometry> result;
-    const Bitboard legal = root.board.legal_moves();
-    for (std::size_t hole = 0; hole < result.visits.size(); ++hole) {
-        if (legal & (Bitboard{1} << hole)) result.visits[hole] = 0;
-    }
-
+    auto result = unvisited_mcts_root(root.board);
     for (const auto id : root.children) {
         const auto& child = tree.at(id);
         const auto move = child.incoming_move;
@@ -50,7 +59,7 @@ MctsRootResult<Geometry> mcts_root_result(const std::vector<MctsNode<Geometry>>&
     std::uint64_t best_visits = 0;
     for (std::size_t hole = 0; hole < result.visits.size(); ++hole) {
         const auto count = result.visits[hole];
-        if (count && (!result.move || *count > best_visits)) {
+        if (count && *count > best_visits) {
             result.move = Move{static_cast<std::uint8_t>(hole)};
             best_visits = *count;
         }
