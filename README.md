@@ -55,6 +55,10 @@ latency in milliseconds and throughput in positions per second. CUDA timings wai
 for the device to finish each batch. Model loading, input preparation, and warmup
 are outside the measurement.
 
+## Offline training datasets
+
+The classical training library saves finalized samples in checksummed binary shards, one per game. It requires zlib 1.2.9 or later (Ubuntu package `zlib1g-dev`). See the [dataset format and reader/writer API](docs/training-dataset.md).
+
 ## Running games
 
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.
