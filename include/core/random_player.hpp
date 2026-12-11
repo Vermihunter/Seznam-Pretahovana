@@ -2,7 +2,7 @@
 
 #include <core/player.hpp>
 
-#include <bit>
+#include <core/random_move.hpp>
 #include <random>
 
 namespace pretahovana {
@@ -15,15 +15,8 @@ public:
     // Select a vacant hole without searching successor positions.
     SearchResult choose_move(const Board<Geometry>& board, Side, SearchLimits) override {
         const auto start = std::chrono::steady_clock::now();
-        Bitboard legal = board.legal_moves();
         SearchResult result;
-        if (legal != 0) {
-            std::uniform_int_distribution<int> rank(0, std::popcount(legal) - 1);
-            for (int skip = rank(rng_); skip > 0; --skip) {
-                legal &= legal - 1;
-            }
-            result.move = Move{static_cast<std::uint8_t>(std::countr_zero(legal))};
-        }
+        result.move = random_move(board.legal_moves(), rng_);
         result.elapsed = std::chrono::steady_clock::now() - start;
         return result;
     }
