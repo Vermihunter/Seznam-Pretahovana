@@ -1,3 +1,5 @@
+#include <core/neural_policy_player.hpp>
+#include <neural/torch_policy_value_predictor.hpp>
 #include <neural/board_encoding.hpp>
 #include <neural/device.hpp>
 #include <neural/model_checkpoint.hpp>
@@ -33,6 +35,21 @@ protected:
         if (!directory.empty()) fs::remove_all(directory);
     }
 };
+
+TEST_F(NeuralCheckpoint, PolicyPlayerUsesFrozenWeightsAndRejectsIncompatibleGeometry) {
+    using Geometry = HexGeometry<1>;
+    {
+        at::NoGradGuard guard;
+        for (auto& parameter : network->parameters()) parameter.zero_();
+        network->named_parameters()["policy.bias"][5].fill_(4);
+    }
+    save_model_checkpoint(path, *network, "policy-1");
+    EXPECT_THROW(load_policy_value_predictor<>(path, c10::kCPU), std::runtime_error);
+    auto predictor = load_policy_value_predictor<Geometry>(path, select_device("auto"));
+    EXPECT_EQ(predictor->model_id(), "policy-1");
+    NeuralPolicyPlayer<Geometry> player(std::move(predictor));
+    EXPECT_EQ(player.choose_move({}, Side::second, {}).move, Move{5});
+}
 
 TEST_F(NeuralCheckpoint, RestoresIdenticalCpuPredictionsAndArchitecture) {
     at::NoGradGuard guard;

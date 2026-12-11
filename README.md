@@ -83,6 +83,20 @@ resume. The second command trains two more epochs. To start a new run from the
 best weights, pass `--warm-start build/teacher-model/best.pt` with a dataset and
 a new output directory.
 
+A neural build can use the trained policy directly through the player interface.
+Load the checkpoint once, then call the same player on each turn.
+
+```cpp
+#include <core/neural_policy_player.hpp>
+#include <neural/device.hpp>
+#include <neural/torch_policy_value_predictor.hpp>
+
+using namespace pretahovana;
+NeuralPolicyPlayer<> player(neural::load_policy_value_predictor<>(
+    "build/teacher-model/best.pt", neural::select_device("auto")));
+auto result = player.choose_move(board, side_to_move, limits);
+```
+
 ## Running games
 
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.

@@ -12,7 +12,7 @@ add_executable(core_tests weight_tuning_score_test.cpp position_dataset_test.cpp
 target_sources(core_tests PRIVATE mcts_options_test.cpp mcts_config_test.cpp mcts_node_test.cpp uct_score_test.cpp mcts_selection_test.cpp mcts_expansion_test.cpp rollout_test.cpp mcts_reward_test.cpp mcts_backpropagation_test.cpp mcts_iteration_test.cpp)
 target_sources(core_tests PRIVATE mcts_root_result_test.cpp mcts_search_test.cpp)
 target_sources(core_tests PRIVATE mcts_player_test.cpp mcts_tree_test.cpp mcts_policies_test.cpp mcts_correctness_test.cpp)
-target_sources(core_tests PRIVATE policy_value_predictor_test.cpp)
+target_sources(core_tests PRIVATE policy_value_predictor_test.cpp neural_policy_player_test.cpp)
 target_sources(core_tests PRIVATE training_sample_test.cpp training_dataset_test.cpp teacher_game_test.cpp parallel_generation_test.cpp)
 target_sources(core_tests PRIVATE symmetry_test.cpp dataset_split_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core pretahovana_training mock_server_sessions)

@@ -3,6 +3,7 @@
 #include <core/policy_value_predictor.hpp>
 #include <neural/board_encoding.hpp>
 #include <neural/legal_move_mask.hpp>
+#include <neural/model_checkpoint.hpp>
 #include <neural/policy_value_network.hpp>
 
 #include <c10/core/InferenceMode.h>
@@ -52,5 +53,13 @@ private:
     std::unique_ptr<PolicyValueNetworkImpl> network_;
     c10::Device device_;
 };
+
+// Load a frozen predictor for this board geometry before starting a game.
+template<class Geometry = CompetitionGeometry>
+auto load_policy_value_predictor(const std::filesystem::path& path, c10::Device device) {
+    auto checkpoint = load_model_checkpoint(path, Geometry::board_size);
+    return std::make_unique<TorchPolicyValuePredictor<Geometry>>(std::move(checkpoint.network), device,
+                                                               std::move(checkpoint.model_id));
+}
 
 } // namespace pretahovana::neural
