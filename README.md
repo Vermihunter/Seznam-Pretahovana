@@ -27,13 +27,20 @@ and a compatible NVIDIA driver.
 cmake -S . -B build-neural -DPRETAHOVANA_ENABLE_NEURAL=ON -DBUILD_TESTING=ON \
   -DCMAKE_PREFIX_PATH=/absolute/path/to/libtorch
 cmake --build build-neural --target neural-check neural_tests
-ctest --test-dir build-neural -R '^Neural\.' --output-on-failure
+ctest --test-dir build-neural -R '^Neural' --output-on-failure
 ./build-neural/app/neural-check/neural-check --device auto
 ```
 
 `neural-check` creates a tensor and prints its device. By default, `auto`
 uses CUDA when available and falls back to CPU. Use `--device cpu` to force CPU
 or `--device cuda` to require a visible CUDA device. The check works offline.
+
+Use `save_model_checkpoint(path, *network, model_id)` to publish a checkpoint after
+a training update. Choose a new model ID when weights change. The versioned file
+contains the hex board size, feature encoding, network dimensions, and named float32 weights.
+`load_model_checkpoint(path, expected_holes)` checks the file and restores the
+network on CPU, including checkpoints saved from CUDA. Pass the restored network
+and model ID to the predictor along with the desired inference device.
 
 ## Running games
 
