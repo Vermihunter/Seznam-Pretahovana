@@ -26,7 +26,7 @@ and a compatible NVIDIA driver.
 ```sh
 cmake -S . -B build-neural -DPRETAHOVANA_ENABLE_NEURAL=ON -DBUILD_TESTING=ON \
   -DCMAKE_PREFIX_PATH=/absolute/path/to/libtorch
-cmake --build build-neural --target neural-check neural_tests nn-benchmark
+cmake --build build-neural --target neural-check neural_tests nn-benchmark nn-train generate-dataset
 ctest --test-dir build-neural -R '^Neural' --output-on-failure
 ./build-neural/app/neural-check/neural-check --device auto
 ```
@@ -54,6 +54,34 @@ seeded batch of synthetic board features already on the device. JSON reports bat
 latency in milliseconds and throughput in positions per second. CUDA timings wait
 for the device to finish each batch. Model loading, input preparation, and warmup
 are outside the measurement.
+
+## Offline training datasets
+
+Generate offline MCTS self-play games with the classical build. The dataset tools require zlib 1.2.9 or later (Ubuntu package `zlib1g-dev`).
+
+```sh
+cmake -S . -B build
+cmake --build build --target generate-dataset --parallel
+./build/app/generate-dataset/generate-dataset --output build/teacher-demo --games 4 --threads 2 --seed 42 --simulations 64
+```
+
+Four completed games produce 132 training samples. The command writes a manifest and one checksummed binary shard per game. Progress goes to stderr and the final JSON summary goes to stdout. Rerun the same command to resume. For alpha-beta self-play, use a fresh output directory and replace `--simulations 64` with `--teacher alphabeta --max-depth 2`. Run with `--help` for all options. [Dataset format and API](docs/training-dataset.md)
+
+Train a policy/value model on those games with the optional neural build. For this
+four-game example, reserve one of the four opening groups for validation.
+
+```sh
+./build-neural/app/nn-train/nn-train --dataset build/teacher-demo --output build/teacher-model \
+  --validation-percent 25 --epochs 3 --device cpu
+./build-neural/app/nn-train/nn-train --output build/teacher-model --resume --epochs 5 --device cpu
+```
+
+`build/teacher-model/best.pt` contains the weights from the epoch with the lowest
+validation loss. `training.pt` records the latest completed epoch, AdamW state,
+settings and dataset split. Keep the source datasets at their original paths to
+resume. The second command trains two more epochs. To start a new run from the
+best weights, pass `--warm-start build/teacher-model/best.pt` with a dataset and
+a new output directory.
 
 ## Running games
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <core/mcts_position.hpp>
+#include <core/move_probabilities.hpp>
 #include <core/rollout.hpp>
 #include <core/uct_score.hpp>
 
@@ -58,18 +59,7 @@ struct MctsPolicies {
 // A nonterminal position's legal holes share unit mass. Occupied holes have zero mass.
 template<class Geometry>
 void validate_mcts_priors(const Board<Geometry>& board, const std::array<double, Geometry::board_size>& priors) {
-    const auto legal = board.legal_moves();
-    double total = 0;
-    for (std::size_t hole = 0; hole < priors.size(); ++hole) {
-        const double p = priors[hole];
-        if (!std::isfinite(p) || p < 0 || p > 1 || (!(legal & (Bitboard{1} << hole)) && p != 0)) {
-            throw std::invalid_argument("Invalid MCTS action prior");
-        }
-        total += p;
-    }
-    if (std::abs(total - (legal ? 1.0 : 0.0)) > 1e-6) {
-        throw std::invalid_argument("MCTS action priors must sum to one on a nonterminal board");
-    }
+    validate_move_probabilities(board, priors);
 }
 
 } // namespace pretahovana

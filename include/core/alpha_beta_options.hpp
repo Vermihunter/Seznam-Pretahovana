@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstddef>
 #include <limits>
+#include <stdexcept>
 
 namespace pretahovana {
 
@@ -11,6 +12,11 @@ struct AlphaBetaOptions {
     std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max();
     std::size_t table_bytes = 1024 * 1024; // Per active move search. Zero disables caching.
     int endgame_empties = 0; // Extend search to the final move at or below this many empty holes.
+
+    void validate() const {
+        if (max_depth < 1) throw std::invalid_argument("Search depth must be positive");
+        if (endgame_empties < 0) throw std::invalid_argument("Endgame threshold must be nonnegative");
+    }
 };
 
 } // namespace pretahovana
