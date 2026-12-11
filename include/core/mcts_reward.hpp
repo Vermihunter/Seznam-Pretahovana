@@ -7,6 +7,11 @@
 
 namespace pretahovana {
 
+// Both comparisons must hold, so NaN and infinities are rejected as well.
+constexpr bool is_valid_mcts_reward(double value) {
+    return value >= -1.0 && value <= 1.0;
+}
+
 // Score a finished board from the supplied side's perspective in [-1, 1].
 template<class Policy, class Geometry>
 concept TerminalRewardPolicy = requires(Policy& policy, const Board<Geometry>& board, Side side) {

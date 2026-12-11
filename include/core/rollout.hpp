@@ -3,7 +3,6 @@
 #include <core/board.hpp>
 #include <core/mcts_reward.hpp>
 
-#include <cmath>
 #include <optional>
 #include <stdexcept>
 #include <utility>
@@ -31,7 +30,7 @@ std::optional<double> rollout(Board<Geometry> board, Side leaf_side, MovePickPol
     while (!should_stop()) {
         if (board.is_terminal()) {
             const double value = reward(std::as_const(board), leaf_side);
-            if (!std::isfinite(value) || std::abs(value) > 1.0) {
+            if (!is_valid_mcts_reward(value)) {
                 throw std::logic_error("Rollout reward must be finite and in [-1, 1]");
             }
             return value;
