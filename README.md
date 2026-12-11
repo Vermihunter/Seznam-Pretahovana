@@ -13,6 +13,50 @@ cmake --build build
 ./build/app/pretahovana/pretahovana 18
 ```
 
+## Optional neural build
+
+The default build uses only the classical engine. For neural tools on Linux x86-64,
+extract the pinned LibTorch 2.14.1 shared distribution outside the repository.
+Use the [CPU archive](https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.14.1%2Bcpu.zip)
+or the [CUDA 13.0 archive](https://download.pytorch.org/libtorch/cu130/libtorch-shared-with-deps-2.14.1%2Bcu130.zip).
+Both use the C++11 libstdc++ ABI. Build with a compatible compiler and keep its
+default `_GLIBCXX_USE_CXX11_ABI=1`. For CUDA, install the matching toolkit
+and a compatible NVIDIA driver.
+
+```sh
+cmake -S . -B build-neural -DPRETAHOVANA_ENABLE_NEURAL=ON -DBUILD_TESTING=ON \
+  -DCMAKE_PREFIX_PATH=/absolute/path/to/libtorch
+cmake --build build-neural --target neural-check neural_tests nn-benchmark
+ctest --test-dir build-neural -R '^Neural' --output-on-failure
+./build-neural/app/neural-check/neural-check --device auto
+```
+
+`neural-check` creates a tensor and prints its device. By default, `auto`
+uses CUDA when available and falls back to CPU. Use `--device cpu` to force CPU
+or `--device cuda` to require a visible CUDA device. The check works offline.
+
+Use `save_model_checkpoint(path, *network, model_id)` to publish a checkpoint after
+a training update. Choose a new model ID when weights change. The versioned file
+contains the hex board size, feature encoding, network dimensions, and named float32 weights.
+`load_model_checkpoint(path, expected_holes)` checks the file and restores the
+network on CPU, including checkpoints saved from CUDA. Pass the restored network
+and model ID to the predictor along with the desired inference device.
+
+Benchmark the model's forward pass offline:
+
+```sh
+./build-neural/app/nn-benchmark/nn-benchmark --device cpu --batch-size 32 --warmup 10 --repetitions 100 --seed 42
+```
+
+Add `--model FILE` to measure a saved checkpoint. Without it, the benchmark uses
+the default network initialized with the seed. Each timed forward pass uses the same
+seeded batch of synthetic board features already on the device. JSON reports batch
+latency in milliseconds and throughput in positions per second. CUDA timings wait
+for the device to finish each batch. Model loading, input preparation, and warmup
+are outside the measurement.
+
+## Running games
+
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.
 
 Train against the running mock server with the URL and token from `.env.client.local`:

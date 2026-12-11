@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(Pretahovana LANGUAGES CXX)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
+option(PRETAHOVANA_ENABLE_NEURAL "Build neural tools with LibTorch" OFF)
 
 # cpp-dotenv bundles an ANTLR runtime whose minimum predates CMake 4.
 function(add_project_dotenv)
@@ -25,6 +26,12 @@ add_subdirectory(app/train)
 add_subdirectory(app/compete)
 add_subdirectory(app/mock_server)
 add_subdirectory(benchmarks)
+
+if(PRETAHOVANA_ENABLE_NEURAL)
+    add_subdirectory(src/neural)
+    add_subdirectory(app/neural-check)
+    add_subdirectory(app/nn-benchmark)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)

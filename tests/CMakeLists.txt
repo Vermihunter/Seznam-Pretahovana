@@ -12,6 +12,7 @@ add_executable(core_tests weight_tuning_score_test.cpp position_dataset_test.cpp
 target_sources(core_tests PRIVATE mcts_options_test.cpp mcts_config_test.cpp mcts_node_test.cpp uct_score_test.cpp mcts_selection_test.cpp mcts_expansion_test.cpp rollout_test.cpp mcts_reward_test.cpp mcts_backpropagation_test.cpp mcts_iteration_test.cpp)
 target_sources(core_tests PRIVATE mcts_root_result_test.cpp mcts_search_test.cpp)
 target_sources(core_tests PRIVATE mcts_player_test.cpp mcts_tree_test.cpp mcts_policies_test.cpp mcts_correctness_test.cpp)
+target_sources(core_tests PRIVATE policy_value_predictor_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core mock_server_sessions)
 
 include(GoogleTest)
@@ -79,3 +80,13 @@ add_test(NAME TrainingCli.CleanRevision
 
 add_test(NAME MctsCli.LoadsConfigBeforeStartingGames
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mcts_cli_test.sh $<TARGET_FILE:tournament> $<TARGET_FILE:train> $<TARGET_FILE:compete> $<TARGET_FILE:mock_server>)
+
+if(TARGET neural-check)
+    add_test(NAME Neural.BenchmarkCli
+        COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/nn_benchmark_test.sh $<TARGET_FILE:nn-benchmark>)
+    add_test(NAME Neural.LibtorchRuntime COMMAND neural-check)
+    add_executable(neural_tests neural_device_test.cpp board_encoding_test.cpp legal_move_mask_test.cpp
+        policy_value_network_test.cpp torch_policy_value_predictor_test.cpp model_checkpoint_test.cpp)
+    target_link_libraries(neural_tests PRIVATE GTest::gtest_main pretahovana_neural)
+    gtest_discover_tests(neural_tests)
+endif()

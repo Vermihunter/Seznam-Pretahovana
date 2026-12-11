@@ -24,3 +24,25 @@ jobs:
         run: cmake --build build --parallel 2
       - name: Test
         run: ctest --test-dir build --output-on-failure --no-tests=error
+
+  neural-cpu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev libjsoncpp-dev uuid-dev zlib1g-dev
+      - name: Install CPU LibTorch
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o libtorch.zip \
+            'https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.14.1%2Bcpu.zip'
+          echo '0f02329a5266153cffa9dc12926ff2221fa626207b894d40bd61905cc2079821  libtorch.zip' | sha256sum --check
+          unzip -q libtorch.zip
+      - name: Configure neural build
+        run: |
+          cmake -S . -B build-neural -DBUILD_TESTING=ON -DPRETAHOVANA_ENABLE_NEURAL=ON \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/libtorch"
+      - name: Build neural targets
+        run: cmake --build build-neural --target neural_tests neural-check nn-benchmark --parallel 2
+      - name: Test neural modules
+        run: ctest --test-dir build-neural -R '^Neural' --output-on-failure --no-tests=error
