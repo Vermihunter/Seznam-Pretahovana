@@ -20,10 +20,15 @@ public:
         }
     }
 
+    // Check the same deadline again after validating the returned move.
+    [[nodiscard]] std::optional<ProviderError> interruption(std::stop_token stop = {}) const {
+        return inference_interruption(deadline_, stop);
+    }
+
     // Build the request only if time remains. The provider rechecks after construction.
     template<class BuildRequest>
     [[nodiscard]] InferenceResult infer(Provider& provider, BuildRequest build_request, std::stop_token stop = {}) const {
-        if (auto error = inference_interruption(deadline_, stop)) {
+        if (auto error = interruption(stop)) {
             return {.outcome = std::move(*error)};
         }
         auto request = build_request();

@@ -4,6 +4,7 @@
 #include <llm/inference_result.hpp>
 
 #include <stop_token>
+#include <stdexcept>
 #include <utility>
 
 namespace pretahovana::llm {
@@ -29,7 +30,12 @@ public:
         if (auto error = inference_interruption(request.deadline, stop)) {
             return {.outcome = std::move(*error)};
         }
-        auto result = perform_inference(request, stop);
+        InferenceResult result;
+        try {
+            result = perform_inference(request, stop);
+        } catch (const std::runtime_error&) {
+            result.outcome = ProviderError{ProviderErrorCode::unavailable, "Provider inference failed"};
+        }
         if (auto error = inference_interruption(request.deadline, stop)) {
             result.outcome = std::move(*error);
         }

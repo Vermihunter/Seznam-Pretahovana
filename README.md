@@ -169,6 +169,10 @@ Queueing, prompt construction, transfer and response decoding share one deadline
 The earlier of the inference cap and the player's search deadline (with time reserved to return a move)
 wins. The remote client reserves submission time when it sets the search deadline.
 
+The LLM move selector prepares a greedy move before it calls the provider. A legal,
+on-time model reply takes precedence. If the reply is unusable, the decision carries
+the local move and the reason it was used. A full board skips inference.
+
 ## Running games
 
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.

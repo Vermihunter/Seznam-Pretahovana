@@ -19,12 +19,14 @@ class MoveResponseValidator {
 public:
     MoveResponseValidator(const Board<Geometry>& board, Side side) : requested_board_(board), requested_side_(side) {}
 
+    [[nodiscard]] bool matches_position(const Board<Geometry>& board, Side side) const {
+        return side == requested_side_ && board.first_stones() == requested_board_.first_stones()
+            && board.second_stones() == requested_board_.second_stones();
+    }
+
     [[nodiscard]] std::variant<Move, MoveResponseError> validate(
         std::string_view text, const Board<Geometry>& current, Side to_move) const {
-        if (to_move != requested_side_ || current.first_stones() != requested_board_.first_stones()
-            || current.second_stones() != requested_board_.second_stones()) {
-            return MoveResponseError::stale_position;
-        }
+        if (!matches_position(current, to_move)) return MoveResponseError::stale_position;
 
         // The parser can treat a literal NUL as end-of-input.
         if (text.find('\0') != std::string_view::npos) return MoveResponseError::invalid_json;
