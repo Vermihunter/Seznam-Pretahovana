@@ -23,6 +23,9 @@ struct ReinforcementOptions {
     double weight_decay = 0.01;
     c10::Device device = c10::kCPU;
     PromotionPolicy promotion;
+    std::filesystem::path replay_directory; // Empty selects the run-local replay directory.
+
+    void validate() const;
 };
 
 struct ReinforcementIteration {

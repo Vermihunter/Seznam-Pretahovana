@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "device": "cpu",
+  "self_play": {
+    "games": 4, "workers": 1, "simulations": 128, "node_limit": 10000,
+    "exploration": 1.4142135623730951, "temperature": 1.0, "greedy_from_ply": 12,
+    "root_alpha": 0.3, "root_fraction": 0.25
+  },
+  "training": { "steps": 8, "batch_size": 32, "learning_rate": 0.001, "weight_decay": 0.01 },
+  "replay": { "capacity": 100000, "teacher_weight": 1, "latest_weight": 1, "older_weight": 1 },
+  "evaluation": { "pairs": 20, "simulations": 256, "node_limit": 10000, "alpha_beta_depth": 4 },
+  "promotion": { "minimum_pairs": 20, "minimum_mean_margin": 1.0 }
+}

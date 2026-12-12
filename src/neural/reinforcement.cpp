@@ -4,28 +4,15 @@
 #include "training_step.hpp"
 
 #include <ATen/core/grad_mode.h>
-#include <fstream>
+#include <training/json_file.hpp>
 
 namespace pretahovana::neural {
 namespace fs = std::filesystem;
 namespace {
 using Json = nlohmann::json;
 
-Json read_json(const fs::path& path) {
-    return Json::parse(std::ifstream(path));
-}
-
-// A phase becomes visible only after its artifacts are ready. The run lock owns the staging name.
-void publish(const fs::path& path, const Json& value) {
-    auto staging = path;
-    staging += ".tmp";
-    std::ofstream out;
-    out.exceptions(std::ios::badbit | std::ios::failbit);
-    out.open(staging);
-    out << value.dump(2) << '\n';
-    out.close();
-    fs::rename(staging, path);
-}
+using training::read_json;
+using training::publish_json;
 
 Json identity(const ModelCheckpoint& checkpoint) {
     return {{"model", checkpoint.model_id}, {"crc32", checkpoint.payload_crc32}};
@@ -37,26 +24,29 @@ ModelCheckpoint load_checked(const fs::path& path, const Json& expected) {
     return checkpoint;
 }
 
-void validate(const ReinforcementOptions& options) {
-    if (!options.iterations || !options.games || !options.workers || !options.training_steps ||
-        !options.batch_size || !options.replay.capacity)
+} // namespace
+
+void ReinforcementOptions::validate() const {
+    if (!iterations || !games || !workers || !training_steps ||
+        !batch_size || !replay.capacity)
         throw std::invalid_argument("Iterations, games, workers, training steps, batch size and replay capacity must be positive");
-    options.promotion.validate();
-    options.self_play.search.validate();
-    options.noise.validate();
-    training::validate_temperature(options.self_play.temperature.initial);
-    if (options.self_play.search.endgame_empties || options.self_play.node_limit < 2)
+    promotion.validate();
+    self_play.search.validate();
+    noise.validate();
+    training::validate_temperature(self_play.temperature.initial);
+    if (self_play.search.endgame_empties || self_play.node_limit < 2)
         throw std::invalid_argument("Self-play needs root visits on every turn");
-    if (!std::isfinite(options.learning_rate) || options.learning_rate <= 0 ||
-        !std::isfinite(options.weight_decay) || options.weight_decay < 0)
+    if (!std::isfinite(learning_rate) || learning_rate <= 0 ||
+        !std::isfinite(weight_decay) || weight_decay < 0)
         throw std::invalid_argument("Invalid reinforcement optimizer settings");
-    const auto mix = options.mix;
+
     for (double weight : {mix.teacher, mix.latest, mix.older}) {
         if (!std::isfinite(weight) || weight < 0) throw std::invalid_argument("Invalid replay mixture");
     }
     if (!mix.teacher && !mix.latest && !mix.older) throw std::invalid_argument("Replay mixture needs a positive weight");
 }
 
+namespace {
 Json run_plan(const ReinforcementOptions& options, const Json& initial, const training::DatasetSplit<>* seed_data) {
     const auto& search = options.self_play.search;
     const auto& cutoff = options.self_play.temperature.greedy_from_ply;
@@ -95,7 +85,7 @@ void recover_pointer(const fs::path& run, const Json& initial) {
     const auto path = run / "champion.json";
     if (!fs::exists(path) || read_json(path) != pointer) {
         load_checked(run / pointer.at("checkpoint").get<fs::path>(), pointer.at("identity"));
-        publish(path, pointer);
+        publish_json(path, pointer);
     }
 }
 
@@ -166,7 +156,7 @@ std::optional<Json> train_candidate(const fs::path& destination, unsigned iterat
 std::vector<ReinforcementIteration> run_reinforcement(const fs::path& run, const fs::path& initial_champion,
         const ReinforcementOptions& options, const CandidateEvaluation& evaluate, std::stop_token stop,
         const training::DatasetSplit<>* seed_data) {
-    validate(options);
+    options.validate();
     fs::create_directories(run);
     training::RunLock lock(run);
     auto champion = fs::absolute(run / "initial.pt");
@@ -174,18 +164,20 @@ std::vector<ReinforcementIteration> run_reinforcement(const fs::path& run, const
     const auto parent_source = fs::exists(champion) && !fs::exists(initial_champion) ? champion : initial_champion;
     auto parent = identity(load_model_checkpoint(parent_source));
     auto plan = run_plan(options, parent, seed_data);
+    const auto replay_path = options.replay_directory.empty() ? run / "replay" : fs::weakly_canonical(options.replay_directory);
+    if (!options.replay_directory.empty()) plan["replay"]["directory"] = replay_path;
     const auto legacy_plan = plan;
     plan["promotion"] = policy_settings(options.promotion);
     const auto plan_path = run / "run.json";
     if (fs::exists(plan_path)) {
         const auto existing = read_json(plan_path);
-        if (existing == legacy_plan) publish(plan_path, plan);
+        if (existing == legacy_plan) publish_json(plan_path, plan);
         else if (existing != plan) throw std::invalid_argument("Reinforcement settings or initial checkpoint changed");
     } else {
         for (const auto& entry : fs::directory_iterator(run)) {
             if (entry.path().filename() != "run.json.tmp") throw std::invalid_argument("New run needs an empty directory");
         }
-        publish(plan_path, plan);
+        publish_json(plan_path, plan);
     }
     if (!fs::exists(champion)) {
         const auto staging = run / "initial.pt.tmp";
@@ -196,9 +188,21 @@ std::vector<ReinforcementIteration> run_reinforcement(const fs::path& run, const
         load_checked(champion, parent);
     }
     recover_pointer(run, parent);
-    if (fs::exists(run / "iteration-1/generated.json") && !fs::exists(run / "replay/replay.json"))
+    if (fs::exists(run / "iteration-1/generated.json") && !fs::exists(replay_path / "replay.json"))
         throw std::runtime_error("Missing replay index for an existing run");
-    training::ReplayBuffer<> replay(run / "replay", options.replay);
+    fs::create_directories(replay_path);
+    training::ReplayBuffer<> replay(replay_path, options.replay);
+    if (!options.replay_directory.empty()) {
+        // Check ownership under the replay writer lock, before either run can ingest games.
+        const auto owner = replay_path / "owner.json";
+        const auto location = fs::canonical(run);
+        if (fs::exists(owner)) {
+            if (read_json(owner).get<fs::path>() != location) throw std::invalid_argument("Replay directory belongs to another run");
+        } else {
+            if (replay.size()) throw std::invalid_argument("External replay directory already contains games");
+            publish_json(owner, location);
+        }
+    }
     if (seed_data) replay.ingest(*seed_data, 0);
 
     std::vector<ReinforcementIteration> report;
@@ -210,7 +214,7 @@ std::vector<ReinforcementIteration> run_reinforcement(const fs::path& run, const
         if (!fs::exists(generated)) {
             auto result = generate(directory, iteration, load_checked(champion, parent), options, replay, stop);
             if (!result) break;
-            publish(generated, *result);
+            publish_json(generated, *result);
         }
         const auto generation = read_json(generated);
         if (generation.at("champion") != parent) throw std::runtime_error("Self-play champion identity mismatch");
@@ -221,7 +225,7 @@ std::vector<ReinforcementIteration> run_reinforcement(const fs::path& run, const
         if (!fs::exists(trained)) {
             auto result = train_candidate(candidate, iteration, load_checked(champion, parent), options, replay, stop);
             if (!result) break;
-            publish(trained, *result);
+            publish_json(trained, *result);
         }
         const auto training = read_json(trained);
         const auto& candidate_id = training.at("candidate");
@@ -236,9 +240,9 @@ std::vector<ReinforcementIteration> run_reinforcement(const fs::path& run, const
             auto tournament = evaluate(current, stop);
             if (!tournament || stop.stop_requested()) break;
             auto record = promotion_record(current, parent, candidate_id, options.promotion, std::move(*tournament));
-            publish(evaluated, record);
+            publish_json(evaluated, record);
             if (record.at("promoted").get<bool>())
-                publish(run / "champion.json", champion_pointer(iteration, candidate_id));
+                publish_json(run / "champion.json", champion_pointer(iteration, candidate_id));
         }
         const auto decision = read_json(evaluated);
         if (decision.at("champion") != parent || decision.at("candidate") != candidate_id)
