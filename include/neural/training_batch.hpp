@@ -28,6 +28,9 @@ struct TrainingBatch {
     std::vector<BatchRow> rows;
 };
 
+// Encode replay positions without dataset-split row indices.
+TrainingBatch encode_replay_batch(const std::vector<training::TrainingSample<>>& samples);
+
 // Stream one partition for one epoch. Emit the final partial batch, and no batches for an empty split.
 template<class Geometry>
 void for_each_batch(const training::DatasetSplit<Geometry>& data, training::Partition partition,

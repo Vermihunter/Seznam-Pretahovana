@@ -14,25 +14,22 @@ struct IndexedSample {
     training::TrainingSample<Geometry> sample;
 };
 
-template<class Geometry>
-TrainingBatch encode_batch(const std::vector<IndexedSample<Geometry>>& samples) {
-    const auto count = std::ssize(samples);
+template<class Geometry, class SampleAt>
+TrainingBatch encode_batch(std::int64_t count, SampleAt sample_at) {
     constexpr int holes = Geometry::board_size;
     const auto cpu_float = at::TensorOptions().device(at::kCPU).dtype(at::kFloat);
     TrainingBatch batch;
     batch.features = at::empty({count, 2 * holes}, cpu_float);
     batch.policy = at::empty({count, holes}, cpu_float);
     batch.value = at::empty({count, 1}, cpu_float);
-    batch.rows.reserve(samples.size());
     auto features = batch.features.accessor<float, 2>();
     auto policies = batch.policy.accessor<float, 2>();
     auto values = batch.value.accessor<float, 2>();
-    for (std::size_t i = 0; i < samples.size(); ++i) {
-        const auto& [game, sample] = samples[i];
+    for (std::size_t i = 0; i < static_cast<std::size_t>(count); ++i) {
+        const auto& sample = sample_at(i);
         encode_stone_planes<Geometry>(features[i], sample.own, sample.opponent);
         std::copy(sample.policy.begin(), sample.policy.end(), policies[i].data());
         values[i][0] = sample.value.value();
-        batch.rows.push_back({game, sample.ply});
     }
     batch.legal = legal_move_mask(batch.features);
     return batch;
@@ -56,12 +53,18 @@ void for_each_batch(const training::DatasetSplit<Geometry>& data, training::Part
     if (shuffle) std::shuffle(games.begin(), games.end(), order_rng);
 
     std::vector<IndexedSample<Geometry>> batch, window;
+    const auto emit_batch = [&] {
+        auto encoded = encode_batch<Geometry>(std::ssize(batch), [&](std::size_t i) -> const auto& { return batch[i].sample; });
+        encoded.rows.reserve(batch.size());
+        for (const auto& row : batch) encoded.rows.push_back({row.game, row.sample.ply});
+        consume(encoded);
+        batch.clear();
+    };
     const auto add_to_batch = [&](IndexedSample<Geometry>&& row) {
         if (augment) row.sample = training::augment_sample(row.sample, augmentation_rng);
         batch.push_back(std::move(row));
         if (batch.size() == options.batch_size) {
-            consume(encode_batch(batch));
-            batch.clear();
+            emit_batch();
         }
     };
     const auto flush_window = [&] {
@@ -83,7 +86,11 @@ void for_each_batch(const training::DatasetSplit<Geometry>& data, training::Part
         }
     }
     if (!window.empty()) flush_window();
-    if (!batch.empty()) consume(encode_batch(batch));
+    if (!batch.empty()) emit_batch();
+}
+
+TrainingBatch encode_replay_batch(const std::vector<training::TrainingSample<>>& samples) {
+    return encode_batch<CompetitionGeometry>(std::ssize(samples), [&](std::size_t i) -> const auto& { return samples[i]; });
 }
 
 template<class Geometry>

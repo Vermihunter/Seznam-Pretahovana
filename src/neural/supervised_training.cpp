@@ -1,3 +1,4 @@
+#include "training_step.hpp"
 #include <neural/supervised_training.hpp>
 #include <neural/model_checkpoint.hpp>
 
@@ -45,18 +46,29 @@ SplitMetrics run_partition(PolicyValueNetworkImpl& model, const training::Datase
     const auto parameters = model.parameters();
     SplitMetrics sums;
     for_each_batch(data, partition, batches, [&](const TrainingBatch& cpu) {
-        const TrainingBatch batch{.features = cpu.features.to(options.device), .legal = cpu.legal.to(options.device),
-                                  .policy = cpu.policy.to(options.device), .value = cpu.value.to(options.device)};
-        const auto output = model.forward(batch.features);
-        const auto loss = policy_value_loss(output, batch, options.loss, parameters);
-        accumulate(sums, output, batch, loss);
-        if (optimizer) {
-            optimizer->zero_grad();
-            loss.total.backward();
-            optimizer->step();
-        }
+        detail::run_batch(model, cpu, options, parameters, optimizer, sums);
     });
     if (!sums.samples) throw std::invalid_argument("Training and validation each need samples");
+    return detail::mean_metrics(sums);
+}
+
+} // namespace
+
+void detail::run_batch(PolicyValueNetworkImpl& model, const TrainingBatch& cpu, const SupervisedOptions& options,
+                       std::span<const at::Tensor> parameters, torch::optim::AdamW* optimizer, SplitMetrics& sums) {
+    const TrainingBatch batch{.features = cpu.features.to(options.device), .legal = cpu.legal.to(options.device),
+                              .policy = cpu.policy.to(options.device), .value = cpu.value.to(options.device)};
+    const auto output = model.forward(batch.features);
+    const auto loss = policy_value_loss(output, batch, options.loss, parameters);
+    accumulate(sums, output, batch, loss);
+    if (optimizer) {
+        optimizer->zero_grad();
+        loss.total.backward();
+        optimizer->step();
+    }
+}
+
+SplitMetrics detail::mean_metrics(SplitMetrics sums) {
     sums.policy_loss /= sums.samples;
     sums.value_loss /= sums.samples;
     sums.total_loss /= sums.samples;
@@ -64,8 +76,6 @@ SplitMetrics run_partition(PolicyValueNetworkImpl& model, const training::Datase
     sums.stone_mae /= sums.samples;
     return sums;
 }
-
-} // namespace
 
 torch::optim::AdamW make_supervised_optimizer(PolicyValueNetworkImpl& model, const SupervisedOptions& options) {
     if (!options.epochs || !options.batches.batch_size) throw std::invalid_argument("Epochs and batch size must be positive");

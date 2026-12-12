@@ -157,6 +157,18 @@ std::size_t ReplayBuffer<Geometry>::size() const {
 
 template<class Geometry>
 std::size_t ReplayBuffer<Geometry>::ingest(const DatasetSplit<Geometry>& split, std::uint64_t generation) {
+    return ingest_split(split, generation, false);
+}
+
+template<class Geometry>
+std::size_t ReplayBuffer<Geometry>::ingest_self_play(const fs::path& dataset, std::uint64_t generation) {
+    DatasetSplit<Geometry> split({dataset}, {.validation_percent = 0, .test_percent = 0});
+    return ingest_split(split, generation, true);
+}
+
+template<class Geometry>
+std::size_t ReplayBuffer<Geometry>::ingest_split(const DatasetSplit<Geometry>& split, std::uint64_t generation,
+                                              bool inherit_holdouts) {
     auto updated = games_;
     std::map<std::pair<fs::path, std::uint64_t>, std::size_t> seen;
     std::set<std::tuple<std::uint64_t, std::uint64_t, std::uint32_t>> fingerprints; // ID, shard length and CRC.
@@ -174,7 +186,11 @@ std::size_t ReplayBuffer<Geometry>::ingest(const DatasetSplit<Geometry>& split, 
         const auto& meta = game.metadata;
         const auto& source = split.sources().at(game.source);
         const auto& shard = split.shard_info(i);
-        const bool training = game.partition == Partition::train;
+        bool training = game.partition == Partition::train;
+        if (inherit_holdouts) {
+            if (!meta.model) throw std::invalid_argument("Self-play ingestion requires neural game metadata");
+            if (auto it = openings.find(meta.opening_group); it != openings.end()) training = it->second;
+        }
         record_partition(openings, meta.opening_group, training);
         const auto identity = std::pair{source, meta.game_id};
         if (auto it = seen.find(identity); it != seen.end()) {
@@ -206,6 +222,16 @@ std::size_t ReplayBuffer<Geometry>::ingest(const DatasetSplit<Geometry>& split, 
 
 template<class Geometry>
 std::vector<TrainingSample<Geometry>> ReplayBuffer<Geometry>::sample_batch(std::size_t count, ReplayMix mix, bool augment) {
+    auto next_rng = rng_;
+    auto batch = sample_batch(count, mix, augment, next_rng);
+    save_rng(directory_ / "sampling.rng", next_rng);
+    rng_ = next_rng;
+    return batch;
+}
+
+template<class Geometry>
+std::vector<TrainingSample<Geometry>> ReplayBuffer<Geometry>::sample_batch(std::size_t count, ReplayMix mix,
+        bool augment, std::mt19937_64& rng) const {
     if (!count) throw std::invalid_argument("Replay batch size must be positive");
     const std::array weights{mix.teacher, mix.latest, mix.older};
     std::vector<std::size_t> eligible;
@@ -222,7 +248,7 @@ std::vector<TrainingSample<Geometry>> ReplayBuffer<Geometry>::sample_batch(std::
     for (auto& weight : active_weights) weight /= maximum;
     std::discrete_distribution<std::size_t> select_pool(active_weights.begin(), active_weights.end());
 
-    auto next_rng = rng_;
+    auto next_rng = rng;
     std::map<std::size_t, TrainingGame<Geometry>> loaded;
     std::vector<TrainingSample<Geometry>> batch;
     batch.reserve(count);
@@ -238,8 +264,7 @@ std::vector<TrainingSample<Geometry>> ReplayBuffer<Geometry>::sample_batch(std::
         const auto& sample = it->second.samples.at(row.sample);
         batch.push_back(augment ? augment_sample(sample, next_rng) : sample);
     }
-    save_rng(directory_ / "sampling.rng", next_rng);
-    rng_ = next_rng;
+    rng = next_rng;
     return batch;
 }
 
