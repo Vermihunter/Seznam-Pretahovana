@@ -85,5 +85,50 @@ TEST(AlphaBetaPlayerTest, InterruptedEndgameRetainsLastCompletedMove) {
     EXPECT_EQ(interrupted.move, first.move);
     EXPECT_FALSE(interrupted.exact_score);
 }
+
+TEST(AlphaBetaPlayerTest, ReusesDescendantPositionsUntilTheNextGame) {
+    AlphaBetaPlayer<Geometry> player({.max_depth = 7, .reuse_table_between_moves = true});
+    SmallBoard board;
+    const auto opening = player.choose_move(board, Side::first, {});
+    board.play_unchecked(Side::first, opening.move.value());
+    const auto reply = exhaustive_negamax(board, Side::second);
+    board.play_unchecked(Side::second, reply.move.value());
+
+    const auto oracle = exhaustive_negamax(board, Side::first);
+    const auto expired = player.choose_move(board, Side::first, {std::chrono::steady_clock::now()});
+    EXPECT_EQ(expired.completed_depth, 0);
+    EXPECT_EQ(expired.nodes_visited, 0u);
+    const auto warm = player.choose_move(board, Side::first, {});
+    player.reset();
+    const auto cold = player.choose_move(board, Side::first, {});
+    const auto fresh = AlphaBetaPlayer<Geometry>({.max_depth = 7}).choose_move(board, Side::first, {});
+    EXPECT_EQ(warm.move, oracle.move);
+    EXPECT_EQ(warm.exact_score, oracle.score);
+    EXPECT_EQ(cold.nodes_visited, fresh.nodes_visited);
+    EXPECT_LT(warm.nodes_visited, cold.nodes_visited);
+}
+
+TEST(AlphaBetaPlayerTest, CachedMovesRespectTheAbsoluteSideForCustomEvaluators) {
+    AlphaBetaPlayer<Geometry, PreferLastHole> player(
+        {.max_depth = 4, .table_bytes = 64 * 1024, .reuse_table_between_moves = true});
+    const auto board = SmallBoard::from_stones(16, 2).value();
+    const auto swapped = SmallBoard::from_stones(2, 16).value();
+    player.choose_move(board, Side::first, {});
+    // Both roots have identical relative keys. The evaluator specifically rewards
+    // the first player's stone on hole 6, so their subtrees cannot share scores.
+    EXPECT_EQ(player.choose_move(swapped, Side::second, {}).move, Move{3});
+}
+
+TEST(AlphaBetaPlayerTest, InteriorCacheHitCannotChangeTheRootTieBreak) {
+    const SmallBoard board;
+    const MaterialEvaluator<Geometry> material;
+    TranspositionTable table(1024);
+    // At depth one all seven moves score +1. An interior search may store any of them.
+    table.store({PositionKey::from(board, Side::first), 1, ScoreBound::exact, 1, Move{6}});
+    const auto search = iterative_deepening(board, Side::first, material, {}, 1, 0, nullptr, &table);
+    EXPECT_EQ(search.move, Move{0});
+    EXPECT_EQ(search.score, 1);
+    EXPECT_EQ(search.principal_variation, (std::vector<Move>{{0}}));
+}
 } // namespace
 } // namespace pretahovana

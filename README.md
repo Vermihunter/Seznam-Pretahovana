@@ -344,6 +344,8 @@ The tournament's `--move-time-ms` sets the per-move deadline; the remote clients
 use the server deadline and their configured submission reserve.
 The training and competition clients also accept `--player alpha-beta-vulnerability`,
 which uses the same search with material and vulnerability both weighted at 1.
+To try retaining the 1 MiB search table between turns, select
+`--player alpha-beta-vulnerability-reuse`. Each game starts with an empty table.
 
 ```sh
 ./build/app/tournament/tournament --player-a alpha-beta --player-b greedy --max-depth 4 --games 10 --seed 42

@@ -33,6 +33,10 @@ struct RemotePlayerOptions {
     std::filesystem::path mcts_config = default_mcts_config_path();
 };
 
+inline bool is_vulnerability_player(std::string_view name) {
+    return name == "alpha-beta-vulnerability" || name == "alpha-beta-vulnerability-reuse";
+}
+
 // Both remote executables accept the same connection and player options.
 inline bool parse_remote_option(std::string_view key, std::string_view value,
                                 http::ClientConfig& client, RemotePlayerOptions& player) {
@@ -42,8 +46,10 @@ inline bool parse_remote_option(std::string_view key, std::string_view value,
     else if (key == "--concurrency") client.concurrency = positive_integer(key, value, 20);
     else if (key == "--mcts-config") player.mcts_config = value;
     else if (key == "--player") {
-        if (value != "greedy" && value != "random" && value != "alpha-beta" && value != "alpha-beta-vulnerability" && value != "mcts" && !is_neural_player(value))
-            throw std::invalid_argument("Expected --player greedy, random, alpha-beta, alpha-beta-vulnerability or mcts");
+        if (value != "greedy" && value != "random" && value != "alpha-beta" && value != "mcts"
+            && !is_vulnerability_player(value) && !is_neural_player(value))
+            throw std::invalid_argument("Expected --player greedy, random, alpha-beta, alpha-beta-vulnerability, "
+                                        "alpha-beta-vulnerability-reuse or mcts");
         player.name = value;
     } else {
         return false;
@@ -68,10 +74,12 @@ inline PlayerFactory player_factory(const RemotePlayerOptions& options) {
         return [mcts, limit = search.node_limit] { return std::make_unique<MctsPlayer<>>(mcts, limit); };
     }
     if (player == "alpha-beta") return [search] { return std::make_unique<AlphaBetaPlayer<>>(search); };
-    if (player == "alpha-beta-vulnerability") {
-        return [search] {
+    if (is_vulnerability_player(player)) {
+        auto settings = search;
+        settings.reuse_table_between_moves = player == "alpha-beta-vulnerability-reuse";
+        return [settings] {
             using Player = AlphaBetaPlayer<CompetitionGeometry, WeightedEvaluator<>>;
-            return std::make_unique<Player>(search, WeightedEvaluator<>({.material = 1, .vulnerability = 1}));
+            return std::make_unique<Player>(settings, WeightedEvaluator<>({.material = 1, .vulnerability = 1}));
         };
     }
     if (player == "random") return [] { return std::make_unique<RandomPlayer<>>(std::random_device{}()); };
