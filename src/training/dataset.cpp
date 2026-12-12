@@ -234,8 +234,13 @@ TrainingDataset<Geometry>::TrainingDataset(const fs::path& directory) : director
 
 template<class Geometry>
 TrainingGame<Geometry> TrainingDataset<Geometry>::load_game(std::uint64_t game_id) const {
-    const auto& info = index_.at(game_id);
-    const auto shard = read_shard(shard_path(directory_, game_id), info);
+    return load_shard(directory_, game_id, index_.at(game_id));
+}
+
+template<class Geometry>
+TrainingGame<Geometry> TrainingDataset<Geometry>::load_shard(const fs::path& directory, std::uint64_t game_id,
+                                                            const ShardInfo& info) {
+    const auto shard = read_shard(shard_path(directory, game_id), info);
     const auto version = check_header(shard, Geometry::board_size);
     if (unsigned_field<std::uint64_t>(shard.at("game_id")) != game_id) {
         throw std::runtime_error("Training shard game ID mismatch");

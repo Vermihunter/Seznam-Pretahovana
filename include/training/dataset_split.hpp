@@ -33,6 +33,11 @@ public:
     // Decode one game's samples using its recorded source and checksum.
     TrainingGame<Geometry> load_game(std::size_t game_index) const;
 
+    const ShardInfo& shard_info(std::size_t game_index) const {
+        const auto& game = games_.at(game_index);
+        return datasets_[game.source].index().at(game.metadata.game_id);
+    }
+
     // Record the inputs and assignments, or reopen them and verify that the split is identical.
     nlohmann::json manifest() const;
     static DatasetSplit from_manifest(const nlohmann::json& manifest);

@@ -54,6 +54,10 @@ public:
     // Verify and decode a single game, including its provenance and all policy/value targets.
     TrainingGame<Geometry> load_game(std::uint64_t game_id) const;
 
+    // Read a published shard against an index entry pinned by a dataset or replay manifest.
+    static TrainingGame<Geometry> load_shard(const std::filesystem::path& directory, std::uint64_t game_id,
+                                             const ShardInfo& expected);
+
 private:
     std::filesystem::path directory_;
     ShardIndex index_;
