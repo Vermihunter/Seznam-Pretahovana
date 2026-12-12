@@ -149,6 +149,21 @@ PUCT exploration constant, simulation cap, and root endgame threshold for neural
 The tournament JSON includes the model ID, resolved device, per-seat scores, and move timings.
 [Paired neural-player benchmark](benchmarks/neural-players.md)
 
+## LLM provider configuration
+
+Copy [config/llm.example.json](config/llm.example.json) and set `model` to an installed Ollama model.
+The provider library loads the file with `load_provider_config(path)`. Both `provider` and `model` are required.
+
+| Provider | Default endpoint | Reasoning options |
+| --- | --- | --- |
+| `ollama` | `http://127.0.0.1:11434` | Boolean `think` or `reasoning_effort` of `low`, `medium`, or `high` |
+| `openai` | `https://api.openai.com` | `reasoning_effort` supported by the selected model |
+
+Both providers accept an optional `endpoint` origin, positive integer `max_output_tokens`,
+`temperature`, and `top_p`. Omit generation options to use the model's defaults.
+For paid OpenAI inference, select `openai` explicitly and supply `OPENAI_API_KEY` through the environment.
+The game client continues to use its own `CLIENT_TOKEN`.
+
 ## Running games
 
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.

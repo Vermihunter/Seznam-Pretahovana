@@ -1,0 +1,5 @@
+{
+  "provider": "ollama",
+  "model": "your-installed-model",
+  "max_output_tokens": 128
+}

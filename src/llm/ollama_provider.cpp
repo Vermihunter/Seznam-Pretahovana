@@ -6,12 +6,15 @@ namespace {
 using Json = nlohmann::json;
 
 std::string chat_body(const InferenceRequest& request) {
-    if (request.model.name.empty()) throw std::invalid_argument("Ollama requires a model name");
+    request.model.validate(ProviderKind::ollama);
     if (!request.response_schema.is_object()) throw std::invalid_argument("Ollama requires a JSON object schema");
     Json body = {{"model", request.model.name}, {"messages", detail::prompt_messages(request.messages)},
                  {"stream", false}, {"format", request.response_schema}};
     if (request.model.temperature) body["options"]["temperature"] = *request.model.temperature;
     if (request.model.max_output_tokens) body["options"]["num_predict"] = *request.model.max_output_tokens;
+    if (request.model.top_p) body["options"]["top_p"] = *request.model.top_p;
+    if (request.model.think) body["think"] = *request.model.think;
+    if (request.model.reasoning_effort) body["think"] = *request.model.reasoning_effort;
     return body.dump();
 }
 

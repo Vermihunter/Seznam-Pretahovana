@@ -42,6 +42,12 @@ try {
             case 'incomplete': response.status = 'incomplete'; response.incomplete_details = {reason: 'max_output_tokens'};
                 response.usage.output_tokens = 128; break;
             case 'failed': response.status = 'failed'; response.error = {message: 'fixture-openai'}; break;
+            case 'unsupported-option':
+                assert.equal(payload.temperature, 0.4);
+                assert.equal(payload.top_p, 0.9);
+                assert.deepEqual(payload.reasoning, {effort: 'high'});
+                return res.writeHead(400).end(JSON.stringify({error: {code: 'unsupported_value',
+                    param: 'temperature', message: 'fixture-openai'}}));
             case 'unauthorized': return res.writeHead(401).end('{"error":{"message":"bad key fixture-openai"}}');
             case 'bad-envelope': return res.end('not JSON');
             case 'empty': response.output = []; break;

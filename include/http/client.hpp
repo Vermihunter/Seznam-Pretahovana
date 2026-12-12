@@ -9,6 +9,9 @@
 
 namespace pretahovana::http {
 
+// Validate an HTTP(S) origin and remove an optional trailing slash.
+void validate_origin(std::string& url);
+
 struct ClientConfig {
     std::string base_url;
     std::string token;

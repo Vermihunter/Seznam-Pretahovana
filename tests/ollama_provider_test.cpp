@@ -1,3 +1,4 @@
+#include <config/provider_config.hpp>
 #include <llm/ollama_provider.hpp>
 #include <llm/move_response_schema.hpp>
 #include <gtest/gtest.h>
@@ -18,6 +19,19 @@ class OllamaTest : public ::testing::Test {
 protected:
     OllamaProvider provider{std::getenv("OLLAMA_FIXTURE_URL")};
 };
+
+TEST_F(OllamaTest, UsesConfiguredEndpointModelAndGenerationSettings) {
+    for (const std::string option : {"effort", "boolean"}) {
+        nlohmann::json settings = {{"provider", "ollama"}, {"endpoint", std::getenv("OLLAMA_FIXTURE_URL")},
+            {"model", option}, {"temperature", 0.25}, {"max_output_tokens", 20}, {"top_p", 0.9}};
+        if (option == "effort") settings["reasoning_effort"] = "medium";
+        else settings["think"] = false;
+        const auto config = parse_provider_config(settings);
+        auto turn = request(option);
+        turn.model = config.model;
+        EXPECT_TRUE(std::holds_alternative<std::string>(make_provider(config)->infer(turn).outcome));
+    }
+}
 
 TEST_F(OllamaTest, ReturnsAssistantContentAndOptionalMetrics) {
     const auto result = provider.infer(request("success"));

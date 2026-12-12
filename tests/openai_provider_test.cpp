@@ -1,3 +1,4 @@
+#include <config/provider_config.hpp>
 #include <llm/openai_provider.hpp>
 #include <llm/board_state_prompt.hpp>
 #include <llm/move_response_schema.hpp>
@@ -68,6 +69,18 @@ TEST(OpenAIProviderTest, DistinguishesRefusalIncompleteHttpAndMalformedOutput) {
             EXPECT_EQ(result.usage->output_tokens, 128);
         }
     }
+}
+
+TEST(OpenAIProviderTest, IdentifiesAnOptionRejectedByTheSelectedModel) {
+    const auto config = parse_provider_config({{"provider", "openai"}, {"model", "unsupported-option"},
+        {"temperature", 0.4}, {"top_p", 0.9}, {"reasoning_effort", "high"}, {"max_output_tokens", 128}});
+    auto turn = request(config.model.name);
+    turn.model = config.model;
+    const auto result = provider().infer(turn);
+    const auto& error = std::get<ProviderError>(result.outcome);
+    EXPECT_EQ(error.code, ProviderErrorCode::invalid_request);
+    EXPECT_NE(error.message.find("temperature"), std::string::npos);
+    EXPECT_EQ(error.message.find("fixture-openai"), std::string::npos);
 }
 
 TEST(OpenAIProviderTest, BoundsTheTransferByTheMoveDeadline) {

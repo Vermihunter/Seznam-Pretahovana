@@ -15,13 +15,15 @@ http::ClientConfig connection(std::string origin, http::Timeouts timeouts, std::
 }
 
 std::string request_body(const InferenceRequest& request) {
-    if (request.model.name.empty()) throw std::invalid_argument("OpenAI requires a model name");
+    request.model.validate(ProviderKind::openai);
     if (!request.response_schema.is_object()) throw std::invalid_argument("OpenAI requires a JSON object schema");
     Json format = {{"type", "json_schema"}, {"name", "move"}, {"strict", true}, {"schema", request.response_schema}};
     Json body = {{"model", request.model.name}, {"input", detail::prompt_messages(request.messages)},
                  {"text", {{"format", std::move(format)}}}, {"store", false}};
     if (request.model.temperature) body["temperature"] = *request.model.temperature;
     if (request.model.max_output_tokens) body["max_output_tokens"] = *request.model.max_output_tokens;
+    if (request.model.top_p) body["top_p"] = *request.model.top_p;
+    if (request.model.reasoning_effort) body["reasoning"] = {{"effort", *request.model.reasoning_effort}};
     return body.dump();
 }
 
@@ -64,6 +66,19 @@ Outcome assistant_output(const Json& reply) {
 
 InferenceResult decode_reply(const http::Response& response) {
     // Upstream errors may echo part of an API key. Keep diagnostics local.
+    if (response.status == 400) {
+        const auto body = Json::parse(response.body, nullptr, false);
+        const auto error = body.find("error");
+        if (error != body.end() && error->is_object()) {
+            const auto param = error->find("param");
+            for (const auto* setting : {"temperature", "top_p", "max_output_tokens", "reasoning", "reasoning.effort"}) {
+                if (param != error->end() && *param == setting) {
+                    return {.outcome = ProviderError{ProviderErrorCode::invalid_request,
+                        std::string("OpenAI rejected ") + setting + " for the selected model"}};
+                }
+            }
+        }
+    }
     if (response.status < 200 || response.status >= 300) {
         return {.outcome = ProviderError{ProviderErrorCode::http_error, "OpenAI HTTP " + std::to_string(response.status)}};
     }
