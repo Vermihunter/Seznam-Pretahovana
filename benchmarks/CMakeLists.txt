@@ -28,6 +28,12 @@ target_compile_definitions(concurrent_search_benchmark PRIVATE BENCH_ARCHITECTUR
 add_executable(symmetry_proof symmetry_proof.cpp)
 target_link_libraries(symmetry_proof PRIVATE pretahovana_core)
 
+add_executable(cache_reuse_match cache_reuse_match.cpp)
+target_link_libraries(cache_reuse_match PRIVATE pretahovana_core)
+
+add_executable(cache_reuse_replay cache_reuse_replay.cpp)
+target_link_libraries(cache_reuse_replay PRIVATE pretahovana_core)
+
 set(build_flags "${CMAKE_CXX_FLAGS}")
 foreach(config IN ITEMS ${CMAKE_BUILD_TYPE} ${CMAKE_CONFIGURATION_TYPES})
     string(TOUPPER "${config}" upper)
