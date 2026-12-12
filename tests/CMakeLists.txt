@@ -15,7 +15,7 @@ target_sources(core_tests PRIVATE mcts_player_test.cpp mcts_tree_test.cpp mcts_p
 target_sources(core_tests PRIVATE policy_value_predictor_test.cpp neural_policy_player_test.cpp neural_value_player_test.cpp neural_mcts_player_test.cpp dirichlet_root_noise_test.cpp neural_leaf_evaluator_test.cpp policy_move_order_test.cpp)
 target_sources(core_tests PRIVATE training_sample_test.cpp training_dataset_test.cpp teacher_game_test.cpp temperature_sampling_test.cpp parallel_generation_test.cpp)
 target_sources(core_tests PRIVATE symmetry_test.cpp dataset_split_test.cpp replay_buffer_test.cpp)
-target_sources(core_tests PRIVATE llm_provider_test.cpp)
+target_sources(core_tests PRIVATE llm_provider_test.cpp rules_prompt_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core pretahovana_training mock_server_sessions)
 
 include(GoogleTest)
