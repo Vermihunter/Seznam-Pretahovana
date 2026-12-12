@@ -1,2 +1,2 @@
 add_executable(local-game main.cpp)
-target_link_libraries(local-game PRIVATE pretahovana_core)
+target_link_libraries(local-game PRIVATE pretahovana_llm)

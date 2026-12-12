@@ -16,6 +16,13 @@ struct TournamentModelConfig {
     bool policy_ordering;
 };
 
+struct TournamentLlmConfig {
+    std::string provider;
+    std::string model;
+    std::string endpoint;
+    std::chrono::milliseconds budget;
+};
+
 struct TournamentPlayerConfig {
     std::string type;
     std::optional<std::uint32_t> seed;
@@ -23,6 +30,7 @@ struct TournamentPlayerConfig {
     std::optional<TournamentModelConfig> model;
     std::optional<MctsOptions> mcts;
     std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max();
+    std::optional<TournamentLlmConfig> llm;
 };
 
 struct TournamentConfig {
@@ -44,6 +52,11 @@ std::string export_tournament(const TournamentConfig& config, const std::vector<
             config["endgame_empties"] = p.search->endgame_empties;
             config["node_limit"] = p.search->node_limit;
             config["table_bytes"] = p.search->table_bytes;
+        }
+        if (p.llm) {
+            config["node_limit"] = p.node_limit;
+            config["llm"] = {{"provider", p.llm->provider}, {"model", p.llm->model}, {"endpoint", p.llm->endpoint},
+                             {"budget_ms", p.llm->budget.count()}};
         }
         if (p.model) {
             config["node_limit"] = p.node_limit;

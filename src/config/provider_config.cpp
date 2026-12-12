@@ -68,19 +68,24 @@ ProviderConfig parse_provider_config(const Json& settings) {
     return {provider, std::move(endpoint), std::move(model)};
 }
 
-ProviderConfig load_provider_config(const std::filesystem::path& file) {
+ProviderConfig load_provider_config(const std::filesystem::path& file, const Json& overrides) {
     std::ifstream input(file);
     if (!input) throw std::runtime_error("Could not open LLM config: " + file.string());
     auto settings = Json::parse(input, nullptr, false);
     if (settings.is_discarded()) throw std::invalid_argument("Invalid JSON in LLM config: " + file.string());
+    if (!settings.is_object() || !overrides.is_object()) throw std::invalid_argument("Expected an LLM settings object");
+    if (overrides.contains("provider") && settings.contains("provider") && overrides.at("provider") != settings.at("provider")) {
+        settings.erase("endpoint");
+    }
+    settings.update(overrides);
     return parse_provider_config(settings);
 }
 
-std::unique_ptr<Provider> make_provider(const ProviderConfig& config) {
+std::unique_ptr<Provider> make_provider(const ProviderConfig& config, http::Timeouts timeouts) {
     config.model.validate(config.provider);
     switch (config.provider) {
-        case ProviderKind::ollama: return std::make_unique<OllamaProvider>(config.endpoint);
-        case ProviderKind::openai: return std::make_unique<OpenAIProvider>(config.endpoint);
+        case ProviderKind::ollama: return std::make_unique<OllamaProvider>(config.endpoint, timeouts);
+        case ProviderKind::openai: return std::make_unique<OpenAIProvider>(config.endpoint, timeouts);
     }
     throw std::invalid_argument("Unknown provider");
 }

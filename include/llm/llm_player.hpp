@@ -17,14 +17,16 @@ class LLMPlayer final : public IPlayer<Geometry> {
     using Clock = std::chrono::steady_clock;
 
 public:
-    LLMPlayer(std::unique_ptr<Provider> provider, ModelConfig model, Clock::duration inference_cap)
-        : provider_(std::move(provider)), model_(std::move(model)), inference_cap_(inference_cap) {
+    LLMPlayer(std::unique_ptr<Provider> provider, ModelConfig model, Clock::duration inference_cap,
+              std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max())
+        : provider_(std::move(provider)), model_(std::move(model)), inference_cap_(inference_cap), node_limit_(node_limit) {
         if (!provider_) throw std::invalid_argument("An LLM player requires a provider");
     }
 
     // One visited node means the player started preparing a model evaluation for this position.
     SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) override {
         const auto start = Clock::now();
+        limits.node_limit = std::min(limits.node_limit, node_limit_);
         SearchResult result;
         auto build_request = [&] {
             result.nodes_visited = 1;
@@ -49,6 +51,7 @@ private:
     std::unique_ptr<Provider> provider_;
     ModelConfig model_;
     Clock::duration inference_cap_;
+    std::uint64_t node_limit_;
     PromptMessage rules_ = rules_prompt<Geometry>();
     std::optional<MoveDecision> last_decision_;
 };

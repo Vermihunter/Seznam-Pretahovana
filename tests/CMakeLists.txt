@@ -26,6 +26,9 @@ add_test(NAME GenerateDatasetCli.GeneratesAndResumesOffline
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/generate_dataset_test.sh $<TARGET_FILE:generate-dataset>)
 
 add_test(NAME TournamentCli.OfflineMatch COMMAND tournament --player-a random --player-b greedy --games 4 --seed 42 --threads 2 --move-time-ms 1000)
+add_test(NAME LlmCli.IndependentOfflinePlayers
+    COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/llm_players_cli_test.mjs $<TARGET_FILE:local-game> $<TARGET_FILE:tournament> $<TARGET_FILE:compete>)
+set_tests_properties(LlmCli.IndependentOfflinePlayers PROPERTIES TIMEOUT 30)
 set_tests_properties(TournamentCli.OfflineMatch PROPERTIES PASS_REGULAR_EXPRESSION "\"game_count\":4")
 add_test(NAME TournamentCli.RejectsOddGameCount COMMAND tournament --games 3)
 set_tests_properties(TournamentCli.RejectsOddGameCount PROPERTIES WILL_FAIL TRUE)
