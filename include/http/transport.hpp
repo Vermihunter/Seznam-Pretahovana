@@ -2,13 +2,20 @@
 
 #include <http/response.hpp>
 #include <http/timeouts.hpp>
+#include <chrono>
 #include <memory>
+#include <stop_token>
 #include <string>
 
 namespace pretahovana::http {
 
 struct ClientConfig;
 
+// Per-request limits, in addition to the configured connection and transfer timeouts.
+struct RequestControl {
+    std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::time_point::max();
+    std::stop_token stop;
+};
 
 // Own one transport per worker. Issue requests sequentially on that worker.
 class Transport {
@@ -22,7 +29,7 @@ public:
 private:
     friend class Client;
     Response perform(const std::string& url, bool post, const std::string* json,
-                     const ClientConfig* config, bool authenticated);
+                     const ClientConfig* config, bool authenticated, RequestControl control = {});
     struct State;
     std::unique_ptr<State> state_;
 };

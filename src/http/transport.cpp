@@ -1,6 +1,7 @@
 #include <http/client.hpp>
 
 #include <curl/curl.h>
+#include <algorithm>
 #include <limits>
 #include <memory>
 #include <utility>
@@ -22,6 +23,10 @@ int allow_first_attempt(void* context, char*, char*, int, int) noexcept {
     if (started) return CURL_PREREQFUNC_ABORT;
     started = true;
     return CURL_PREREQFUNC_OK;
+}
+
+int check_cancellation(void* context, curl_off_t, curl_off_t, curl_off_t, curl_off_t) noexcept {
+    return static_cast<std::stop_token*>(context)->stop_requested() ? 1 : 0;
 }
 
 struct Headers {
@@ -94,7 +99,7 @@ Response Transport::get(const std::string& url) {
 }
 
 Response Transport::perform(const std::string& url, bool post, const std::string* json,
-                            const ClientConfig* config, bool authenticated) {
+                            const ClientConfig* config, bool authenticated, RequestControl control) {
     state_->body.clear();
     auto* curl = state_->handle.get();
     Headers headers;
@@ -114,7 +119,7 @@ Response Transport::perform(const std::string& url, bool post, const std::string
     check(curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L));
     check(curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L));
     check(curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, state_->connect_ms));
-    check(curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, state_->total_ms));
+
     check(curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, append_body));
     check(curl_easy_setopt(curl, CURLOPT_WRITEDATA, &state_->body));
     check(curl_easy_setopt(curl, CURLOPT_URL, url.c_str()));
@@ -132,6 +137,19 @@ Response Transport::perform(const std::string& url, bool post, const std::string
         check(curl_easy_setopt(curl, CURLOPT_POSTFIELDS, json ? json->c_str() : ""));
     }
     check(curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers.list));
+    if (control.stop.stop_possible()) {
+        check(curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, check_cancellation));
+        check(curl_easy_setopt(curl, CURLOPT_XFERINFODATA, &control.stop));
+        check(curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L));
+    }
+    auto timeout = std::chrono::milliseconds(state_->total_ms);
+    const auto now = std::chrono::steady_clock::now();
+    if (control.deadline <= now) throw RequestTimeout("Request deadline expired");
+    if (control.deadline != std::chrono::steady_clock::time_point::max()) {
+        timeout = std::min(timeout, std::chrono::duration_cast<std::chrono::milliseconds>(control.deadline - now));
+        if (timeout.count() == 0) throw RequestTimeout("Request deadline expired");
+    }
+    check(curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, timeout_ms(timeout)));
     check(curl_easy_perform(curl));
     long status = 0;
     check(curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status));

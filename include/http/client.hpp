@@ -57,11 +57,12 @@ public:
     protocol::Next next_game(const std::string& match_id);
 
     Response get(const std::string& path, Access access);
-    Response post(const std::string& path, Access access, const std::optional<std::string>& json = std::nullopt);
+    Response post(const std::string& path, Access access, const std::optional<std::string>& json = std::nullopt,
+                  RequestControl control = {});
 
 private:
     static std::string resource_path(const char* collection, const std::string& id);
-    Response request(const std::string& path, Access access, bool post, const std::string* json);
+    Response request(const std::string& path, Access access, bool post, const std::string* json, RequestControl control = {});
     ClientConfig config_;
     Transport transport_;
 };
