@@ -21,7 +21,7 @@ TEST(TrainingSampleTest, RecordsRelativeMasksAndSharesProvenanceAcrossPlies) {
     policy[6] = 0.25F;
 
     const auto sample = Sample::pending(game, board, Side::second, policy);
-    EXPECT_EQ(schema_version, 1);
+    EXPECT_EQ(schema_version, 2);
     EXPECT_EQ(game.hole_count, 7);
     EXPECT_EQ(sample.game_id, game.game_id);
     EXPECT_EQ(sample.ply, 2);

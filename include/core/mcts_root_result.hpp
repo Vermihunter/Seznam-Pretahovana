@@ -1,10 +1,13 @@
 #pragma once
 
 #include <core/mcts_node.hpp>
+#include <core/mcts_policy_target.hpp>
 
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <optional>
+#include <stdexcept>
 #include <vector>
 
 namespace pretahovana {
@@ -16,17 +19,25 @@ struct MctsRootResult {
     std::uint64_t tree_nodes{}; // Allocated nodes, including any interrupted expansion.
     std::array<std::optional<std::uint64_t>, Geometry::board_size> visits{}; // Empty for illegal holes.
 
-    // Fraction of child visits per hole. Unavailable until a child has a completed visit.
-    std::optional<std::array<double, Geometry::board_size>> visit_distribution() const {
-        std::uint64_t total = 0;
-        for (const auto& count : visits) total += count.value_or(0);
-        if (total == 0) return std::nullopt;
-
-        std::array<double, Geometry::board_size> probabilities{};
-        for (std::size_t hole = 0; hole < visits.size(); ++hole) {
-            probabilities[hole] = static_cast<double>(visits[hole].value_or(0)) / total;
+    // Normalize completed visits, including inherited ones. The selected move does not affect the target.
+    std::optional<MctsPolicyTarget<Geometry>> policy_target() const {
+        MctsPolicyTarget<Geometry> target;
+        for (const auto& count : visits) {
+            const auto n = count.value_or(0);
+            if (n > std::numeric_limits<std::uint64_t>::max() - target.simulations)
+                throw std::overflow_error("Root visit total exceeds uint64_t");
+            target.simulations += n;
         }
-        return probabilities;
+        if (target.simulations == 0) return std::nullopt;
+        for (std::size_t hole = 0; hole < visits.size(); ++hole) {
+            target.probabilities[hole] = static_cast<double>(visits[hole].value_or(0)) / target.simulations;
+        }
+        return target;
+    }
+
+    std::optional<std::array<double, Geometry::board_size>> visit_distribution() const {
+        if (const auto target = policy_target()) return target->probabilities;
+        return std::nullopt;
     }
 };
 

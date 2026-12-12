@@ -1,4 +1,4 @@
-# Training dataset format, version 1
+# Training dataset format, version 2
 
 A dataset is a directory containing `manifest.json` and one binary shard named
 `<game_id>.cbor` per game. The filename uses the unsigned game ID in decimal.
@@ -6,7 +6,7 @@ The manifest is UTF-8 JSON. Each shard is one CBOR map. CBOR encodes multibyte
 integers and IEEE 754 floating-point numbers in big-endian order.
 
 Both the manifest and each shard carry `format` (the string
-`pretahovana-training`), `version` (the unsigned integer 1), and `holes`
+`pretahovana-training`), `version` (the unsigned integer 2 for new datasets), and `holes`
 (the number of cells in the hex geometry). The manifest's `shards` array
 lists each game's unsigned `game_id`, sample count (`samples`), file length
 (`bytes`), and standard zlib CRC-32 (`crc32`) of the entire shard.
@@ -20,7 +20,7 @@ lists each game's unsigned `game_id`, sample count (`samples`), file length
 | `budget` | Map with per-move `simulations`, `nodes`, `depth`, and `move_time_ms`. Each is an unsigned integer or null for unrestricted. |
 | `samples` | Array of finalized positions in the order supplied by the writer. Each ply occurs at most once in a game. |
 
-Each position is a six-element array in this order.
+Each version 2 position is a seven-element array in this order.
 
 1. Ply, the unsigned count of placements already made.
 2. Side to move, unsigned 0 for first or 1 for second.
@@ -28,6 +28,9 @@ Each position is a six-element array in this order.
 4. Opponent's bitboard, encoded the same way.
 5. Policy, an array of `holes` float32 probabilities in row-order hole index. Occupied holes have zero probability and legal holes share unit mass.
 6. Final stone difference from the mover's perspective divided by `holes`, a float32 in [-1, 1].
+7. Completed root child visits used for the policy target, a positive unsigned 64-bit count for MCTS or null for a teacher without visit statistics.
+
+The reader also accepts version 1 shards. Their six fields map to the same position, policy, and value, with an unknown visit count.
 
 ## Reading and writing
 
@@ -66,7 +69,12 @@ void write_example(const std::filesystem::path& output) {
 }
 ```
 
-MCTS records the full normalized root visit distribution. By default it plays
+For both classical and neural MCTS, `root_policy_target()` returns the probability
+of each hole and the sum of completed child visits. Occupied and unvisited holes
+have zero probability. Retained visits count, so this sum can exceed the current
+turn's simulation budget. With zero completed child visits, the target is empty.
+
+The teacher stores this target before applying the move. By default it plays
 the most visited move. Set `teacher.sample_visits = true` to draw a move from
 that same distribution. Use `endgame_empties = 0` so MCTS supplies visits
 through the final move. Pass `AlphaBetaOptions` instead to collect material

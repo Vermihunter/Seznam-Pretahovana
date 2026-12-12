@@ -20,6 +20,7 @@ template<class Geometry>
 struct TeacherDecision {
     Move move;
     typename TrainingSample<Geometry>::Policy policy{};
+    std::optional<std::uint64_t> policy_simulations;
 };
 
 // Draw from visited moves only. Unvisited and occupied holes have zero weight.
@@ -111,7 +112,8 @@ std::optional<TrainingGame<Geometry>> play_teacher_game(GameMetadata<Geometry> m
         if (should_stop && should_stop()) return std::nullopt;
         const auto decision = decide(board, side);
         if (!decision) return std::nullopt;
-        game.samples.push_back(TrainingSample<Geometry>::pending(game.metadata, board, side, decision->policy));
+        game.samples.push_back(TrainingSample<Geometry>::pending(game.metadata, board, side, decision->policy,
+                                                                 decision->policy_simulations));
         const auto next = board.play(side, decision->move);
         if (!next) throw std::logic_error("Teacher selected an illegal move");
         side = *next;
@@ -140,10 +142,12 @@ std::optional<TrainingGame<Geometry>> collect_teacher_game(std::uint64_t game_id
     using Decision = detail::TeacherDecision<Geometry>;
     const auto decide = [&](const Board<Geometry>& board, Side side) -> std::optional<Decision> {
         const auto result = player.choose_move(board, side, detail::limits_for_move(move_time));
-        const auto visits = player.root_visit_distribution();
-        if (!result.move || !visits) return std::nullopt;
-        Decision decision{options.sample_visits ? detail::sample_visited_move(*visits, rng) : *result.move};
-        std::copy(visits->begin(), visits->end(), decision.policy.begin());
+        const auto target = player.root_policy_target();
+        if (!result.move || !target) return std::nullopt;
+        const auto& policy = target->probabilities;
+        Decision decision{options.sample_visits ? detail::sample_visited_move(policy, rng) : *result.move};
+        std::copy(policy.begin(), policy.end(), decision.policy.begin());
+        decision.policy_simulations = target->simulations;
         return decision;
     };
     return detail::play_teacher_game(std::move(metadata), opening_seed, decide, should_stop);

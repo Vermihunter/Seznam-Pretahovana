@@ -74,6 +74,24 @@ TEST(NeuralMctsTest, UsesExactTerminalRewardAndRootEndgameSolver) {
     EXPECT_EQ(model->calls, 1);
 }
 
+TEST(NeuralMctsTest, TrainingTargetSurvivesRerootWithNoRoomForNewSimulations) {
+    auto model = std::make_shared<FixedModel>();
+    NeuralMctsPlayer<Geometry> player({.uct_exploration = 4.0, .simulation_limit = 20}, model);
+    Board<Geometry> board;
+    const auto first = player.choose_move(board, Side::first, {.node_limit = 3});
+    ASSERT_EQ(first.move, Move{6});
+    ASSERT_TRUE(board.play(Side::first, *first.move));
+    const auto reply = player.choose_move(board, Side::second, {.node_limit = 2});
+    ASSERT_EQ(reply.mcts->reused_nodes, 2u);
+    EXPECT_EQ(reply.mcts->completed_simulations, 0u);
+    const auto target = player.root_policy_target();
+    ASSERT_TRUE(target);
+    EXPECT_EQ(target->simulations, 1u);
+    EXPECT_DOUBLE_EQ(target->probabilities[5], 1.0);
+    player.reset();
+    EXPECT_FALSE(player.root_policy_target());
+}
+
 TEST(NeuralMctsTest, RespectsNodeLimitAndReusesPredictionsOnlyForTheSameModel) {
     auto model = std::make_shared<FixedModel>();
     NeuralMctsPlayer<Geometry> player({.uct_exploration = 4.0, .simulation_limit = 20}, model);

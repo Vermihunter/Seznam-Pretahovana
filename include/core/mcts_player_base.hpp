@@ -17,10 +17,16 @@ public:
 
     void reset() override { tree_ = {}; }
 
+    // Training uses every completed child visit at the current root, including visits retained on reroot.
+    std::optional<MctsPolicyTarget<Geometry>> root_policy_target() const {
+        if (tree_.nodes.empty()) return std::nullopt;
+        return mcts_root_result(tree_.nodes, 0).policy_target();
+    }
+
     // Includes visits retained from earlier turns. Empty until a root child has a visit.
     std::optional<std::array<double, Geometry::board_size>> root_visit_distribution() const {
-        if (tree_.nodes.empty()) return std::nullopt;
-        return mcts_root_result(tree_.nodes, 0).visit_distribution();
+        if (const auto target = root_policy_target()) return target->probabilities;
+        return std::nullopt;
     }
 
     SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) override {

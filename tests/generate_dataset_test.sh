@@ -14,7 +14,7 @@ run=(--output mcts --games 3 --seed 19 --mcts-config mcts.json --simulations 16 
 "$generate" "${run[@]}" --threads 2 >summary.json 2>progress
 jq -e '.games == 3 and .generated == 3 and .resumed == 0 and .samples == 99' summary.json
 grep -q '3/3' progress
-jq -e '.version == 1 and .holes == 37 and ([.shards[].game_id] == [0,1,2]) and all(.shards[]; .samples == 33)' mcts/manifest.json
+jq -e '.version == 2 and .holes == 37 and ([.shards[].game_id] == [0,1,2]) and all(.shards[]; .samples == 33)' mcts/manifest.json
 jq -e '.seed == 19 and .budget.simulations == 16 and .budget.nodes == 100 and
        (.teacher | contains("capture_gain") and contains("sample_visits"))' mcts/generation.json
 "$generate" "${run[@]}" --threads 1 >summary.json

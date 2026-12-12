@@ -35,6 +35,18 @@ TEST(MctsRootResultTest, ChoosesMostVisitedMoveAndReportsCountsByHole) {
     EXPECT_DOUBLE_EQ((*distribution)[0], 0.0);
 }
 
+TEST(MctsRootResultTest, PolicyTargetCountsCompletedVisitsIndependentlyOfChosenMove) {
+    auto root = unvisited_mcts_root(Board<Geometry>::from_stones(1, 2).value());
+    EXPECT_FALSE(root.policy_target());
+    root.visits[3] = 2;
+    root.visits[6] = 6;
+    root.move = Move{2}; // A legal action with zero visits.
+    const auto target = root.policy_target();
+    ASSERT_TRUE(target);
+    EXPECT_EQ(target->simulations, 8u);
+    EXPECT_EQ(target->probabilities, (std::array<double, 7>{0, 0, 0, 0.25, 0, 0, 0.75}));
+}
+
 TEST(MctsRootResultTest, BreaksVisitTiesByLowestHoleRegardlessOfExpansionOrder) {
     Tree tree{{0, Board<Geometry>{}, Side::first}};
     add_child(tree, Move{5}, 3);

@@ -61,10 +61,11 @@ TEST(TeacherGameTest, MctsTargetsMatchTheTeachersRootVisitsAtEveryPly) {
     MctsPlayer<Geometry> teacher(mcts.search);
     check_game(*game, [&](const auto& board, Side side, const Sample& row, Move played) {
         EXPECT_EQ(teacher.choose_move(board, side, {}).move, played);
-        const auto visits = teacher.root_visit_distribution();
-        ASSERT_TRUE(visits);
-        for (std::size_t hole = 0; hole < visits->size(); ++hole) {
-            EXPECT_FLOAT_EQ(row.policy[hole], static_cast<float>((*visits)[hole]));
+        const auto target = teacher.root_policy_target();
+        ASSERT_TRUE(target);
+        EXPECT_EQ(row.policy_simulations, target->simulations);
+        for (std::size_t hole = 0; hole < target->probabilities.size(); ++hole) {
+            EXPECT_FLOAT_EQ(row.policy[hole], static_cast<float>(target->probabilities[hole]));
         }
     });
 }
@@ -78,6 +79,7 @@ TEST(TeacherGameTest, AlphaBetaTargetsOnlyItsChosenMoveAndStoresActualResult) {
     AlphaBetaPlayer<Geometry> teacher(options);
     check_game(*game, [&](const auto& board, Side side, const Sample& row, Move played) {
         EXPECT_EQ(teacher.choose_move(board, side, {}).move, played);
+        EXPECT_FALSE(row.policy_simulations);
         Sample::Policy expected{};
         expected[played.hole] = 1;
         EXPECT_EQ(row.policy, expected);

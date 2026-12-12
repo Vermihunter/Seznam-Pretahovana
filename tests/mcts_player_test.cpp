@@ -82,6 +82,11 @@ TEST(MctsPlayerTest, ReusesThePlayedReplyWithAFreshSimulationBudgetUnlessReset) 
         EXPECT_EQ(next.mcts->tree_nodes, 2u);
         EXPECT_EQ(next.mcts->completed_simulations, 150u);
         EXPECT_EQ(next.mcts->root_visits[next.move->hole], 150u);
+        const auto target = player.root_policy_target();
+        ASSERT_TRUE(target);
+        EXPECT_DOUBLE_EQ(target->probabilities[next.move->hole], 1.0);
+        if (reset) EXPECT_EQ(target->simulations, 150u);
+        else EXPECT_GT(target->simulations, 150u); // Retained visits are also training evidence.
     }
 }
 

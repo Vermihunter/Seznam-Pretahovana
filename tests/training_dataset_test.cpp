@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
+#include <zlib.h>
 
 #include <cstdlib>
 #include <fstream>
@@ -61,6 +62,8 @@ TEST_F(TrainingDatasetTest, RoundTripsACompletedCompetitionBoardTeacherGame) {
     EXPECT_EQ(loaded.metadata.teacher, game->metadata.teacher);
     EXPECT_EQ(loaded.metadata.budget.simulations, 32u);
     for (std::size_t i = 0; i < loaded.samples.size(); ++i) {
+        ASSERT_TRUE(game->samples[i].policy_simulations);
+        EXPECT_EQ(loaded.samples[i].policy_simulations, game->samples[i].policy_simulations);
         EXPECT_EQ(loaded.samples[i].policy, game->samples[i].policy);
         EXPECT_EQ(loaded.samples[i].value, game->samples[i].value);
     }
@@ -104,12 +107,38 @@ TEST_F(TrainingDatasetTest, ReadsIndividualGamesWithExactTargetsAndMetadata) {
     EXPECT_EQ(sample.own, original.own);
     EXPECT_EQ(sample.opponent, original.opponent);
     EXPECT_EQ(sample.policy, original.policy);
+    EXPECT_FALSE(sample.policy_simulations);
     EXPECT_EQ(sample.value, original.value);
+}
+
+TEST_F(TrainingDatasetTest, ReadsVersionOneWithAnUnknownSimulationCount) {
+    publish_one();
+    const auto shard_path = dataset / "42.cbor";
+    auto shard = nlohmann::json::from_cbor(std::ifstream(shard_path, std::ios::binary));
+    shard["version"] = 1u;
+    shard["samples"][0].erase(6); // Version 1 rows end with the value target.
+    const auto bytes = nlohmann::json::to_cbor(shard);
+    std::ofstream(shard_path, std::ios::binary).write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+
+    const auto manifest_path = dataset / "manifest.json";
+    auto manifest = nlohmann::json::parse(std::ifstream(manifest_path));
+    manifest["version"] = 1u;
+    manifest["shards"][0]["bytes"] = bytes.size();
+    manifest["shards"][0]["crc32"] = crc32_z(0, bytes.data(), bytes.size());
+    std::ofstream(manifest_path) << manifest.dump();
+
+    const auto row = Reader(dataset).load_game(42).samples.at(0);
+    EXPECT_EQ(row.policy, example().policy);
+    EXPECT_EQ(row.value, example().value);
+    EXPECT_FALSE(row.policy_simulations);
 }
 
 TEST_F(TrainingDatasetTest, RejectsInvalidRowsBeforePublishingAndAllowsRetry) {
     Writer writer(dataset);
     auto sample = example();
+    sample.policy_simulations = 0;
+    EXPECT_THROW(writer.add_game(game, std::array{sample}), std::invalid_argument);
+    sample.policy_simulations.reset();
     sample.value.reset();
     EXPECT_ANY_THROW(writer.add_game(game, std::array{sample}));
     sample = example();

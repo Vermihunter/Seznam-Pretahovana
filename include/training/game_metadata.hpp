@@ -9,7 +9,7 @@
 
 namespace pretahovana::training {
 
-inline constexpr std::uint16_t schema_version = 1;
+inline constexpr std::uint16_t schema_version = 2;
 
 // Stored once per game. Samples reference game_id, and games sharing an opening
 // share opening_group so they can be assigned to the same dataset split.
