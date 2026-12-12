@@ -47,6 +47,37 @@ TEST(TrainingSampleTest, FinalValueUsesRecordedMoversPerspective) {
     EXPECT_FLOAT_EQ(second.value.value(), -1.0F / 7);
 }
 
+TEST(TrainingSampleTest, EveryCompetitionStoneSplitGivesOppositeRewardsForTheTwoMovers) {
+    constexpr int holes = CompetitionGeometry::board_size;
+    TrainingSample<>::Policy policy{};
+    policy[0] = 1;
+    for (int first_count = 0; first_count <= holes; ++first_count) {
+        SCOPED_TRACE(first_count);
+        const Bitboard first_stones = (Bitboard{1} << first_count) - 1;
+        const auto final_board = Board<>::from_stones(first_stones, CompetitionGeometry::valid_cell_mask ^ first_stones).value();
+        const int second_count = holes - first_count;
+        const float margin = static_cast<float>(first_count - second_count) / holes;
+
+        // Both samples have the same ply. Only the recorded mover determines the sign.
+        auto first = TrainingSample<>::pending({}, {}, Side::first, policy);
+        auto second = TrainingSample<>::pending({}, {}, Side::second, policy);
+        first.finalize(final_board);
+        second.finalize(final_board);
+        EXPECT_FLOAT_EQ(first.value.value(), margin);
+        EXPECT_FLOAT_EQ(second.value.value(), -margin);
+    }
+}
+
+TEST(TrainingSampleTest, InvalidRecordedMoverCannotReceiveATerminalReward) {
+    Sample::Policy policy{};
+    policy[0] = 1;
+    auto sample = Sample::pending({}, {}, Side::first, policy);
+    sample.to_move = static_cast<Side>(2);
+    const auto full = Board<Geometry>::from_stones(Geometry::valid_cell_mask, 0).value();
+    EXPECT_THROW(sample.finalize(full), std::invalid_argument);
+    EXPECT_FALSE(sample.value);
+}
+
 TEST(TrainingSampleTest, RejectsInvalidPolicyAndPositionsWithoutAMove) {
     const auto board = Board<Geometry>::from_stones(1, 0).value();
     const GameMetadata<Geometry> game{};

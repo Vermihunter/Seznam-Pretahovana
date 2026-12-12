@@ -169,6 +169,21 @@ TEST(TeacherGameTest, ScheduledSamplingKeepsOriginalTargetsAndPlaysGreedilyAfter
     });
 }
 
+TEST(TeacherGameTest, CancellationDuringTheLastDecisionDiscardsAllPendingRewards) {
+    bool canceled = false;
+    const auto decide = [&](const Board<Geometry>& board, Side) {
+        const auto legal = board.legal_moves();
+        const Move move{static_cast<std::uint8_t>(std::countr_zero(legal))};
+        detail::TeacherDecision<Geometry> decision{move};
+        decision.policy[move.hole] = 1;
+        canceled = std::has_single_bit(legal);
+        return std::optional{decision};
+    };
+    const auto game = detail::play_teacher_game(GameMetadata<Geometry>{}, opening_seed, decide, [&] { return canceled; });
+    EXPECT_TRUE(canceled);
+    EXPECT_FALSE(game);
+}
+
 TEST(TeacherGameTest, DiscardsPartialGamesAndFallbacksWithoutSearchEvidence) {
     unsigned checks = 0;
     EXPECT_FALSE(collect_teacher_game<Geometry>(0, opening_seed, mcts, [&] { return ++checks > 3; }));
