@@ -1,6 +1,6 @@
 find_package(Threads REQUIRED)
 add_library(pretahovana_core STATIC game.cpp mcts_options.cpp ../config/mcts_config.cpp ../protocol/position.cpp)
-target_sources(pretahovana_core PRIVATE llm_report.cpp win_proof_player.cpp)
+target_sources(pretahovana_core PRIVATE llm_report.cpp win_proof_player.cpp score_player.cpp)
 set_property(SOURCE ../config/mcts_config.cpp APPEND PROPERTY COMPILE_DEFINITIONS
     MCTS_DEFAULT_CONFIG_FILE="${PROJECT_SOURCE_DIR}/config/mcts.json")
 target_compile_features(pretahovana_core PUBLIC cxx_std_23)

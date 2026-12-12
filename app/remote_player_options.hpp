@@ -10,6 +10,7 @@
 #include <core/random_player.hpp>
 #include <core/weighted_evaluator.hpp>
 #include <core/win_proof_player.hpp>
+#include <core/score_player.hpp>
 #include <http/client.hpp>
 
 #include <charconv>
@@ -48,9 +49,9 @@ inline bool parse_remote_option(std::string_view key, std::string_view value,
     else if (key == "--mcts-config") player.mcts_config = value;
     else if (key == "--player") {
         if (value != "greedy" && value != "random" && value != "alpha-beta" && value != "mcts"
-            && value != "alpha-beta-proof" && !is_vulnerability_player(value) && !is_neural_player(value))
+            && value != "alpha-beta-proof" && value != "alpha-beta-score" && !is_vulnerability_player(value) && !is_neural_player(value))
             throw std::invalid_argument("Expected --player greedy, random, alpha-beta, alpha-beta-vulnerability, "
-                                        "alpha-beta-vulnerability-reuse, alpha-beta-proof or mcts");
+                                        "alpha-beta-vulnerability-reuse, alpha-beta-proof, alpha-beta-score or mcts");
         player.name = value;
     } else {
         return false;
@@ -75,6 +76,7 @@ inline PlayerFactory player_factory(const RemotePlayerOptions& options) {
         return [mcts, limit = search.node_limit] { return std::make_unique<MctsPlayer<>>(mcts, limit); };
     }
     if (player == "alpha-beta") return [search] { return std::make_unique<AlphaBetaPlayer<>>(search); };
+    if (player == "alpha-beta-score") return [search] { return std::make_unique<ScorePlayer>(search); };
     if (player == "alpha-beta-proof") return [search] { return std::make_unique<WinProofPlayer>(search); };
     if (is_vulnerability_player(player)) {
         auto settings = search;

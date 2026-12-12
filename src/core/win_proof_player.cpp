@@ -1,3 +1,4 @@
+#include "padded_hex.hpp"
 #include <core/position_key.hpp>
 #include <core/win_proof_player.hpp>
 
@@ -14,47 +15,7 @@ using namespace std::chrono_literals;
 constexpr int majority = CompetitionGeometry::board_size / 2 + 1;
 constexpr int proof_empties = 18;
 
-// An 8-bit row stride lets six shifts find neighbours of every stone at once.
-constexpr int cell_index(int hole) {
-    const auto [q, r] = CompetitionGeometry::to_axial(hole).value();
-    return 8 * (r + 3) + q + 3;
-}
-
-constexpr Bitboard padded(Bitboard compact) {
-    Bitboard result = 0;
-    for (; compact; compact &= compact - 1)
-        result |= Bitboard{1} << cell_index(std::countr_zero(compact));
-    return result;
-}
-
-constexpr Bitboard adjacent(Bitboard stones) {
-    return (stones << 8) | (stones >> 8) | (stones << 7) | (stones >> 7) | (stones << 1) | (stones >> 1);
-}
-
-constexpr Bitboard board_mask = padded(CompetitionGeometry::valid_cell_mask);
-constexpr auto neighbours = [] {
-    std::array<Bitboard, 64> masks{};
-    for (int h = 0; h < CompetitionGeometry::board_size; ++h)
-        masks[cell_index(h)] = padded(CompetitionGeometry::neighbour_masks[h]);
-    return masks;
-}();
-static_assert([] {
-    for (int h = 0; h < CompetitionGeometry::board_size; ++h) {
-        const int cell = cell_index(h);
-        if ((adjacent(Bitboard{1} << cell) & board_mask) != neighbours[cell]) return false;
-    }
-    return true;
-}());
-
-// A neighbour of the new stone can flip if two other friendly stones already touch it.
-Bitboard supported_twice(Bitboard stones) {
-    const auto east = stones << 1, west = stones >> 1;
-    const auto north = stones << 8, south = stones >> 8;
-    const auto diagonal = stones << 7, opposite = stones >> 7;
-    const auto horizontal = east | west, vertical = north | south;
-    return (east & west) | (north & south) | (diagonal & opposite) |
-           (horizontal & vertical) | ((horizontal | vertical) & (diagonal | opposite));
-}
+using namespace padded_hex;
 
 struct Entry {
     Bitboard own = 0;
