@@ -32,6 +32,11 @@ set_tests_properties(TournamentCli.RejectsOddGameCount PROPERTIES WILL_FAIL TRUE
 target_compile_definitions(core_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
 set_property(SOURCE position_dataset_test.cpp APPEND PROPERTY COMPILE_DEFINITIONS POSITION_DATASET_DIR="${PROJECT_SOURCE_DIR}/benchmarks/positions/v1")
 
+add_executable(openai_provider_tests openai_provider_test.cpp)
+target_link_libraries(openai_provider_tests PRIVATE GTest::gtest_main pretahovana_llm)
+add_test(NAME OpenAIProvider.ResponsesApi COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/openai_fixture.mjs $<TARGET_FILE:openai_provider_tests>)
+set_tests_properties(OpenAIProvider.ResponsesApi PROPERTIES TIMEOUT 20)
+
 add_executable(ollama_provider_tests ollama_provider_test.cpp)
 target_link_libraries(ollama_provider_tests PRIVATE GTest::gtest_main pretahovana_llm)
 add_test(NAME OllamaProvider.ChatApi COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/ollama_fixture.mjs $<TARGET_FILE:ollama_provider_tests>)

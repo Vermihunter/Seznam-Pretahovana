@@ -1,26 +1,14 @@
 #include <llm/ollama_provider.hpp>
+#include "prompt_messages.hpp"
 
 namespace pretahovana::llm {
 namespace {
 using Json = nlohmann::json;
 
-std::string_view role_name(Role role) {
-    switch (role) {
-        case Role::system: return "system";
-        case Role::user: return "user";
-        case Role::assistant: return "assistant";
-    }
-    throw std::invalid_argument("Unknown chat role");
-}
-
 std::string chat_body(const InferenceRequest& request) {
     if (request.model.name.empty()) throw std::invalid_argument("Ollama requires a model name");
     if (!request.response_schema.is_object()) throw std::invalid_argument("Ollama requires a JSON object schema");
-    auto messages = Json::array();
-    for (const auto& message : request.messages) {
-        messages.push_back({{"role", role_name(message.role)}, {"content", message.content}});
-    }
-    Json body = {{"model", request.model.name}, {"messages", std::move(messages)},
+    Json body = {{"model", request.model.name}, {"messages", detail::prompt_messages(request.messages)},
                  {"stream", false}, {"format", request.response_schema}};
     if (request.model.temperature) body["options"]["temperature"] = *request.model.temperature;
     if (request.model.max_output_tokens) body["options"]["num_predict"] = *request.model.max_output_tokens;

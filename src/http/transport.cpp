@@ -125,6 +125,7 @@ Response Transport::perform(const std::string& url, bool post, const std::string
     check(curl_easy_setopt(curl, CURLOPT_URL, url.c_str()));
     check(curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L));
     if (config) {
+        if (!config->ca_bundle.empty()) check(curl_easy_setopt(curl, CURLOPT_CAINFO, config->ca_bundle.c_str()));
         check(curl_easy_setopt(curl, CURLOPT_USERAGENT, config->user_agent.c_str()));
         headers.append("Accept: application/json");
         if (authenticated) headers.append("Authorization: Bearer " + config->token);

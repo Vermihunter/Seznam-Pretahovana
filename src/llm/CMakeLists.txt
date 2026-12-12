@@ -1,2 +1,2 @@
-add_library(pretahovana_llm STATIC ollama_provider.cpp)
+add_library(pretahovana_llm STATIC ollama_provider.cpp openai_provider.cpp)
 target_link_libraries(pretahovana_llm PUBLIC pretahovana_http)

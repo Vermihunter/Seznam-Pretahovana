@@ -15,6 +15,8 @@ enum class ProviderErrorCode {
     unavailable,
     http_error,
     model_error,
+    refused,
+    incomplete,
     invalid_response,
 };
 

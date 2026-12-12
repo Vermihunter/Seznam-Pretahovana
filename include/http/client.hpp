@@ -19,6 +19,7 @@ struct ClientConfig {
     std::filesystem::path log_directory{"logs"};
     std::string log_commit;
     std::string log_player;
+    std::filesystem::path ca_bundle; // Empty selects the system trust store.
 };
 
 ClientConfig client_config();
