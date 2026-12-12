@@ -1,4 +1,6 @@
 #include <config/provider_config.hpp>
+#include <core/local_game.hpp>
+#include <llm/llm_player.hpp>
 #include <llm/openai_provider.hpp>
 #include <llm/inference_budget.hpp>
 #include <llm/board_state_prompt.hpp>
@@ -50,6 +52,24 @@ TEST(OpenAIProviderTest, ExtractsStructuredTextAndChecksItAgainstTheCurrentBoard
     const auto illegal = client.infer(request("occupied", board));
     EXPECT_EQ(std::get<MoveResponseError>(validator.validate(std::get<std::string>(illegal.outcome), board, Side::first)),
               MoveResponseError::illegal_move);
+}
+
+TEST(OpenAIProviderTest, PlaysACompleteLocalGameThroughThePlayerInterface) {
+    using Geometry = HexGeometry<1>;
+    auto backend = std::make_unique<OpenAIProvider>(std::getenv("OPENAI_FIXTURE_ORIGIN"), http::Timeouts{},
+                                                    std::getenv("OPENAI_FIXTURE_CA"));
+    LLMPlayer<Geometry> player(std::move(backend), {.name = "success", .max_output_tokens = 128}, 2s);
+    GreedyPlayer<Geometry> opponent;
+    const auto game = run_game<Geometry>(player, opponent);
+
+    ASSERT_TRUE(game.board.is_terminal());
+    ASSERT_EQ(game.history.size(), Geometry::board_size);
+    EXPECT_FALSE(game.illegal_move_by);
+    EXPECT_FALSE(game.timed_out_by);
+    EXPECT_EQ(game.history.front().move, Move{3});
+    // The fixture keeps replying with hole 3 after it is occupied.
+    ASSERT_TRUE(player.last_decision());
+    EXPECT_EQ(player.last_decision()->fallback_reason, FallbackReason{MoveResponseError::illegal_move});
 }
 
 TEST(OpenAIProviderTest, DistinguishesRefusalIncompleteHttpAndMalformedOutput) {

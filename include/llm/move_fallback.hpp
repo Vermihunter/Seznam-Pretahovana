@@ -4,6 +4,8 @@
 #include <llm/inference_budget.hpp>
 #include <llm/move_decision.hpp>
 
+#include <bit>
+
 namespace pretahovana::llm {
 
 // Prepare a legal local move before building the prompt. Only a valid, on-time
@@ -13,9 +15,14 @@ template<class Geometry, class BuildRequest>
     const Board<Geometry>& board, Side side, SearchLimits limits, std::chrono::steady_clock::duration inference_cap,
     Provider& provider, BuildRequest build_request, std::stop_token stop = {}) {
     const InferenceBudget budget(limits, inference_cap);
+    const auto legal = board.legal_moves();
+    if (!legal) return {};
+    if (limits.node_limit == 0) {
+        return {Move{static_cast<std::uint8_t>(std::countr_zero(legal))}, SearchLimitReason::node_limit};
+    }
+
     GreedyPlayer<Geometry> greedy;
     const auto fallback = greedy.choose_move(board, side, limits).move;
-    if (!fallback) return {};
 
     const MoveResponseValidator validator(board, side);
     const auto reply = budget.infer(provider, std::move(build_request), stop);

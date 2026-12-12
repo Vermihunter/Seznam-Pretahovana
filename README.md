@@ -164,14 +164,24 @@ Both providers accept an optional `endpoint` origin, positive integer `max_outpu
 For paid OpenAI inference, select `openai` explicitly and supply `OPENAI_API_KEY` through the environment.
 The game client continues to use its own `CLIENT_TOKEN`.
 
-Create an `InferenceBudget` at the start of a turn and pass a request builder to `budget.infer`.
-Queueing, prompt construction, transfer and response decoding share one deadline.
-The earlier of the inference cap and the player's search deadline (with time reserved to return a move)
-wins. The remote client reserves submission time when it sets the search deadline.
+To use the player from C++, link `pretahovana_llm` and construct one provider per player.
+This example gives inference up to two seconds per turn. A shorter search deadline takes precedence.
+Queueing, prompt construction, transfer and decoding share the deadline. The remote game
+client sets aside submission time when it calculates the search deadline.
 
-The LLM move selector prepares a greedy move before it calls the provider. A legal,
-on-time model reply takes precedence. If the reply is unusable, the decision carries
-the local move and the reason it was used. A full board skips inference.
+```cpp
+#include <config/provider_config.hpp>
+#include <llm/llm_player.hpp>
+
+using namespace pretahovana::llm;
+const auto config = load_provider_config("config/llm.json");
+LLMPlayer<> player(make_provider(config), config.model, std::chrono::seconds{2});
+```
+
+Each request contains the rules, the current position from the moving side's perspective,
+and the legal holes. The player prepares a greedy fallback locally before calling the
+provider. After `choose_move`, `last_decision()` reports who chose the move and why a
+fallback was used. A full board skips inference.
 
 ## Running games
 

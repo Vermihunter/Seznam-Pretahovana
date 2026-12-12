@@ -6,7 +6,8 @@
 namespace pretahovana::llm {
 
 enum class MoveSource { terminal, model, fallback };
-using FallbackReason = std::variant<ProviderErrorCode, MoveResponseError>;
+enum class SearchLimitReason { node_limit };
+using FallbackReason = std::variant<ProviderErrorCode, MoveResponseError, SearchLimitReason>;
 
 // Describes the selected hole and why a local move was needed, if applicable.
 struct MoveDecision {
