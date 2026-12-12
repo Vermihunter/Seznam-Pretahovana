@@ -1,10 +1,9 @@
 #pragma once
 
+#include <llm/model_config.hpp>
 #include <nlohmann/json.hpp>
 
 #include <chrono>
-#include <cstdint>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -15,13 +14,6 @@ enum class Role { system, user, assistant };
 struct PromptMessage {
     Role role;
     std::string content;
-};
-
-// Generation settings shared by local and hosted models. Unset options use the model's defaults.
-struct ModelConfig {
-    std::string name;
-    std::optional<double> temperature;
-    std::optional<std::uint32_t> max_output_tokens;
 };
 
 // All inputs for one move. Pass SearchLimits::deadline through unchanged.

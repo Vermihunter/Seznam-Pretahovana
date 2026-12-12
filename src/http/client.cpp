@@ -14,20 +14,20 @@ bool has_control(std::string_view text) {
     });
 }
 
+} // namespace
+
 void validate_origin(std::string& url) {
     const std::string_view text(url);
     if (!text.starts_with("https://") && !text.starts_with("http://")) {
-        throw std::invalid_argument("CLIENT_BASE_URL requires an HTTP or HTTPS origin");
+        throw std::invalid_argument("Expected an HTTP or HTTPS origin");
     }
     auto authority = text.substr(text.find("://") + 3);
     if (authority.ends_with('/')) authority.remove_suffix(1);
     if (authority.empty() || authority.find_first_of("/@?#\\ ") != authority.npos || has_control(authority)) {
-        throw std::invalid_argument("CLIENT_BASE_URL must contain only a scheme, host and optional port");
+        throw std::invalid_argument("Origin must contain only a scheme, host and optional port");
     }
     if (url.ends_with('/')) url.pop_back();
 }
-
-} // namespace
 
 Client::Client(ClientConfig config) : config_(std::move(config)), transport_(config_.timeouts) {
     validate_origin(config_.base_url);
@@ -52,11 +52,11 @@ Response Client::get(const std::string& path, Access access) {
     return request(path, access, false, nullptr);
 }
 
-Response Client::post(const std::string& path, Access access, const std::optional<std::string>& json) {
-    return request(path, access, true, json ? &*json : nullptr);
+Response Client::post(const std::string& path, Access access, const std::optional<std::string>& json, RequestControl control) {
+    return request(path, access, true, json ? &*json : nullptr, control);
 }
 
-Response Client::request(const std::string& path, Access access, bool post, const std::string* json) {
+Response Client::request(const std::string& path, Access access, bool post, const std::string* json, RequestControl control) {
     if (!path.starts_with('/') || path.starts_with("//") || has_control(path) ||
         path.find_first_of("\\# ") != std::string::npos) {
         throw std::invalid_argument("Expected a path on the configured origin");
@@ -65,7 +65,7 @@ Response Client::request(const std::string& path, Access access, bool post, cons
     if (authenticated && config_.token.empty()) {
         throw std::invalid_argument("CLIENT_TOKEN is required for authenticated requests");
     }
-    return transport_.perform(config_.base_url + path, post, json, &config_, authenticated);
+    return transport_.perform(config_.base_url + path, post, json, &config_, authenticated, control);
 }
 
 } // namespace pretahovana::http
