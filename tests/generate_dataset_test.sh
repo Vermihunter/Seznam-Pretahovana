@@ -31,6 +31,15 @@ reject() {
     fi
     test -s stderr
 }
+"$generate" --output scheduled --temperature 1.5 --greedy-from-ply 12 --simulations 8 >summary.json
+jq -e '.samples == 33' summary.json
+jq -e '.teacher | contains("temperature=1.5 greedy_from_ply=12")' scheduled/generation.json
+reject --output scheduled --temperature 1.5 --greedy-from-ply 13 --simulations 8
+reject --output invalid --teacher alphabeta --greedy-from-ply 12
+reject --output invalid --temperature -1
+reject --output invalid --temperature nan
+reject --output invalid --temperature inf
+reject --output invalid --greedy-from-ply -1
 reject --games 1
 reject --output invalid --teacher unknown
 reject --output invalid --teacher alphabeta --simulations 16

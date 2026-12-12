@@ -15,7 +15,9 @@ constexpr std::string_view usage = R"(generate-dataset --output DIR [options]
 MCTS options
   --mcts-config FILE        Search settings (default config/mcts.json)
   --simulations N           Override the per-move simulation cap
-  --sample-visits           Draw moves from the root visit distribution
+  --sample-visits           Draw moves from root visits at temperature 1
+  --temperature T           Enable sampling at T >= 0 (0 selects the most visited move)
+  --greedy-from-ply N       Sample before N placements, then choose the most visited move
 Alpha-beta options
   --max-depth N             Search depth in plies
   --endgame-empties N       Extend search to the end at this threshold

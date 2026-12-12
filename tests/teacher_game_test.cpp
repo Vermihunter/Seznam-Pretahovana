@@ -107,6 +107,24 @@ TEST(TeacherGameTest, VisitSamplingIsReproducibleAndCanDepartFromMostVisited) {
     EXPECT_TRUE(different);
 }
 
+TEST(TeacherGameTest, ScheduledSamplingKeepsOriginalTargetsAndPlaysGreedilyAfterCutoff) {
+    auto options = mcts;
+    options.sample_visits = true;
+    options.temperature = {.initial = 3, .greedy_from_ply = 9};
+    const auto game = collect_teacher_game<Geometry>(85, opening_seed, options);
+    ASSERT_TRUE(game);
+    MctsPlayer<Geometry> teacher(options.search);
+    check_game(*game, [&](const auto& board, Side side, const Sample& row, Move played) {
+        const auto result = teacher.choose_move(board, side, {});
+        const auto target = teacher.root_policy_target();
+        ASSERT_TRUE(target);
+        EXPECT_EQ(row.policy_simulations, target->simulations);
+        for (std::size_t hole = 0; hole < row.policy.size(); ++hole)
+            EXPECT_FLOAT_EQ(row.policy[hole], static_cast<float>(target->probabilities[hole]));
+        if (row.ply >= 9) EXPECT_EQ(played, result.move);
+    });
+}
+
 TEST(TeacherGameTest, DiscardsPartialGamesAndFallbacksWithoutSearchEvidence) {
     unsigned checks = 0;
     EXPECT_FALSE(collect_teacher_game<Geometry>(0, opening_seed, mcts, [&] { return ++checks > 3; }));

@@ -5,6 +5,7 @@
 #include <core/opening.hpp>
 #include <training/dataset.hpp>
 #include <training/mcts_teacher_options.hpp>
+#include <training/sample_visit_move.hpp>
 
 #include <algorithm>
 #include <functional>
@@ -23,21 +24,6 @@ struct TeacherDecision {
     std::optional<std::uint64_t> policy_simulations;
 };
 
-// Draw from visited moves only. Unvisited and occupied holes have zero weight.
-template<std::size_t N>
-Move sample_visited_move(const std::array<double, N>& probabilities, std::mt19937& rng) {
-    std::vector<Move> moves;
-    std::vector<double> weights;
-    for (std::size_t i = 0; i < N; ++i) {
-        if (probabilities[i] > 0) {
-            moves.push_back(Move{static_cast<std::uint8_t>(i)});
-            weights.push_back(probabilities[i]);
-        }
-    }
-    std::discrete_distribution<std::size_t> draw(weights.begin(), weights.end());
-    return moves.at(draw(rng));
-}
-
 // Keep configuration details alongside the budget so a game can be reproduced.
 inline std::string teacher_name(const MctsTeacherOptions& options) {
     const auto& search = options.search;
@@ -47,6 +33,10 @@ inline std::string teacher_name(const MctsTeacherOptions& options) {
          << search.uct_exploration << " seed=" << search.seed
          << " rollout=" << (search.rollout == RolloutStrategy::capture_gain ? "capture_gain" : "uniform_random")
          << " move=" << (options.sample_visits ? "sample_visits" : "most_visited");
+    if (options.sample_visits && options.temperature.initial != 1.0)
+        name << " temperature=" << options.temperature.initial;
+    if (options.sample_visits && options.temperature.greedy_from_ply)
+        name << " greedy_from_ply=" << *options.temperature.greedy_from_ply;
     return name.str();
 }
 
@@ -77,6 +67,7 @@ inline SearchLimits limits_for_move(MoveTime duration) {
 template<class Geometry>
 GameMetadata<Geometry> teacher_metadata(std::uint64_t game_id, const MctsTeacherOptions& options, MoveTime move_time) {
     options.search.validate();
+    validate_temperature(options.temperature.initial);
     if (options.search.endgame_empties != 0) {
         throw std::invalid_argument("MCTS teacher requires endgame_empties=0 to provide root visits at every ply");
     }
@@ -144,8 +135,14 @@ std::optional<TrainingGame<Geometry>> collect_teacher_game(std::uint64_t game_id
         const auto result = player.choose_move(board, side, detail::limits_for_move(move_time));
         const auto target = player.root_policy_target();
         if (!result.move || !target) return std::nullopt;
+        auto move = result.move;
+        if (options.sample_visits) {
+            const double temperature = options.temperature.at(std::popcount(board.occupancy()));
+            move = sample_visit_move(board, *target, temperature, rng);
+            if (!move) return std::nullopt;
+        }
+        Decision decision{*move};
         const auto& policy = target->probabilities;
-        Decision decision{options.sample_visits ? detail::sample_visited_move(policy, rng) : *result.move};
         std::copy(policy.begin(), policy.end(), decision.policy.begin());
         decision.policy_simulations = target->simulations;
         return decision;

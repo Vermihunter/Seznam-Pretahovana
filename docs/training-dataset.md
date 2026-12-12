@@ -76,7 +76,14 @@ turn's simulation budget. With zero completed child visits, the target is empty.
 
 The teacher stores this target before applying the move. By default it plays
 the most visited move. Set `teacher.sample_visits = true` to draw a move from
-that same distribution. Use `endgame_empties = 0` so MCTS supplies visits
+that same distribution. For example, `generate-dataset --output games --temperature 1.5
+--greedy-from-ply 12` enables sampling with weights proportional to visits raised to
+the power `1 / 1.5`. Larger temperatures give less-visited moves more weight.
+At ply 12 (including the four opening placements), the teacher switches to the
+most visited legal move. At temperature zero, ties favor the lowest hole index.
+The default teacher plays greedily; `--sample-visits` alone uses temperature 1
+throughout. The opening seed determines sampling, and each sample stores the
+original visit target. Use `endgame_empties = 0` so MCTS supplies visits
 through the final move. Pass `AlphaBetaOptions` instead to collect material
 alpha-beta games with a one-hot target for the chosen move.
 
