@@ -142,9 +142,11 @@ void detail::write_manifest(const fs::path& path, int holes, const ShardIndex& i
 }
 
 void detail::check_generation_plan(const fs::path& directory, unsigned games, std::uint32_t seed,
-                                   int holes, const std::string& teacher, const SearchBudget& budget) {
-    const Json plan = {{"version", 1}, {"holes", holes}, {"games", games}, {"seed", seed},
+                                   int holes, const std::string& teacher, const SearchBudget& budget,
+                                   const std::optional<std::string>& model) {
+    Json plan = {{"version", 1}, {"holes", holes}, {"games", games}, {"seed", seed},
                        {"teacher", teacher}, {"budget", encode_budget(budget)}};
+    if (model) plan["model"] = *model;
     const auto path = directory / "generation.json";
     if (fs::exists(path)) {
         if (Json::parse(std::ifstream(path)) != plan) {

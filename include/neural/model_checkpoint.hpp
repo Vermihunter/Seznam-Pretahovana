@@ -2,6 +2,7 @@
 
 #include <neural/policy_value_network.hpp>
 
+#include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -13,6 +14,7 @@ namespace pretahovana::neural {
 struct ModelCheckpoint {
     std::string model_id;
     std::unique_ptr<PolicyValueNetworkImpl> network;
+    std::uint32_t payload_crc32{};
 };
 
 // Atomically publish the model. Finish any training update before calling.

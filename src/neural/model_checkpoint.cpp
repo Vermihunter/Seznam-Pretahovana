@@ -21,8 +21,11 @@ namespace {
 constexpr std::string_view encoding = "hex-row-order/own-opponent/v1";
 constexpr std::string_view file_format = "pretahovana-model-v1";
 
-std::string file_header(std::string_view payload) {
-    const auto checksum = crc32_z(0, reinterpret_cast<const Bytef*>(payload.data()), payload.size());
+std::uint32_t payload_checksum(std::string_view payload) {
+    return crc32_z(0, reinterpret_cast<const Bytef*>(payload.data()), payload.size());
+}
+
+std::string file_header(std::uint32_t checksum) {
     return std::string(file_format) + " " + std::to_string(checksum);
 }
 
@@ -39,7 +42,7 @@ void publish(const fs::path& path, const std::string& payload) {
     std::ofstream out;
     out.exceptions(std::ios::badbit | std::ios::failbit);
     out.open(staged, std::ios::binary);
-    out << file_header(payload) << '\n';
+    out << file_header(payload_checksum(payload)) << '\n';
     out.write(payload.data(), payload.size());
     out.close();
     fs::rename(staged, path);
@@ -108,7 +111,8 @@ ModelCheckpoint load_model_checkpoint(const fs::path& path, std::optional<int> e
     const auto newline = bytes.find('\n');
     if (newline == std::string::npos) throw std::runtime_error("Missing model checkpoint header");
     const auto payload = std::string_view(bytes).substr(newline + 1);
-    if (std::string_view(bytes).substr(0, newline) != file_header(payload)) {
+    const auto checksum = payload_checksum(payload);
+    if (std::string_view(bytes).substr(0, newline) != file_header(checksum)) {
         throw std::runtime_error("Unsupported checkpoint format or checksum mismatch");
     }
     InputArchive archive;
@@ -146,7 +150,7 @@ ModelCheckpoint load_model_checkpoint(const fs::path& path, std::optional<int> e
         check_weight(tensor, target.key());
         target.value().copy_(tensor);
     }
-    return {model_id, std::move(network)};
+    return {model_id, std::move(network), checksum};
 }
 
 } // namespace pretahovana::neural

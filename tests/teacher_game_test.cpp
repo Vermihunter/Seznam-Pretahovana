@@ -1,3 +1,4 @@
+#include <training/self_play_game.hpp>
 #include <training/teacher_game.hpp>
 
 #include <core/alpha_beta_player.hpp>
@@ -51,6 +52,49 @@ void check_game(const TrainingGame<Geometry>& game, VerifyDecision verify) {
         ASSERT_TRUE(row.value);
         EXPECT_FLOAT_EQ(*row.value, static_cast<float>(board.score(row.to_move)) / Geometry::board_size);
     }
+}
+
+class UniformSelfPlayModel final : public PolicyValuePredictor<Geometry> {
+public:
+    UniformSelfPlayModel() : PolicyValuePredictor("fixed-test-model") {}
+
+private:
+    Prediction predict_nonterminal(const Position& position) const override {
+        Prediction prediction{.value = 0.125};
+        const auto legal = position.board.legal_moves();
+        for (auto holes = legal; holes; holes &= holes - 1) {
+            prediction.priors[std::countr_zero(holes)] = 1.0 / std::popcount(legal);
+        }
+        return prediction;
+    }
+};
+
+TEST(TeacherGameTest, SelfPlayRecordsBothSeatsFromOneFrozenModelAndItsRootVisits) {
+    SelfPlayOptions<Geometry> options{.mcts = mcts, .noise = {.alpha = 0.4, .fraction = 0.25},
+                                      .model = std::make_shared<UniformSelfPlayModel>()};
+    options.mcts.sample_visits = true;
+    options.mcts.temperature.greedy_from_ply = 9;
+    const auto game = collect_teacher_game(91, opening_seed, options);
+    ASSERT_TRUE(game);
+    EXPECT_EQ(game->metadata.model, "fixed-test-model");
+    EXPECT_EQ(game->metadata.budget.simulations, 24u);
+    NeuralMctsPlayer<Geometry> replay(mcts.search, options.model, mcts.node_limit, options.noise);
+    check_game(*game, [&](const auto& board, Side side, const Sample& row, Move played) {
+        ASSERT_TRUE(replay.choose_move(board, side, {}).move);
+        const auto target = replay.root_policy_target();
+        ASSERT_TRUE(target);
+        EXPECT_EQ(row.policy_simulations, target->simulations);
+        for (std::size_t hole = 0; hole < row.policy.size(); ++hole) {
+            EXPECT_FLOAT_EQ(row.policy[hole], static_cast<float>(target->probabilities[hole]));
+        }
+        if (row.ply >= 9) {
+            EXPECT_EQ(row.policy[played.hole], *std::max_element(row.policy.begin(), row.policy.end()));
+        }
+    });
+    int turns = 0;
+    EXPECT_FALSE(collect_teacher_game(92, opening_seed, options, [&] { return ++turns == 3; }));
+    options.mcts.node_limit = 1;
+    EXPECT_FALSE(collect_teacher_game(92, opening_seed, options));
 }
 
 TEST(TeacherGameTest, MctsTargetsMatchTheTeachersRootVisitsAtEveryPly) {

@@ -87,6 +87,9 @@ add_test(NAME MctsCli.LoadsConfigBeforeStartingGames
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mcts_cli_test.sh $<TARGET_FILE:tournament> $<TARGET_FILE:train> $<TARGET_FILE:compete> $<TARGET_FILE:mock_server>)
 
 if(TARGET neural-check)
+    add_test(NAME Neural.SelfPlayCli
+        COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/neural_self_play_cli_test.sh $<TARGET_FILE:generate-dataset>
+            $<TARGET_FILE:nn-train> $<TARGET_FILE:nn-self-play>)
     add_test(NAME Neural.PlayerCli
         COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/neural_players_cli_test.sh $<TARGET_FILE:neural-tournament>
             $<TARGET_FILE:neural-train> $<TARGET_FILE:neural-compete> $<TARGET_FILE:generate-dataset> $<TARGET_FILE:nn-train>)

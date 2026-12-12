@@ -24,7 +24,7 @@ Number number(std::string_view flag, std::string_view text, Number minimum) {
 
 } // namespace
 
-DatasetOptions parse_dataset_options(int argc, char* argv[]) {
+DatasetOptions parse_dataset_options(int argc, char* argv[], SelfPlayArguments* self_play) {
     DatasetOptions options;
     auto& run = options.generation;
     run.games = 1;
@@ -45,7 +45,11 @@ DatasetOptions parse_dataset_options(int argc, char* argv[]) {
         }
         const std::string_view value = argv[i];
         if (parse_alpha_beta_option(flag, value, search)) continue;
-        if (flag == "--teacher") teacher = value;
+        if (self_play && flag == "--model") self_play->model = value;
+        else if (self_play && flag == "--device") self_play->device = value;
+        else if (self_play && flag == "--root-alpha") self_play->noise.alpha = number<double>(flag, value, 0);
+        else if (self_play && flag == "--root-fraction") self_play->noise.fraction = number<double>(flag, value, 0);
+        else if (!self_play && flag == "--teacher") teacher = value;
         else if (flag == "--output") options.output = value;
         else if (flag == "--games") run.games = number<std::uint32_t>(flag, value, 1);
         else if (flag == "--threads") run.workers = number<std::uint32_t>(flag, value, 1);
@@ -62,7 +66,12 @@ DatasetOptions parse_dataset_options(int argc, char* argv[]) {
 
     if (options.output.empty()) throw std::invalid_argument("--output DIR is required");
     if (search.node_limit == 0) throw std::invalid_argument("--node-limit must be positive");
-    const bool sample_visits = seen.contains("--sample-visits") || seen.contains("--temperature") || temperature.greedy_from_ply.has_value();
+    if (self_play) {
+        if (self_play->model.empty()) throw std::invalid_argument("--model FILE is required");
+        self_play->noise.validate();
+    }
+    const bool sample_visits = self_play || seen.contains("--sample-visits") || seen.contains("--temperature") ||
+                               temperature.greedy_from_ply.has_value();
     if (teacher == "mcts") {
         if (seen.contains("--max-depth") || seen.contains("--endgame-empties")) {
             throw std::invalid_argument("--max-depth and --endgame-empties apply only to alpha-beta");

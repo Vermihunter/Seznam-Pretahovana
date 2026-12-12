@@ -1,5 +1,5 @@
 #include <training/parallel_generation.hpp>
-#include <training/teacher_game.hpp>
+#include <training/self_play_game.hpp>
 #include <training/run_lock.hpp>
 
 #include "dataset_files.hpp"
@@ -12,25 +12,28 @@ namespace pretahovana::training {
 namespace fs = std::filesystem;
 namespace {
 
-auto game_teacher(const GenerationOptions& options, std::uint32_t id) {
-    auto teacher = options.teacher;
-    if (auto* mcts = std::get_if<MctsTeacherOptions>(&teacher)) mcts->search.seed += id;
-    return teacher;
+MctsTeacherOptions game_teacher(MctsTeacherOptions options, std::uint32_t id) {
+    options.search.seed += id;
+    return options;
+}
+
+AlphaBetaOptions game_teacher(const AlphaBetaOptions& options, std::uint32_t) {
+    return options;
 }
 
 template<class Geometry>
-auto expected_metadata(const GenerationOptions& options, std::uint32_t id) {
-    return std::visit([&](const auto& teacher) {
-        return detail::teacher_metadata<Geometry>(id, teacher, options.move_time);
-    }, game_teacher(options, id));
+SelfPlayOptions<Geometry> game_teacher(SelfPlayOptions<Geometry> options, std::uint32_t id) {
+    options.mcts.search.seed += id;
+    return options;
 }
 
 // Verify the checksummed game before accepting it as a completed ID.
 template<class Geometry>
-ShardInfo recover_game(const TrainingDataset<Geometry>& dataset, const GenerationOptions& options, std::uint32_t id) {
+ShardInfo recover_game(const TrainingDataset<Geometry>& dataset, const GameMetadata<Geometry>& expected,
+                       std::uint32_t seed) {
+    const auto id = expected.game_id;
     const auto game = dataset.load_game(id);
-    const auto expected = expected_metadata<Geometry>(options, id);
-    if (game.metadata.seed != std::uint32_t(options.seed + id) || game.metadata.teacher != expected.teacher ||
+    if (game.metadata.seed != seed || game.metadata.model != expected.model || game.metadata.teacher != expected.teacher ||
         game.metadata.budget != expected.budget || game.samples.size() != Geometry::board_size - 4) {
         throw std::runtime_error("Checkpoint does not match teacher game " + std::to_string(id));
     }
@@ -62,22 +65,23 @@ void publish_run(const fs::path& directory, const fs::path& checkpoints, int hol
     fs::remove_all(checkpoints);
 }
 
-} // namespace
-
-template<class Geometry>
-GenerationProgress generate_teacher_dataset(const fs::path& directory, const GenerationOptions& options,
+template<class Geometry, class Options, class Teacher>
+GenerationProgress generate_games(const fs::path& directory, const Options& options, const Teacher& teacher,
         std::stop_token stop, const std::function<void(const GenerationProgress&)>& on_game_saved) {
     if (!options.games || !options.workers) throw std::invalid_argument("Generation needs games and workers");
-    const auto base = expected_metadata<Geometry>(options, 0);
+    const auto expected = [&](std::uint32_t id) {
+        return detail::teacher_metadata<Geometry>(id, game_teacher(teacher, id), options.move_time);
+    };
+    const auto base = expected(0);
     RunLock lock(directory);
-    detail::check_generation_plan(directory, options.games, options.seed, Geometry::board_size, base.teacher, base.budget);
+    detail::check_generation_plan(directory, options.games, options.seed, Geometry::board_size, base.teacher, base.budget, base.model);
     const auto checkpoints = directory / ".games";
     GenerationProgress progress;
     if (fs::exists(directory / "manifest.json")) {
         const TrainingDataset<Geometry> dataset(directory);
         if (dataset.index().size() != options.games) throw std::runtime_error("Published dataset is incomplete");
         for (std::uint32_t id = 0; id < options.games; ++id) {
-            progress.samples += recover_game(dataset, options, id).samples;
+            progress.samples += recover_game(dataset, expected(id), options.seed + id).samples;
             ++progress.resumed;
         }
         fs::remove_all(checkpoints); // A process may have exited just after publishing.
@@ -95,7 +99,7 @@ GenerationProgress generate_teacher_dataset(const fs::path& directory, const Gen
         }
         const TrainingDataset<Geometry> saved(path);
         if (saved.index().size() != 1) throw std::runtime_error("Expected a single-game checkpoint");
-        const auto info = recover_game(saved, options, id);
+        const auto info = recover_game(saved, expected(id), options.seed + id);
         index.emplace(id, info);
         progress.samples += info.samples;
         ++progress.resumed;
@@ -111,9 +115,8 @@ GenerationProgress generate_teacher_dataset(const fs::path& directory, const Gen
                 const auto slot = next.fetch_add(1);
                 if (slot >= pending.size()) return;
                 const auto id = pending[slot];
-                auto game = std::visit([&](const auto& teacher) {
-                    return collect_teacher_game<Geometry>(id, options.seed + id, teacher, stopping, options.move_time);
-                }, game_teacher(options, id));
+                auto game = collect_teacher_game<Geometry>(id, options.seed + id, game_teacher(teacher, id),
+                                                           stopping, options.move_time);
                 if (!game) {
                     if (stopping()) return;
                     throw std::runtime_error("Teacher search produced no target for game " + std::to_string(id));
@@ -144,6 +147,30 @@ GenerationProgress generate_teacher_dataset(const fs::path& directory, const Gen
     if (index.size() == options.games) publish_run(directory, checkpoints, Geometry::board_size, index);
     return progress;
 }
+
+} // namespace
+
+template<class Geometry>
+GenerationProgress generate_teacher_dataset(const fs::path& directory, const GenerationOptions& options,
+        std::stop_token stop, const std::function<void(const GenerationProgress&)>& on_game_saved) {
+    return std::visit([&](const auto& teacher) {
+        return generate_games<Geometry>(directory, options, teacher, stop, on_game_saved);
+    }, options.teacher);
+}
+
+template<class Geometry>
+GenerationProgress generate_self_play_dataset(const fs::path& directory, const SelfPlayGenerationOptions<Geometry>& options,
+        std::stop_token stop, const std::function<void(const GenerationProgress&)>& on_game_saved) {
+    return generate_games<Geometry>(directory, options, options.teacher, stop, on_game_saved);
+}
+
+template<class G>
+using GenerateSelfPlay = GenerationProgress(const fs::path&, const SelfPlayGenerationOptions<G>&, std::stop_token,
+                                            const std::function<void(const GenerationProgress&)>&);
+template GenerateSelfPlay<HexGeometry<1>> generate_self_play_dataset<HexGeometry<1>>;
+template GenerateSelfPlay<HexGeometry<2>> generate_self_play_dataset<HexGeometry<2>>;
+template GenerateSelfPlay<HexGeometry<3>> generate_self_play_dataset<HexGeometry<3>>;
+template GenerateSelfPlay<HexGeometry<4>> generate_self_play_dataset<HexGeometry<4>>;
 
 using GenerateDataset = GenerationProgress(const fs::path&, const GenerationOptions&, std::stop_token,
                                            const std::function<void(const GenerationProgress&)>&);
