@@ -50,6 +50,14 @@ std::uint64_t unsigned_number(const Json& value) {
     return value.get<std::uint64_t>();
 }
 
+Json read_index(const fs::path& path, int holes) {
+    auto manifest = Json::parse(std::ifstream(path));
+    if (manifest.at("format") != format || manifest.at("version") != 1 || manifest.at("holes") != holes)
+        throw std::runtime_error("Incompatible replay buffer");
+    if (!manifest.at("games").is_array()) throw std::runtime_error("Invalid replay game index");
+    return manifest;
+}
+
 // A group held out by one generation cannot be used for training by another.
 void record_partition(std::map<std::uint64_t, bool>& openings, std::uint64_t group, bool training) {
     auto [it, inserted] = openings.emplace(group, training);
@@ -76,9 +84,7 @@ ReplayBuffer<Geometry>::ReplayBuffer(const fs::path& directory, std::optional<Re
         return;
     }
 
-    const auto manifest = Json::parse(std::ifstream(index));
-    if (manifest.at("format") != format || manifest.at("version") != 1 || manifest.at("holes") != Geometry::board_size)
-        throw std::runtime_error("Incompatible replay buffer");
+    const Json manifest = read_index(index, Geometry::board_size);
     const auto seed = unsigned_number(manifest.at("seed"));
     options_.capacity = unsigned_number(manifest.at("capacity"));
     if (!options_.capacity || seed > std::numeric_limits<std::uint32_t>::max())
@@ -90,7 +96,6 @@ ReplayBuffer<Geometry>::ReplayBuffer(const fs::path& directory, std::optional<Re
     std::map<std::uint64_t, bool> openings;
     std::set<std::pair<fs::path, std::uint64_t>> identities;
     const auto& entries = manifest.at("games");
-    if (!entries.is_array()) throw std::runtime_error("Invalid replay game index");
     for (const auto& entry : entries) {
         const auto crc = unsigned_number(entry.at("crc32"));
         if (crc > UINT32_MAX) throw std::runtime_error("Invalid replay checksum");
@@ -148,6 +153,16 @@ auto ReplayBuffer<Geometry>::active_rows(const std::vector<Game>& games) const -
         remaining -= keep;
     }
     return pools;
+}
+
+template<class Geometry>
+std::set<std::uint64_t> ReplayBuffer<Geometry>::training_openings(const fs::path& directory) {
+    const Json manifest = read_index(directory / "replay.json", Geometry::board_size);
+    std::set<std::uint64_t> openings;
+    for (const auto& game : manifest.at("games")) {
+        if (game.at("training").get<bool>()) openings.insert(unsigned_number(game.at("opening_group")));
+    }
+    return openings;
 }
 
 template<class Geometry>

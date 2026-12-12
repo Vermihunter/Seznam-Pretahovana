@@ -87,6 +87,11 @@ TEST_F(ReplayBufferTest, HeldOutOpeningsStayExcludedAcrossIngestionAndEviction) 
     {
         Buffer buffer(root / "buffer", ReplayOptions{15, 7});
         EXPECT_EQ(buffer.ingest(split, 0), 6u);
+        std::set<std::uint64_t> expected_openings;
+        for (const auto& game : split.games()) {
+            if (game.partition == Partition::train) expected_openings.insert(game.metadata.opening_group);
+        }
+        EXPECT_EQ(Buffer::training_openings(root / "buffer"), expected_openings);
         for (const auto& row : buffer.sample_batch(100)) EXPECT_TRUE(training.contains(row.game_id));
     }
     Buffer resumed(root / "buffer");

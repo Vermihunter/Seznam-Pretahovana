@@ -40,6 +40,7 @@ if(PRETAHOVANA_ENABLE_NEURAL)
     add_subdirectory(app/nn-benchmark)
     add_subdirectory(app/nn-train)
     add_subdirectory(app/nn-self-play)
+    add_subdirectory(app/nn-evaluate)
 endif()
 
 include(CTest)

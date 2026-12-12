@@ -99,7 +99,7 @@ if(TARGET neural-check)
         COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/nn_benchmark_test.sh $<TARGET_FILE:nn-benchmark>)
     add_test(NAME Neural.LibtorchRuntime COMMAND neural-check)
     add_executable(neural_tests neural_device_test.cpp board_encoding_test.cpp legal_move_mask_test.cpp
-        policy_value_network_test.cpp torch_policy_value_predictor_test.cpp model_checkpoint_test.cpp training_batch_test.cpp policy_value_loss_test.cpp supervised_training_test.cpp reinforcement_test.cpp)
+        policy_value_network_test.cpp torch_policy_value_predictor_test.cpp model_checkpoint_test.cpp training_batch_test.cpp policy_value_loss_test.cpp supervised_training_test.cpp reinforcement_test.cpp candidate_tournament_test.cpp)
     target_link_libraries(neural_tests PRIVATE GTest::gtest_main pretahovana_neural)
     gtest_discover_tests(neural_tests)
 endif()

@@ -5,6 +5,7 @@
 
 #include <array>
 #include <random>
+#include <set>
 
 namespace pretahovana::training {
 
@@ -31,6 +32,8 @@ public:
     std::size_t ingest(const DatasetSplit<Geometry>& split, std::uint64_t generation);
     // New self-play games inherit existing held-out openings. All other new openings can enter training.
     std::size_t ingest_self_play(const std::filesystem::path& dataset, std::uint64_t generation);
+    // Read the published training history without taking the writer lock, e.g. during evaluation.
+    static std::set<std::uint64_t> training_openings(const std::filesystem::path& directory);
     std::size_t size() const;
 
     // Draw with replacement, optionally applying a random board symmetry to each position.
