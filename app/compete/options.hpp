@@ -16,7 +16,7 @@ struct Options {
 constexpr std::string_view usage =
     "compete start --confirm-start [--checkpoint FILE]\n"
     "compete resume MATCH_ID\n"
-    "Both commands accept [--url URL] [--player greedy|random|alpha-beta|alpha-beta-vulnerability|alpha-beta-vulnerability-reuse|mcts] "
+    "Both commands accept [--url URL] [--player greedy|random|alpha-beta|alpha-beta-vulnerability|alpha-beta-vulnerability-reuse|alpha-beta-proof|mcts] "
     "[--mcts-config FILE] [--max-depth N] [--endgame-empties N] [--node-limit N] [--concurrency 1..20]";
 
 Options parse_options(int argc, char** argv);

@@ -449,6 +449,12 @@ Set `MOCK_MOVE_FAULTS=unavailable,malformed,drop` to exercise three successive m
 
 To resume a match, call authenticated `GET /matches/{id}`. Its `list` contains every issued game. For each entry with `status: "playing"`, use its `game` ID with `GET /games/{id}` to recover the current board.
 
+The `alpha-beta-proof` player uses material and vulnerability alpha-beta. With 18 or fewer empty holes it saves a fallback, then searches for a forced win within the same move deadline. A completed proof is recorded as `forced_win` in the turn log. Use a Release build with CPU-native optimizations for timed local or server runs.
+
+```bash
+./build/app/train/train --url https://pretahovana.prcek.io --player alpha-beta-proof --max-depth 37 --level 13 --side second --games 1 --concurrency 1
+```
+
 Training levels range from 1 to 13. Select the local opponent at server startup with `--opponent greedy` (default) or `--opponent random`. The chosen strategy applies at every training level.
 
 Mock turns allow 5000 ms plus 1000 ms of network grace. Override them with

@@ -45,6 +45,7 @@ protocol::Game run_remote_game(Client& client, IPlayer<>& player, protocol::Game
                               {"completed_depth", choice.completed_depth},
                               {"search_us", duration_cast<microseconds>(choice.elapsed).count()}};
         if (choice.mcts) fields["mcts"] = *choice.mcts;
+        if (choice.forced_win.has_value()) fields["forced_win"] = *choice.forced_win;
         log.write("move_chosen", std::move(fields));
         const auto started = steady_clock::now();
         auto next = submit_turn(client, game, move, &log);
