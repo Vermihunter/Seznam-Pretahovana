@@ -9,7 +9,13 @@ struct DatasetOptions {
     training::GenerationOptions generation;
 };
 
+struct SelfPlayArguments {
+    std::filesystem::path model;
+    std::string device = "auto";
+    DirichletRootNoise noise{.fraction = 0.25};
+};
+
 // Resolve the selected teacher's configuration and command-line overrides before starting any games.
-DatasetOptions parse_dataset_options(int argc, char* argv[]);
+DatasetOptions parse_dataset_options(int argc, char* argv[], SelfPlayArguments* self_play = nullptr);
 
 } // namespace pretahovana::cli

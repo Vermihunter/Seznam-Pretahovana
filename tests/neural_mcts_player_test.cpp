@@ -74,6 +74,69 @@ TEST(NeuralMctsTest, UsesExactTerminalRewardAndRootEndgameSolver) {
     EXPECT_EQ(model->calls, 1);
 }
 
+TEST(NeuralMctsTest, RootOverrideLeavesDescendantSelectionToTheModel) {
+    Tree nodes{{0, {}, Side::first}};
+    FixedModel model;
+    std::vector<MctsNodeId> path;
+    std::array<double, Geometry::board_size> root_priors{1}; // Explore hole 0 instead of the model's hole 6.
+    for (int i = 0; i < 2; ++i) {
+        ASSERT_EQ(run_neural_mcts_iteration(nodes, path, 4, model, [] { return false; }, &root_priors),
+                  MctsIterationResult::completed);
+    }
+    ASSERT_EQ(nodes.size(), 3u);
+    EXPECT_EQ(nodes[1].incoming_move, Move{0});
+    EXPECT_EQ(nodes[2].incoming_move, Move{6});
+    EXPECT_DOUBLE_EQ(nodes[0].prediction->priors[6], 1);
+}
+
+TEST(NeuralMctsTest, EachSearchUsesOneFreshRootDrawAndKeepsCachedModelPriors) {
+    const MctsOptions options{.uct_exploration = 4, .simulation_limit = 24, .seed = 42};
+    const DirichletRootNoise noise{.alpha = 0.4, .fraction = 1};
+    auto model = std::make_shared<FixedModel>();
+    NeuralMctsPlayer<Geometry> player(options, model, 100, noise);
+    std::mt19937 rng(options.seed);
+    const Board<Geometry> board;
+    const auto original = model->predict({board, Side::first})->priors;
+    const auto stop = [] { return false; };
+
+    for (int search = 0; search < 2; ++search) {
+        const auto sampled = noise.mix(board, original, rng);
+        Tree nodes{{0, board, Side::first}};
+        std::vector<MctsNodeId> path;
+        for (int i = 0; i < options.simulation_limit; ++i) {
+            ASSERT_EQ(run_neural_mcts_iteration(nodes, path, options.uct_exploration, *model, stop, &sampled),
+                      MctsIterationResult::completed);
+        }
+        for (const auto& node : nodes) {
+            if (node.prediction) {
+                EXPECT_EQ(node.prediction->priors, model->predict({node.board, node.to_move})->priors);
+            }
+        }
+        const auto target = mcts_root_result(nodes, 0).policy_target().value();
+        player.choose_move(board, Side::first, {});
+        ASSERT_TRUE(player.root_policy_target());
+        EXPECT_EQ(player.root_policy_target()->probabilities, target.probabilities);
+    }
+}
+
+TEST(NeuralMctsTest, TrainingTargetSurvivesRerootWithNoRoomForNewSimulations) {
+    auto model = std::make_shared<FixedModel>();
+    NeuralMctsPlayer<Geometry> player({.uct_exploration = 4.0, .simulation_limit = 20}, model);
+    Board<Geometry> board;
+    const auto first = player.choose_move(board, Side::first, {.node_limit = 3});
+    ASSERT_EQ(first.move, Move{6});
+    ASSERT_TRUE(board.play(Side::first, *first.move));
+    const auto reply = player.choose_move(board, Side::second, {.node_limit = 2});
+    ASSERT_EQ(reply.mcts->reused_nodes, 2u);
+    EXPECT_EQ(reply.mcts->completed_simulations, 0u);
+    const auto target = player.root_policy_target();
+    ASSERT_TRUE(target);
+    EXPECT_EQ(target->simulations, 1u);
+    EXPECT_DOUBLE_EQ(target->probabilities[5], 1.0);
+    player.reset();
+    EXPECT_FALSE(player.root_policy_target());
+}
+
 TEST(NeuralMctsTest, RespectsNodeLimitAndReusesPredictionsOnlyForTheSameModel) {
     auto model = std::make_shared<FixedModel>();
     NeuralMctsPlayer<Geometry> player({.uct_exploration = 4.0, .simulation_limit = 20}, model);

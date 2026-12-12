@@ -31,9 +31,9 @@ bool evaluate_neural_node(MctsNode<Geometry>& node, const PolicyValuePredictor<G
 // Compare existing children and unexplored moves with the same PUCT formula.
 // Equal scores keep an existing child first, then the lowest unexplored hole.
 template<class Geometry>
-MctsNodeId select_or_expand_puct(MctsNodePool<Geometry>& tree, MctsNodeId id, double exploration) {
+MctsNodeId select_or_expand_puct(MctsNodePool<Geometry>& tree, MctsNodeId id, double exploration,
+                                 const std::array<double, Geometry::board_size>& priors) {
     const auto& parent = tree[id];
-    const auto& priors = parent.prediction->priors;
     double best_score = -std::numeric_limits<double>::infinity();
     std::optional<MctsNodeId> best_child;
     for (const auto child_id : parent.children) {
@@ -65,7 +65,8 @@ namespace pretahovana {
 template<class Geometry>
 MctsIterationResult run_neural_mcts_iteration(MctsNodePool<Geometry>& tree, std::vector<MctsNodeId>& path,
                                               double exploration, const PolicyValuePredictor<Geometry>& model,
-                                              const typename PolicyValuePredictor<Geometry>::ShouldStop& stop) {
+                                              const typename PolicyValuePredictor<Geometry>::ShouldStop& stop,
+                                              const std::array<double, Geometry::board_size>* root_priors = nullptr) {
     path.assign(1, 0);
     while (!stop()) {
         auto& node = tree[path.back()];
@@ -78,7 +79,8 @@ MctsIterationResult run_neural_mcts_iteration(MctsNodePool<Geometry>& tree, std:
             backpropagate(tree, path, node.prediction->value);
             return MctsIterationResult::completed;
         }
-        path.push_back(detail::select_or_expand_puct(tree, node.id, exploration));
+        const auto& priors = node.id == 0 && root_priors ? *root_priors : node.prediction->priors;
+        path.push_back(detail::select_or_expand_puct(tree, node.id, exploration, priors));
     }
     return MctsIterationResult::aborted;
 }

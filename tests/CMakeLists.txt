@@ -12,9 +12,9 @@ add_executable(core_tests weight_tuning_score_test.cpp position_dataset_test.cpp
 target_sources(core_tests PRIVATE mcts_options_test.cpp mcts_config_test.cpp mcts_node_test.cpp uct_score_test.cpp mcts_selection_test.cpp mcts_expansion_test.cpp rollout_test.cpp mcts_reward_test.cpp mcts_backpropagation_test.cpp mcts_iteration_test.cpp)
 target_sources(core_tests PRIVATE mcts_root_result_test.cpp mcts_search_test.cpp)
 target_sources(core_tests PRIVATE mcts_player_test.cpp mcts_tree_test.cpp mcts_policies_test.cpp mcts_correctness_test.cpp)
-target_sources(core_tests PRIVATE policy_value_predictor_test.cpp neural_policy_player_test.cpp neural_value_player_test.cpp neural_mcts_player_test.cpp neural_leaf_evaluator_test.cpp policy_move_order_test.cpp)
-target_sources(core_tests PRIVATE training_sample_test.cpp training_dataset_test.cpp teacher_game_test.cpp parallel_generation_test.cpp)
-target_sources(core_tests PRIVATE symmetry_test.cpp dataset_split_test.cpp)
+target_sources(core_tests PRIVATE policy_value_predictor_test.cpp neural_policy_player_test.cpp neural_value_player_test.cpp neural_mcts_player_test.cpp dirichlet_root_noise_test.cpp neural_leaf_evaluator_test.cpp policy_move_order_test.cpp)
+target_sources(core_tests PRIVATE training_sample_test.cpp training_dataset_test.cpp teacher_game_test.cpp temperature_sampling_test.cpp parallel_generation_test.cpp)
+target_sources(core_tests PRIVATE symmetry_test.cpp dataset_split_test.cpp replay_buffer_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core pretahovana_training mock_server_sessions)
 
 include(GoogleTest)
@@ -87,6 +87,11 @@ add_test(NAME MctsCli.LoadsConfigBeforeStartingGames
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mcts_cli_test.sh $<TARGET_FILE:tournament> $<TARGET_FILE:train> $<TARGET_FILE:compete> $<TARGET_FILE:mock_server>)
 
 if(TARGET neural-check)
+    add_test(NAME Neural.ReinforceCli
+        COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/nn_reinforce_test.sh $<TARGET_FILE:nn-reinforce>)
+    add_test(NAME Neural.SelfPlayCli
+        COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/neural_self_play_cli_test.sh $<TARGET_FILE:generate-dataset>
+            $<TARGET_FILE:nn-train> $<TARGET_FILE:nn-self-play>)
     add_test(NAME Neural.PlayerCli
         COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/neural_players_cli_test.sh $<TARGET_FILE:neural-tournament>
             $<TARGET_FILE:neural-train> $<TARGET_FILE:neural-compete> $<TARGET_FILE:generate-dataset> $<TARGET_FILE:nn-train>)
@@ -96,7 +101,7 @@ if(TARGET neural-check)
         COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/nn_benchmark_test.sh $<TARGET_FILE:nn-benchmark>)
     add_test(NAME Neural.LibtorchRuntime COMMAND neural-check)
     add_executable(neural_tests neural_device_test.cpp board_encoding_test.cpp legal_move_mask_test.cpp
-        policy_value_network_test.cpp torch_policy_value_predictor_test.cpp model_checkpoint_test.cpp training_batch_test.cpp policy_value_loss_test.cpp supervised_training_test.cpp)
+        policy_value_network_test.cpp torch_policy_value_predictor_test.cpp model_checkpoint_test.cpp training_batch_test.cpp policy_value_loss_test.cpp supervised_training_test.cpp reinforcement_test.cpp candidate_tournament_test.cpp)
     target_link_libraries(neural_tests PRIVATE GTest::gtest_main pretahovana_neural)
     gtest_discover_tests(neural_tests)
 endif()

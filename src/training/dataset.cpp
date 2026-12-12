@@ -48,11 +48,13 @@ SearchBudget decode_budget(const Json& budget) {
             .move_time_ms = optional_limit<std::uint64_t>(budget.at("move_time_ms"))};
 }
 
-void check_header(const Json& object, unsigned holes) {
-    if (object.at("format") != format || unsigned_field<unsigned>(object.at("version")) != schema_version ||
+unsigned check_header(const Json& object, unsigned holes) {
+    const auto version = unsigned_field<unsigned>(object.at("version"));
+    if (object.at("format") != format || (version != 1 && version != schema_version) ||
         unsigned_field<unsigned>(object.at("holes")) != holes) {
         throw std::runtime_error("Incompatible training dataset format, version or geometry");
     }
+    return version;
 }
 
 fs::path shard_path(const fs::path& directory, std::uint64_t id) {
@@ -106,8 +108,9 @@ float target_value(const Json& field) {
 }
 
 template<class Geometry>
-TrainingSample<Geometry> decode_sample(const Json& row, std::uint64_t game_id) {
-    if (!row.is_array() || row.size() != 6) throw std::runtime_error("Invalid training sample layout");
+TrainingSample<Geometry> decode_sample(const Json& row, std::uint64_t game_id, unsigned version) {
+    const unsigned fields = version == 1 ? 6 : 7;
+    if (!row.is_array() || row.size() != fields) throw std::runtime_error("Invalid training sample layout");
     TrainingSample<Geometry> sample;
     sample.game_id = game_id;
     sample.ply = unsigned_field<std::uint8_t>(row.at(0));
@@ -122,6 +125,7 @@ TrainingSample<Geometry> decode_sample(const Json& row, std::uint64_t game_id) {
     }
     for (std::size_t i = 0; i < policy.size(); ++i) sample.policy[i] = target_value(policy.at(i));
     sample.value = target_value(row.at(5));
+    if (version >= 2) sample.policy_simulations = optional_limit<std::uint64_t>(row.at(6));
     return sample;
 }
 } // namespace
@@ -138,9 +142,11 @@ void detail::write_manifest(const fs::path& path, int holes, const ShardIndex& i
 }
 
 void detail::check_generation_plan(const fs::path& directory, unsigned games, std::uint32_t seed,
-                                   int holes, const std::string& teacher, const SearchBudget& budget) {
-    const Json plan = {{"version", 1}, {"holes", holes}, {"games", games}, {"seed", seed},
+                                   int holes, const std::string& teacher, const SearchBudget& budget,
+                                   const std::optional<std::string>& model) {
+    Json plan = {{"version", 1}, {"holes", holes}, {"games", games}, {"seed", seed},
                        {"teacher", teacher}, {"budget", encode_budget(budget)}};
+    if (model) plan["model"] = *model;
     const auto path = directory / "generation.json";
     if (fs::exists(path)) {
         if (Json::parse(std::ifstream(path)) != plan) {
@@ -182,7 +188,7 @@ void DatasetWriter<Geometry>::add_game(const GameMetadata<Geometry>& game,
     for (const auto& sample : samples) {
         check_sample(sample, game.game_id, plies);
         rows.push_back(Json::array({sample.ply, sample.to_move == Side::first ? 0u : 1u, sample.own,
-                                   sample.opponent, sample.policy, *sample.value}));
+                                   sample.opponent, sample.policy, *sample.value, optional_field(sample.policy_simulations)}));
     }
     const Json shard = {{"format", format}, {"version", schema_version}, {"holes", Geometry::board_size},
                         {"game_id", game.game_id}, {"opening_group", game.opening_group}, {"seed", game.seed},
@@ -228,9 +234,14 @@ TrainingDataset<Geometry>::TrainingDataset(const fs::path& directory) : director
 
 template<class Geometry>
 TrainingGame<Geometry> TrainingDataset<Geometry>::load_game(std::uint64_t game_id) const {
-    const auto& info = index_.at(game_id);
-    const auto shard = read_shard(shard_path(directory_, game_id), info);
-    check_header(shard, Geometry::board_size);
+    return load_shard(directory_, game_id, index_.at(game_id));
+}
+
+template<class Geometry>
+TrainingGame<Geometry> TrainingDataset<Geometry>::load_shard(const fs::path& directory, std::uint64_t game_id,
+                                                            const ShardInfo& info) {
+    const auto shard = read_shard(shard_path(directory, game_id), info);
+    const auto version = check_header(shard, Geometry::board_size);
     if (unsigned_field<std::uint64_t>(shard.at("game_id")) != game_id) {
         throw std::runtime_error("Training shard game ID mismatch");
     }
@@ -247,7 +258,7 @@ TrainingGame<Geometry> TrainingDataset<Geometry>::load_game(std::uint64_t game_i
     if (!rows.is_array() || rows.size() != info.samples) throw std::runtime_error("Training sample count mismatch");
     std::bitset<Geometry::board_size> plies;
     for (const auto& row : rows) {
-        auto sample = decode_sample<Geometry>(row, game_id);
+        auto sample = decode_sample<Geometry>(row, game_id, version);
         check_sample(sample, game_id, plies);
         game.samples.push_back(std::move(sample));
     }

@@ -5,6 +5,7 @@
 #include <core/opening.hpp>
 #include <training/dataset.hpp>
 #include <training/mcts_teacher_options.hpp>
+#include <training/sample_visit_move.hpp>
 
 #include <algorithm>
 #include <functional>
@@ -20,32 +21,22 @@ template<class Geometry>
 struct TeacherDecision {
     Move move;
     typename TrainingSample<Geometry>::Policy policy{};
+    std::optional<std::uint64_t> policy_simulations;
 };
 
-// Draw from visited moves only. Unvisited and occupied holes have zero weight.
-template<std::size_t N>
-Move sample_visited_move(const std::array<double, N>& probabilities, std::mt19937& rng) {
-    std::vector<Move> moves;
-    std::vector<double> weights;
-    for (std::size_t i = 0; i < N; ++i) {
-        if (probabilities[i] > 0) {
-            moves.push_back(Move{static_cast<std::uint8_t>(i)});
-            weights.push_back(probabilities[i]);
-        }
-    }
-    std::discrete_distribution<std::size_t> draw(weights.begin(), weights.end());
-    return moves.at(draw(rng));
-}
-
 // Keep configuration details alongside the budget so a game can be reproduced.
-inline std::string teacher_name(const MctsTeacherOptions& options) {
+inline std::string teacher_name(const MctsTeacherOptions& options, bool neural = false) {
     const auto& search = options.search;
     std::ostringstream name;
     name.imbue(std::locale::classic());
-    name << "mcts uct=" << std::setprecision(std::numeric_limits<double>::max_digits10)
-         << search.uct_exploration << " seed=" << search.seed
-         << " rollout=" << (search.rollout == RolloutStrategy::capture_gain ? "capture_gain" : "uniform_random")
-         << " move=" << (options.sample_visits ? "sample_visits" : "most_visited");
+    name << (neural ? "neural-mcts puct=" : "mcts uct=") << std::setprecision(std::numeric_limits<double>::max_digits10)
+         << search.uct_exploration << " seed=" << search.seed;
+    if (!neural) name << " rollout=" << (search.rollout == RolloutStrategy::capture_gain ? "capture_gain" : "uniform_random");
+    name << " move=" << (options.sample_visits ? "sample_visits" : "most_visited");
+    if (options.sample_visits && options.temperature.initial != 1.0)
+        name << " temperature=" << options.temperature.initial;
+    if (options.sample_visits && options.temperature.greedy_from_ply)
+        name << " greedy_from_ply=" << *options.temperature.greedy_from_ply;
     return name.str();
 }
 
@@ -74,12 +65,14 @@ inline SearchLimits limits_for_move(MoveTime duration) {
 }
 
 template<class Geometry>
-GameMetadata<Geometry> teacher_metadata(std::uint64_t game_id, const MctsTeacherOptions& options, MoveTime move_time) {
+GameMetadata<Geometry> teacher_metadata(std::uint64_t game_id, const MctsTeacherOptions& options, MoveTime move_time,
+                                        bool neural = false) {
     options.search.validate();
+    validate_temperature(options.temperature.initial);
     if (options.search.endgame_empties != 0) {
         throw std::invalid_argument("MCTS teacher requires endgame_empties=0 to provide root visits at every ply");
     }
-    GameMetadata<Geometry> metadata{.game_id = game_id, .teacher = teacher_name(options)};
+    GameMetadata<Geometry> metadata{.game_id = game_id, .teacher = teacher_name(options, neural)};
     metadata.budget.simulations = options.search.simulation_limit;
     record_node_limit(metadata.budget, options.node_limit);
     record_move_time(metadata.budget, move_time);
@@ -111,7 +104,8 @@ std::optional<TrainingGame<Geometry>> play_teacher_game(GameMetadata<Geometry> m
         if (should_stop && should_stop()) return std::nullopt;
         const auto decision = decide(board, side);
         if (!decision) return std::nullopt;
-        game.samples.push_back(TrainingSample<Geometry>::pending(game.metadata, board, side, decision->policy));
+        game.samples.push_back(TrainingSample<Geometry>::pending(game.metadata, board, side, decision->policy,
+                                                                 decision->policy_simulations));
         const auto next = board.play(side, decision->move);
         if (!next) throw std::logic_error("Teacher selected an illegal move");
         side = *next;
@@ -119,6 +113,31 @@ std::optional<TrainingGame<Geometry>> play_teacher_game(GameMetadata<Geometry> m
     if (should_stop && should_stop()) return std::nullopt;
     for (auto& sample : game.samples) sample.finalize(board);
     return game;
+}
+
+template<class Geometry>
+std::optional<TrainingGame<Geometry>> play_mcts_game(GameMetadata<Geometry> metadata, std::uint32_t opening_seed,
+        const MctsTeacherOptions& options, MctsPlayerBase<Geometry>& player,
+        const std::function<bool()>& should_stop, MoveTime move_time) {
+    std::mt19937 rng(opening_seed);
+    using Decision = detail::TeacherDecision<Geometry>;
+    const auto decide = [&](const Board<Geometry>& board, Side side) -> std::optional<Decision> {
+        const auto result = player.choose_move(board, side, detail::limits_for_move(move_time));
+        const auto target = player.root_policy_target();
+        if (!result.move || !target) return std::nullopt;
+        auto move = result.move;
+        if (options.sample_visits) {
+            const double temperature = options.temperature.at(std::popcount(board.occupancy()));
+            move = sample_visit_move(board, *target, temperature, rng);
+            if (!move) return std::nullopt;
+        }
+        Decision decision{*move};
+        const auto& policy = target->probabilities;
+        std::copy(policy.begin(), policy.end(), decision.policy.begin());
+        decision.policy_simulations = target->simulations;
+        return decision;
+    };
+    return detail::play_teacher_game(std::move(metadata), opening_seed, decide, should_stop);
 }
 
 } // namespace detail
@@ -136,17 +155,7 @@ std::optional<TrainingGame<Geometry>> collect_teacher_game(std::uint64_t game_id
         std::optional<std::chrono::milliseconds> move_time = std::nullopt) {
     MctsPlayer<Geometry> player(options.search, options.node_limit);
     auto metadata = detail::teacher_metadata<Geometry>(game_id, options, move_time);
-    std::mt19937 rng(opening_seed);
-    using Decision = detail::TeacherDecision<Geometry>;
-    const auto decide = [&](const Board<Geometry>& board, Side side) -> std::optional<Decision> {
-        const auto result = player.choose_move(board, side, detail::limits_for_move(move_time));
-        const auto visits = player.root_visit_distribution();
-        if (!result.move || !visits) return std::nullopt;
-        Decision decision{options.sample_visits ? detail::sample_visited_move(*visits, rng) : *result.move};
-        std::copy(visits->begin(), visits->end(), decision.policy.begin());
-        return decision;
-    };
-    return detail::play_teacher_game(std::move(metadata), opening_seed, decide, should_stop);
+    return detail::play_mcts_game(std::move(metadata), opening_seed, options, player, should_stop, move_time);
 }
 
 // Alpha-beta uses material evaluation and one-hot targets. A fallback without a completed depth discards the game.

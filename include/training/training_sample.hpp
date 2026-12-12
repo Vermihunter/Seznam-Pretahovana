@@ -27,9 +27,12 @@ struct TrainingSample {
     Policy policy{}; // Indexed by hole, in the board's original orientation.
     std::optional<float> value; // Empty until the final stone margin is known.
 
+    std::optional<std::uint64_t> policy_simulations; // Completed child visits behind an MCTS target.
+
     // Capture a teacher or self-play decision before applying its move.
     static TrainingSample pending(const GameMetadata<Geometry>& game, const Board<Geometry>& board,
-                                  Side mover, const Policy& target) {
+                                  Side mover, const Policy& target,
+                                  std::optional<std::uint64_t> simulations = std::nullopt) {
         const auto position = PositionKey::from(board, mover);
         TrainingSample sample{
             .game_id = game.game_id,
@@ -38,7 +41,8 @@ struct TrainingSample {
             .own = position.own,
             .opponent = position.opponent,
             .policy = target,
-            .value = std::nullopt
+            .value = std::nullopt,
+            .policy_simulations = simulations
         };
         sample.validate();
         return sample;
@@ -49,6 +53,7 @@ struct TrainingSample {
         if (!final_board.is_terminal()) {
             throw std::invalid_argument("Finalizing a sample requires a full board");
         }
+        validate_mover();
         value = static_cast<float>(NormalizedStoneMarginReward{}(final_board, to_move));
     }
 
@@ -58,12 +63,18 @@ struct TrainingSample {
         if (!board || board->is_terminal() || std::popcount(board->occupancy()) != ply) {
             throw std::invalid_argument("Invalid training position or ply");
         }
-        if (to_move != Side::first && to_move != Side::second) {
-            throw std::invalid_argument("Invalid training sample mover");
-        }
+        validate_mover();
+        if (policy_simulations == 0) throw std::invalid_argument("An MCTS policy target needs completed visits");
         validate_move_probabilities(*board, policy);
         if (value && !is_valid_mcts_reward(*value)) {
             throw std::invalid_argument("Training value must be finite and in [-1, 1]");
+        }
+    }
+
+private:
+    void validate_mover() const {
+        if (to_move != Side::first && to_move != Side::second) {
+            throw std::invalid_argument("Invalid training sample mover");
         }
     }
 };

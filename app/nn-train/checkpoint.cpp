@@ -1,9 +1,9 @@
 #include "checkpoint.hpp"
+#include <neural/training_metrics_json.hpp>
 
 #include <c10/util/ScopeExit.h>
 
 namespace pretahovana::neural {
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(SplitMetrics, samples, batches, policy_loss, value_loss, total_loss, policy_accuracy, stone_mae)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(EpochMetrics, training, validation)
 } // namespace pretahovana::neural
 

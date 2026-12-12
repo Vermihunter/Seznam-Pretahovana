@@ -28,6 +28,7 @@ struct GameResult {
     // Accepted moves in play order, starting at initial_board.
     std::vector<TurnRecord<Geometry>> history;
     std::optional<Side> timed_out_by;
+    std::chrono::steady_clock::duration timeout_latency{}; // Includes the rejected late decision.
 
     // Return the stone count used for scoring, including a timeout forfeiture.
     int awarded_stones(Side side) const {
@@ -58,6 +59,7 @@ GameResult<Geometry> run_game(IPlayer<Geometry>& first, IPlayer<Geometry>& secon
         const auto finish = Clock::now();
         if (move_budget && finish > limits.deadline) {
             game.timed_out_by = to_move;
+            game.timeout_latency = finish - start;
             break;
         }
         const auto elapsed = finish - start;

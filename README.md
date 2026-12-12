@@ -26,7 +26,7 @@ and a compatible NVIDIA driver.
 ```sh
 cmake -S . -B build-neural -DPRETAHOVANA_ENABLE_NEURAL=ON -DBUILD_TESTING=ON \
   -DCMAKE_PREFIX_PATH=/absolute/path/to/libtorch
-cmake --build build-neural --target neural-check neural_tests nn-benchmark nn-train generate-dataset neural-tournament neural-train neural-compete
+cmake --build build-neural --target neural-check neural_tests nn-benchmark nn-train nn-reinforce generate-dataset neural-tournament neural-train neural-compete
 ctest --test-dir build-neural -R '^Neural' --output-on-failure
 ./build-neural/app/neural-check/neural-check --device auto
 ```
@@ -82,6 +82,8 @@ settings and dataset split. Keep the source datasets at their original paths to
 resume. The second command trains two more epochs. To start a new run from the
 best weights, pass `--warm-start build/teacher-model/best.pt` with a dataset and
 a new output directory.
+
+`nn-reinforce` runs offline self-play, trains a candidate, and evaluates it against the champion. [Start or resume a reinforcement experiment](docs/training-dataset.md#running-an-offline-reinforcement-experiment)
 
 A neural build can use the trained policy directly through the player interface.
 Load the checkpoint once, then call the same player on each turn.
