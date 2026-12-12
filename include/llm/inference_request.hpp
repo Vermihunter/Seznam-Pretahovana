@@ -16,7 +16,7 @@ struct PromptMessage {
     std::string content;
 };
 
-// All inputs for one move. Pass SearchLimits::deadline through unchanged.
+// The absolute deadline covers the request body, HTTP transfer and response decoding.
 struct InferenceRequest {
     std::vector<PromptMessage> messages;
     nlohmann::json response_schema;

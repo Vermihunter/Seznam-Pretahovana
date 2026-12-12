@@ -75,15 +75,13 @@ InferenceResult OllamaProvider::perform_inference(const InferenceRequest& reques
     try {
         const auto response = client_.post("/api/chat", http::Access::public_route, chat_body(request),
                                            {request.deadline, stop});
-        if (stop.stop_requested()) return failed(ProviderErrorCode::cancelled, "Ollama inference cancelled");
-        if (std::chrono::steady_clock::now() >= request.deadline) {
-            return failed(ProviderErrorCode::deadline_exceeded, "Ollama inference deadline expired");
+        if (auto error = inference_interruption(request.deadline, stop)) {
+            return {.outcome = std::move(*error)};
         }
         return decode_reply(response);
     } catch (const http::RequestTimeout& e) {
         return failed(ProviderErrorCode::deadline_exceeded, e.what());
     } catch (const http::TransportError& e) {
-        if (stop.stop_requested()) return failed(ProviderErrorCode::cancelled, "Ollama inference cancelled");
         return failed(ProviderErrorCode::unavailable, e.what());
     } catch (const std::invalid_argument& e) {
         return failed(ProviderErrorCode::invalid_request, e.what());

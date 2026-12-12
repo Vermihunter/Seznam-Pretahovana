@@ -1,5 +1,6 @@
 #include <config/provider_config.hpp>
 #include <llm/openai_provider.hpp>
+#include <llm/inference_budget.hpp>
 #include <llm/board_state_prompt.hpp>
 #include <llm/move_response_schema.hpp>
 #include <llm/move_response_validator.hpp>
@@ -84,9 +85,12 @@ TEST(OpenAIProviderTest, IdentifiesAnOptionRejectedByTheSelectedModel) {
 }
 
 TEST(OpenAIProviderTest, BoundsTheTransferByTheMoveDeadline) {
-    auto req = request("stall");
-    req.deadline = std::chrono::steady_clock::now() + 250ms;
-    EXPECT_EQ(std::get<ProviderError>(provider().infer(req).outcome).code, ProviderErrorCode::deadline_exceeded);
+    auto client = provider();
+    const auto start = std::chrono::steady_clock::now();
+    const InferenceBudget budget({.deadline = start + 250ms}, 5s, start);
+    const auto result = budget.infer(client, [] { return request("stall"); });
+    EXPECT_EQ(std::get<ProviderError>(result.outcome).code, ProviderErrorCode::deadline_exceeded);
+    EXPECT_LT(std::chrono::steady_clock::now() - start, 2s);
 }
 
 } // namespace

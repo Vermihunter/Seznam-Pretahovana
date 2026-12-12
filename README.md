@@ -164,6 +164,11 @@ Both providers accept an optional `endpoint` origin, positive integer `max_outpu
 For paid OpenAI inference, select `openai` explicitly and supply `OPENAI_API_KEY` through the environment.
 The game client continues to use its own `CLIENT_TOKEN`.
 
+Create an `InferenceBudget` at the start of a turn and pass a request builder to `budget.infer`.
+Queueing, prompt construction, transfer and response decoding share one deadline.
+The earlier of the inference cap and the player's search deadline (with time reserved to return a move)
+wins. The remote client reserves submission time when it sets the search deadline.
+
 ## Running games
 
 Run the full 100-game match test against a local mock server with Node.js 22 and `ctest --test-dir build -R FullCompetitionMatch --output-on-failure`.

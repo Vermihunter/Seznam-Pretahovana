@@ -4,8 +4,19 @@
 #include <llm/inference_result.hpp>
 
 #include <stop_token>
+#include <utility>
 
 namespace pretahovana::llm {
+
+// Cancellation takes precedence when the caller stopped an already expired request.
+inline std::optional<ProviderError> inference_interruption(std::chrono::steady_clock::time_point deadline,
+                                                          std::stop_token stop) {
+    if (stop.stop_requested()) return ProviderError{ProviderErrorCode::cancelled, "Inference cancelled"};
+    if (std::chrono::steady_clock::now() >= deadline) {
+        return ProviderError{ProviderErrorCode::deadline_exceeded, "Inference deadline expired"};
+    }
+    return std::nullopt;
+}
 
 // Use one provider per worker. Calls on an instance are sequential. A caller on any
 // thread may cancel an individual call through its stop source.
@@ -13,15 +24,16 @@ class Provider {
 public:
     virtual ~Provider() = default;
 
-    // Run one inference synchronously, skipping provider work for a stopped or expired request.
+    // Run one synchronous request. Only an on-time reply can supply a move.
     [[nodiscard]] InferenceResult infer(const InferenceRequest& request, std::stop_token stop = {}) {
-        if (stop.stop_requested()) {
-            return {.outcome = ProviderError{ProviderErrorCode::cancelled, "Inference cancelled"}};
+        if (auto error = inference_interruption(request.deadline, stop)) {
+            return {.outcome = std::move(*error)};
         }
-        if (std::chrono::steady_clock::now() >= request.deadline) {
-            return {.outcome = ProviderError{ProviderErrorCode::deadline_exceeded, "Inference deadline expired"}};
+        auto result = perform_inference(request, stop);
+        if (auto error = inference_interruption(request.deadline, stop)) {
+            result.outcome = std::move(*error);
         }
-        return perform_inference(request, stop);
+        return result;
     }
 
 private:
