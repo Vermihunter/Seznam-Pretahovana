@@ -38,6 +38,7 @@ public:
         };
         last_decision_ = choose_move_with_fallback(board, side, limits, inference_cap_, *provider_, build_request);
         result.move = last_decision_->move;
+        result.llm = std::make_shared<const MoveDecision>(*last_decision_);
         result.elapsed = Clock::now() - start;
         return result;
     }

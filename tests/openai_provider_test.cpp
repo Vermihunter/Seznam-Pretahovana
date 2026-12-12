@@ -72,6 +72,15 @@ TEST(OpenAIProviderTest, PlaysACompleteLocalGameThroughThePlayerInterface) {
     EXPECT_EQ(player.last_decision()->fallback_reason, FallbackReason{MoveResponseError::illegal_move});
 }
 
+TEST(OpenAIProviderTest, PreservesAvailableCountsWhenTheOtherCountIsMissing) {
+    auto client = provider();
+    const auto result = client.infer(request("partial-usage"));
+    EXPECT_TRUE(std::holds_alternative<std::string>(result.outcome));
+    ASSERT_TRUE(result.usage);
+    EXPECT_FALSE(result.usage->input_tokens);
+    EXPECT_EQ(result.usage->output_tokens, 0u);
+}
+
 TEST(OpenAIProviderTest, DistinguishesRefusalIncompleteHttpAndMalformedOutput) {
     auto client = provider();
     for (const auto& [model, code] : {

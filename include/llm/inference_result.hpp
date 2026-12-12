@@ -43,6 +43,8 @@ struct InferenceResult {
     std::optional<TokenUsage> usage;
     std::optional<std::chrono::milliseconds> latency;
     InferenceTimings timings;
+    // Measured by the client, only when perform_inference was actually called.
+    std::optional<std::chrono::steady_clock::duration> request_latency;
 };
 
 } // namespace pretahovana::llm

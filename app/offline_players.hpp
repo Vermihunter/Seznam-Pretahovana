@@ -68,7 +68,8 @@ inline std::pair<ConfiguredPlayer, ConfiguredPlayer> prepare_offline_players(
             const auto provider = seat.llm.provider_config();
             const auto budget = seat.llm.budget.value_or(http::Timeouts{}.total);
             config.llm = TournamentLlmConfig{provider.provider == llm::ProviderKind::ollama ? "ollama" : "openai",
-                                             provider.model.name, provider.endpoint, budget};
+                                             provider.model, provider.endpoint, budget,
+                                             std::string(llm::rules_prompt_version), provider.pricing};
             return {config, [provider, budget, limit = config.node_limit](std::uint32_t) {
                 http::Timeouts timeouts;
                 timeouts.total = std::max(budget, std::chrono::milliseconds{1});

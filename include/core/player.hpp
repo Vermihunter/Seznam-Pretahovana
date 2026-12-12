@@ -8,8 +8,11 @@
 #include <cstdint>
 #include <optional>
 #include <limits>
+#include <memory>
 
 namespace pretahovana {
+
+namespace llm { struct MoveDecision; }
 
 struct SearchLimits {
     // Absolute stop time. The default allows an untimed local search.
@@ -34,6 +37,7 @@ struct SearchResult {
     int completed_depth{};
     std::optional<int> exact_score{}; // Final stone margin for the side to move when solved.
     std::optional<MctsSearchStatistics> mcts; // Populated only by an MCTS search.
+    std::shared_ptr<const llm::MoveDecision> llm; // Only LLM players allocate turn telemetry.
 };
 
 template<class Geometry = CompetitionGeometry>

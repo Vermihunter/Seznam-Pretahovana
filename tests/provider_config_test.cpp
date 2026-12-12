@@ -43,6 +43,9 @@ TEST(ProviderConfig, RejectsInvalidAndIncompatibleSettings) {
         {{"max_output_tokens", 0}}, {{"max_output_tokens", 2.5}}, {{"max_output_tokens", 4294967296ULL}},
         {{"temperature", true}}, {{"top_p", "1"}}, {{"provider", "ollama"}, {"think", 1}}, {{"temperature", -0.5}}, {{"temperature", 2.1}}, {{"top_p", 1.1}}, {{"think", true}},
         {{"reasoning_effort", "typo"}}, {{"provider", "ollama"}, {"reasoning_effort", "xhigh"}},
+        {{"pricing", nullptr}}, {{"pricing", {{"input_usd_per_million", 0}}}},
+        {{"pricing", {{"input_usd_per_million", -1}, {"output_usd_per_million", 1}}}},
+        {{"pricing", {{"input_usd_per_million", 1}, {"output_usd_per_million", "free"}}}},
         {{"provider", "ollama"}, {"think", false}, {"reasoning_effort", "low"}}, {{"api_key", "private"}},
     }) {
         auto config = base;

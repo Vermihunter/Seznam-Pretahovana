@@ -1,6 +1,7 @@
 #pragma once
 
 #include <llm/provider.hpp>
+#include <llm/token_pricing.hpp>
 #include <http/timeouts.hpp>
 #include <filesystem>
 #include <memory>
@@ -12,6 +13,7 @@ struct ProviderConfig {
     ProviderKind provider;
     std::string endpoint;
     ModelConfig model;
+    std::optional<TokenPricing> pricing;
 };
 
 ProviderConfig parse_provider_config(const nlohmann::json& settings);

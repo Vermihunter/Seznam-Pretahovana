@@ -26,20 +26,25 @@ template<class Geometry, class BuildRequest>
 
     const MoveResponseValidator validator(board, side);
     const auto reply = budget.infer(provider, std::move(build_request), stop);
+    std::optional<RequestMetrics> request;
+    const auto* provider_error = std::get_if<ProviderError>(&reply.outcome);
+    if (reply.request_latency) {
+        request = RequestMetrics{*reply.request_latency, reply.usage.value_or(TokenUsage{}),
+                                 provider_error ? std::optional{provider_error->code} : std::nullopt,
+                                 reply.latency, reply.timings};
+    }
     if (!validator.matches_position(board, side)) {
         // The prepared fallback may also be occupied on the new board.
         const auto current = greedy.choose_move(board, side, limits).move;
-        if (!current) return {};
-        return {current, MoveResponseError::stale_position};
+        if (!current) return {.request = request};
+        return {current, MoveResponseError::stale_position, request};
     }
-    if (const auto* error = std::get_if<ProviderError>(&reply.outcome)) {
-        return {fallback, error->code};
-    }
+    if (provider_error) return {fallback, provider_error->code, request};
 
     const auto validated = validator.validate(std::get<std::string>(reply.outcome), board, side);
-    if (auto error = budget.interruption(stop)) return {fallback, error->code};
-    if (const auto* error = std::get_if<MoveResponseError>(&validated)) return {fallback, *error};
-    return {.move = std::get<Move>(validated)};
+    if (auto error = budget.interruption(stop)) return {fallback, error->code, request};
+    if (const auto* error = std::get_if<MoveResponseError>(&validated)) return {fallback, *error, request};
+    return {.move = std::get<Move>(validated), .request = request};
 }
 
 } // namespace pretahovana::llm

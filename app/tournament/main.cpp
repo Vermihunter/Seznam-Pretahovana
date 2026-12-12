@@ -1,7 +1,7 @@
 #include "../offline_players.hpp"
+#include "../offline_report.hpp"
 #include <core/parallel_tournament.hpp>
 
-#include <fstream>
 #include <iostream>
 
 namespace {
@@ -54,10 +54,7 @@ int main(int argc, char** argv) {
         const TournamentConfig config{opts.seed, a.config, b.config, opts.budget, opts.threads};
         const auto report = export_tournament(config, games);
         if (opts.output) {
-            std::ofstream file(*opts.output);
-            file << report << '\n';
-            file.close();
-            if (!file) throw std::runtime_error("Cannot write " + *opts.output);
+            cli::write_report(*opts.output, report);
         } else {
             std::cout << report << '\n';
         }

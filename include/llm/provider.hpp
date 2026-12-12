@@ -31,11 +31,13 @@ public:
             return {.outcome = std::move(*error)};
         }
         InferenceResult result;
+        const auto start = std::chrono::steady_clock::now();
         try {
             result = perform_inference(request, stop);
         } catch (const std::runtime_error&) {
             result.outcome = ProviderError{ProviderErrorCode::unavailable, "Provider inference failed"};
         }
+        result.request_latency = std::chrono::steady_clock::now() - start;
         if (auto error = inference_interruption(request.deadline, stop)) {
             result.outcome = std::move(*error);
         }
