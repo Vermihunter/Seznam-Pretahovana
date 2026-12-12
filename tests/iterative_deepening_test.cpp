@@ -69,7 +69,8 @@ TEST(IterativeDeepeningTest, InterruptedSecondIterationRetainsTheCompletedCaptur
     const auto first = alpha_beta_negamax(board, Side::first, 1, material);
     ASSERT_EQ(first.move, Move{6});
     const auto budget = first.nodes_visited + 3;
-    const auto result = iterative_deepening(board, Side::first, material, {.node_limit = budget});
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::minutes(1);
+    const auto result = iterative_deepening(board, Side::first, material, {.deadline = deadline, .node_limit = budget});
     EXPECT_EQ(result.completed_depth, 1);
     EXPECT_EQ(result.score, first.score);
     EXPECT_EQ(result.move, first.move);

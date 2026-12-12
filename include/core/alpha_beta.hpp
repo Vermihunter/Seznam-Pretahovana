@@ -63,8 +63,11 @@ MoveGroups group_by_capture_count(const Board<Geometry>& board, Side side) {
 }
 
 struct SearchContext {
+    static constexpr std::uint64_t deadline_poll_interval = 64;
+
     SearchLimits limits;
     TranspositionTable* table;
+    bool periodic_deadline_checks;
     std::uint64_t nodes{};
     std::uint64_t cutoffs{};
     MoveHistory history{};
@@ -72,6 +75,10 @@ struct SearchContext {
     bool deadline_reached() const {
         using Clock = std::chrono::steady_clock;
         return limits.deadline != Clock::time_point::max() && Clock::now() >= limits.deadline;
+    }
+
+    bool node_deadline_reached(bool at_root = false) const {
+        return (at_root || !periodic_deadline_checks || nodes % deadline_poll_interval == 0) && deadline_reached();
     }
 };
 
@@ -95,7 +102,8 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
                                 std::int64_t beta, SearchContext& context,
                                 std::span<const Move> hint, std::span<SearchPly> plies,
                                 const PolicyValuePredictor<Geometry>* policy = nullptr) {
-    if (context.nodes >= context.limits.node_limit || context.deadline_reached()) return std::nullopt;
+    if (context.nodes >= context.limits.node_limit || context.node_deadline_reached()) return std::nullopt;
+    const bool at_root = context.nodes == 0;
     ++context.nodes;
     auto& ply = plies.front();
     auto& line = ply.line;
@@ -124,7 +132,7 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
 
     NegamaxResult best{std::numeric_limits<int>::lowest(), std::nullopt};
     // Keep the lowest optimal hole at a full-window root, as in reference Negamax.
-    const bool full_window_root = context.nodes == 1 && alpha < -Geometry::board_size && beta > Geometry::board_size;
+    const bool full_window_root = at_root && alpha < -Geometry::board_size && beta > Geometry::board_size;
     auto groups = full_window_root ? MoveGroups{remaining} : group_by_capture_count(board, side);
     const auto& history = context.history.levels(side);
     for (std::size_t i = 0; i < history.size(); ++i) groups[1 + i] = groups[0] & history[i];
@@ -145,6 +153,7 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
         const Bitboard group = order.back();
         order = order.first(order.size() - 1);
         for (Bitboard moves = group & remaining; moves; moves &= moves - 1) {
+            if (at_root && context.deadline_reached()) return std::nullopt;
             const Move move{static_cast<std::uint8_t>(std::countr_zero(moves))};
             const Bitboard move_bit = Bitboard{1} << move.hole;
             remaining &= ~move_bit;
@@ -181,7 +190,7 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
         }
         if (best.score >= beta) break;
     }
-    if (context.table && !context.deadline_reached()) {
+    if (context.table && !context.node_deadline_reached(at_root)) {
         context.table->store({key, depth, classify_score(best.score, original_alpha, beta), best.score, best.move});
     }
     return best;
@@ -197,7 +206,7 @@ std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_iteration(
 
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
-    SearchContext context{limits, table};
+    SearchContext context{limits, table, policy == nullptr && evaluator.supports_periodic_deadline_checks()};
     const int horizon = std::min(depth, std::popcount(board.legal_moves()));
     std::vector<SearchPly> plies(horizon + 1);
     const auto best = alpha_beta_search(board, side, horizon, evaluator, alpha, beta, context, hint, plies, policy);
