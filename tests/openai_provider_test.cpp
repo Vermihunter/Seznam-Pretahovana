@@ -1,5 +1,8 @@
 #include <config/provider_config.hpp>
+#include <core/local_game.hpp>
+#include <llm/llm_player.hpp>
 #include <llm/openai_provider.hpp>
+#include <llm/inference_budget.hpp>
 #include <llm/board_state_prompt.hpp>
 #include <llm/move_response_schema.hpp>
 #include <llm/move_response_validator.hpp>
@@ -51,6 +54,33 @@ TEST(OpenAIProviderTest, ExtractsStructuredTextAndChecksItAgainstTheCurrentBoard
               MoveResponseError::illegal_move);
 }
 
+TEST(OpenAIProviderTest, PlaysACompleteLocalGameThroughThePlayerInterface) {
+    using Geometry = HexGeometry<1>;
+    auto backend = std::make_unique<OpenAIProvider>(std::getenv("OPENAI_FIXTURE_ORIGIN"), http::Timeouts{},
+                                                    std::getenv("OPENAI_FIXTURE_CA"));
+    LLMPlayer<Geometry> player(std::move(backend), {.name = "success", .max_output_tokens = 128}, 2s);
+    GreedyPlayer<Geometry> opponent;
+    const auto game = run_game<Geometry>(player, opponent);
+
+    ASSERT_TRUE(game.board.is_terminal());
+    ASSERT_EQ(game.history.size(), Geometry::board_size);
+    EXPECT_FALSE(game.illegal_move_by);
+    EXPECT_FALSE(game.timed_out_by);
+    EXPECT_EQ(game.history.front().move, Move{3});
+    // The fixture keeps replying with hole 3 after it is occupied.
+    ASSERT_TRUE(player.last_decision());
+    EXPECT_EQ(player.last_decision()->fallback_reason, FallbackReason{MoveResponseError::illegal_move});
+}
+
+TEST(OpenAIProviderTest, PreservesAvailableCountsWhenTheOtherCountIsMissing) {
+    auto client = provider();
+    const auto result = client.infer(request("partial-usage"));
+    EXPECT_TRUE(std::holds_alternative<std::string>(result.outcome));
+    ASSERT_TRUE(result.usage);
+    EXPECT_FALSE(result.usage->input_tokens);
+    EXPECT_EQ(result.usage->output_tokens, 0u);
+}
+
 TEST(OpenAIProviderTest, DistinguishesRefusalIncompleteHttpAndMalformedOutput) {
     auto client = provider();
     for (const auto& [model, code] : {
@@ -84,9 +114,12 @@ TEST(OpenAIProviderTest, IdentifiesAnOptionRejectedByTheSelectedModel) {
 }
 
 TEST(OpenAIProviderTest, BoundsTheTransferByTheMoveDeadline) {
-    auto req = request("stall");
-    req.deadline = std::chrono::steady_clock::now() + 250ms;
-    EXPECT_EQ(std::get<ProviderError>(provider().infer(req).outcome).code, ProviderErrorCode::deadline_exceeded);
+    auto client = provider();
+    const auto start = std::chrono::steady_clock::now();
+    const InferenceBudget budget({.deadline = start + 250ms}, 5s, start);
+    const auto result = budget.infer(client, [] { return request("stall"); });
+    EXPECT_EQ(std::get<ProviderError>(result.outcome).code, ProviderErrorCode::deadline_exceeded);
+    EXPECT_LT(std::chrono::steady_clock::now() - start, 2s);
 }
 
 } // namespace

@@ -2,6 +2,7 @@
 
 #include <core/alpha_beta_options.hpp>
 #include <core/board_text.hpp>
+#include <core/llm_report.hpp>
 #include <core/mcts_options.hpp>
 #include <core/mcts_statistics_json.hpp>
 #include <core/tournament_statistics.hpp>
@@ -23,6 +24,7 @@ struct TournamentPlayerConfig {
     std::optional<TournamentModelConfig> model;
     std::optional<MctsOptions> mcts;
     std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max();
+    std::optional<TournamentLlmConfig> llm;
 };
 
 struct TournamentConfig {
@@ -44,6 +46,10 @@ std::string export_tournament(const TournamentConfig& config, const std::vector<
             config["endgame_empties"] = p.search->endgame_empties;
             config["node_limit"] = p.search->node_limit;
             config["table_bytes"] = p.search->table_bytes;
+        }
+        if (p.llm) {
+            config["node_limit"] = p.node_limit;
+            config["llm"] = llm_settings_report(*p.llm);
         }
         if (p.model) {
             config["node_limit"] = p.node_limit;
@@ -71,14 +77,22 @@ std::string export_tournament(const TournamentConfig& config, const std::vector<
         return *value == Side::first ? "first" : "second";
     };
 
+    LlmStatistics llm_a, llm_b;
     Json records = Json::array();
     for (std::size_t i = 0; i < games.size(); ++i) {
         const auto& game = games[i];
+        auto record_llm = [&](Side mover, const llm::MoveDecision& decision, bool timed_out = false) {
+            const bool is_a = (mover == Side::first) == (i % 2 == 0);
+            (is_a ? llm_a : llm_b).record(decision, timed_out);
+            const auto& seat = is_a ? config.a : config.b;
+            return llm_move_report(decision, seat.llm ? seat.llm->pricing : std::nullopt);
+        };
         Json moves = Json::array();
         for (const auto& turn : game.history) {
             moves.push_back({{"side", side(turn.mover)}, {"hole", turn.move.hole},
                              {"thinking_ns", std::chrono::duration_cast<std::chrono::nanoseconds>(turn.thinking_time).count()}});
             if (turn.mcts) moves.back()["mcts"] = *turn.mcts;
+            if (turn.llm) moves.back()["llm"] = record_llm(turn.mover, *turn.llm);
         }
         records.push_back({
             {"opening_seed", config.opening_seed + static_cast<std::uint32_t>(i / 2)},
@@ -88,6 +102,8 @@ std::string export_tournament(const TournamentConfig& config, const std::vector<
             {"stones", {{"first", game.awarded_stones(Side::first)}, {"second", game.awarded_stones(Side::second)}}},
             {"timed_out_by", side(game.timed_out_by)}, {"illegal_move_by", side(game.illegal_move_by)},
             {"moves", std::move(moves)}});
+        if (game.timeout_llm && game.timed_out_by)
+            records.back()["timeout_llm"] = record_llm(*game.timed_out_by, *game.timeout_llm, true);
     }
     const auto totals = summarize_tournament(games);
     Json report = {
@@ -96,6 +112,8 @@ std::string export_tournament(const TournamentConfig& config, const std::vector<
                     {"move_budget_ns", config.move_budget ? Json(config.move_budget->count()) : Json(nullptr)}}},
         {"games", std::move(records)},
         {"statistics", {{"a", statistics(totals.a)}, {"b", statistics(totals.b)}}}};
+    if (config.a.llm) report["statistics"]["a"]["llm"] = llm_statistics_report(llm_a, config.a.llm->pricing);
+    if (config.b.llm) report["statistics"]["b"]["llm"] = llm_statistics_report(llm_b, config.b.llm->pricing);
     return report.dump();
 }
 

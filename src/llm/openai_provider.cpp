@@ -64,6 +64,13 @@ Outcome assistant_output(const Json& reply) {
     return text;
 }
 
+std::optional<std::uint64_t> token_count(const Json& usage, const char* field) {
+    const auto count = usage.find(field);
+    if (count == usage.end() || count->is_null()) return std::nullopt;
+    if (!count->is_number_unsigned()) throw std::invalid_argument("Invalid OpenAI token usage");
+    return count->get<std::uint64_t>();
+}
+
 InferenceResult decode_reply(const http::Response& response) {
     // Upstream errors may echo part of an API key. Keep diagnostics local.
     if (response.status == 400) {
@@ -82,22 +89,21 @@ InferenceResult decode_reply(const http::Response& response) {
     if (response.status < 200 || response.status >= 300) {
         return {.outcome = ProviderError{ProviderErrorCode::http_error, "OpenAI HTTP " + std::to_string(response.status)}};
     }
+    InferenceResult result;
     try {
         const auto reply = Json::parse(response.body);
-        InferenceResult result{.outcome = assistant_output(reply)};
         auto usage = reply.find("usage");
         if (usage != reply.end() && !usage->is_null()) {
-            const auto& input = usage->at("input_tokens");
-            const auto& output = usage->at("output_tokens");
-            if (!input.is_number_unsigned() || !output.is_number_unsigned()) {
-                return {.outcome = ProviderError{ProviderErrorCode::invalid_response, "Invalid OpenAI token usage"}};
-            }
-            result.usage = TokenUsage{input.get<std::uint64_t>(), output.get<std::uint64_t>()};
+            if (!usage->is_object()) throw std::invalid_argument("Invalid OpenAI token usage");
+            result.usage = TokenUsage{token_count(*usage, "input_tokens"), token_count(*usage, "output_tokens")};
         }
-        return result;
+        result.outcome = assistant_output(reply);
     } catch (const Json::exception&) {
-        return {.outcome = ProviderError{ProviderErrorCode::invalid_response, "Malformed OpenAI response"}};
+        result.outcome = ProviderError{ProviderErrorCode::invalid_response, "Malformed OpenAI response"};
+    } catch (const std::invalid_argument&) {
+        result.outcome = ProviderError{ProviderErrorCode::invalid_response, "Invalid OpenAI token usage"};
     }
+    return result;
 }
 
 } // namespace
@@ -109,15 +115,13 @@ InferenceResult OpenAIProvider::perform_inference(const InferenceRequest& reques
     try {
         const auto response = client_.post("/v1/responses", http::Access::authenticated, request_body(request),
                                            {request.deadline, stop});
-        if (stop.stop_requested()) return {.outcome = ProviderError{ProviderErrorCode::cancelled, "OpenAI request cancelled"}};
-        if (std::chrono::steady_clock::now() >= request.deadline) {
-            return {.outcome = ProviderError{ProviderErrorCode::deadline_exceeded, "OpenAI request deadline expired"}};
+        if (auto error = inference_interruption(request.deadline, stop)) {
+            return {.outcome = std::move(*error)};
         }
         return decode_reply(response);
     } catch (const http::RequestTimeout& e) {
         return {.outcome = ProviderError{ProviderErrorCode::deadline_exceeded, e.what()}};
     } catch (const http::TransportError& e) {
-        if (stop.stop_requested()) return {.outcome = ProviderError{ProviderErrorCode::cancelled, "OpenAI request cancelled"}};
         return {.outcome = ProviderError{ProviderErrorCode::unavailable, e.what()}};
     } catch (const std::invalid_argument& e) {
         return {.outcome = ProviderError{ProviderErrorCode::invalid_request, e.what()}};

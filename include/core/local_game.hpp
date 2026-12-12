@@ -17,6 +17,7 @@ struct TurnRecord {
     Board<Geometry> board_after;
     std::chrono::steady_clock::duration thinking_time;
     std::optional<MctsSearchStatistics> mcts;
+    std::shared_ptr<const llm::MoveDecision> llm;
 };
 
 template<class Geometry>
@@ -29,6 +30,7 @@ struct GameResult {
     std::vector<TurnRecord<Geometry>> history;
     std::optional<Side> timed_out_by;
     std::chrono::steady_clock::duration timeout_latency{}; // Includes the rejected late decision.
+    std::shared_ptr<const llm::MoveDecision> timeout_llm;
 
     // Return the stone count used for scoring, including a timeout forfeiture.
     int awarded_stones(Side side) const {
@@ -60,6 +62,7 @@ GameResult<Geometry> run_game(IPlayer<Geometry>& first, IPlayer<Geometry>& secon
         if (move_budget && finish > limits.deadline) {
             game.timed_out_by = to_move;
             game.timeout_latency = finish - start;
+            game.timeout_llm = std::move(choice.llm);
             break;
         }
         const auto elapsed = finish - start;
@@ -72,7 +75,7 @@ GameResult<Geometry> run_game(IPlayer<Geometry>& first, IPlayer<Geometry>& secon
         }
         // Only previously occupied holes that changed owner were flipped.
         const Bitboard flipped = before.occupancy() & (before.first_stones() ^ game.board.first_stones());
-        game.history.push_back({to_move, *choice.move, flipped, game.board, elapsed, std::move(choice.mcts)});
+        game.history.push_back({to_move, *choice.move, flipped, game.board, elapsed, std::move(choice.mcts), std::move(choice.llm)});
         to_move = *next;
     }
     return game;

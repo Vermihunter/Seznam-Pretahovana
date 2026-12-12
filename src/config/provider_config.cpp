@@ -3,6 +3,7 @@
 #include <llm/openai_provider.hpp>
 
 #include <fstream>
+#include <cmath>
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -31,11 +32,26 @@ ProviderKind provider_kind(const Json& settings) {
     }
     throw std::invalid_argument("Select provider ollama or openai");
 }
+
+std::optional<TokenPricing> token_pricing(const Json& settings) {
+    const auto it = settings.find("pricing");
+    if (it == settings.end()) return std::nullopt;
+    if (!it->is_object() || it->size() != 2)
+        throw std::invalid_argument("pricing requires input_usd_per_million and output_usd_per_million");
+    auto rate = [&](const char* key) {
+        const auto value = it->find(key);
+        if (value == it->end() || !value->is_number()) throw std::invalid_argument(std::string("Invalid rate: ") + key);
+        const double amount = value->get<double>();
+        if (!std::isfinite(amount) || amount < 0) throw std::invalid_argument(std::string("Invalid rate: ") + key);
+        return amount;
+    };
+    return TokenPricing{rate("input_usd_per_million"), rate("output_usd_per_million")};
+}
 } // namespace
 
 ProviderConfig parse_provider_config(const Json& settings) {
     static const std::set<std::string_view> known{"provider", "endpoint", "model", "temperature",
-                                                   "max_output_tokens", "top_p", "reasoning_effort", "think"};
+                                                   "max_output_tokens", "top_p", "reasoning_effort", "think", "pricing"};
     if (!settings.is_object()) throw std::invalid_argument("Expected an LLM settings object");
     for (const auto& field : settings.items()) {
         if (!known.contains(field.key())) throw std::invalid_argument("Unsupported LLM setting: " + field.key());
@@ -65,22 +81,27 @@ ProviderConfig parse_provider_config(const Json& settings) {
     model.reasoning_effort = option<std::string>(settings, "reasoning_effort");
     model.think = option<bool>(settings, "think");
     model.validate(provider);
-    return {provider, std::move(endpoint), std::move(model)};
+    return {provider, std::move(endpoint), std::move(model), token_pricing(settings)};
 }
 
-ProviderConfig load_provider_config(const std::filesystem::path& file) {
+ProviderConfig load_provider_config(const std::filesystem::path& file, const Json& overrides) {
     std::ifstream input(file);
     if (!input) throw std::runtime_error("Could not open LLM config: " + file.string());
     auto settings = Json::parse(input, nullptr, false);
     if (settings.is_discarded()) throw std::invalid_argument("Invalid JSON in LLM config: " + file.string());
+    if (!settings.is_object() || !overrides.is_object()) throw std::invalid_argument("Expected an LLM settings object");
+    if (overrides.contains("provider") && settings.contains("provider") && overrides.at("provider") != settings.at("provider")) {
+        settings.erase("endpoint");
+    }
+    settings.update(overrides);
     return parse_provider_config(settings);
 }
 
-std::unique_ptr<Provider> make_provider(const ProviderConfig& config) {
+std::unique_ptr<Provider> make_provider(const ProviderConfig& config, http::Timeouts timeouts) {
     config.model.validate(config.provider);
     switch (config.provider) {
-        case ProviderKind::ollama: return std::make_unique<OllamaProvider>(config.endpoint);
-        case ProviderKind::openai: return std::make_unique<OpenAIProvider>(config.endpoint);
+        case ProviderKind::ollama: return std::make_unique<OllamaProvider>(config.endpoint, timeouts);
+        case ProviderKind::openai: return std::make_unique<OpenAIProvider>(config.endpoint, timeouts);
     }
     throw std::invalid_argument("Unknown provider");
 }

@@ -15,8 +15,8 @@ target_sources(core_tests PRIVATE mcts_player_test.cpp mcts_tree_test.cpp mcts_p
 target_sources(core_tests PRIVATE policy_value_predictor_test.cpp neural_policy_player_test.cpp neural_value_player_test.cpp neural_mcts_player_test.cpp dirichlet_root_noise_test.cpp neural_leaf_evaluator_test.cpp policy_move_order_test.cpp)
 target_sources(core_tests PRIVATE training_sample_test.cpp training_dataset_test.cpp teacher_game_test.cpp temperature_sampling_test.cpp parallel_generation_test.cpp)
 target_sources(core_tests PRIVATE symmetry_test.cpp dataset_split_test.cpp replay_buffer_test.cpp)
-target_sources(core_tests PRIVATE llm_provider_test.cpp rules_prompt_test.cpp board_state_prompt_test.cpp)
-target_sources(core_tests PRIVATE move_response_schema_test.cpp move_response_validator_test.cpp)
+target_sources(core_tests PRIVATE llm_provider_test.cpp inference_budget_test.cpp rules_prompt_test.cpp board_state_prompt_test.cpp)
+target_sources(core_tests PRIVATE move_response_schema_test.cpp move_response_validator_test.cpp move_fallback_test.cpp llm_player_test.cpp llm_telemetry_test.cpp)
 target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core pretahovana_training mock_server_sessions)
 
 include(GoogleTest)
@@ -26,6 +26,9 @@ add_test(NAME GenerateDatasetCli.GeneratesAndResumesOffline
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/generate_dataset_test.sh $<TARGET_FILE:generate-dataset>)
 
 add_test(NAME TournamentCli.OfflineMatch COMMAND tournament --player-a random --player-b greedy --games 4 --seed 42 --threads 2 --move-time-ms 1000)
+add_test(NAME LlmCli.IndependentOfflinePlayers
+    COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/llm_players_cli_test.mjs $<TARGET_FILE:local-game> $<TARGET_FILE:tournament> $<TARGET_FILE:compete>)
+set_tests_properties(LlmCli.IndependentOfflinePlayers PROPERTIES TIMEOUT 30)
 set_tests_properties(TournamentCli.OfflineMatch PROPERTIES PASS_REGULAR_EXPRESSION "\"game_count\":4")
 add_test(NAME TournamentCli.RejectsOddGameCount COMMAND tournament --games 3)
 set_tests_properties(TournamentCli.RejectsOddGameCount PROPERTIES WILL_FAIL TRUE)

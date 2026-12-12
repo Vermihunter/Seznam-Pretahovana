@@ -37,6 +37,7 @@ try {
             usage: {input_tokens: 51, output_tokens: 7}};
         switch (payload.model) {
             case 'success': break;
+            case 'partial-usage': response.usage = {output_tokens: 0}; break;
             case 'occupied': message.content[0].text = '{"move":0}'; break;
             case 'refused': message.content = [{type: 'refusal', refusal: 'fixture-openai'}]; break;
             case 'incomplete': response.status = 'incomplete'; response.incomplete_details = {reason: 'max_output_tokens'};

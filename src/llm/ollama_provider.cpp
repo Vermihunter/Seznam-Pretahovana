@@ -24,7 +24,7 @@ InferenceResult failed(ProviderErrorCode code, std::string message) {
 
 std::optional<std::uint64_t> counter(const Json& reply, const char* field) {
     auto entry = reply.find(field);
-    if (entry == reply.end()) return std::nullopt;
+    if (entry == reply.end() || entry->is_null()) return std::nullopt;
     if (!entry->is_number_unsigned()) throw std::invalid_argument(std::string("Invalid Ollama counter: ") + field);
     return entry->get<std::uint64_t>();
 }
@@ -45,25 +45,26 @@ InferenceResult decode_reply(const http::Response& response) {
         return failed(ProviderErrorCode::http_error, std::move(reason));
     }
     if (!reply.is_object()) return failed(ProviderErrorCode::invalid_response, "Expected an Ollama chat response");
+    InferenceResult result;
     try {
-        if (error != reply.end()) return failed(ProviderErrorCode::model_error, error->get<std::string>());
-        const auto& message = reply.at("message");
-        if (reply.at("done") != true || message.at("role") != "assistant") {
-            return failed(ProviderErrorCode::invalid_response, "Expected a completed assistant message");
-        }
-        InferenceResult result{.outcome = message.at("content").get<std::string>()};
         TokenUsage usage{counter(reply, "prompt_eval_count"), counter(reply, "eval_count")};
         if (usage.input_tokens || usage.output_tokens) result.usage = usage;
         if (auto total = duration(reply, "total_duration")) {
             result.latency = std::chrono::duration_cast<std::chrono::milliseconds>(*total);
         }
         result.timings = {duration(reply, "load_duration"), duration(reply, "prompt_eval_duration"), duration(reply, "eval_duration")};
-        return result;
+        if (error != reply.end()) result.outcome = ProviderError{ProviderErrorCode::model_error, error->get<std::string>()};
+        else if (reply.at("done") != true || reply.at("message").at("role") != "assistant") {
+            result.outcome = ProviderError{ProviderErrorCode::invalid_response, "Expected a completed assistant message"};
+        } else {
+            result.outcome = reply.at("message").at("content").get<std::string>();
+        }
     } catch (const Json::exception& e) {
-        return failed(ProviderErrorCode::invalid_response, e.what());
+        result.outcome = ProviderError{ProviderErrorCode::invalid_response, e.what()};
     } catch (const std::invalid_argument& e) {
-        return failed(ProviderErrorCode::invalid_response, e.what());
+        result.outcome = ProviderError{ProviderErrorCode::invalid_response, e.what()};
     }
+    return result;
 }
 
 } // namespace
@@ -75,15 +76,13 @@ InferenceResult OllamaProvider::perform_inference(const InferenceRequest& reques
     try {
         const auto response = client_.post("/api/chat", http::Access::public_route, chat_body(request),
                                            {request.deadline, stop});
-        if (stop.stop_requested()) return failed(ProviderErrorCode::cancelled, "Ollama inference cancelled");
-        if (std::chrono::steady_clock::now() >= request.deadline) {
-            return failed(ProviderErrorCode::deadline_exceeded, "Ollama inference deadline expired");
+        if (auto error = inference_interruption(request.deadline, stop)) {
+            return {.outcome = std::move(*error)};
         }
         return decode_reply(response);
     } catch (const http::RequestTimeout& e) {
         return failed(ProviderErrorCode::deadline_exceeded, e.what());
     } catch (const http::TransportError& e) {
-        if (stop.stop_requested()) return failed(ProviderErrorCode::cancelled, "Ollama inference cancelled");
         return failed(ProviderErrorCode::unavailable, e.what());
     } catch (const std::invalid_argument& e) {
         return failed(ProviderErrorCode::invalid_request, e.what());

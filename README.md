@@ -151,7 +151,7 @@ The tournament JSON includes the model ID, resolved device, per-seat scores, and
 
 ## LLM provider configuration
 
-Copy [config/llm.example.json](config/llm.example.json) and set `model` to an installed Ollama model.
+Copy [config/llm.example.json](config/llm.example.json) to `config/llm.json` and set `model` to an installed Ollama model.
 The provider library loads the file with `load_provider_config(path)`. Both `provider` and `model` are required.
 
 | Provider | Default endpoint | Reasoning options |
@@ -163,6 +163,59 @@ Both providers accept an optional `endpoint` origin, positive integer `max_outpu
 `temperature`, and `top_p`. Omit generation options to use the model's defaults.
 For paid OpenAI inference, select `openai` explicitly and supply `OPENAI_API_KEY` through the environment.
 The game client continues to use its own `CLIENT_TOKEN`.
+
+With Ollama running, play one game as first against Greedy, or play a tournament pair
+from both sides of the same opening:
+
+```sh
+./build/app/local-game/local-game --player-a llm --llm-a-config config/llm.json --llm-a-budget-ms 2000
+./build/app/tournament/tournament --player-a llm --llm-a-config config/llm.json --player-b greedy --games 2
+```
+
+Each seat has its own settings. For example, add `--player-b llm --llm-b-config config/opponent.json`
+to select a second model. The `--llm-a-provider`, `--llm-a-model`, and `--llm-a-endpoint` flags
+can supply the settings directly or override a file. Use the same flags with `--llm-b-` for B.
+The per-seat inference cap defaults to 5000 ms. Zero uses the local fallback on every turn.
+`tournament --move-time-ms` still limits the whole turn for both players.
+These player options are available for offline games and tournaments. Check with the organizers
+before using an external inference service in an official match.
+
+To use the player from C++, link `pretahovana_llm` and construct one provider per player.
+This example gives inference up to two seconds per turn. A shorter search deadline takes precedence.
+Queueing, prompt construction, transfer and decoding share the deadline. The remote game
+client sets aside submission time when it calculates the search deadline.
+
+```cpp
+#include <config/provider_config.hpp>
+#include <llm/llm_player.hpp>
+
+using namespace pretahovana::llm;
+const auto config = load_provider_config("config/llm.json");
+LLMPlayer<> player(make_provider(config), config.model, std::chrono::seconds{2});
+```
+
+Each request contains the rules, the current position from the moving side's perspective,
+and the legal holes. The player prepares a greedy fallback locally before calling the
+provider. After `choose_move`, `last_decision()` reports who chose the move and why a
+fallback was used. A full board skips inference.
+
+After a local game, the terminal shows how many moves each LLM chose and how often the
+fallback played. Add `--output qwen-game.json` to save the same JSON report as a tournament.
+To inspect player A's totals and the moves where a fallback played, run
+
+```sh
+jq '.statistics.a.llm' qwen-game.json
+jq '.games[].moves[] | select(.llm.source == "fallback") | {hole, reason: .llm.fallback_reason}' qwen-game.json
+```
+
+`.config.a.llm` records the provider, model, prompt version, budget and generation settings.
+`model_move_fraction` is the share of played moves the model chose. A request that misses
+the game deadline still counts toward latency and token usage. Each request records elapsed
+client time, available provider timings and token counts. Errors are recorded by category.
+
+To estimate cost, add `pricing` to the provider config with `input_usd_per_million` and
+`output_usd_per_million` set to your rates. Set both to zero for free inference.
+`estimated_cost_usd` is `null` when pricing is absent or a billable token count is unknown.
 
 ## Running games
 

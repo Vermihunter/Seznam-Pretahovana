@@ -1,5 +1,6 @@
 #include <config/provider_config.hpp>
 #include <llm/ollama_provider.hpp>
+#include <llm/inference_budget.hpp>
 #include <llm/move_response_schema.hpp>
 #include <gtest/gtest.h>
 #include <cstdlib>
@@ -72,9 +73,10 @@ TEST_F(OllamaTest, PropagatesFailuresAndTheirReasons) {
 }
 
 TEST_F(OllamaTest, HonoursDeadlineAndCancellationDuringTransfer) {
-    auto timed = request("deadline");
-    timed.deadline = std::chrono::steady_clock::now() + 200ms;
-    EXPECT_EQ(std::get<ProviderError>(provider.infer(timed).outcome).code, ProviderErrorCode::deadline_exceeded);
+    const auto start = std::chrono::steady_clock::now();
+    const auto timed = InferenceBudget({}, 200ms, start).infer(provider, [] { return request("deadline"); });
+    EXPECT_EQ(std::get<ProviderError>(timed.outcome).code, ProviderErrorCode::deadline_exceeded);
+    EXPECT_LT(std::chrono::steady_clock::now() - start, 2s);
     std::stop_source stop;
     std::jthread canceller([&] { std::this_thread::sleep_for(200ms); stop.request_stop(); });
     const auto before = std::chrono::steady_clock::now();
