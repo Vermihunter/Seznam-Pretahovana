@@ -1,6 +1,7 @@
 #pragma once
 
 #include <neural/supervised_training.hpp>
+#include <neural/promotion.hpp>
 #include <training/parallel_generation.hpp>
 #include <training/replay_buffer.hpp>
 
@@ -21,6 +22,7 @@ struct ReinforcementOptions {
     double learning_rate = 0.001;
     double weight_decay = 0.01;
     c10::Device device = c10::kCPU;
+    PromotionPolicy promotion;
 };
 
 struct ReinforcementIteration {
@@ -34,8 +36,8 @@ struct ReinforcementIteration {
     std::optional<bool> promoted; // Empty until the evaluation decision has been recorded.
 };
 
-// Called only after candidate training has been published. An empty decision pauses evaluation.
-using CandidateEvaluation = std::function<std::optional<bool>(const ReinforcementIteration&, std::stop_token)>;
+// Called only after candidate training has been published. Return the complete candidate tournament report, or nullopt to pause.
+using CandidateEvaluation = std::function<std::optional<nlohmann::json>(const ReinforcementIteration&, std::stop_token)>;
 
 // Run or resume offline iterations. Without an evaluator, return at the first candidate awaiting evaluation.
 // Optional seed data is a preassigned teacher split. Its held-out openings remain excluded during self-play.

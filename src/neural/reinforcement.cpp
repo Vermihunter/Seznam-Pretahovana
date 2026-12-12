@@ -41,6 +41,7 @@ void validate(const ReinforcementOptions& options) {
     if (!options.iterations || !options.games || !options.workers || !options.training_steps ||
         !options.batch_size || !options.replay.capacity)
         throw std::invalid_argument("Iterations, games, workers, training steps, batch size and replay capacity must be positive");
+    options.promotion.validate();
     options.self_play.search.validate();
     options.noise.validate();
     training::validate_temperature(options.self_play.temperature.initial);
@@ -69,6 +70,51 @@ Json run_plan(const ReinforcementOptions& options, const Json& initial, const tr
         {"training", {{"steps", options.training_steps}, {"batch_size", options.batch_size}, {"learning_rate", options.learning_rate},
                       {"weight_decay", options.weight_decay}, {"device", options.device.str()}}},
         {"seed_data", seed_data ? seed_data->manifest() : Json(nullptr)}};
+}
+
+Json policy_settings(const PromotionPolicy& policy) {
+    return {{"minimum_pairs", policy.minimum_pairs}, {"minimum_mean_margin", policy.minimum_mean_margin}};
+}
+
+// The iteration journal is authoritative. The pointer can be rebuilt after a crash between renames.
+Json champion_pointer(unsigned iteration, const Json& id) {
+    const fs::path file = iteration ? fs::path("iteration-" + std::to_string(iteration)) / "candidate.pt" : fs::path("initial.pt");
+    return {{"iteration", iteration}, {"checkpoint", file}, {"identity", id}};
+}
+
+void recover_pointer(const fs::path& run, const Json& initial) {
+    auto pointer = champion_pointer(0, initial);
+    for (unsigned i = 1; ; ++i) {
+        const auto journal = run / ("iteration-" + std::to_string(i)) / "evaluated.json";
+        if (!fs::exists(journal)) break;
+        const auto decision = read_json(journal);
+        if (decision.at("champion") != pointer.at("identity"))
+            throw std::runtime_error("Broken champion history: " + journal.string());
+        if (decision.at("promoted").get<bool>()) pointer = champion_pointer(i, decision.at("candidate"));
+    }
+    const auto path = run / "champion.json";
+    if (!fs::exists(path) || read_json(path) != pointer) {
+        load_checked(run / pointer.at("checkpoint").get<fs::path>(), pointer.at("identity"));
+        publish(path, pointer);
+    }
+}
+
+Json promotion_record(const ReinforcementIteration& current, const Json& parent, const Json& candidate,
+                      const PromotionPolicy& policy, Json tournament) {
+    const auto check_identity = [&](const char* player, const Json& expected) {
+        const auto& id = tournament.at(player);
+        if (id.at("id") != expected.at("model") || id.at("crc32") != expected.at("crc32"))
+            throw std::runtime_error(std::string("Tournament checkpoint mismatch: ") + player);
+    };
+    check_identity("candidate", candidate);
+    check_identity("champion", parent);
+    const auto decision = assess_promotion(tournament, policy);
+    using Outcome = PromotionDecision::Outcome;
+    const bool accepted = decision.outcome == Outcome::accepted;
+    const auto outcome = accepted ? "accepted" : decision.outcome == Outcome::rejected ? "rejected" : "inconclusive";
+    return {{"iteration", current.iteration}, {"champion", parent}, {"candidate", candidate}, {"promoted", accepted},
+            {"outcome", outcome}, {"pairs", decision.pairs}, {"mean_paired_margin", decision.mean_margin},
+            {"policy", policy_settings(policy)}, {"tournament", std::move(tournament)}};
 }
 
 std::optional<Json> generate(const fs::path& directory, unsigned iteration, ModelCheckpoint champion,
@@ -121,20 +167,35 @@ std::vector<ReinforcementIteration> run_reinforcement(const fs::path& run, const
         const ReinforcementOptions& options, const CandidateEvaluation& evaluate, std::stop_token stop,
         const training::DatasetSplit<>* seed_data) {
     validate(options);
-    auto champion = fs::canonical(initial_champion);
-    auto parent = identity(load_model_checkpoint(champion));
     fs::create_directories(run);
     training::RunLock lock(run);
-    const auto plan = run_plan(options, parent, seed_data);
+    auto champion = fs::absolute(run / "initial.pt");
+    // Snapshot the initial model once. Subsequent iterations retain every checkpoint in this run.
+    const auto parent_source = fs::exists(champion) && !fs::exists(initial_champion) ? champion : initial_champion;
+    auto parent = identity(load_model_checkpoint(parent_source));
+    auto plan = run_plan(options, parent, seed_data);
+    const auto legacy_plan = plan;
+    plan["promotion"] = policy_settings(options.promotion);
     const auto plan_path = run / "run.json";
     if (fs::exists(plan_path)) {
-        if (read_json(plan_path) != plan) throw std::invalid_argument("Reinforcement settings or initial checkpoint changed");
+        const auto existing = read_json(plan_path);
+        if (existing == legacy_plan) publish(plan_path, plan);
+        else if (existing != plan) throw std::invalid_argument("Reinforcement settings or initial checkpoint changed");
     } else {
         for (const auto& entry : fs::directory_iterator(run)) {
             if (entry.path().filename() != "run.json.tmp") throw std::invalid_argument("New run needs an empty directory");
         }
         publish(plan_path, plan);
     }
+    if (!fs::exists(champion)) {
+        const auto staging = run / "initial.pt.tmp";
+        fs::copy_file(parent_source, staging, fs::copy_options::overwrite_existing);
+        load_checked(staging, parent);
+        fs::rename(staging, champion);
+    } else {
+        load_checked(champion, parent);
+    }
+    recover_pointer(run, parent);
     if (fs::exists(run / "iteration-1/generated.json") && !fs::exists(run / "replay/replay.json"))
         throw std::runtime_error("Missing replay index for an existing run");
     training::ReplayBuffer<> replay(run / "replay", options.replay);
@@ -172,9 +233,12 @@ std::vector<ReinforcementIteration> run_reinforcement(const fs::path& run, const
         const auto evaluated = directory / "evaluated.json";
         if (!fs::exists(evaluated)) {
             if (!evaluate || stop.stop_requested()) break;
-            const auto decision = evaluate(current, stop);
-            if (!decision || stop.stop_requested()) break;
-            publish(evaluated, {{"champion", parent}, {"candidate", candidate_id}, {"promoted", *decision}});
+            auto tournament = evaluate(current, stop);
+            if (!tournament || stop.stop_requested()) break;
+            auto record = promotion_record(current, parent, candidate_id, options.promotion, std::move(*tournament));
+            publish(evaluated, record);
+            if (record.at("promoted").get<bool>())
+                publish(run / "champion.json", champion_pointer(iteration, candidate_id));
         }
         const auto decision = read_json(evaluated);
         if (decision.at("champion") != parent || decision.at("candidate") != candidate_id)

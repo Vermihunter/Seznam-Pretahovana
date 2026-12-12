@@ -285,8 +285,8 @@ One buffer instance owns the replay directory at a time.
 
 In a LibTorch build, `run_reinforcement` generates games with a frozen champion,
 ingests them into the run's replay buffer, and fits a separate candidate with
-AdamW. The initial checkpoint and each published candidate stay at their original
-paths. Only an explicit evaluation decision changes which checkpoint plays the
+AdamW. The run keeps a copy of the initial checkpoint in `initial.pt` and every
+candidate in its own iteration directory. Only an explicit evaluation decision changes which checkpoint plays the
 next iteration.
 
 ```cpp
@@ -307,8 +307,8 @@ auto report = neural::run_reinforcement("runs/trial", "best.pt", options);
 
 This call returns the first trained candidate for evaluation. Supply a
 `CandidateEvaluation` callback on the next call with the same run directory.
-Returning `true` selects the candidate, `false` keeps the champion, and
-`std::nullopt` leaves evaluation pending. Each iteration records game and replay
+Return the full `evaluate_candidate` report, or `std::nullopt` to pause with
+evaluation pending. Each iteration records game and replay
 position counts, optimizer steps, training samples, mean losses, policy accuracy,
 and stone-margin error. Its directory contains the game shards, `candidate.pt`,
 and separate generation, training and evaluation records.
@@ -318,7 +318,7 @@ stops before publication, that phase starts again from the same champion and
 iteration-specific replay draws. A published candidate can be evaluated again
 after an interrupted evaluation without repeating training. To extend a run,
 increase the iteration limit. The worker count can change. Keep seed datasets
-and checkpoints available when resuming.
+available when resuming. The run retains its checkpoints.
 
 ## Evaluating a candidate
 
@@ -347,3 +347,32 @@ opening boards, scores by seat, wins, timeouts and mean move latency. Each pair'
 margin is the candidate's awarded stones minus the opponent's, averaged over
 the two seats. Positive margins favor the candidate. A timed-out player receives
 zero awarded stones. Keep the report with the candidate for the promotion decision.
+
+## Promoting a candidate
+
+Set `options.promotion.minimum_pairs` and `options.promotion.minimum_mean_margin`
+before starting the run. The defaults are 20 distinct paired openings and a
+one-stone lead per game against the frozen champion. Both seats count equally.
+The classical matches are retained as benchmarks. The run freezes the policy
+in `run.json` so a restart uses the same thresholds.
+
+| Champion match result | Decision | Next iteration starts from |
+| --- | --- | --- |
+| Fewer than the required pairs | Inconclusive | Current champion |
+| Enough pairs, mean margin at or above the threshold | Accepted | Candidate |
+| Enough pairs, mean margin at or below zero | Rejected | Current champion |
+| Enough pairs, positive margin below threshold | Inconclusive | Current champion |
+
+A failed, interrupted, incomplete, or mismatched tournament leaves the candidate
+pending. Retry with the same checkpoint. A completed decision saves the full
+tournament and the applied thresholds together in `iteration-N/evaluated.json`.
+The run then publishes `champion.json` by atomic rename. Its `checkpoint` path
+is relative to the run directory and its identity records the model ID and
+payload checksum. If interrupted between writes, resume reconstructs the pointer
+from the journal. Both checkpoints remain available after every outcome.
+
+Each iteration starts a fresh AdamW optimizer from the selected weights. Replay
+keeps the generated games even after rejection. Self-play seeds advance with the
+iteration, and training draws are seeded by the replay seed and iteration number.
+Retrying an interrupted training phase repeats those draws. Resuming a published
+candidate skips training altogether.
