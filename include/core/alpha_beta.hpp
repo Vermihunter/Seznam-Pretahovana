@@ -13,6 +13,7 @@
 #include <chrono>
 #include <cstdint>
 #include <span>
+#include <type_traits>
 #include <vector>
 #include <variant>
 #include <stdexcept>
@@ -62,11 +63,12 @@ MoveGroups group_by_capture_count(const Board<Geometry>& board, Side side) {
     return groups;
 }
 
-struct SearchContext {
+template<class Table>
+struct SearchContextFor {
     static constexpr std::uint64_t deadline_poll_interval = 64;
 
     SearchLimits limits;
-    TranspositionTable* table;
+    Table* table;
     bool periodic_deadline_checks;
     std::uint64_t nodes{};
     std::uint64_t cutoffs{};
@@ -82,6 +84,8 @@ struct SearchContext {
     }
 };
 
+using SearchContext = SearchContextFor<TranspositionTable>;
+
 // Siblings share the two most recent distinct quiet cutoffs at this ply.
 struct SearchPly {
     std::vector<Move> line;
@@ -96,10 +100,10 @@ struct SearchPly {
     }
 };
 
-template<class Geometry>
+template<class Geometry, class Table>
 std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Side side, int depth,
                                 const ILeafEvaluator<Geometry>& evaluator, std::int64_t alpha,
-                                std::int64_t beta, SearchContext& context,
+                                std::int64_t beta, SearchContextFor<Table>& context,
                                 std::span<const Move> hint, std::span<SearchPly> plies,
                                 const PolicyValuePredictor<Geometry>* policy = nullptr) {
     if (context.nodes >= context.limits.node_limit || context.node_deadline_reached()) return std::nullopt;
@@ -196,17 +200,18 @@ std::optional<NegamaxResult> alpha_beta_search(const Board<Geometry>& board, Sid
     return best;
 }
 
-template<class Geometry>
+// Keep the raw table as the default even when the caller passes a literal nullptr.
+template<class Geometry, class Table = TranspositionTable>
 std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_iteration(
     const Board<Geometry>& board, Side side, int depth, const ILeafEvaluator<Geometry>& evaluator,
-    SearchLimits limits, int alpha, int beta, std::span<const Move> hint, TranspositionTable* table,
+    SearchLimits limits, int alpha, int beta, std::span<const Move> hint, std::type_identity_t<Table>* table,
     const PolicyValuePredictor<Geometry>* policy = nullptr) {
     if (depth < 0) throw std::invalid_argument("Search depth must be nonnegative");
     if (alpha >= beta) throw std::invalid_argument("Alpha must be less than beta");
 
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
-    SearchContext context{limits, table, policy == nullptr && evaluator.supports_periodic_deadline_checks()};
+    SearchContextFor<Table> context{limits, table, policy == nullptr && evaluator.supports_periodic_deadline_checks()};
     const int horizon = std::min(depth, std::popcount(board.legal_moves()));
     std::vector<SearchPly> plies(horizon + 1);
     const auto best = alpha_beta_search(board, side, horizon, evaluator, alpha, beta, context, hint, plies, policy);

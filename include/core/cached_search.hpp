@@ -13,8 +13,8 @@ inline ScoreBound classify_score(int score, std::int64_t alpha, std::int64_t bet
     return ScoreBound::exact;
 }
 
-template<class Geometry>
-std::optional<NegamaxResult> cached_reply(const TranspositionTable& table, const TranspositionEntry& entry,
+template<class Geometry, class Table>
+std::optional<NegamaxResult> cached_reply(const Table& table, const TranspositionEntry& entry,
                                          const Board<Geometry>& board, Side side, int depth,
                                          std::int64_t alpha, std::int64_t beta, std::vector<Move>& line) {
     const NegamaxResult result{entry.score, entry.best_move};

@@ -25,12 +25,15 @@ target_link_libraries(concurrent_search_benchmark PRIVATE pretahovana_core)
 target_include_directories(concurrent_search_benchmark PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_definitions(concurrent_search_benchmark PRIVATE BENCH_ARCHITECTURE="${CMAKE_SYSTEM_PROCESSOR}")
 
+add_executable(symmetry_proof symmetry_proof.cpp)
+target_link_libraries(symmetry_proof PRIVATE pretahovana_core)
+
 set(build_flags "${CMAKE_CXX_FLAGS}")
 foreach(config IN ITEMS ${CMAKE_BUILD_TYPE} ${CMAKE_CONFIGURATION_TYPES})
     string(TOUPPER "${config}" upper)
     string(APPEND build_flags "$<$<CONFIG:${config}>: ${CMAKE_CXX_FLAGS_${upper}}>")
 endforeach()
-foreach(target IN ITEMS search_benchmark concurrent_search_benchmark)
+foreach(target IN ITEMS search_benchmark concurrent_search_benchmark symmetry_proof)
     target_compile_definitions(${target} PRIVATE
         BENCH_BUILD_TYPE="$<CONFIG>"
         BENCH_COMPILER="${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}"

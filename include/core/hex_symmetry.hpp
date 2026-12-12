@@ -21,7 +21,9 @@ public:
                     Axial cell = mirror ? Axial{source.r, source.q} : source;
                     for (int turn = 0; turn < 6; ++turn) {
                         auto& symmetry = result[6 * mirror + turn];
-                        symmetry.destinations_[hole] = static_cast<std::uint8_t>(Geometry::to_hole(cell).value());
+                        const auto destination = static_cast<std::uint8_t>(Geometry::to_hole(cell).value());
+                        symmetry.destinations_[hole] = destination;
+                        symmetry.sources_[destination] = hole;
                         cell = {-cell.r, cell.q + cell.r}; // Rotate by one sixth of a turn.
                     }
                 }
@@ -34,6 +36,11 @@ public:
     // Map a move into this orientation, retaining the board's row-order indexing.
     constexpr Move transform(Move move) const {
         return Move{destinations_.at(move.hole)};
+    }
+
+    // Recover the source hole for a move expressed in this orientation.
+    constexpr Move inverse_transform(Move move) const {
+        return Move{sources_.at(move.hole)};
     }
 
     // Map an occupancy, legal-move or other board mask using the same hole permutation.
@@ -50,6 +57,7 @@ public:
 private:
     constexpr HexSymmetry() = default;
     std::array<std::uint8_t, Geometry::board_size> destinations_{};
+    std::array<std::uint8_t, Geometry::board_size> sources_{};
 };
 
 } // namespace pretahovana

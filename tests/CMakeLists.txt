@@ -125,3 +125,6 @@ if(TARGET neural-check)
     target_link_libraries(neural_tests PRIVATE GTest::gtest_main pretahovana_neural)
     gtest_discover_tests(neural_tests)
 endif()
+
+add_test(NAME SymmetryProof.ClassifiesForcedMovesAndInterruptions
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/symmetry_proof_test.sh $<TARGET_FILE:symmetry_proof>)
