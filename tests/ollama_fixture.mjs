@@ -27,6 +27,8 @@ const server = createServer(async (req, res) => {
         case 'invalid-json': return res.end('broken');
         case 'incomplete': reply.done = false; break;
         case 'wrong-role': reply.message.role = 'user'; break;
+        // Send the first integer outside signed nanoseconds without JavaScript number rounding.
+        case 'oversize-duration': return res.end('{"total_duration":9223372036854775808,"done":true,"message":{"role":"assistant","content":"ok"}}');
         case 'bad-metrics': reply.eval_count = -1; break;
         case 'deadline': case 'cancel': return;
         case 'success': Object.assign(reply, {total_duration: 123000000, load_duration: 12, prompt_eval_duration: 34, eval_duration: 56, prompt_eval_count: 12, eval_count: 4}); break;

@@ -66,6 +66,7 @@ TEST_F(OllamaTest, PropagatesFailuresAndTheirReasons) {
                                       {"invalid-json", ProviderErrorCode::invalid_response},
                                       {"incomplete", ProviderErrorCode::invalid_response},
                                       {"wrong-role", ProviderErrorCode::invalid_response},
+                                      {"oversize-duration", ProviderErrorCode::invalid_response},
                                       {"bad-metrics", ProviderErrorCode::invalid_response}}) {
         SCOPED_TRACE(model);
         auto result = provider.infer(request(model));
@@ -77,8 +78,9 @@ TEST_F(OllamaTest, PropagatesFailuresAndTheirReasons) {
             EXPECT_NE(error.message.find("404"), std::string::npos);
             EXPECT_NE(error.message.find("model missing"), std::string::npos);
         }
-        if (error.code == ProviderErrorCode::model_error)
+        if (error.code == ProviderErrorCode::model_error) {
             EXPECT_EQ(error.message, "load failed");
+        }
     }
 }
 

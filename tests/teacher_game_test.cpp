@@ -170,8 +170,9 @@ TEST(TeacherGameTest, ScheduledSamplingKeepsOriginalTargetsAndPlaysGreedilyAfter
         EXPECT_EQ(row.policy_simulations, target->simulations);
         for (std::size_t hole = 0; hole < row.policy.size(); ++hole)
             EXPECT_FLOAT_EQ(row.policy[hole], static_cast<float>(target->probabilities[hole]));
-        if (row.ply >= 9)
+        if (row.ply >= 9) {
             EXPECT_EQ(played, result.move);
+        }
     });
 }
 

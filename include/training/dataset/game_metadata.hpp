@@ -20,9 +20,9 @@ struct GameMetadata {
     std::uint64_t opening_group{};
     std::uint64_t seed{};
 
-    std::string teacher;              // Player or search configuration that produced the policy.
-    std::optional<std::string> model; // Checkpoint identity for neural self-play.
-    SearchBudget budget;
+    std::string teacher{};              // Player or search configuration that produced the policy.
+    std::optional<std::string> model{}; // Checkpoint identity for neural self-play.
+    SearchBudget budget{};
 };
 
 } // namespace pretahovana::training

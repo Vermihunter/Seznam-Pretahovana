@@ -1,6 +1,10 @@
 #include <protocol/json/fields.hpp>
 #include <protocol/json/move.hpp>
 
+#include <stdexcept>
+#include <string>
+#include <utility>
+
 namespace pretahovana::protocol {
 
 // Encode the move author in the wire format.
@@ -68,7 +72,7 @@ void from_json(const nlohmann::json& j, MoveRequest& value) {
     MoveRequest decoded{};
     decoded.hole = detail::integer(j.at("hole"), "hole", 0, 36);
     decoded.ply = detail::integer(j.at("ply"), "ply", 0, 37);
-    value = std::move(decoded);
+    value = decoded;
 }
 
 // Encode the move in the wire format.

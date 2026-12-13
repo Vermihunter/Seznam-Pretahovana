@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <fstream>
+#include <string>
 
 namespace {
 using namespace pretahovana;
@@ -57,7 +58,7 @@ TEST(HttpResponseTest, PreservesGatewayStatusWithoutAnApiErrorBody) {
 TEST(HttpResponseTest, RejectsInvalidSuccessfulMoveResponses) {
     auto game = game_fixture();
     game["ply"] = -1;
-    for (const std::string body : {std::string("{"), std::string("{}"), game.dump()}) {
+    for (const std::string& body : {std::string("{"), std::string("{}"), game.dump()}) {
         const Response response{200, body};
         try {
             response.decode<protocol::Game>();

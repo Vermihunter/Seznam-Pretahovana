@@ -5,8 +5,10 @@
 #include <protocol/match.hpp>
 #include <protocol/training.hpp>
 
+#include <chrono>
 #include <filesystem>
 #include <optional>
+#include <string>
 
 namespace pretahovana::http {
 
@@ -15,15 +17,15 @@ void validate_origin(std::string& url);
 
 struct ClientConfig {
     std::string base_url;
-    std::string token;
+    std::string token{};
     std::string user_agent = "pretahovana-client/1";
-    Timeouts timeouts;
+    Timeouts timeouts{};
     std::chrono::milliseconds submit_reserve{2000};
     int concurrency{1};
     std::filesystem::path log_directory{"logs"};
-    std::string log_commit;
-    std::string log_player;
-    std::filesystem::path ca_bundle; // Empty selects the system trust store.
+    std::string log_commit{};
+    std::string log_player{};
+    std::filesystem::path ca_bundle{}; // Empty selects the system trust store.
 };
 
 ClientConfig client_config();

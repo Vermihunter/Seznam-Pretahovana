@@ -1,6 +1,11 @@
 #include <protocol/json/fields.hpp>
 #include <protocol/json/game.hpp>
 
+#include <cstdint>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
 namespace pretahovana::protocol {
 
 // Encode the side in the wire format.
@@ -123,7 +128,7 @@ void from_json(const nlohmann::json& j, CreateGameRequest& value) {
     CreateGameRequest decoded{};
     decoded.level = detail::integer(j.at("level"), "level", 1, 13);
     decoded.side = j.value("side", RequestedSide::random);
-    value = std::move(decoded);
+    value = decoded;
 }
 
 // Encode the stones in the wire format.
@@ -136,7 +141,7 @@ void from_json(const nlohmann::json& j, Stones& value) {
     Stones decoded{};
     decoded.you = detail::integer(j.at("you"), "you", 0, 37);
     decoded.owl = detail::integer(j.at("owl"), "owl", 0, 37);
-    value = std::move(decoded);
+    value = decoded;
 }
 
 // Encode the match reference in the wire format.
@@ -162,7 +167,7 @@ void from_json(const nlohmann::json& j, ThinkMs& value) {
     ThinkMs decoded{};
     decoded.total = detail::integer<std::int64_t>(j.at("total"), "total");
     decoded.max = detail::integer(j.at("max"), "max");
-    value = std::move(decoded);
+    value = decoded;
 }
 
 // Encode the game in the wire format.

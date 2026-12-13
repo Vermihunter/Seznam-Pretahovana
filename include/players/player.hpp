@@ -34,15 +34,15 @@ struct SearchLimits {
 
 /// The selected move and measurements from the search that produced it.
 struct SearchResult {
-    std::optional<Move> move; ///< Empty if the board has no legal moves.
+    std::optional<Move> move{}; ///< Empty if the board has no legal moves.
     std::uint64_t nodes_visited{};
     std::chrono::steady_clock::duration elapsed{};
     std::uint64_t cutoffs{};
     int completed_depth{};
     std::optional<int> exact_score{}; ///< Final stone margin for the side to move when solved.
-    std::optional<MctsSearchStatistics> mcts;     ///< Populated only by an MCTS search.
-    std::shared_ptr<const llm::MoveDecision> llm; ///< Only LLM players allocate turn telemetry.
-    std::optional<bool> forced_win;               ///< Completed endgame proof for the side to move.
+    std::optional<MctsSearchStatistics> mcts{};     ///< Populated only by an MCTS search.
+    std::shared_ptr<const llm::MoveDecision> llm{}; ///< Only LLM players allocate turn telemetry.
+    std::optional<bool> forced_win{}; ///< Completed endgame proof for the side to move.
 };
 
 /// A move selector that may retain search state between turns of one game.

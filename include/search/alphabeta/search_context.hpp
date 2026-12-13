@@ -16,7 +16,7 @@ struct SearchContextFor {
 
     SearchLimits limits;
     Table* table; ///< Borrowed for this iteration. A null pointer disables caching.
-    bool periodic_deadline_checks;
+    bool periodic_deadline_checks{};
     std::uint64_t nodes{};
     std::uint64_t cutoffs{};
     MoveHistory history{};

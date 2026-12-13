@@ -8,11 +8,19 @@
 #include <training/self_play/sample_visit_move.hpp>
 
 #include <algorithm>
+#include <bit>
+#include <chrono>
+#include <cstdint>
 #include <functional>
 #include <iomanip>
+#include <limits>
 #include <locale>
+#include <optional>
 #include <random>
 #include <sstream>
+#include <stdexcept>
+#include <string>
+#include <utility>
 
 namespace pretahovana::training {
 namespace detail {
@@ -21,7 +29,7 @@ template <class Geometry>
 struct TeacherDecision {
     Move move;
     typename TrainingSample<Geometry>::Policy policy{};
-    std::optional<std::uint64_t> policy_simulations;
+    std::optional<std::uint64_t> policy_simulations{};
 };
 
 // Keep configuration details alongside the budget so a game can be reproduced.

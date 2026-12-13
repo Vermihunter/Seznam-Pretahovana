@@ -47,21 +47,21 @@ struct ReferenceBoard {
 
     // The test supplies a vacant hole. Collect every flip before changing ownership.
     std::vector<int> play(Cell player, int hole, const std::vector<std::vector<int>>& neighbours) {
-        cells[hole] = player;
+        cells.at(hole) = player;
         std::vector<int> flips;
         for (int candidate : neighbours[hole]) {
-            if (cells[candidate] == Cell::empty || cells[candidate] == player) {
+            if (cells.at(candidate) == Cell::empty || cells.at(candidate) == player) {
                 continue;
             }
             const auto& around = neighbours[candidate];
-            const auto friendly = std::count_if(around.begin(), around.end(),
-                                                [&](int other) { return cells[other] == player; });
+            const auto friendly = std::count_if(
+                around.begin(), around.end(), [&](int other) { return cells.at(other) == player; });
             if (friendly >= 3) {
                 flips.push_back(candidate);
             }
         }
         for (int captured : flips) {
-            cells[captured] = player;
+            cells.at(captured) = player;
         }
         return flips;
     }

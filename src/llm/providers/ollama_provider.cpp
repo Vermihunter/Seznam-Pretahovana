@@ -1,6 +1,13 @@
 #include "prompt_messages.hpp"
 #include <llm/providers/ollama_provider.hpp>
 
+#include <chrono>
+#include <cstdint>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
 namespace pretahovana::llm {
 namespace {
 using Json = nlohmann::json;
@@ -39,13 +46,18 @@ std::optional<std::uint64_t> counter(const Json& reply, const char* field) {
     return entry->get<std::uint64_t>();
 }
 
+// Reject counters that cannot be represented by the signed duration type.
 std::optional<std::chrono::nanoseconds> duration(const Json& reply, const char* field) {
     const auto ns = counter(reply, field);
-    if (!ns)
+    if (!ns) {
         return std::nullopt;
-    if (*ns > std::chrono::nanoseconds::max().count())
+    }
+
+    using Nanoseconds = std::chrono::nanoseconds;
+    if (!std::in_range<Nanoseconds::rep>(*ns)) {
         throw std::invalid_argument(std::string("Invalid duration: ") + field);
-    return std::chrono::nanoseconds(*ns);
+    }
+    return Nanoseconds{static_cast<Nanoseconds::rep>(*ns)};
 }
 
 InferenceResult decode_reply(const http::Response& response) {

@@ -1,6 +1,10 @@
 #include <protocol/json/fields.hpp>
 #include <protocol/json/match.hpp>
 
+#include <stdexcept>
+#include <string>
+#include <utility>
+
 namespace pretahovana::protocol {
 
 // Encode the match status in the wire format.
@@ -43,7 +47,7 @@ void from_json(const nlohmann::json& j, MatchGames& value) {
     decoded.issued = detail::integer(j.at("issued"), "issued");
     decoded.finished = detail::integer(j.at("finished"), "finished");
     decoded.playing = detail::integer(j.at("playing"), "playing");
-    value = std::move(decoded);
+    value = decoded;
 }
 
 // Encode the match side in the wire format.
@@ -69,7 +73,7 @@ void from_json(const nlohmann::json& j, MatchSide& value) {
         }
         decoded.avg_stones = average.get<double>();
     }
-    value = std::move(decoded);
+    value = decoded;
 }
 
 // Encode the match game in the wire format.

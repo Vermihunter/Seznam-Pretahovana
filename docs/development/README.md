@@ -1,6 +1,7 @@
 # Development
 
 - [Configure builds and run tests](../build.md)
+- [Run compiler warnings and clang-tidy](static-analysis.md)
 - [Generate the searchable C++ API reference](api.md)
 - [Choose the owning CMake target](../architecture.md)
 - [Pre-refactoring baseline](../refactoring-baseline.md)

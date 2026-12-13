@@ -30,7 +30,7 @@ struct GameResult {
     std::vector<TurnRecord<Geometry>> history;
     std::optional<Side> timed_out_by;
     std::chrono::steady_clock::duration timeout_latency{}; // Includes the rejected late decision.
-    std::shared_ptr<const llm::MoveDecision> timeout_llm;
+    std::shared_ptr<const llm::MoveDecision> timeout_llm{};
 
     // Return the stone count used for scoring, including a timeout forfeiture.
     int awarded_stones(Side side) const {

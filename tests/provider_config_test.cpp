@@ -43,7 +43,7 @@ TEST(ProviderConfig, ReadsCustomOriginAndModelOptions) {
 
 TEST(ProviderConfig, RejectsInvalidAndIncompatibleSettings) {
     const Json base = {{"provider", "openai"}, {"model", "experiment-model"}};
-    for (const Json patch : std::vector<Json>{
+    for (const Json& patch : std::vector<Json>{
              {{"provider", "unknown"}},
              {{"provider", nullptr}},
              {{"model", " "}},
