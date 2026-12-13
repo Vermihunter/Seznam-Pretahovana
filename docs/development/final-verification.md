@@ -57,8 +57,10 @@ The sanitizer runs at `b7d7013` cover the same project sources as this checkout.
 - Inkscape rendered all 11 board SVGs as PNGs. Mermaid CLI 11.12.0 rendered the architecture diagram with headless Chrome. [Board diagrams](../board-analysis/README.md) · [Architecture](../architecture.md)
 - Tracked paths contained no build outputs, run directories, private logs or local environment files. A content scan found no private-key headers or matching provider-token patterns.
 
-## Historical result and outstanding dependency
+## Historical result
 
 The README reports the saved official result of 1,732 stones and 35 wins in 100 games. The available evidence does not establish the submitted revision, player or search settings. All verification games used local players or the mock server. [Competition evidence](../competition/results.md)
 
-Issue #294 also calls for verifying the visualization CLI against the README chart. At the tested revision both deliverables are pending. Once they land, run the CLI smoke test and compare its sanitized output with the published result. [CLI issue #292](https://github.com/Vermihunter/Seznam-Pretahovana/issues/292) · [README chart issue #293](https://github.com/Vermihunter/Seznam-Pretahovana/issues/293)
+## Visualization follow-up
+
+The CLI smoke test passed on the synthetic fixtures. Running the CLI on the 100 archived competition logs reproduced the README overview, all four detail charts and the aggregate JSON byte for byte. The archive checksum matched the M8.1 inventory. The relative README image target resolved locally, and Inkscape rendered all five SVGs. [Competition report and chart provenance](../competition/results.md)
