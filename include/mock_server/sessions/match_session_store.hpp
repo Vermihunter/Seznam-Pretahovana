@@ -22,7 +22,9 @@ public:
     MatchCreationResult create(GameSessionStore& games, MatchSession initial = {});
 
     std::size_t count() const;
-    unsigned allowance() const { return allowance_; }
+    unsigned allowance() const {
+        return allowance_;
+    }
 
     // Return a snapshot, including completed matches.
     std::optional<MatchSession> get(const std::string& id) const;

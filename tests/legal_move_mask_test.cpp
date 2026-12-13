@@ -30,7 +30,8 @@ TEST(Neural, LegalMaskExcludesBothPlayersStonesInHoleOrder) {
 TEST(Neural, ExtremeLogitsNormalizeOverLegalMovesOnly) {
     const auto board = Board<HexGeometry<1>>::from_stones(1, 0).value();
     const auto mask = legal_move_mask(encode_board(MctsPosition{board, Side::first}));
-    const auto logits = at::tensor({1e20f, 10000.f, 9999.f, -10000.f, -10000.f, -10000.f, -10000.f});
+    const auto logits =
+        at::tensor({1e20f, 10000.f, 9999.f, -10000.f, -10000.f, -10000.f, -10000.f});
     const auto probabilities = masked_softmax(logits, mask);
     const auto log_probabilities = masked_log_softmax(logits, mask);
     EXPECT_EQ(probabilities[0].item<float>(), 0);
@@ -45,8 +46,7 @@ TEST(Neural, TerminalRowHasZeroMassAlongsidePlayableRow) {
     using Position = MctsPosition<Geometry>;
     const std::array positions{
         Position{Board<Geometry>::from_stones(0b0111111, 0).value(), Side::first},
-        Position{Board<Geometry>::from_stones(0b0111111, 0b1000000).value(), Side::second}
-    };
+        Position{Board<Geometry>::from_stones(0b0111111, 0b1000000).value(), Side::second}};
     const auto features = encode_boards<Geometry>(positions).to(select_device("auto"));
     const auto mask = legal_move_mask(features);
     const auto logits = at::zeros_like(mask, features.options());

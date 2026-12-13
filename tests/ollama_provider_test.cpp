@@ -1,8 +1,10 @@
 #include <config/provider_config.hpp>
-#include <llm/providers/ollama_provider.hpp>
 #include <llm/inference_budget.hpp>
 #include <llm/prompt/move_response_schema.hpp>
+#include <llm/providers/ollama_provider.hpp>
+
 #include <gtest/gtest.h>
+
 #include <cstdlib>
 #include <thread>
 
@@ -23,14 +25,19 @@ protected:
 
 TEST_F(OllamaTest, UsesConfiguredEndpointModelAndGenerationSettings) {
     for (const std::string option : {"effort", "boolean"}) {
-        nlohmann::json settings = {{"provider", "ollama"}, {"endpoint", std::getenv("OLLAMA_FIXTURE_URL")},
-            {"model", option}, {"temperature", 0.25}, {"max_output_tokens", 20}, {"top_p", 0.9}};
-        if (option == "effort") settings["reasoning_effort"] = "medium";
-        else settings["think"] = false;
+        nlohmann::json settings = {
+            {"provider", "ollama"},    {"endpoint", std::getenv("OLLAMA_FIXTURE_URL")},
+            {"model", option},         {"temperature", 0.25},
+            {"max_output_tokens", 20}, {"top_p", 0.9}};
+        if (option == "effort")
+            settings["reasoning_effort"] = "medium";
+        else
+            settings["think"] = false;
         const auto config = parse_provider_config(settings);
         auto turn = request(option);
         turn.model = config.model;
-        EXPECT_TRUE(std::holds_alternative<std::string>(make_provider(config)->infer(turn).outcome));
+        EXPECT_TRUE(
+            std::holds_alternative<std::string>(make_provider(config)->infer(turn).outcome));
     }
 }
 
@@ -53,11 +60,14 @@ TEST_F(OllamaTest, ReturnsAssistantContentAndOptionalMetrics) {
 }
 
 TEST_F(OllamaTest, PropagatesFailuresAndTheirReasons) {
-    for (const auto& [model, code] : {
-            std::pair{"dropped", ProviderErrorCode::unavailable},
-            {"http", ProviderErrorCode::http_error}, {"model-error", ProviderErrorCode::model_error},
-            {"invalid-json", ProviderErrorCode::invalid_response}, {"incomplete", ProviderErrorCode::invalid_response},
-            {"wrong-role", ProviderErrorCode::invalid_response}, {"bad-metrics", ProviderErrorCode::invalid_response}}) {
+    for (const auto& [model, code] : {std::pair{"dropped", ProviderErrorCode::unavailable},
+                                      {"http", ProviderErrorCode::http_error},
+                                      {"model-error", ProviderErrorCode::model_error},
+                                      {"invalid-json", ProviderErrorCode::invalid_response},
+                                      {"incomplete", ProviderErrorCode::invalid_response},
+                                      {"wrong-role", ProviderErrorCode::invalid_response},
+                                      {"oversize-duration", ProviderErrorCode::invalid_response},
+                                      {"bad-metrics", ProviderErrorCode::invalid_response}}) {
         SCOPED_TRACE(model);
         auto result = provider.infer(request(model));
         ASSERT_TRUE(std::holds_alternative<ProviderError>(result.outcome));
@@ -68,23 +78,30 @@ TEST_F(OllamaTest, PropagatesFailuresAndTheirReasons) {
             EXPECT_NE(error.message.find("404"), std::string::npos);
             EXPECT_NE(error.message.find("model missing"), std::string::npos);
         }
-        if (error.code == ProviderErrorCode::model_error) EXPECT_EQ(error.message, "load failed");
+        if (error.code == ProviderErrorCode::model_error) {
+            EXPECT_EQ(error.message, "load failed");
+        }
     }
 }
 
 TEST_F(OllamaTest, HonoursDeadlineAndCancellationDuringTransfer) {
     const auto start = std::chrono::steady_clock::now();
-    const auto timed = InferenceBudget({}, 200ms, start).infer(provider, [] { return request("deadline"); });
+    const auto timed =
+        InferenceBudget({}, 200ms, start).infer(provider, [] { return request("deadline"); });
     EXPECT_EQ(std::get<ProviderError>(timed.outcome).code, ProviderErrorCode::deadline_exceeded);
     EXPECT_LT(std::chrono::steady_clock::now() - start, 2s);
     std::stop_source stop;
-    std::jthread canceller([&] { std::this_thread::sleep_for(200ms); stop.request_stop(); });
+    std::jthread canceller([&] {
+        std::this_thread::sleep_for(200ms);
+        stop.request_stop();
+    });
     const auto before = std::chrono::steady_clock::now();
     auto cancelled = provider.infer(request("cancel"), stop.get_token());
     EXPECT_EQ(std::get<ProviderError>(cancelled.outcome).code, ProviderErrorCode::cancelled);
     EXPECT_LT(std::chrono::steady_clock::now() - before, 3s);
 
-    EXPECT_TRUE(std::holds_alternative<std::string>(provider.infer(request("after-cancel")).outcome));
+    EXPECT_TRUE(
+        std::holds_alternative<std::string>(provider.infer(request("after-cancel")).outcome));
 }
 } // namespace
 } // namespace pretahovana::llm

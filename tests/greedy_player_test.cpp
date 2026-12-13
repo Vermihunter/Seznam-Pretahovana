@@ -1,4 +1,5 @@
 #include <players/classical/greedy_player.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -25,8 +26,8 @@ TEST(GreedyPlayerTest, BreaksTiesAtTheLowestLegalHole) {
 
 TEST(GreedyPlayerTest, ExpiredDeadlineReturnsALegalFallbackWithoutSearching) {
     const auto board = Board<>::from_stones(1, 2).value();
-    const auto result = GreedyPlayer<>{}.choose_move(board, Side::first,
-        {std::chrono::steady_clock::time_point::min()});
+    const auto result = GreedyPlayer<>{}.choose_move(
+        board, Side::first, {std::chrono::steady_clock::time_point::min()});
     EXPECT_EQ(result.move, Move{2});
     EXPECT_EQ(result.nodes_visited, 0u);
 }

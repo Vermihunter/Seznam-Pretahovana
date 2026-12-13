@@ -13,6 +13,7 @@ public:
 
     RunLock(const RunLock&) = delete;
     RunLock& operator=(const RunLock&) = delete;
+
 private:
     int fd_;
 };

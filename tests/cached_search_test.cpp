@@ -1,6 +1,7 @@
 #include <players/classical/alpha_beta_player.hpp>
 #include <search/alphabeta/depth_limited_negamax.hpp>
 #include <search/alphabeta/symmetry_transposition_table.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -70,7 +71,8 @@ TEST(CachedSearchTest, ReplaysAWarmExactLineInEveryOrientation) {
 
     for (const auto& orientation : HexSymmetry<Geometry>::all()) {
         auto position = SmallBoard::from_stones(orientation.transform(board.first_stones()),
-                                                orientation.transform(board.second_stones())).value();
+                                                orientation.transform(board.second_stones()))
+                            .value();
         const auto result = search(position, {.node_limit = 1});
         ASSERT_TRUE(std::holds_alternative<AlphaBetaResult>(result));
         const auto& hit = std::get<AlphaBetaResult>(result);
@@ -99,7 +101,8 @@ TEST(CachedSearchTest, MatchesUnprunedSearchAtEveryHorizonAndReturnsACompleteLin
                 const int empty = std::popcount(board.legal_moves());
                 for (int depth = 1; depth <= empty; ++depth) {
                     const auto oracle = depth_limited_negamax(board, side, depth, material);
-                    const auto cached = iterative_deepening(board, side, material, {}, depth, bytes);
+                    const auto cached =
+                        iterative_deepening(board, side, material, {}, depth, bytes);
                     EXPECT_EQ(cached.score, oracle.score);
                     EXPECT_EQ(cached.move, oracle.move);
                     ASSERT_EQ(cached.principal_variation.size(), depth);
@@ -112,7 +115,8 @@ TEST(CachedSearchTest, MatchesUnprunedSearchAtEveryHorizonAndReturnsACompleteLin
                         ASSERT_TRUE(next);
                         turn = *next;
                         score = -score;
-                        EXPECT_EQ(depth_limited_negamax(replay, turn, --remaining, material).score, score);
+                        EXPECT_EQ(depth_limited_negamax(replay, turn, --remaining, material).score,
+                                  score);
                     }
                 }
             }
@@ -156,7 +160,8 @@ TEST(CachedSearchTest, InterruptedIterationKeepsThePreviousExactEntry) {
     const SmallBoard board;
     TranspositionTable table(64 * 1024);
     const auto run = [&](int depth, SearchLimits limits) {
-        return detail::alpha_beta_iteration(board, Side::first, depth, material, limits, -8, 8, {}, &table);
+        return detail::alpha_beta_iteration(board, Side::first, depth, material, limits, -8, 8, {},
+                                            &table);
     };
     const auto completed = std::get<AlphaBetaResult>(run(1, {}));
     for (const auto limits : {SearchLimits{.node_limit = 5},

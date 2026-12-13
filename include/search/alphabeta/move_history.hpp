@@ -1,6 +1,7 @@
 #pragma once
 
 #include <core/types.hpp>
+
 #include <array>
 
 namespace pretahovana::detail {
@@ -11,7 +12,9 @@ class MoveHistory {
 public:
     using Levels = std::array<Bitboard, 3>;
 
-    const Levels& levels(Side side) const { return sides_[index(side)].levels; }
+    const Levels& levels(Side side) const {
+        return sides_[index(side)].levels;
+    }
 
     // Reward one quiet cutoff. Every 64 rewards for this side, age all of
     // its scores by one so that early cutoffs do not dominate indefinitely.
@@ -35,7 +38,9 @@ private:
         Levels levels{};
         unsigned rewards{};
     };
-    static constexpr int index(Side side) { return side == Side::first ? 0 : 1; }
+    static constexpr int index(Side side) {
+        return side == Side::first ? 0 : 1;
+    }
     std::array<SideHistory, 2> sides_{};
 };
 

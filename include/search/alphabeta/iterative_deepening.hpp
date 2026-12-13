@@ -1,6 +1,7 @@
 #pragma once
 
 #include <search/alphabeta/alpha_beta.hpp>
+
 #include <type_traits>
 
 namespace pretahovana {
@@ -17,12 +18,13 @@ struct IterativeDeepeningResult {
 
 // Search one ply deeper per iteration, sharing one deadline and one node budget.
 // A supplied table must belong to this evaluator and the same alternating turn order.
-template<class Geometry>
-IterativeDeepeningResult iterative_deepening(const Board<Geometry>& board, Side side,
-                                            const ILeafEvaluator<Geometry>& evaluator, SearchLimits limits,
-                                            int max_depth = Geometry::board_size, std::size_t table_bytes = 0,
-                                            std::type_identity_t<const PolicyValuePredictor<Geometry>*> policy = nullptr,
-                                            TranspositionTable* game_table = nullptr) {
+template <class Geometry>
+IterativeDeepeningResult
+iterative_deepening(const Board<Geometry>& board, Side side,
+                    const ILeafEvaluator<Geometry>& evaluator, SearchLimits limits,
+                    int max_depth = Geometry::board_size, std::size_t table_bytes = 0,
+                    std::type_identity_t<const PolicyValuePredictor<Geometry>*> policy = nullptr,
+                    TranspositionTable* game_table = nullptr) {
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
     IterativeDeepeningResult result;
@@ -42,10 +44,12 @@ IterativeDeepeningResult iterative_deepening(const Board<Geometry>& board, Side 
     auto& table = game_table ? *game_table : move_table;
     // An interior entry can hold any optimal move. Re-search the new root so ties
     // still choose the lowest optimal hole. Cached descendants remain available.
-    if (game_table) table.erase(PositionKey::from(board, side));
+    if (game_table)
+        table.erase(PositionKey::from(board, side));
     for (int depth = 1; depth <= target_depth && limits.node_limit > 0; ++depth) {
-        auto iteration = detail::alpha_beta_iteration(board, side, depth, evaluator, limits,
-            -Geometry::board_size - 1, Geometry::board_size + 1, result.principal_variation,
+        auto iteration = detail::alpha_beta_iteration(
+            board, side, depth, evaluator, limits, -Geometry::board_size - 1,
+            Geometry::board_size + 1, result.principal_variation,
             table.slot_count() ? &table : nullptr, policy);
         if (const auto* aborted = std::get_if<AbortedSearch>(&iteration)) {
             result.nodes_visited += aborted->nodes_visited;

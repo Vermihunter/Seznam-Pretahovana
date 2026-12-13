@@ -14,15 +14,19 @@ struct Axial {
     bool operator==(const Axial&) const = default;
 };
 
-template<int Radius>
+template <int Radius>
 struct HexGeometry {
     static_assert(Radius >= 1 && Radius <= 4, "64-bit hex boards support radii 1 through 4");
     static constexpr int board_size = 1 + 3 * Radius * (Radius + 1);
     static constexpr Bitboard valid_cell_mask = (Bitboard{1} << board_size) - 1;
 
 private:
-    static constexpr int first_q(int r) { return std::max(-Radius, -Radius - r); }
-    static constexpr int last_q(int r) { return std::min(Radius, Radius - r); }
+    static constexpr int first_q(int r) {
+        return std::max(-Radius, -Radius - r);
+    }
+    static constexpr int last_q(int r) {
+        return std::min(Radius, Radius - r);
+    }
 
     // Holes increase with r, then q. The final row offset is one past the last hole.
     static constexpr auto row_start = [] {
@@ -45,17 +49,16 @@ public:
     }
 
     static constexpr std::optional<int> to_hole(Axial cell) {
-        if (cell.r < -Radius || cell.r > Radius ||
-            cell.q < first_q(cell.r) || cell.q > last_q(cell.r)) {
+        if (cell.r < -Radius || cell.r > Radius || cell.q < first_q(cell.r) ||
+            cell.q > last_q(cell.r)) {
             return std::nullopt;
         }
         return row_start[cell.r + Radius] + cell.q - first_q(cell.r);
     }
 
     static constexpr auto neighbour_masks = [] {
-        constexpr std::array<Axial, 6> directions{{
-            {1, 0}, {0, 1}, {-1, 1}, {-1, 0}, {0, -1}, {1, -1}
-        }};
+        constexpr std::array<Axial, 6> directions{
+            {{1, 0}, {0, 1}, {-1, 1}, {-1, 0}, {0, -1}, {1, -1}}};
         std::array<Bitboard, board_size> masks{};
         for (int hole = 0; hole < board_size; ++hole) {
             const Axial cell = *to_axial(hole);

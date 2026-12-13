@@ -1,5 +1,6 @@
-#include <players/classical/alpha_beta_player.hpp>
 #include <evaluation/neural/neural_leaf_evaluator.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+
 #include <gtest/gtest.h>
 
 #include <thread>
@@ -15,9 +16,13 @@ using Player = AlphaBetaPlayer<Geometry, Leaf>;
 class Predictor final : public PolicyValuePredictor<Geometry> {
 public:
     using Value = std::function<double(const Position&)>;
-    Predictor(Value value, std::string id) : PolicyValuePredictor(std::move(id)), value_(std::move(value)) {}
+    Predictor(Value value, std::string id)
+        : PolicyValuePredictor(std::move(id)), value_(std::move(value)) {}
+
 private:
-    Prediction predict_nonterminal(const Position& position) const override { return {.value = value_(position)}; }
+    Prediction predict_nonterminal(const Position& position) const override {
+        return {.value = value_(position)};
+    }
     Value value_;
 };
 
@@ -39,7 +44,10 @@ TEST(NeuralLeafEvaluatorTest, RejectsInvalidValuesWithoutPublishingASearchScore)
 
 TEST(NeuralLeafEvaluatorTest, FullBoardUsesExactMarginAndEndgameAgreesWithExhaustiveSearch) {
     unsigned calls = 0;
-    auto evaluator = leaf([&](const auto&) { ++calls; return 0.9; });
+    auto evaluator = leaf([&](const auto&) {
+        ++calls;
+        return 0.9;
+    });
     const auto full = BoardType::from_stones(0b0001111, 0b1110000).value();
     EXPECT_EQ(evaluator.evaluate_leaf(full, Side::second, Clock::time_point::max()), -1);
     EXPECT_EQ(calls, 0u);
@@ -57,9 +65,11 @@ TEST(NeuralLeafEvaluatorTest, FullBoardUsesExactMarginAndEndgameAgreesWithExhaus
 TEST(NeuralLeafEvaluatorTest, CheckpointsSearchTheSameRootWithIndependentTables) {
     for (const int hole : {6, 2}) {
         // At depth two the original mover owns the target hole if it was picked first.
-        auto evaluator = leaf([=](const auto& p) {
-            return (p.board.first_stones() & (Bitboard{1} << hole)) ? 1.0 : 0.0;
-        }, "checkpoint-" + std::to_string(hole));
+        auto evaluator = leaf(
+            [=](const auto& p) {
+                return (p.board.first_stones() & (Bitboard{1} << hole)) ? 1.0 : 0.0;
+            },
+            "checkpoint-" + std::to_string(hole));
         Player player({.max_depth = 2, .table_bytes = 65536}, std::move(evaluator));
         const auto result = player.choose_move({}, Side::first, {});
         EXPECT_EQ(result.completed_depth, 2);
@@ -67,11 +77,13 @@ TEST(NeuralLeafEvaluatorTest, CheckpointsSearchTheSameRootWithIndependentTables)
     }
 }
 
-TEST(NeuralLeafEvaluatorTest, UnavailablePredictionRetainsPreviousDepthAndExpiredSearchSkipsInference) {
+TEST(NeuralLeafEvaluatorTest,
+     UnavailablePredictionRetainsPreviousDepthAndExpiredSearchSkipsInference) {
     unsigned calls = 0;
     auto evaluator = leaf([&](const auto& p) {
         ++calls;
-        if (p.to_move == Side::first) throw std::runtime_error("inference failed at depth two");
+        if (p.to_move == Side::first)
+            throw std::runtime_error("inference failed at depth two");
         return (p.board.first_stones() & (Bitboard{1} << 5)) ? -1.0 : 0.0;
     });
     Player player({.max_depth = 2}, std::move(evaluator));
@@ -88,7 +100,8 @@ TEST(NeuralLeafEvaluatorTest, UnavailablePredictionRetainsPreviousDepthAndExpire
 TEST(NeuralLeafEvaluatorTest, ALeafFinishingAfterTheDeadlineCannotReplaceTheCompletedIteration) {
     const auto deadline = Clock::now() + std::chrono::milliseconds(100);
     auto evaluator = leaf([&](const auto& p) {
-        if (p.to_move == Side::first) std::this_thread::sleep_until(deadline);
+        if (p.to_move == Side::first)
+            std::this_thread::sleep_until(deadline);
         return (p.board.first_stones() & (Bitboard{1} << 4)) ? -1.0 : 0.0;
     });
     Player player({.max_depth = 2}, std::move(evaluator));

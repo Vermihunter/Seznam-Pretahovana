@@ -1,8 +1,8 @@
 // Build with -O3 -std=c++23 and -I pointing to either revision's include directory.
+#include <core/game/opening.hpp>
+#include <evaluation/material_evaluator.hpp>
 #include <players/classical/random_player.hpp>
 #include <search/alphabeta/alpha_beta.hpp>
-#include <evaluation/material_evaluator.hpp>
-#include <core/game/opening.hpp>
 
 #include <iostream>
 

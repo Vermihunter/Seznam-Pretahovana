@@ -1,6 +1,7 @@
-#include <search/mcts/mcts_tree.hpp>
 #include <search/mcts/mcts_search.hpp>
+#include <search/mcts/mcts_tree.hpp>
 #include <search/mcts/uniform_random_policy.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -51,7 +52,9 @@ TEST(MctsTreeTest, RejectsDifferentColorsOrTurnEvenWithMatchingOccupancy) {
         auto tree = explored_tree();
         const auto child = tree.nodes[tree.nodes.front().children.front()];
         const auto board = change_side ? child.board
-            : Board<Geometry>::from_stones(child.board.second_stones(), child.board.first_stones()).value();
+                                       : Board<Geometry>::from_stones(child.board.second_stones(),
+                                                                      child.board.first_stones())
+                                             .value();
         const auto side = change_side ? Side::first : child.to_move;
         EXPECT_EQ(tree.prepare(board, side, unlimited, keep_going), 0u);
         ASSERT_EQ(tree.nodes.size(), 1u);
@@ -86,8 +89,8 @@ TEST(MctsTreeTest, UsesRetainedVisitsWhenTheSubtreeFillsTheNewBudget) {
     }
     const MctsOptions options{.uct_exploration = 1, .simulation_limit = 10};
     std::mt19937 rng(31);
-    const auto result = run_mcts_search(tree, child.board, child.to_move, options, {.node_limit = 5},
-                                        rng, UniformRandomPolicy{rng});
+    const auto result = run_mcts_search(tree, child.board, child.to_move, options,
+                                        {.node_limit = 5}, rng, UniformRandomPolicy{rng});
     EXPECT_EQ(result.reused_nodes, 5u);
     EXPECT_EQ(result.completed_simulations, 0u);
     EXPECT_EQ(result.move, preferred);

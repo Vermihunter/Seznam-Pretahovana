@@ -1,4 +1,5 @@
 #include <evaluation/features/positional_evaluation.hpp>
+
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -8,7 +9,7 @@
 namespace pretahovana {
 namespace {
 
-template<int Radius>
+template <int Radius>
 void check_position_weights() {
     using Geometry = HexGeometry<Radius>;
     constexpr PositionalWeights weights{.corner = 7, .edge = -2, .interior = 3};

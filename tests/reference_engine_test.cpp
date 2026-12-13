@@ -1,4 +1,5 @@
 #include <core/board/board.hpp>
+
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -16,7 +17,9 @@ enum class Cell { empty, first, second };
 // Draw the rows centered on x=0 with two units between holes in the same row.
 // Across consecutive rows, adjacent holes are displaced by one horizontal unit.
 std::vector<std::vector<int>> reference_neighbours(int radius) {
-    struct Point { int x, y; };
+    struct Point {
+        int x, y;
+    };
     std::vector<Point> points;
     for (int y = -radius; y <= radius; ++y) {
         const int width = 2 * radius + 1 - std::abs(y);
@@ -38,27 +41,27 @@ std::vector<std::vector<int>> reference_neighbours(int radius) {
     return neighbours;
 }
 
-template<std::size_t Size>
+template <std::size_t Size>
 struct ReferenceBoard {
     std::array<Cell, Size> cells{};
 
     // The test supplies a vacant hole. Collect every flip before changing ownership.
     std::vector<int> play(Cell player, int hole, const std::vector<std::vector<int>>& neighbours) {
-        cells[hole] = player;
+        cells.at(hole) = player;
         std::vector<int> flips;
         for (int candidate : neighbours[hole]) {
-            if (cells[candidate] == Cell::empty || cells[candidate] == player) {
+            if (cells.at(candidate) == Cell::empty || cells.at(candidate) == player) {
                 continue;
             }
             const auto& around = neighbours[candidate];
-            const auto friendly = std::count_if(around.begin(), around.end(),
-                [&](int other) { return cells[other] == player; });
+            const auto friendly = std::count_if(
+                around.begin(), around.end(), [&](int other) { return cells.at(other) == player; });
             if (friendly >= 3) {
                 flips.push_back(candidate);
             }
         }
         for (int captured : flips) {
-            cells[captured] = player;
+            cells.at(captured) = player;
         }
         return flips;
     }
@@ -75,7 +78,7 @@ struct ReferenceBoard {
     }
 };
 
-template<int Radius, int Size>
+template <int Radius, int Size>
 void compare_games(int games) {
     const auto neighbours = reference_neighbours(Radius);
     ASSERT_EQ(neighbours.size(), Size);
@@ -97,7 +100,8 @@ void compare_games(int games) {
             const Side side = first ? Side::first : Side::second;
             const Move move{static_cast<std::uint8_t>(hole)};
             Bitboard flips = 0;
-            for (int captured : reference.play(first ? Cell::first : Cell::second, hole, neighbours)) {
+            for (int captured :
+                 reference.play(first ? Cell::first : Cell::second, hole, neighbours)) {
                 flips |= Bitboard{1} << captured;
             }
             ASSERT_EQ(board.captures(side, move), flips);

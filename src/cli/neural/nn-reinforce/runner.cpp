@@ -1,9 +1,10 @@
 #include <cli/common/cli_arguments.hpp>
 #include <cli/common/command_output.hpp>
-#include <cli/runners.hpp>
 #include <cli/neural/nn-reinforce/experiment.hpp>
+#include <cli/runners.hpp>
 
 #include <nlohmann/json.hpp>
+
 #include <charconv>
 #include <iostream>
 #include <set>
@@ -11,7 +12,8 @@
 namespace {
 using pretahovana::cli::ExperimentArguments;
 
-constexpr std::string_view usage = R"(nn-reinforce --output DIR (--initial FILE | --random) [options]
+constexpr std::string_view usage =
+    R"(nn-reinforce --output DIR (--initial FILE | --random) [options]
 nn-reinforce --output DIR --resume [--iterations TOTAL]
 
   --config FILE          JSON overrides for config/reinforcement.json
@@ -30,28 +32,44 @@ ExperimentArguments parse(int argc, char** argv) {
         const std::string_view flag = argv[i];
         if (!seen.insert(flag).second && flag != "--dataset" && flag != "--exclude-dataset")
             throw std::invalid_argument("Duplicate " + std::string(flag));
-        if (flag == "--random") { args.random = true; continue; }
-        if (flag == "--resume") { args.resume = true; continue; }
+        if (flag == "--random") {
+            args.random = true;
+            continue;
+        }
+        if (flag == "--resume") {
+            args.resume = true;
+            continue;
+        }
         const auto value = pretahovana::cli::option_value(argc, argv, i, flag);
-        if (flag == "--output") args.output = value;
-        else if (flag == "--config") args.config = value;
-        else if (flag == "--initial") args.initial = value;
-        else if (flag == "--replay") args.replay = value;
-        else if (flag == "--dataset") args.datasets.emplace_back(value);
-        else if (flag == "--exclude-dataset") args.exclude_datasets.emplace_back(value);
+        if (flag == "--output")
+            args.output = value;
+        else if (flag == "--config")
+            args.config = value;
+        else if (flag == "--initial")
+            args.initial = value;
+        else if (flag == "--replay")
+            args.replay = value;
+        else if (flag == "--dataset")
+            args.datasets.emplace_back(value);
+        else if (flag == "--exclude-dataset")
+            args.exclude_datasets.emplace_back(value);
         else if (flag == "--iterations") {
             unsigned total{};
             const auto end = value.data() + value.size();
             const auto [pos, error] = std::from_chars(value.data(), end, total);
-            if (error != std::errc{} || pos != end || !total) throw std::invalid_argument("Invalid iteration count");
+            if (error != std::errc{} || pos != end || !total)
+                throw std::invalid_argument("Invalid iteration count");
             args.iterations = total;
-        } else throw std::invalid_argument("Unknown option " + std::string(flag));
+        } else
+            throw std::invalid_argument("Unknown option " + std::string(flag));
     }
-    if (args.output.empty()) throw std::invalid_argument("--output DIR is required");
+    if (args.output.empty())
+        throw std::invalid_argument("--output DIR is required");
     if (args.resume) {
         for (auto flag : seen)
             if (flag != "--resume" && flag != "--output" && flag != "--iterations")
-                throw std::invalid_argument("Resume restores " + std::string(flag) + " from experiment.json");
+                throw std::invalid_argument("Resume restores " + std::string(flag) +
+                                            " from experiment.json");
     } else if (args.random == !args.initial.empty()) {
         throw std::invalid_argument("Choose one of --initial FILE and --random");
     }

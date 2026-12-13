@@ -1,18 +1,20 @@
 #pragma once
 
 #include <http/client/response.hpp>
+
 #include <algorithm>
 #include <set>
 
 namespace pretahovana::http {
 
 // Only the POST and its response decoding belong inside this boundary.
-template<class Submit, class Recover>
+template <class Submit, class Recover>
 auto reconcile_submission(Submit submit, Recover recover) {
     try {
         return submit();
     } catch (const HttpError& error) {
-        if (error.status != 408 && (error.status < 500 || error.status >= 600)) throw;
+        if (error.status != 408 && (error.status < 500 || error.status >= 600))
+            throw;
     } catch (const TransportError&) {
     } catch (const ProtocolError&) {
     }
@@ -24,7 +26,8 @@ auto reconcile_submission(Submit submit, Recover recover) {
     } catch (const TransportError& error) {
         throw std::runtime_error(std::string("Ambiguous creation: lookup failed: ") + error.what());
     } catch (const ProtocolError& error) {
-        throw std::runtime_error(std::string("Ambiguous creation: invalid listing or detail: ") + error.what());
+        throw std::runtime_error(std::string("Ambiguous creation: invalid listing or detail: ") +
+                                 error.what());
     }
 }
 
@@ -36,11 +39,14 @@ inline std::string unique_new_id(const Ids& before, const Ids& after) {
     }
     std::optional<std::string> candidate;
     for (const auto& id : after) {
-        if (before.contains(id)) continue;
-        if (candidate) throw std::runtime_error("Ambiguous creation: multiple new IDs");
+        if (before.contains(id))
+            continue;
+        if (candidate)
+            throw std::runtime_error("Ambiguous creation: multiple new IDs");
         candidate = id;
     }
-    if (!candidate) throw std::runtime_error("Ambiguous creation: no new ID");
+    if (!candidate)
+        throw std::runtime_error("Ambiguous creation: no new ID");
     return *candidate;
 }
 } // namespace pretahovana::http

@@ -18,6 +18,7 @@ struct SelfPlayArguments {
 };
 
 // Resolve the selected teacher's configuration and command-line overrides before starting any games.
-DatasetOptions parse_dataset_options(int argc, char* argv[], SelfPlayArguments* self_play = nullptr);
+DatasetOptions parse_dataset_options(int argc, char* argv[],
+                                     SelfPlayArguments* self_play = nullptr);
 
 } // namespace pretahovana::cli

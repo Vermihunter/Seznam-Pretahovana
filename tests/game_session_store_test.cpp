@@ -1,9 +1,11 @@
 #include <mock_server/sessions/game_session_store.hpp>
 #include <mock_server/sessions/game_state.hpp>
 #include <protocol/json/game.hpp>
+
 #include <gtest/gtest.h>
-#include <future>
+
 #include <barrier>
+#include <future>
 #include <set>
 
 namespace pretahovana::mock_server {
@@ -79,10 +81,12 @@ TEST(GameSessionStoreTest, FinishedDetailsKeepHistoryAndClientTiming) {
 TEST(GameSessionStoreTest, FailedEditRollsBack) {
     GameSessionStore store;
     auto id = store.create_match_game().value();
-    EXPECT_THROW(store.update(id, [](GameSession& s) {
-        s.board.play(Side::first, Move{0});
-        throw std::runtime_error("edit failed");
-    }), std::runtime_error);
+    EXPECT_THROW(store.update(id,
+                              [](GameSession& s) {
+                                  s.board.play(Side::first, Move{0});
+                                  throw std::runtime_error("edit failed");
+                              }),
+                 std::runtime_error);
     EXPECT_EQ(store.get(id).value().ply(), 0);
 }
 
@@ -112,9 +116,8 @@ TEST(GameSessionStoreTest, FinishingAGameFreesOneSlot) {
         ASSERT_TRUE(store.create_match_game());
     }
 
-    ASSERT_TRUE(store.update(first, [](GameSession& game) {
-        game.status = protocol::GameStatus::won;
-    }));
+    ASSERT_TRUE(
+        store.update(first, [](GameSession& game) { game.status = protocol::GameStatus::won; }));
 
     EXPECT_TRUE(store.create_match_game());
     EXPECT_FALSE(store.create_match_game());
@@ -128,7 +131,8 @@ TEST(GameSessionStoreTest, AdmissionReclaimsAnUnobservedTimeout) {
     }
 
     GameSession expired;
-    expired.deadline = std::chrono::steady_clock::now() - expired.timing.grace - std::chrono::seconds(1);
+    expired.deadline =
+        std::chrono::steady_clock::now() - expired.timing.grace - std::chrono::seconds(1);
     auto id = store.create_match_game(expired).value();
     EXPECT_TRUE(store.create_match_game());
     EXPECT_FALSE(store.create_match_game());
@@ -141,7 +145,8 @@ TEST(GameSessionStoreTest, OnlyIssuedTrainingGamesConsumeBudget) {
         ASSERT_TRUE(store.create_match_game());
     }
 
-    EXPECT_EQ(store.create_training_game(), TrainingGameResult{TrainingGameError::active_limit_reached});
+    EXPECT_EQ(store.create_training_game(),
+              TrainingGameResult{TrainingGameError::active_limit_reached});
     store.update(first_id, [](GameSession& game) { game.status = protocol::GameStatus::won; });
 
     GameSession finished;

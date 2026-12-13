@@ -1,13 +1,13 @@
 #pragma once
 
+#include <core/move_probabilities.hpp>
 #include <neural/inference/policy_value_predictor.hpp>
 #include <search/mcts/mcts_node.hpp>
-#include <core/move_probabilities.hpp>
 
 namespace pretahovana::detail {
 
 // Keep the value and priors together so revisiting or rerooting a node costs no inference.
-template<class Geometry>
+template <class Geometry>
 bool evaluate_neural_node(MctsNode<Geometry>& node, const PolicyValuePredictor<Geometry>& model,
                           const typename PolicyValuePredictor<Geometry>::ShouldStop& stop) {
     if (node.prediction) {
@@ -35,7 +35,8 @@ bool evaluate_neural_node(MctsNode<Geometry>& node, const PolicyValuePredictor<G
         }
     }
 
-    node.prediction = std::make_shared<const PolicyValuePrediction<Geometry>>(std::move(*prediction));
+    node.prediction =
+        std::make_shared<const PolicyValuePrediction<Geometry>>(std::move(*prediction));
     return true;
 }
 

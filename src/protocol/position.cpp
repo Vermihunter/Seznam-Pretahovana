@@ -1,5 +1,5 @@
-#include <protocol/position.hpp>
 #include <core/board/board_text.hpp>
+#include <protocol/position.hpp>
 
 #include <bit>
 #include <stdexcept>
@@ -9,7 +9,8 @@ namespace {
 
 using EngineSide = pretahovana::Side;
 
-std::optional<EngineSide> side_to_move(const Game& game, const Board<>& board, EngineSide client_side) {
+std::optional<EngineSide> side_to_move(const Game& game, const Board<>& board,
+                                       EngineSide client_side) {
     if (game.status != GameStatus::playing) {
         if (game.to_move) {
             throw std::invalid_argument("Finished game still has a player to move");

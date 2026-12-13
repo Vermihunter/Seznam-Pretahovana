@@ -1,9 +1,8 @@
 #include <cli/common/command_output.hpp>
-#include <cli/runners.hpp>
-#include <cli/remote/train/options.hpp>
 #include <cli/remote/train/official_training.hpp>
+#include <cli/remote/train/options.hpp>
 #include <cli/remote/train/report.hpp>
-
+#include <cli/runners.hpp>
 #include <http/competition/game_scheduler.hpp>
 
 #include <algorithm>
@@ -16,8 +15,9 @@ void check_training_quota(const http::ClientConfig& config, int requested) {
     const auto account = http::Client(config).me();
     const int available = std::max(0, account.max_games - account.games);
     if (requested > available) {
-        throw std::runtime_error("Insufficient training quota: requested " + std::to_string(requested)
-                                 + ", available " + std::to_string(available));
+        throw std::runtime_error("Insufficient training quota: requested " +
+                                 std::to_string(requested) + ", available " +
+                                 std::to_string(available));
     }
 }
 
@@ -29,7 +29,8 @@ nlohmann::json train_games(train::Options options) {
     options.client.concurrency = std::min(options.client.concurrency, options.games);
     int issued = 0;
     auto next_game = [&](http::Client& client) -> http::GameRequest {
-        if (issued == options.games) return std::nullopt;
+        if (issued == options.games)
+            return std::nullopt;
         try {
             auto game = client.create_game(options.request_for_game(issued));
             ++issued;

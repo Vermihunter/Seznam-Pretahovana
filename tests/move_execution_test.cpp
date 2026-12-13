@@ -1,4 +1,5 @@
 #include <core/board/board.hpp>
+
 #include <gtest/gtest.h>
 
 #include <bit>
@@ -23,7 +24,9 @@ TEST(MoveExecutionTest, TransfersSimultaneousCapturesAndAddsExactlyOneStone) {
     for (Side side : {Side::first, Side::second}) {
         const bool first = side == Side::first;
         const Bitboard defenders = targets | survivor;
-        auto board = Board<>::from_stones(first ? attackers : defenders, first ? defenders : attackers).value();
+        auto board =
+            Board<>::from_stones(first ? attackers : defenders, first ? defenders : attackers)
+                .value();
         const int before = std::popcount(board.occupancy());
         ASSERT_EQ(board.play(side, Move{18}), first ? Side::second : Side::first);
         const Bitboard result = attackers | targets | (Bitboard{1} << 18);

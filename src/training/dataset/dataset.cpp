@@ -1,5 +1,5 @@
-#include "dataset_files.hpp"
 #include "dataset_codec.hpp"
+#include "dataset_files.hpp"
 
 #include <nlohmann/json.hpp>
 #include <zlib.h>
@@ -56,20 +56,27 @@ Json read_shard(const fs::path& path, const ShardInfo& info) {
 void detail::write_manifest(const std::filesystem::path& path, int holes, const ShardIndex& index) {
     Json shards = Json::array();
     for (const auto& [id, info] : index) {
-        shards.push_back({{"game_id", id}, {"samples", info.samples}, {"bytes", info.bytes}, {"crc32", info.crc32}});
+        shards.push_back({{"game_id", id},
+                          {"samples", info.samples},
+                          {"bytes", info.bytes},
+                          {"crc32", info.crc32}});
     }
-    const Json manifest = {{"format", detail::codec::format}, {"version", schema_version}, {"holes", holes},
+    const Json manifest = {{"format", detail::codec::format},
+                           {"version", schema_version},
+                           {"holes", holes},
                            {"shards", std::move(shards)}};
     const auto text = manifest.dump(2) + "\n";
     write_bytes(path, text.data(), text.size());
 }
 
 // Bind generation settings to a directory or verify its existing plan.
-void detail::check_generation_plan(const std::filesystem::path& directory, unsigned games, std::uint32_t seed,
-                                   int holes, const std::string& teacher, const SearchBudget& budget,
+void detail::check_generation_plan(const std::filesystem::path& directory, unsigned games,
+                                   std::uint32_t seed, int holes, const std::string& teacher,
+                                   const SearchBudget& budget,
                                    const std::optional<std::string>& model) {
-    Json plan = {{"version", 1}, {"holes", holes}, {"games", games}, {"seed", seed},
-                       {"teacher", teacher}, {"budget", detail::codec::encode_budget(budget)}};
+    Json plan = {{"version", 1},       {"holes", holes},
+                 {"games", games},     {"seed", seed},
+                 {"teacher", teacher}, {"budget", detail::codec::encode_budget(budget)}};
     if (model) {
         plan["model"] = *model;
     }
@@ -92,8 +99,9 @@ void detail::check_generation_plan(const std::filesystem::path& directory, unsig
 }
 
 // Stage files beside the destination for an atomic directory rename.
-template<class Geometry>
-DatasetWriter<Geometry>::DatasetWriter(const std::filesystem::path& destination) : destination_(fs::absolute(destination)) {
+template <class Geometry>
+DatasetWriter<Geometry>::DatasetWriter(const std::filesystem::path& destination)
+    : destination_(fs::absolute(destination)) {
     if (fs::exists(destination_)) {
         throw std::runtime_error("Training dataset destination already exists");
     }
@@ -105,7 +113,7 @@ DatasetWriter<Geometry>::DatasetWriter(const std::filesystem::path& destination)
 }
 
 // Remove any unpublished staging directory.
-template<class Geometry>
+template <class Geometry>
 DatasetWriter<Geometry>::~DatasetWriter() {
     std::error_code ignored;
     if (!staging_.empty()) {
@@ -114,7 +122,7 @@ DatasetWriter<Geometry>::~DatasetWriter() {
 }
 
 // Stage a finalized game and roll back its index entry on publication failure.
-template<class Geometry>
+template <class Geometry>
 void DatasetWriter<Geometry>::add_game(const GameMetadata<Geometry>& game,
                                        std::span<const TrainingSample<Geometry>> samples) {
     if (staging_.empty()) {
@@ -140,7 +148,7 @@ void DatasetWriter<Geometry>::add_game(const GameMetadata<Geometry>& game,
 }
 
 // Publish the indexed shards and manifest together.
-template<class Geometry>
+template <class Geometry>
 void DatasetWriter<Geometry>::publish() {
     if (staging_.empty()) {
         throw std::logic_error("Training dataset already published");
@@ -152,22 +160,24 @@ void DatasetWriter<Geometry>::publish() {
 }
 
 // Validate the manifest without loading game payloads.
-template<class Geometry>
-TrainingDataset<Geometry>::TrainingDataset(const fs::path& directory) : directory_(fs::absolute(directory)) {
+template <class Geometry>
+TrainingDataset<Geometry>::TrainingDataset(const fs::path& directory)
+    : directory_(fs::absolute(directory)) {
     const auto manifest = Json::parse(std::ifstream(directory_ / "manifest.json"));
     index_ = detail::codec::decode_index(manifest, Geometry::board_size);
 }
 
 // Read a game using its indexed identity.
-template<class Geometry>
+template <class Geometry>
 TrainingGame<Geometry> TrainingDataset<Geometry>::load_game(std::uint64_t game_id) const {
     return load_shard(directory_, game_id, index_.at(game_id));
 }
 
 // Load and verify an indexed shard for a dataset or replay reader.
-template<class Geometry>
-TrainingGame<Geometry> TrainingDataset<Geometry>::load_shard(const fs::path& directory, std::uint64_t game_id,
-                                                            const ShardInfo& info) {
+template <class Geometry>
+TrainingGame<Geometry> TrainingDataset<Geometry>::load_shard(const fs::path& directory,
+                                                             std::uint64_t game_id,
+                                                             const ShardInfo& info) {
     const auto shard = read_shard(shard_path(directory, game_id), info);
     return detail::codec::decode_game<Geometry>(shard, game_id, info);
 }

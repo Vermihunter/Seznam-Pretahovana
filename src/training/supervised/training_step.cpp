@@ -13,15 +13,16 @@ namespace {
 void accumulate(SplitMetrics& sums, const PolicyValueOutput& output, const TrainingBatch& batch,
                 const PolicyValueLoss& loss) {
     at::NoGradGuard guard;
-    const auto legal_logits = output.policy_logits.masked_fill(batch.legal.logical_not(),
-                                                               -std::numeric_limits<float>::infinity());
+    const auto legal_logits = output.policy_logits.masked_fill(
+        batch.legal.logical_not(), -std::numeric_limits<float>::infinity());
     const auto move = legal_logits.argmax(1, /*keepdim=*/true);
     const auto teacher_max = batch.policy.amax({1}, /*keepdim=*/true);
     const auto correct = batch.policy.gather(1, move).eq(teacher_max).sum();
     const auto stone_error = output.value.sub(batch.value).abs().sum().mul(batch.policy.size(1));
 
     // Collect the scalar metrics in one device-to-host transfer per batch.
-    const auto metrics = at::stack({loss.policy, loss.value, loss.total, correct, stone_error}).cpu();
+    const auto metrics =
+        at::stack({loss.policy, loss.value, loss.total, correct, stone_error}).cpu();
     const auto values = metrics.accessor<float, 1>();
     if (!std::isfinite(values[2])) {
         throw std::runtime_error("Nonfinite supervised loss");
@@ -41,10 +42,13 @@ void accumulate(SplitMetrics& sums, const PolicyValueOutput& output, const Train
 } // namespace
 
 // Evaluate one batch and update parameters only when an optimizer is present.
-void detail::run_batch(PolicyValueNetworkImpl& model, const TrainingBatch& cpu, const SupervisedOptions& options,
-                       std::span<const at::Tensor> parameters, torch::optim::AdamW* optimizer, SplitMetrics& sums) {
-    const TrainingBatch batch{.features = cpu.features.to(options.device), .legal = cpu.legal.to(options.device),
-                              .policy = cpu.policy.to(options.device), .value = cpu.value.to(options.device)};
+void detail::run_batch(PolicyValueNetworkImpl& model, const TrainingBatch& cpu,
+                       const SupervisedOptions& options, std::span<const at::Tensor> parameters,
+                       torch::optim::AdamW* optimizer, SplitMetrics& sums) {
+    const TrainingBatch batch{.features = cpu.features.to(options.device),
+                              .legal = cpu.legal.to(options.device),
+                              .policy = cpu.policy.to(options.device),
+                              .value = cpu.value.to(options.device)};
     const auto output = model.forward(batch.features);
     const auto loss = policy_value_loss(output, batch, options.loss, parameters);
     accumulate(sums, output, batch, loss);

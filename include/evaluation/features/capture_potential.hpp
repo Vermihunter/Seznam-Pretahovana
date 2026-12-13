@@ -1,7 +1,7 @@
 #pragma once
 
-#include <evaluation/features/vulnerability.hpp>
 #include <core/board/board.hpp>
+#include <evaluation/features/vulnerability.hpp>
 
 namespace pretahovana {
 
@@ -11,7 +11,7 @@ struct CapturePotential {
     int distinct_stones{};     // Each capturable opponent stone counted once.
 };
 
-template<class Geometry>
+template <class Geometry>
 constexpr CapturePotential capture_potential(const Board<Geometry>& board, Side attacker) {
     const Side defender = attacker == Side::first ? Side::second : Side::first;
     Bitboard targets = vulnerable_stones(board, defender);

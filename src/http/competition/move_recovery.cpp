@@ -1,6 +1,6 @@
+#include <http/client/client.hpp>
 #include <http/competition/game_log.hpp>
 #include <http/competition/move_recovery.hpp>
-#include <http/client/client.hpp>
 #include <http/competition/search_budget.hpp>
 #include <protocol/position.hpp>
 
@@ -49,7 +49,8 @@ bool turn_resolved(const protocol::Game& game, const protocol::Game& current) {
 // Permit one retry on the same board, within both the original and recovered deadlines.
 bool can_retry(const protocol::Game& game, const protocol::Game& current, Move move, int attempt) {
     using namespace std::chrono;
-    const auto deadline = std::min(search_limits(game, 0ms).deadline, search_limits(current, 0ms).deadline);
+    const auto deadline =
+        std::min(search_limits(game, 0ms).deadline, search_limits(current, 0ms).deadline);
     if (attempt != 0 || current.board != game.board || steady_clock::now() >= deadline) {
         return false;
     }
@@ -62,7 +63,7 @@ bool can_retry(const protocol::Game& game, const protocol::Game& current, Move m
 // Submit once, reconcile an uncertain outcome, and retry only a confirmed outstanding turn.
 protocol::Game submit_turn(Client& client, const protocol::Game& game, Move move, GameLog* log) {
     using namespace std::chrono;
-    for (int attempt = 0; ; ++attempt) {
+    for (int attempt = 0;; ++attempt) {
         protocol::Game current;
         std::exception_ptr failure;
         const auto started = steady_clock::now();
@@ -74,8 +75,11 @@ protocol::Game submit_turn(Client& client, const protocol::Game& game, Move move
             }
 
             const auto latency = duration_cast<microseconds>(steady_clock::now() - started);
-            nlohmann::json fields{{"reason", reason}, {"ply", game.ply}, {"hole", move.hole},
-                                  {"attempt", attempt + 1}, {"latency_us", latency.count()}};
+            nlohmann::json fields{{"reason", reason},
+                                  {"ply", game.ply},
+                                  {"hole", move.hole},
+                                  {"attempt", attempt + 1},
+                                  {"latency_us", latency.count()}};
             if (status) {
                 fields["http_status"] = status;
             }
@@ -94,7 +98,8 @@ protocol::Game submit_turn(Client& client, const protocol::Game& game, Move move
             return client.submit_move(game.id, move.hole, game.ply);
         } catch (const HttpError& error) {
             failure = std::current_exception();
-            log_failure(error.status == 408 || error.status == 504 ? "http_timeout" : "http_error", error.status);
+            log_failure(error.status == 408 || error.status == 504 ? "http_timeout" : "http_error",
+                        error.status);
             current = reconcile_http_error(client, game.id, error);
         } catch (const RequestTimeout&) {
             current = recover_response("request_timeout");

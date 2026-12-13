@@ -1,4 +1,5 @@
 #include <players/classical/random_player.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -22,7 +23,8 @@ TEST(RandomPlayerTest, SameSeedReplaysALegalGameThroughTheLastMove) {
 TEST(RandomPlayerTest, SamplesEachOfThreeScatteredVacancies) {
     using Geometry = HexGeometry<4>;
     constexpr Bitboard vacancies = 1 | (Bitboard{1} << 29) | (Bitboard{1} << 60);
-    const auto board = Board<Geometry>::from_stones(Geometry::valid_cell_mask ^ vacancies, 0).value();
+    const auto board =
+        Board<Geometry>::from_stones(Geometry::valid_cell_mask ^ vacancies, 0).value();
     RandomPlayer<Geometry> player(17);
     Bitboard seen = 0;
     for (int i = 0; i < 128; ++i) {

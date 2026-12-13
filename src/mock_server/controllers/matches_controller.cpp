@@ -24,7 +24,8 @@ void MatchesController::list(const drogon::HttpRequestPtr&, drogon::AdviceCallba
             matches.push_back(match_state(id, session));
         });
     }
-    reply(json_response(drogon::k200OK, {{"matches", matches}, {"max_matches", store_->allowance()}}));
+    reply(json_response(drogon::k200OK,
+                        {{"matches", matches}, {"max_matches", store_->allowance()}}));
 }
 
 // Reserve a match and report the reason when creation is refused.
@@ -34,9 +35,11 @@ void MatchesController::create(const drogon::HttpRequestPtr&, drogon::AdviceCall
     const auto result = store_->create(*games_, session);
     if (const auto* failure = std::get_if<MatchCreationError>(&result)) {
         if (*failure == MatchCreationError::in_progress) {
-            reply(error_response(drogon::k409Conflict, "match_in_progress", "A match is already in progress"));
+            reply(error_response(drogon::k409Conflict, "match_in_progress",
+                                 "A match is already in progress"));
         } else {
-            reply(error_response(drogon::k403Forbidden, "matches_used_up", "Match allowance exhausted"));
+            reply(error_response(drogon::k403Forbidden, "matches_used_up",
+                                 "Match allowance exhausted"));
         }
         return;
     }
@@ -45,7 +48,8 @@ void MatchesController::create(const drogon::HttpRequestPtr&, drogon::AdviceCall
 }
 
 // Return a match snapshot including its issued games.
-void MatchesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id) {
+void MatchesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply,
+                            std::string id) {
     protocol::Match state{};
     const bool found = store_->update(id, [&](MatchSession& match) {
         auto records = refresh_match_score(match, *games_, std::chrono::steady_clock::now());
@@ -60,7 +64,8 @@ void MatchesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallbac
 }
 
 // Issue the next game or return the state needed to resume the match.
-void MatchesController::next(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id) {
+void MatchesController::next(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply,
+                             std::string id) {
     NextGameResult result;
     const bool found = store_->update(id, [&](MatchSession& match) {
         result = issue_next_game(id, match, *games_, opponent_, timing_);
@@ -84,7 +89,8 @@ void MatchesController::next(const drogon::HttpRequestPtr&, drogon::AdviceCallba
         error.playing = std::move(wait->playing);
         reply(json_response(drogon::k409Conflict, error));
     } else {
-        reply(error_response(drogon::k429TooManyRequests, "too_many_games", "Active game limit reached"));
+        reply(error_response(drogon::k429TooManyRequests, "too_many_games",
+                             "Active game limit reached"));
     }
 }
 

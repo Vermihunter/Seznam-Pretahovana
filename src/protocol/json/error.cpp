@@ -5,10 +5,7 @@ namespace pretahovana::protocol {
 
 // Encode the error in the wire format.
 void to_json(nlohmann::json& j, const Error& value) {
-    j = {
-        {"error", value.error},
-        {"message", value.message}
-    };
+    j = {{"error", value.error}, {"message", value.message}};
     detail::put(j, "game", value.game);
     detail::put(j, "legal_moves", value.legal_moves);
     detail::put(j, "playing", value.playing);

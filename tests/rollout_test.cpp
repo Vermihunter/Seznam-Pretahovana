@@ -1,7 +1,8 @@
-#include <search/mcts/rollout.hpp>
-#include <search/mcts/capture_gain_policy.hpp>
-#include <search/mcts/uniform_random_policy.hpp>
 #include <players/classical/random_player.hpp>
+#include <search/mcts/capture_gain_policy.hpp>
+#include <search/mcts/rollout.hpp>
+#include <search/mcts/uniform_random_policy.hpp>
+
 #include <gtest/gtest.h>
 
 #include <limits>
@@ -66,7 +67,8 @@ TEST(RolloutTest, DelegatesTerminalScoringWithTheStartingSidesPerspective) {
         EXPECT_EQ(perspective, Side::second);
         return -0.25;
     };
-    EXPECT_FALSE(rollout(leaf, Side::second, UniformRandomPolicy{rng}, [] { return true; }, reward));
+    EXPECT_FALSE(rollout(
+        leaf, Side::second, UniformRandomPolicy{rng}, [] { return true; }, reward));
     EXPECT_EQ(calls, 0);
     EXPECT_EQ(rollout(leaf, Side::second, UniformRandomPolicy{rng}, keep_playing, reward), -0.25);
     EXPECT_EQ(calls, 1);
@@ -77,7 +79,8 @@ TEST(RolloutTest, RejectsRewardsOutsideTheMctsValueContract) {
     std::mt19937 rng(7);
     for (double value : {-1.01, 1.01, std::numeric_limits<double>::quiet_NaN()}) {
         auto reward = [value](const Board<>&, Side) { return value; };
-        EXPECT_THROW(rollout(full, Side::first, UniformRandomPolicy{rng}, keep_playing, reward), std::logic_error);
+        EXPECT_THROW(rollout(full, Side::first, UniformRandomPolicy{rng}, keep_playing, reward),
+                     std::logic_error);
     }
 }
 
@@ -116,7 +119,8 @@ TEST(RolloutTest, CancellationBeforeOrDuringPlayReturnsNoScore) {
     auto after_one_move = initial_rng;
     random_move(leaf.legal_moves(), after_one_move);
     int checks = 0;
-    EXPECT_FALSE(rollout(leaf, Side::first, UniformRandomPolicy{rng}, [&] { return ++checks == 2; }));
+    EXPECT_FALSE(
+        rollout(leaf, Side::first, UniformRandomPolicy{rng}, [&] { return ++checks == 2; }));
     EXPECT_EQ(rng, after_one_move);
 }
 
@@ -148,7 +152,8 @@ TEST(CaptureGainPolicyTest, CancelingDuringMoveEvaluationDiscardsTheRollout) {
     std::mt19937 rng(19);
     const auto initial_rng = rng;
     int checks = 0;
-    EXPECT_FALSE(rollout(board, Side::first, CaptureGainPolicy{rng}, [&] { return ++checks >= 4; }));
+    EXPECT_FALSE(
+        rollout(board, Side::first, CaptureGainPolicy{rng}, [&] { return ++checks >= 4; }));
     EXPECT_EQ(rng, initial_rng);
 }
 

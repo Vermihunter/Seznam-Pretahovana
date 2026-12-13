@@ -1,7 +1,8 @@
 #pragma once
 
-#include <search/alphabeta/alpha_beta_options.hpp>
 #include <cli/common/number_option.hpp>
+#include <search/alphabeta/alpha_beta_options.hpp>
+
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -9,7 +10,8 @@
 namespace pretahovana::cli {
 
 // Shared by tournament, train and compete so search settings have the same meaning.
-inline bool parse_alpha_beta_option(std::string_view key, std::string_view value, AlphaBetaOptions& options) {
+inline bool parse_alpha_beta_option(std::string_view key, std::string_view value,
+                                    AlphaBetaOptions& options) {
     if (key != "--max-depth" && key != "--node-limit" && key != "--endgame-empties") {
         return false;
     }

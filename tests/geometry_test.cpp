@@ -1,4 +1,5 @@
 #include <core/geometry/geometry.hpp>
+
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -6,7 +7,7 @@
 namespace pretahovana {
 namespace {
 
-template<int Radius>
+template <int Radius>
 void check_geometry(int expected_size) {
     using Board = HexGeometry<Radius>;
     EXPECT_EQ(Board::board_size, expected_size);

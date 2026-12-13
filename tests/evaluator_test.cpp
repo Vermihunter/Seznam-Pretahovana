@@ -2,18 +2,21 @@
 #include <evaluation/material_evaluator.hpp>
 #include <evaluation/phase_evaluator.hpp>
 #include <evaluation/weighted_evaluator.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
 namespace {
 
 // A simple positional preference makes it clear when the heuristic is used.
-template<class Geometry>
+template <class Geometry>
 class HoleZeroEvaluator final : public IEvaluator<Geometry> {
     int estimate_for_first(const Board<Geometry>& board) const override {
         EXPECT_FALSE(board.is_terminal());
-        if (board.first_stones() & 1) return 2;
-        if (board.second_stones() & 1) return -2;
+        if (board.first_stones() & 1)
+            return 2;
+        if (board.second_stones() & 1)
+            return -2;
         return 0;
     }
 };
@@ -29,9 +32,10 @@ TEST(EvaluatorDeadlineTest, OnlyBuiltInClassicalEvaluatorsOptInByDefault) {
     EXPECT_TRUE(periodic(PhaseEvaluator<Geometry>{}));
 }
 
-template<class Geometry>
+template <class Geometry>
 class EvaluatorTest : public testing::Test {};
-using Geometries = testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
+using Geometries =
+    testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
 TYPED_TEST_SUITE(EvaluatorTest, Geometries);
 
 TYPED_TEST(EvaluatorTest, ReversesTheEstimateForTheOppositePerspective) {

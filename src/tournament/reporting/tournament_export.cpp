@@ -19,7 +19,8 @@ Json player_settings(const TournamentPlayerConfig& p) {
     }
     if (p.model) {
         config["node_limit"] = p.node_limit;
-        config["model"] = {{"checkpoint", p.model->checkpoint}, {"id", p.model->id}, {"device", p.model->device}};
+        config["model"] = {
+            {"checkpoint", p.model->checkpoint}, {"id", p.model->id}, {"device", p.model->device}};
         if (p.type == "neural-alphabeta") {
             config["policy_ordering"] = p.model->policy_ordering;
         }
@@ -30,7 +31,8 @@ Json player_settings(const TournamentPlayerConfig& p) {
         config["endgame_empties"] = p.mcts->endgame_empties;
         config["node_limit"] = p.node_limit;
         if (p.type == "mcts") {
-            config["rollout"] = p.mcts->rollout == RolloutStrategy::capture_gain ? "capture_gain" : "uniform_random";
+            config["rollout"] = p.mcts->rollout == RolloutStrategy::capture_gain ? "capture_gain"
+                                                                                 : "uniform_random";
         }
     }
     return config;
@@ -43,7 +45,9 @@ Json score(const TournamentScore& s) {
 
 // Report totals alongside the two seat-specific scores.
 Json statistics(const PlayerStatistics& p) {
-    return {{"total", score(p.total())}, {"as_first", score(p.as_first)}, {"as_second", score(p.as_second)}};
+    return {{"total", score(p.total())},
+            {"as_first", score(p.as_first)},
+            {"as_second", score(p.as_second)}};
 }
 
 } // namespace
@@ -53,12 +57,16 @@ std::string format_tournament_report(const TournamentConfig& config, nlohmann::j
                                      const TournamentStatistics& totals, const LlmStatistics& llm_a,
                                      const LlmStatistics& llm_b) {
     const auto game_count = records.size();
-    Json report = {
-        {"config", {{"opening_seed", config.opening_seed}, {"a", player_settings(config.a)}, {"b", player_settings(config.b)},
-                    {"max_workers", config.max_workers}, {"game_count", game_count},
-                    {"move_budget_ns", config.move_budget ? Json(config.move_budget->count()) : Json(nullptr)}}},
-        {"games", std::move(records)},
-        {"statistics", {{"a", statistics(totals.a)}, {"b", statistics(totals.b)}}}};
+    Json report = {{"config",
+                    {{"opening_seed", config.opening_seed},
+                     {"a", player_settings(config.a)},
+                     {"b", player_settings(config.b)},
+                     {"max_workers", config.max_workers},
+                     {"game_count", game_count},
+                     {"move_budget_ns",
+                      config.move_budget ? Json(config.move_budget->count()) : Json(nullptr)}}},
+                   {"games", std::move(records)},
+                   {"statistics", {{"a", statistics(totals.a)}, {"b", statistics(totals.b)}}}};
     if (config.a.llm) {
         report["statistics"]["a"]["llm"] = llm_statistics_report(llm_a, config.a.llm->pricing);
     }

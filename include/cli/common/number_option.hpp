@@ -9,7 +9,7 @@
 namespace pretahovana::cli {
 
 // Parse the whole argument and apply the option's inclusive lower bound.
-template<class Number>
+template <class Number>
 Number option_number(std::string_view flag, std::string_view text,
                      Number minimum = std::numeric_limits<Number>::lowest()) {
     Number value{};

@@ -1,10 +1,11 @@
 #include <evaluation/features/connectivity.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
 namespace {
 
-template<class Geometry>
+template <class Geometry>
 class ConnectivityTest : public testing::Test {
 public:
     static constexpr Bitboard stone(int q, int r) {
@@ -12,12 +13,14 @@ public:
     }
 };
 
-using Geometries = testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
+using Geometries =
+    testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
 TYPED_TEST_SUITE(ConnectivityTest, Geometries);
 
 TYPED_TEST(ConnectivityTest, IsolatedStonesGiveNoAdvantage) {
     const auto stone = TestFixture::stone;
-    const auto board = Board<TypeParam>::from_stones(stone(-1, 0) | stone(1, 0), stone(0, 0)).value();
+    const auto board =
+        Board<TypeParam>::from_stones(stone(-1, 0) | stone(1, 0), stone(0, 0)).value();
     EXPECT_EQ(connectivity_advantage(board, Side::first), 0);
     EXPECT_EQ(connectivity_advantage(board, Side::second), 0);
 }

@@ -12,13 +12,15 @@ c10::Device select_device(std::string_view mode) {
         return c10::kCPU;
     }
     if (mode != "auto" && mode != "cuda") {
-        throw std::invalid_argument("Unknown device '" + std::string(mode) + "'. Expected cpu, cuda, or auto.");
+        throw std::invalid_argument("Unknown device '" + std::string(mode) +
+                                    "'. Expected cpu, cuda, or auto.");
     }
     if (torch::cuda::is_available()) {
         return c10::kCUDA;
     }
     if (mode == "cuda") {
-        throw std::runtime_error("CUDA was requested but is unavailable. Check your LibTorch build, driver, and visible GPUs.");
+        throw std::runtime_error(
+            "CUDA was requested but is unavailable. Check your LibTorch build, driver, and visible GPUs.");
     }
     return c10::kCPU;
 }

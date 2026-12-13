@@ -1,11 +1,14 @@
-#include <search/alphabeta/alpha_beta.hpp>
 #include <evaluation/material_evaluator.hpp>
+#include <search/alphabeta/alpha_beta.hpp>
 #include <search/alphabeta/move_history.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
 namespace {
-constexpr Bitboard bit(int hole) { return Bitboard{1} << hole; }
+constexpr Bitboard bit(int hole) {
+    return Bitboard{1} << hole;
+}
 
 TEST(MoveHistoryTest, CountsRepeatedCutoffsOnlyForTheirSideAndSearch) {
     detail::MoveHistory first, second;
@@ -21,8 +24,10 @@ TEST(MoveHistoryTest, CountsRepeatedCutoffsOnlyForTheirSideAndSearch) {
 
 TEST(MoveHistoryTest, FrequentMovesStayBoundedAndUnusedMovesAgeOut) {
     detail::MoveHistory history;
-    for (int i = 0; i < 10; ++i) history.record(Side::first, bit(4));
-    for (int i = 0; i < 1000; ++i) history.record(Side::first, bit(5));
+    for (int i = 0; i < 10; ++i)
+        history.record(Side::first, bit(4));
+    for (int i = 0; i < 1000; ++i)
+        history.record(Side::first, bit(5));
     EXPECT_EQ(history.levels(Side::first).back(), bit(5));
     EXPECT_EQ(history.levels(Side::first).front(), bit(5));
 }
@@ -60,7 +65,8 @@ TEST(MoveHistoryTest, SearchesLegalQuietMovesByHistoryAfterPriorityMoves) {
     } trace(board.legal_moves());
     detail::SearchContext context{{}, nullptr};
     // Hole 1 is occupied, 6 captures, and 2 is already a killer.
-    for (int hole : {1, 6, 2, 5, 5}) context.history.record(Side::first, bit(hole));
+    for (int hole : {1, 6, 2, 5, 5})
+        context.history.record(Side::first, bit(hole));
     std::array<detail::SearchPly, 2> plies{};
     plies[0].remember_cutoff(bit(2));
     detail::alpha_beta_search(board, Side::first, 1, trace, -7, 7, context, {}, plies);

@@ -1,4 +1,5 @@
 #include <core/geometry/coordinates.hpp>
+
 #include <gtest/gtest.h>
 
 #include <algorithm>

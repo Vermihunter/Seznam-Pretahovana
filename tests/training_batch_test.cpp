@@ -1,4 +1,5 @@
 #include <training/supervised/training_batch.hpp>
+
 #include <gtest/gtest.h>
 
 #include <cstdlib>
@@ -22,7 +23,8 @@ protected:
             TrainingSample<Geo>::Policy policy{};
             policy[2] = 0.25F;
             policy[5] = 0.75F;
-            auto sample = TrainingSample<Geo>::pending(meta, Board<Geo>::from_stones(1, 2).value(), Side::second, policy);
+            auto sample = TrainingSample<Geo>::pending(meta, Board<Geo>::from_stones(1, 2).value(),
+                                                       Side::second, policy);
             sample.value = -1.0F / 7;
             auto second = sample;
             second.own |= 1U << 4;
@@ -31,7 +33,10 @@ protected:
         }
         writer.publish();
     }
-    void TearDown() override { if (!root.empty()) fs::remove_all(root); }
+    void TearDown() override {
+        if (!root.empty())
+            fs::remove_all(root);
+    }
     fs::path root;
 };
 
@@ -82,7 +87,8 @@ TEST_F(NeuralTrainingBatch, CanReadTrainingRowsUnchangedAndSkipEmptyPartitions) 
         }
     });
     EXPECT_EQ(count, 16u);
-    for_each_batch(data, Partition::validation, raw, [](const TrainingBatch&) { FAIL() << "Unexpected batch"; });
+    for_each_batch(data, Partition::validation, raw,
+                   [](const TrainingBatch&) { FAIL() << "Unexpected batch"; });
 }
 
 TEST_F(NeuralTrainingBatch, TrainingShuffleAndAugmentationReplayAndEvaluationCanOptIn) {
@@ -102,9 +108,11 @@ TEST_F(NeuralTrainingBatch, TrainingShuffleAndAugmentationReplayAndEvaluationCan
     ASSERT_EQ(train.size(), 8u);
     EXPECT_EQ(train, run(Partition::train));
     std::set<std::pair<std::size_t, unsigned>> unique;
-    for (const auto& [game, ply, hole] : train) unique.emplace(game, ply);
+    for (const auto& [game, ply, hole] : train)
+        unique.emplace(game, ply);
     EXPECT_EQ(unique.size(), 8u);
-    EXPECT_TRUE(std::any_of(train.begin(), train.end(), [](auto row) { return std::get<2>(row) != 5; }));
+    EXPECT_TRUE(
+        std::any_of(train.begin(), train.end(), [](auto row) { return std::get<2>(row) != 5; }));
     ++options.seed;
     EXPECT_NE(train, run(Partition::train));
     const auto validation = run(Partition::validation);

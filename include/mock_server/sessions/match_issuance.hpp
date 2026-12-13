@@ -9,8 +9,11 @@ struct WaitForGames {
     std::vector<std::string> playing;
 };
 struct ActiveGameLimitReached {};
-struct MatchClosed { protocol::Match match; };
-using NextGameResult = std::variant<protocol::Next, WaitForGames, ActiveGameLimitReached, MatchClosed>;
+struct MatchClosed {
+    protocol::Match match;
+};
+using NextGameResult =
+    std::variant<protocol::Next, WaitForGames, ActiveGameLimitReached, MatchClosed>;
 
 protocol::Match match_state(const std::string& id, const MatchSession& match);
 

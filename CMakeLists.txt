@@ -47,6 +47,24 @@ if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
 
+# Apply diagnostics privately to targets declared in our source directories.
+if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$" AND NOT MSVC)
+    get_property(subdirs DIRECTORY PROPERTY SUBDIRECTORIES)
+    foreach(subdir IN LISTS subdirs)
+        file(RELATIVE_PATH relative_dir "${CMAKE_CURRENT_SOURCE_DIR}" "${subdir}")
+        if(relative_dir MATCHES "^(src/|app/|benchmarks$|tests$)")
+            get_property(targets DIRECTORY "${subdir}" PROPERTY BUILDSYSTEM_TARGETS)
+            foreach(target IN LISTS targets)
+                get_target_property(kind "${target}" TYPE)
+                if(kind MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY|OBJECT_LIBRARY)$")
+                    target_compile_options("${target}" PRIVATE
+                        "$<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic>")
+                endif()
+            endforeach()
+        endif()
+    endforeach()
+endif()
+
 find_package(Doxygen QUIET)
 if(Doxygen_FOUND)
     # Share the root settings and keep the generated site in the active build tree.

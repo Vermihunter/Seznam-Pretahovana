@@ -1,8 +1,9 @@
 #pragma once
 
-#include <training/supervised/policy_value_loss.hpp>
 #include <neural/model/policy_value_network.hpp>
+#include <training/supervised/policy_value_loss.hpp>
 #include <training/supervised/training_batch.hpp>
+
 #include <torch/optim/adamw.h>
 
 namespace pretahovana::neural {
@@ -24,7 +25,7 @@ struct SplitMetrics {
     double value_loss = 0;
     double total_loss = 0;
     double policy_accuracy = 0; // Fraction choosing a highest-probability teacher move.
-    double stone_mae = 0;      // Mean absolute error in the predicted final stone margin.
+    double stone_mae = 0;       // Mean absolute error in the predicted final stone margin.
 };
 
 struct EpochMetrics {
@@ -38,19 +39,22 @@ struct SupervisedReport {
 };
 
 // Move the network to the training device before binding AdamW to its parameters.
-torch::optim::AdamW make_supervised_optimizer(PolicyValueNetworkImpl& model, const SupervisedOptions& options);
+torch::optim::AdamW make_supervised_optimizer(PolicyValueNetworkImpl& model,
+                                              const SupervisedOptions& options);
 
 // Run a training and validation pass. The zero-based epoch determines the shuffle and augmentation seed.
-template<class Geometry>
-EpochMetrics train_supervised_epoch(PolicyValueNetworkImpl& model, const training::DatasetSplit<Geometry>& data,
-                                   const SupervisedOptions& options, torch::optim::AdamW& optimizer,
-                                   std::size_t epoch_index);
+template <class Geometry>
+EpochMetrics train_supervised_epoch(PolicyValueNetworkImpl& model,
+                                    const training::DatasetSplit<Geometry>& data,
+                                    const SupervisedOptions& options,
+                                    torch::optim::AdamW& optimizer, std::size_t epoch_index);
 
 // Fit the supplied network and save the best validation weights with ID "<model_id>/epoch-N".
 // On return the network holds the final epoch's weights in evaluation mode on options.device.
-template<class Geometry>
-SupervisedReport train_supervised(PolicyValueNetworkImpl& model, const training::DatasetSplit<Geometry>& data,
-                                  const SupervisedOptions& options, const std::filesystem::path& best_model,
-                                  const std::string& model_id);
+template <class Geometry>
+SupervisedReport
+train_supervised(PolicyValueNetworkImpl& model, const training::DatasetSplit<Geometry>& data,
+                 const SupervisedOptions& options, const std::filesystem::path& best_model,
+                 const std::string& model_id);
 
 } // namespace pretahovana::neural

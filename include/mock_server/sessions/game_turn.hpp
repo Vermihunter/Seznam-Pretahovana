@@ -22,7 +22,8 @@ GameSession start_match_game(const ScheduledMatchGame& scheduled, const std::str
 enum class TurnResult { accepted, finished, stale, illegal };
 
 // Validate and apply a client move and, if space remains, the opponent's reply.
-TurnResult submit_turn(GameSession& game, protocol::MoveRequest request, const std::string& opponent,
-                       std::chrono::steady_clock::time_point received, const Now& now = TurnClock::now);
+TurnResult submit_turn(GameSession& game, protocol::MoveRequest request,
+                       const std::string& opponent, std::chrono::steady_clock::time_point received,
+                       const Now& now = TurnClock::now);
 
 } // namespace pretahovana::mock_server

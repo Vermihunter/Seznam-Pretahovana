@@ -1,5 +1,7 @@
 #include <protocol/json.hpp>
+
 #include <gtest/gtest.h>
+
 #include <fstream>
 
 namespace pretahovana::protocol {

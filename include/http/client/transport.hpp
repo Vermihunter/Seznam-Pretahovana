@@ -2,6 +2,7 @@
 
 #include <http/client/response.hpp>
 #include <http/client/timeouts.hpp>
+
 #include <chrono>
 #include <memory>
 #include <stop_token>

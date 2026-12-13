@@ -1,12 +1,14 @@
 #include <core/game/opening.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
 namespace {
 
-template<class Geometry>
+template <class Geometry>
 class OpeningTest : public testing::Test {};
-using Geometries = testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
+using Geometries =
+    testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
 TYPED_TEST_SUITE(OpeningTest, Geometries);
 
 TYPED_TEST(OpeningTest, FourSavedMovesReplayToTheGeneratedPosition) {

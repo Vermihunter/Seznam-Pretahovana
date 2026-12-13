@@ -11,7 +11,8 @@ namespace pretahovana::training {
 struct MctsTeacherOptions {
     MctsOptions search;
     std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max();
-    bool sample_visits = false; // Sample the played move; the target always keeps the full distribution.
+    bool sample_visits =
+        false; // Sample the played move; the target always keeps the full distribution.
     TemperatureSchedule temperature{}; // Applies when visit sampling is enabled.
 };
 

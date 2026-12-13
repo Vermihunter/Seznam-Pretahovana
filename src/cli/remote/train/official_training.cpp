@@ -1,7 +1,8 @@
-#include <cli/remote/train/official_training.hpp>
 #include "build_revision.hpp"
+#include <cli/remote/train/official_training.hpp>
 
 #include <curl/curl.h>
+
 #include <cerrno>
 #include <memory>
 #include <strings.h>
@@ -25,16 +26,19 @@ bool is_official_server(const std::string& origin) {
 }
 
 bool checkout_matches_build() {
-    if (build_revision[0] == '\0') return false;
+    if (build_revision[0] == '\0')
+        return false;
     const auto pid = fork();
     if (pid == 0) {
         execlp("bash", "bash", check_script, source_dir, build_revision, nullptr);
         _exit(127);
     }
-    if (pid < 0) throw std::runtime_error("Could not start Git revision check");
+    if (pid < 0)
+        throw std::runtime_error("Could not start Git revision check");
     int status;
     while (waitpid(pid, &status, 0) < 0) {
-        if (errno != EINTR) throw std::runtime_error("Could not read Git revision check");
+        if (errno != EINTR)
+            throw std::runtime_error("Could not read Git revision check");
     }
     return WIFEXITED(status) && WEXITSTATUS(status) == 0;
 }
@@ -42,7 +46,8 @@ bool checkout_matches_build() {
 } // namespace
 
 void prepare_official_training(http::ClientConfig& client) {
-    if (!is_official_server(client.base_url)) return;
+    if (!is_official_server(client.base_url))
+        return;
     if (!checkout_matches_build()) {
         throw std::runtime_error("Official training requires a clean checkout matching the build. "
                                  "Commit your changes and rebuild train.");

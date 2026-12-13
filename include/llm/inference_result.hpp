@@ -40,11 +40,11 @@ struct InferenceTimings {
 // A successful outcome carries the model's raw response text for the move validator.
 struct InferenceResult {
     std::variant<std::string, ProviderError> outcome;
-    std::optional<TokenUsage> usage;
-    std::optional<std::chrono::milliseconds> latency;
-    InferenceTimings timings;
+    std::optional<TokenUsage> usage{};
+    std::optional<std::chrono::milliseconds> latency{};
+    InferenceTimings timings{};
     // Measured by the client, only when perform_inference was actually called.
-    std::optional<std::chrono::steady_clock::duration> request_latency;
+    std::optional<std::chrono::steady_clock::duration> request_latency{};
 };
 
 } // namespace pretahovana::llm

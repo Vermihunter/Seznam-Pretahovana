@@ -5,7 +5,8 @@
 namespace pretahovana::neural {
 
 at::Tensor legal_move_mask(const at::Tensor& features) {
-    TORCH_CHECK(features.dim() == 1 || features.dim() == 2, "Expected one encoded board or a batch of boards");
+    TORCH_CHECK(features.dim() == 1 || features.dim() == 2,
+                "Expected one encoded board or a batch of boards");
     const auto width = features.size(-1);
     TORCH_CHECK(width > 0 && width % 2 == 0, "Expected two equal, nonempty stone planes");
 
@@ -17,7 +18,8 @@ at::Tensor legal_move_mask(const at::Tensor& features) {
 
 at::Tensor masked_log_softmax(const at::Tensor& logits, const at::Tensor& legal) {
     TORCH_CHECK(logits.dim() == 1 || logits.dim() == 2, "Expected one policy vector or a batch");
-    TORCH_CHECK(logits.sizes() == legal.sizes(), "Each policy score needs a matching legal-mask entry");
+    TORCH_CHECK(logits.sizes() == legal.sizes(),
+                "Each policy score needs a matching legal-mask entry");
     TORCH_CHECK(logits.is_floating_point() && legal.scalar_type() == at::kBool,
                 "Expected floating-point policy scores and a boolean legal mask");
 

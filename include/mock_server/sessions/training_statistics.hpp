@@ -1,6 +1,7 @@
 #pragma once
 
 #include <core/board/board.hpp>
+
 #include <cstdint>
 #include <map>
 #include <utility>

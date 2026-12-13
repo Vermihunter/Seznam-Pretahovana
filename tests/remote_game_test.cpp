@@ -1,9 +1,10 @@
-#include <http/competition/search_budget.hpp>
 #include <http/client/client.hpp>
 #include <http/competition/remote_game.hpp>
+#include <http/competition/search_budget.hpp>
+
+#include <gtest/gtest.h>
 
 #include <cstdlib>
-#include <gtest/gtest.h>
 
 namespace {
 using namespace pretahovana;
@@ -49,7 +50,8 @@ TEST(RemoteGameTest, PassesTheDeadlineToSearchAndPlaysLegalFallbacks) {
     const auto game = client.create_game({1, protocol::RequestedSide::first});
     FixedPlayer player;
     EXPECT_THROW(http::run_remote_game(client, player, game), std::logic_error);
-    EXPECT_EQ(player.last_limits.deadline, http::search_limits(game, config.submit_reserve).deadline);
+    EXPECT_EQ(player.last_limits.deadline,
+              http::search_limits(game, config.submit_reserve).deadline);
     player.move = Move{255};
     EXPECT_THROW(http::run_remote_game(client, player, game), std::logic_error);
     ASSERT_EQ(player.calls, 2);

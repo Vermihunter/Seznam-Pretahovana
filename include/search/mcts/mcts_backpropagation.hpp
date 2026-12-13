@@ -18,17 +18,19 @@ namespace pretahovana {
  * @param leaf_value Normalized reward for the leaf's side to move. A canceled evaluation
  *        passes std::nullopt and leaves all statistics unchanged.
  */
-template<class Geometry>
+template <class Geometry>
 void backpropagate(MctsNodePool<Geometry>& tree, std::span<const MctsNodeId> path,
                    std::optional<double> leaf_value) {
-    if (!leaf_value) return;
+    if (!leaf_value)
+        return;
     if (!is_valid_mcts_reward(*leaf_value)) {
         throw std::invalid_argument("MCTS leaf value must be finite and in [-1, 1]");
     }
 
     // Check the whole path before changing statistics.
     for (MctsNodeId id : path) {
-        if (id >= tree.size()) throw std::out_of_range("Unknown MCTS node in selected path");
+        if (id >= tree.size())
+            throw std::out_of_range("Unknown MCTS node in selected path");
     }
 
     double value = *leaf_value;

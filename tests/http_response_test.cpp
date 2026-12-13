@@ -1,6 +1,9 @@
 #include <http/client/response.hpp>
+
 #include <gtest/gtest.h>
+
 #include <fstream>
+#include <string>
 
 namespace {
 using namespace pretahovana;
@@ -19,8 +22,10 @@ TEST(HttpResponseTest, DecodesSuccessfulMoveResponse) {
 
 TEST(HttpResponseTest, PreservesStatusAndOfficialRecoveryState) {
     const auto game = game_fixture();
-    const nlohmann::json body = {{"error", "illegal_move"}, {"message", "Hole occupied"},
-                                 {"game", game}, {"legal_moves", {1, 2}}};
+    const nlohmann::json body = {{"error", "illegal_move"},
+                                 {"message", "Hole occupied"},
+                                 {"game", game},
+                                 {"legal_moves", {1, 2}}};
     const Response response{409, body.dump()};
     try {
         response.decode<protocol::Game>();
@@ -53,7 +58,7 @@ TEST(HttpResponseTest, PreservesGatewayStatusWithoutAnApiErrorBody) {
 TEST(HttpResponseTest, RejectsInvalidSuccessfulMoveResponses) {
     auto game = game_fixture();
     game["ply"] = -1;
-    for (const std::string body : {std::string("{"), std::string("{}"), game.dump()}) {
+    for (const std::string& body : {std::string("{"), std::string("{}"), game.dump()}) {
         const Response response{200, body};
         try {
             response.decode<protocol::Game>();

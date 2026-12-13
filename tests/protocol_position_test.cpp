@@ -1,7 +1,9 @@
-#include <protocol/position.hpp>
 #include <protocol/json/game.hpp>
-#include <fstream>
+#include <protocol/position.hpp>
+
 #include <gtest/gtest.h>
+
+#include <fstream>
 
 namespace {
 using namespace pretahovana;
@@ -14,7 +16,8 @@ protocol::Game opening(protocol::Side side = protocol::Side::first) {
     game.board = side == protocol::Side::first ? "xoxo" : "oxoxo";
     game.ply = static_cast<int>(game.board.size());
     game.board.resize(board_size, '.');
-    for (int hole = board_size - 1; hole >= game.ply; --hole) game.legal_moves.push_back(hole);
+    for (int hole = board_size - 1; hole >= game.ply; --hole)
+        game.legal_moves.push_back(hole);
     return game;
 }
 

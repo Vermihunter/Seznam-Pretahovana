@@ -12,8 +12,8 @@ struct MctsBudget {
     // A new iteration may start only while all three budgets have room.
     bool can_start_simulation(std::uint64_t completed_simulations, std::uint64_t tree_nodes,
                               std::chrono::steady_clock::time_point now) const {
-        return completed_simulations < simulation_limit &&
-               tree_nodes < limits.node_limit && now < limits.deadline;
+        return completed_simulations < simulation_limit && tree_nodes < limits.node_limit &&
+               now < limits.deadline;
     }
 };
 

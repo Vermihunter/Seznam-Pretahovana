@@ -1,8 +1,9 @@
 #pragma once
 
-#include <search/alphabeta/negamax.hpp>
 #include <search/alphabeta/classical_move_order.hpp>
+#include <search/alphabeta/negamax.hpp>
 #include <search/alphabeta/transposition_table.hpp>
+
 #include <vector>
 
 namespace pretahovana::detail {
@@ -19,9 +20,9 @@ inline ScoreBound classify_score(int score, std::int64_t alpha, std::int64_t bet
 }
 
 // Rebuild the full continuation from exact cache entries, discarding a partial line.
-template<class Geometry, class Table>
-bool restore_exact_line(const Table& table, const TranspositionEntry& entry, Board<Geometry> position,
-                        Side side, int depth, std::vector<Move>& line) {
+template <class Geometry, class Table>
+bool restore_exact_line(const Table& table, const TranspositionEntry& entry,
+                        Board<Geometry> position, Side side, int depth, std::vector<Move>& line) {
     std::optional<TranspositionEntry> hit = entry;
     for (int remaining = depth; remaining > 0; --remaining) {
         if (!hit || hit->bound != ScoreBound::exact || hit->depth != remaining || !hit->best_move) {
@@ -45,9 +46,10 @@ bool restore_exact_line(const Table& table, const TranspositionEntry& entry, Boa
 }
 
 // A legal cached move guides ordering at any depth. Only a matching horizon can supply a score.
-template<class Geometry, class Table>
-std::optional<NegamaxResult> probe_cache(const Table* table, const PositionKey& key, const Board<Geometry>& board,
-                                         Side side, int depth, Bitboard legal, std::int64_t alpha, std::int64_t beta,
+template <class Geometry, class Table>
+std::optional<NegamaxResult> probe_cache(const Table* table, const PositionKey& key,
+                                         const Board<Geometry>& board, Side side, int depth,
+                                         Bitboard legal, std::int64_t alpha, std::int64_t beta,
                                          Bitboard& table_move, std::vector<Move>& line) {
     if (!table) {
         return std::nullopt;

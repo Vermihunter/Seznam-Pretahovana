@@ -2,6 +2,7 @@
 #include <training/self_play/teacher_game.hpp>
 
 #include <gtest/gtest.h>
+
 #include <cstdlib>
 #include <set>
 
@@ -19,14 +20,21 @@ protected:
         ASSERT_NE(mkdtemp(path.data()), nullptr);
         root = path;
     }
-    void TearDown() override { if (!root.empty()) fs::remove_all(root); }
+    void TearDown() override {
+        if (!root.empty())
+            fs::remove_all(root);
+    }
 
-    fs::path dataset(std::string name, unsigned first_id, unsigned count, bool neural = false) {
+    fs::path dataset(const std::string& name, unsigned first_id, unsigned count,
+                     bool neural = false) {
         const auto path = root / name;
         DatasetWriter<Geo> writer(path);
         for (auto id = first_id; id < first_id + count; ++id) {
-            auto game = collect_teacher_game<Geo>(id, id, AlphaBetaOptions{.max_depth = 1, .table_bytes = 0}).value();
-            if (neural) game.metadata.model = name;
+            auto game = collect_teacher_game<Geo>(
+                            id, id, AlphaBetaOptions{.max_depth = 1, .table_bytes = 0})
+                            .value();
+            if (neural)
+                game.metadata.model = name;
             writer.add_game(game.metadata, game.samples);
         }
         writer.publish();
@@ -65,9 +73,12 @@ TEST_F(ReplayBufferTest, MixtureSelectsTeacherLatestAndOlderByGeneration) {
     buffer.ingest(teacher, 99); // Teacher generations do not determine the latest self-play pool.
     buffer.ingest(latest, 3);
     buffer.ingest(older, 2);
-    for (const auto& row : buffer.sample_batch(10, {1, 0, 0})) EXPECT_EQ(row.game_id, 1u);
-    for (const auto& row : buffer.sample_batch(10, {0, 1, 0})) EXPECT_EQ(row.game_id, 3u);
-    for (const auto& row : buffer.sample_batch(10, {0, 0, 1})) EXPECT_EQ(row.game_id, 2u);
+    for (const auto& row : buffer.sample_batch(10, {1, 0, 0}))
+        EXPECT_EQ(row.game_id, 1u);
+    for (const auto& row : buffer.sample_batch(10, {0, 1, 0}))
+        EXPECT_EQ(row.game_id, 3u);
+    for (const auto& row : buffer.sample_batch(10, {0, 0, 1}))
+        EXPECT_EQ(row.game_id, 2u);
     unsigned latest_count = 0;
     for (const auto& row : buffer.sample_batch(1000, {1, 3, 0})) {
         ASSERT_NE(row.game_id, 2u);
@@ -82,17 +93,20 @@ TEST_F(ReplayBufferTest, HeldOutOpeningsStayExcludedAcrossIngestionAndEviction) 
     DatasetSplit<Geo> split({source}, {.seed = 19, .validation_percent = 20, .test_percent = 20});
     std::set<std::uint64_t> training;
     for (const auto& game : split.games())
-        if (game.partition == Partition::train) training.insert(game.metadata.game_id);
+        if (game.partition == Partition::train)
+            training.insert(game.metadata.game_id);
     ASSERT_EQ(training.size(), 6u);
     {
         Buffer buffer(root / "buffer", ReplayOptions{15, 7});
         EXPECT_EQ(buffer.ingest(split, 0), 6u);
         std::set<std::uint64_t> expected_openings;
         for (const auto& game : split.games()) {
-            if (game.partition == Partition::train) expected_openings.insert(game.metadata.opening_group);
+            if (game.partition == Partition::train)
+                expected_openings.insert(game.metadata.opening_group);
         }
         EXPECT_EQ(Buffer::training_openings(root / "buffer"), expected_openings);
-        for (const auto& row : buffer.sample_batch(100)) EXPECT_TRUE(training.contains(row.game_id));
+        for (const auto& row : buffer.sample_batch(100))
+            EXPECT_TRUE(training.contains(row.game_id));
     }
     Buffer resumed(root / "buffer");
     DatasetSplit<Geo> conflicting({dataset("new-model", 10, 10, true)}, train_only);
@@ -155,13 +169,15 @@ TEST_F(ReplayBufferTest, InvalidSettingsAndPartialExperienceAreRejected) {
         DatasetWriter<Geo> writer(root / "partial");
         writer.add_game(game.metadata, game.samples);
         writer.publish();
-        EXPECT_THROW(buffer.ingest(DatasetSplit<Geo>({root / "partial"}, train_only), 0), std::invalid_argument);
+        EXPECT_THROW(buffer.ingest(DatasetSplit<Geo>({root / "partial"}, train_only), 0),
+                     std::invalid_argument);
         EXPECT_EQ(buffer.size(), 0u);
         buffer.ingest(DatasetSplit<Geo>({dataset("teacher", 3, 1)}, train_only), 0);
         EXPECT_THROW(buffer.sample_batch(0), std::invalid_argument);
         EXPECT_THROW(buffer.sample_batch(1, {0, 0, 0}), std::invalid_argument);
         EXPECT_THROW(buffer.sample_batch(1, {-1, 1, 1}), std::invalid_argument);
-        EXPECT_THROW(buffer.sample_batch(1, {std::numeric_limits<double>::infinity(), 1, 1}), std::invalid_argument);
+        EXPECT_THROW(buffer.sample_batch(1, {std::numeric_limits<double>::infinity(), 1, 1}),
+                     std::invalid_argument);
     }
     EXPECT_THROW(Buffer(root / "buffer", ReplayOptions{8, 42}), std::invalid_argument);
     fs::remove(root / "buffer/sampling.rng");

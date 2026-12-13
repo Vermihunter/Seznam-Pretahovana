@@ -10,13 +10,13 @@
 namespace pretahovana::detail {
 
 /// One context tracks the budget, counters and move history for a fixed-depth iteration.
-template<class Table>
+template <class Table>
 struct SearchContextFor {
     static constexpr std::uint64_t deadline_poll_interval = 64;
 
     SearchLimits limits;
     Table* table; ///< Borrowed for this iteration. A null pointer disables caching.
-    bool periodic_deadline_checks;
+    bool periodic_deadline_checks{};
     std::uint64_t nodes{};
     std::uint64_t cutoffs{};
     MoveHistory history{};
@@ -34,7 +34,8 @@ struct SearchContextFor {
 
     /// Poll at the configured node interval, or immediately when a root check is requested.
     bool node_deadline_reached(bool at_root = false) const {
-        return (at_root || !periodic_deadline_checks || nodes % deadline_poll_interval == 0) && deadline_reached();
+        return (at_root || !periodic_deadline_checks || nodes % deadline_poll_interval == 0) &&
+               deadline_reached();
     }
 };
 

@@ -1,10 +1,11 @@
 #include <cli/common/command_output.hpp>
-#include <cli/runners.hpp>
 #include <cli/offline/generate-dataset/options.hpp>
-
+#include <cli/runners.hpp>
 #include <neural/inference/device.hpp>
 #include <neural/inference/torch_policy_value_predictor.hpp>
+
 #include <nlohmann/json.hpp>
+
 #include <iostream>
 
 namespace {
@@ -42,16 +43,24 @@ int pretahovana::apps::run_nn_self_play(int argc, char** argv) {
         auto model = std::make_shared<neural::TorchPolicyValuePredictor<>>(
             std::move(checkpoint.network), device, checkpoint.model_id);
         training::SelfPlayGenerationOptions<> self_play{
-            .games = run.games, .workers = run.workers, .seed = run.seed,
-            .teacher = {std::get<training::MctsTeacherOptions>(run.teacher), args.noise, model, checkpoint.payload_crc32},
+            .games = run.games,
+            .workers = run.workers,
+            .seed = run.seed,
+            .teacher = {std::get<training::MctsTeacherOptions>(run.teacher), args.noise, model,
+                        checkpoint.payload_crc32},
             .move_time = run.move_time};
         const auto report = [&](const training::GenerationProgress& progress) {
             std::cerr << progress.resumed + progress.generated << '/' << run.games
                       << " games saved, " << progress.samples << " samples\n";
         };
-        const auto result = training::generate_self_play_dataset(options.output, self_play, {}, report);
-        const nlohmann::json summary = {{"output", options.output.string()}, {"model", model->model_id()},
-            {"games", run.games}, {"generated", result.generated}, {"resumed", result.resumed}, {"samples", result.samples}};
+        const auto result =
+            training::generate_self_play_dataset(options.output, self_play, {}, report);
+        const nlohmann::json summary = {{"output", options.output.string()},
+                                        {"model", model->model_id()},
+                                        {"games", run.games},
+                                        {"generated", result.generated},
+                                        {"resumed", result.resumed},
+                                        {"samples", result.samples}};
         std::cout << summary.dump() << '\n';
     } catch (const std::exception& error) {
         return pretahovana::cli::report_error(error);

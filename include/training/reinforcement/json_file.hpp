@@ -1,8 +1,9 @@
 #pragma once
 
+#include <nlohmann/json.hpp>
+
 #include <filesystem>
 #include <string>
-#include <nlohmann/json.hpp>
 
 namespace pretahovana::training {
 

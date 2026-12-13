@@ -9,7 +9,8 @@ namespace pretahovana::neural {
 
 PolicyValueNetworkImpl::PolicyValueNetworkImpl(PolicyValueOptions options) : options_(options) {
     if (options.holes < 1 || options.hidden_width < 1 || options.hidden_depth < 1) {
-        throw std::invalid_argument("Hole count, hidden width, and hidden depth must all be positive");
+        throw std::invalid_argument(
+            "Hole count, hidden width, and hidden depth must all be positive");
     }
 
     trunk = register_module("trunk", torch::nn::Sequential());

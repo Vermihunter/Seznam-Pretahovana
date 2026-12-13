@@ -1,5 +1,9 @@
-#include <protocol/json/move.hpp>
 #include <protocol/json/fields.hpp>
+#include <protocol/json/move.hpp>
+
+#include <stdexcept>
+#include <string>
+#include <utility>
 
 namespace pretahovana::protocol {
 
@@ -60,10 +64,7 @@ void from_json(const nlohmann::json& j, Stone& value) {
 
 // Encode the move request in the wire format.
 void to_json(nlohmann::json& j, const MoveRequest& value) {
-    j = {
-        {"hole", value.hole},
-        {"ply", value.ply}
-    };
+    j = {{"hole", value.hole}, {"ply", value.ply}};
 }
 
 // Decode the move request from the wire format.
@@ -71,17 +72,13 @@ void from_json(const nlohmann::json& j, MoveRequest& value) {
     MoveRequest decoded{};
     decoded.hole = detail::integer(j.at("hole"), "hole", 0, 36);
     decoded.ply = detail::integer(j.at("ply"), "ply", 0, 37);
-    value = std::move(decoded);
+    value = decoded;
 }
 
 // Encode the move in the wire format.
 void to_json(nlohmann::json& j, const Move& value) {
     j = {
-        {"by", value.by},
-        {"stone", value.stone},
-        {"hole", value.hole},
-        {"flipped", value.flipped}
-    };
+        {"by", value.by}, {"stone", value.stone}, {"hole", value.hole}, {"flipped", value.flipped}};
     detail::put(j, "ms", value.ms);
 }
 

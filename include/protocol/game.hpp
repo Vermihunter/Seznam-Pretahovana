@@ -47,7 +47,7 @@ struct Game {
     Side you_are;
 
     GameStatus status;
-    int ply; // Number of moves already played, including the opening.
+    int ply;                       // Number of moves already played, including the opening.
     std::optional<ToMove> to_move; // JSON null when finished.
 
     std::string board; // In hole order, x is yours, o is the owl's, and . is empty.
@@ -57,7 +57,7 @@ struct Game {
     std::vector<int> legal_moves;
     std::vector<Move> last_moves;
 
-    std::optional<int> move_limit_ms; // Required while playing, may be omitted when finished.
+    std::optional<int> move_limit_ms;    // Required while playing, may be omitted when finished.
     std::optional<std::string> deadline; // Omitted when finished.
 
     std::optional<MatchReference> match; // Omitted for training games.

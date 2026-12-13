@@ -1,5 +1,10 @@
-#include <protocol/json/game.hpp>
 #include <protocol/json/fields.hpp>
+#include <protocol/json/game.hpp>
+
+#include <cstdint>
+#include <stdexcept>
+#include <string>
+#include <utility>
 
 namespace pretahovana::protocol {
 
@@ -115,10 +120,7 @@ void from_json(const nlohmann::json& j, ToMove& value) {
 
 // Encode the create game request in the wire format.
 void to_json(nlohmann::json& j, const CreateGameRequest& value) {
-    j = {
-        {"level", value.level},
-        {"side", value.side}
-    };
+    j = {{"level", value.level}, {"side", value.side}};
 }
 
 // Decode the create game request from the wire format.
@@ -126,15 +128,12 @@ void from_json(const nlohmann::json& j, CreateGameRequest& value) {
     CreateGameRequest decoded{};
     decoded.level = detail::integer(j.at("level"), "level", 1, 13);
     decoded.side = j.value("side", RequestedSide::random);
-    value = std::move(decoded);
+    value = decoded;
 }
 
 // Encode the stones in the wire format.
 void to_json(nlohmann::json& j, const Stones& value) {
-    j = {
-        {"you", value.you},
-        {"owl", value.owl}
-    };
+    j = {{"you", value.you}, {"owl", value.owl}};
 }
 
 // Decode the stones from the wire format.
@@ -142,15 +141,12 @@ void from_json(const nlohmann::json& j, Stones& value) {
     Stones decoded{};
     decoded.you = detail::integer(j.at("you"), "you", 0, 37);
     decoded.owl = detail::integer(j.at("owl"), "owl", 0, 37);
-    value = std::move(decoded);
+    value = decoded;
 }
 
 // Encode the match reference in the wire format.
 void to_json(nlohmann::json& j, const MatchReference& value) {
-    j = {
-        {"id", value.id},
-        {"pair", value.pair}
-    };
+    j = {{"id", value.id}, {"pair", value.pair}};
 }
 
 // Decode the match reference from the wire format.
@@ -163,10 +159,7 @@ void from_json(const nlohmann::json& j, MatchReference& value) {
 
 // Encode the think ms in the wire format.
 void to_json(nlohmann::json& j, const ThinkMs& value) {
-    j = {
-        {"total", value.total},
-        {"max", value.max}
-    };
+    j = {{"total", value.total}, {"max", value.max}};
 }
 
 // Decode the think ms from the wire format.
@@ -174,24 +167,22 @@ void from_json(const nlohmann::json& j, ThinkMs& value) {
     ThinkMs decoded{};
     decoded.total = detail::integer<std::int64_t>(j.at("total"), "total");
     decoded.max = detail::integer(j.at("max"), "max");
-    value = std::move(decoded);
+    value = decoded;
 }
 
 // Encode the game in the wire format.
 void to_json(nlohmann::json& j, const Game& value) {
-    j = {
-        {"id", value.id},
-        {"level", value.level},
-        {"you_are", value.you_are},
-        {"status", value.status},
-        {"ply", value.ply},
-        {"to_move", detail::nullable(value.to_move)},
-        {"board", value.board},
-        {"picture", value.picture},
-        {"stones", value.stones},
-        {"legal_moves", value.legal_moves},
-        {"last_moves", value.last_moves}
-    };
+    j = {{"id", value.id},
+         {"level", value.level},
+         {"you_are", value.you_are},
+         {"status", value.status},
+         {"ply", value.ply},
+         {"to_move", detail::nullable(value.to_move)},
+         {"board", value.board},
+         {"picture", value.picture},
+         {"stones", value.stones},
+         {"legal_moves", value.legal_moves},
+         {"last_moves", value.last_moves}};
     detail::put(j, "move_limit_ms", value.move_limit_ms);
     detail::put(j, "deadline", value.deadline);
     detail::put(j, "match", value.match);

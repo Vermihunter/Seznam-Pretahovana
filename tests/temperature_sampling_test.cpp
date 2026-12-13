@@ -1,4 +1,5 @@
 #include <training/self_play/sample_visit_move.hpp>
+
 #include <gtest/gtest.h>
 
 #include <limits>
@@ -51,7 +52,8 @@ TEST(TemperatureSamplingTest, HandlesTinyTemperaturesAndEmptyTargets) {
     EXPECT_EQ(sample_visit_move(board, target, std::numeric_limits<double>::min(), rng), Move{6});
     const auto full = Board<Geometry>::from_stones(Geometry::valid_cell_mask, 0).value();
     EXPECT_FALSE(sample_visit_move(full, target, 1.0, rng));
-    for (double invalid : {-1.0, std::numeric_limits<double>::infinity(), std::numeric_limits<double>::quiet_NaN()})
+    for (double invalid :
+         {-1.0, std::numeric_limits<double>::infinity(), std::numeric_limits<double>::quiet_NaN()})
         EXPECT_THROW(sample_visit_move(board, target, invalid, rng), std::invalid_argument);
 }
 

@@ -1,8 +1,9 @@
 #include <cli/common/command_output.hpp>
-#include <cli/runners.hpp>
 #include <cli/offline/generate-dataset/options.hpp>
+#include <cli/runners.hpp>
 
 #include <nlohmann/json.hpp>
+
 #include <iostream>
 #include <string_view>
 
@@ -38,12 +39,15 @@ int pretahovana::apps::run_generate_dataset(int argc, char** argv) {
         const auto options = pretahovana::cli::parse_dataset_options(argc, argv);
         const auto games = options.generation.games;
         const auto report = [games](const pretahovana::training::GenerationProgress& progress) {
-            std::cerr << progress.resumed + progress.generated << '/' << games
-                      << " games saved, " << progress.samples << " samples\n";
+            std::cerr << progress.resumed + progress.generated << '/' << games << " games saved, "
+                      << progress.samples << " samples\n";
         };
-        const auto result = pretahovana::training::generate_teacher_dataset(options.output, options.generation, {}, report);
-        const nlohmann::json summary = {{"output", options.output.string()}, {"games", games},
-                                        {"generated", result.generated}, {"resumed", result.resumed},
+        const auto result = pretahovana::training::generate_teacher_dataset(
+            options.output, options.generation, {}, report);
+        const nlohmann::json summary = {{"output", options.output.string()},
+                                        {"games", games},
+                                        {"generated", result.generated},
+                                        {"resumed", result.resumed},
                                         {"samples", result.samples}};
         std::cout << summary.dump() << '\n';
     } catch (const std::exception& error) {

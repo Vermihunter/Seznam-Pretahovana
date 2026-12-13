@@ -1,6 +1,8 @@
-#include <tournament/reporting/tournament_export.hpp>
 #include <llm/llm_player.hpp>
+#include <tournament/reporting/tournament_export.hpp>
+
 #include <gtest/gtest.h>
+
 #include <thread>
 
 namespace pretahovana {
@@ -9,7 +11,8 @@ using namespace std::chrono_literals;
 
 TEST(LlmTelemetry, AGameTimeoutRetainsUsageWithoutCountingTheUnplayedMove) {
     class LateProvider final : public llm::Provider {
-        llm::InferenceResult perform_inference(const llm::InferenceRequest& request, std::stop_token) override {
+        llm::InferenceResult perform_inference(const llm::InferenceRequest& request,
+                                               std::stop_token) override {
             std::this_thread::sleep_until(request.deadline + 5ms);
             return {.outcome = std::string{R"({"move":3})"}, .usage = llm::TokenUsage{10, 2}};
         }
@@ -23,8 +26,8 @@ TEST(LlmTelemetry, AGameTimeoutRetainsUsageWithoutCountingTheUnplayedMove) {
     ASSERT_TRUE(game.timeout_llm);
 
     TournamentConfig config{42, {"llm"}, {"greedy"}};
-    config.a.llm = TournamentLlmConfig{"fixture", {.name = "late"}, "http://localhost", 2s, "rules-v1",
-                                        llm::TokenPricing{1, 2}};
+    config.a.llm = TournamentLlmConfig{"fixture", {.name = "late"}, "http://localhost",
+                                       2s,        "rules-v1",       llm::TokenPricing{1, 2}};
     const auto report = nlohmann::json::parse(export_tournament<Geometry>(config, {game}));
     const auto& stats = report.at("statistics").at("a").at("llm");
     EXPECT_EQ(stats.at("requests"), 1);
@@ -37,7 +40,8 @@ TEST(LlmTelemetry, AGameTimeoutRetainsUsageWithoutCountingTheUnplayedMove) {
 }
 
 TEST(LlmTelemetry, KeepsPartialUsageSeparateFromKnownZero) {
-    llm::MoveDecision decision{.move = Move{2}, .request = llm::RequestMetrics{1ms, {std::nullopt, 0}}};
+    llm::MoveDecision decision{.move = Move{2},
+                               .request = llm::RequestMetrics{1ms, {std::nullopt, 0}}};
     LlmStatistics stats;
     stats.record(decision);
     const auto priced = llm_statistics_report(stats, llm::TokenPricing{1, 2});

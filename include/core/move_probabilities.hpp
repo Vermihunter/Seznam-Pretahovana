@@ -10,7 +10,7 @@
 namespace pretahovana {
 
 // Legal holes share unit mass on a playable board. A full board has zero mass.
-template<class Geometry, std::floating_point Scalar>
+template <class Geometry, std::floating_point Scalar>
 void validate_move_probabilities(const Board<Geometry>& board,
                                  const std::array<Scalar, Geometry::board_size>& probabilities) {
     const auto legal = board.legal_moves();

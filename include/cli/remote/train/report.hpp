@@ -2,6 +2,7 @@
 
 #include <http/competition/submission_timing.hpp>
 #include <protocol/game.hpp>
+
 #include <nlohmann/json.hpp>
 
 #include <map>

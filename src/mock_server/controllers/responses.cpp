@@ -1,5 +1,6 @@
 #include <mock_server/controllers/responses.hpp>
 #include <protocol/json/error.hpp>
+
 #include <utility>
 
 namespace pretahovana::mock_server {
@@ -14,8 +15,10 @@ drogon::HttpResponsePtr json_response(drogon::HttpStatusCode status, const nlohm
 }
 
 // Use the protocol serializer so absent recovery fields stay omitted.
-drogon::HttpResponsePtr error_response(drogon::HttpStatusCode status, std::string code, std::string message) {
-    return json_response(status, protocol::Error{.error = std::move(code), .message = std::move(message)});
+drogon::HttpResponsePtr error_response(drogon::HttpStatusCode status, std::string code,
+                                       std::string message) {
+    return json_response(status,
+                         protocol::Error{.error = std::move(code), .message = std::move(message)});
 }
 
 // Unknown routes have their own error code in the mock API.

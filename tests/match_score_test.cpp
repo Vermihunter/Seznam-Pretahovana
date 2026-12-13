@@ -1,7 +1,9 @@
-#include <mock_server/sessions/match_score.hpp>
 #include <mock_server/sessions/match_issuance.hpp>
+#include <mock_server/sessions/match_score.hpp>
 #include <protocol/json/match.hpp>
+
 #include <gtest/gtest.h>
+
 #include <fstream>
 
 namespace pretahovana::mock_server {
@@ -20,7 +22,8 @@ TEST(MatchScoreTest, ReproducesCompetitionFixtureFromStoredPositions) {
         game.you_are = first ? Side::first : Side::second;
 
         // A timeout forfeits the client's stones even on a nonempty board.
-        const int stones = entry.status == protocol::GameStatus::lost_on_time ? 8 : entry.stones.value_or(1);
+        const int stones =
+            entry.status == protocol::GameStatus::lost_on_time ? 8 : entry.stones.value_or(1);
         const Bitboard client = (Bitboard{1} << stones) - 1;
         const Bitboard owl = valid_cell_mask ^ client;
         game.board = Board<>::from_stones(first ? client : owl, first ? owl : client).value();

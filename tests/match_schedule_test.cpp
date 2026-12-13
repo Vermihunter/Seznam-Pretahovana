@@ -2,6 +2,7 @@
 #include <mock_server/sessions/match_schedule.hpp>
 
 #include <gtest/gtest.h>
+
 #include <set>
 
 namespace pretahovana::mock_server {

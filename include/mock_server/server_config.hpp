@@ -1,6 +1,7 @@
 #pragma once
 
 #include <mock_server/server.hpp>
+
 #include <optional>
 #include <string>
 #include <string_view>
@@ -13,6 +14,7 @@ struct ServerOverrides {
     std::optional<std::string_view> max_games;
 };
 
-void load_server_config(Options& options, const std::string& env_file, const ServerOverrides& overrides);
+void load_server_config(Options& options, const std::string& env_file,
+                        const ServerOverrides& overrides);
 
 } // namespace pretahovana::mock_server

@@ -1,5 +1,5 @@
-#include <mock_server/middleware/network_delay_middleware.hpp>
 #include <mock_server/controllers/responses.hpp>
+#include <mock_server/middleware/network_delay_middleware.hpp>
 
 #include <drogon/HttpSimpleController.h>
 #include <nlohmann/json.hpp>
@@ -12,10 +12,12 @@ public:
     PATH_ADD("/health", drogon::Get, NetworkDelayMiddleware::classTypeName());
     PATH_LIST_END
 
-    void asyncHandleHttpRequest(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply) override;
+    void asyncHandleHttpRequest(const drogon::HttpRequestPtr&,
+                                drogon::AdviceCallback&& reply) override;
 };
 
-void HealthController::asyncHandleHttpRequest(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply) {
+void HealthController::asyncHandleHttpRequest(const drogon::HttpRequestPtr&,
+                                              drogon::AdviceCallback&& reply) {
     reply(json_response(drogon::k200OK, {{"status", "ok"}}));
 }
 

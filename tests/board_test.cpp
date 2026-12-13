@@ -1,14 +1,16 @@
-#include <evaluation/features/stability.hpp>
 #include <core/board/board.hpp>
+#include <evaluation/features/stability.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
 namespace {
 
-template<class Geometry>
+template <class Geometry>
 class BoardTest : public testing::Test {};
 
-using Geometries = testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
+using Geometries =
+    testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
 TYPED_TEST_SUITE(BoardTest, Geometries);
 
 TYPED_TEST(BoardTest, StartsEmpty) {
@@ -44,7 +46,8 @@ TYPED_TEST(BoardTest, OnlyVacantHoleIsLegalRegardlessOfOtherStones) {
     for (int hole = 0; hole < TypeParam::board_size; ++hole) {
         const Bitboard vacant = Bitboard{1} << hole;
         const Bitboard occupied = TypeParam::valid_cell_mask ^ vacant;
-        const auto board = Board<TypeParam>::from_stones(occupied & alternating, occupied & ~alternating);
+        const auto board =
+            Board<TypeParam>::from_stones(occupied & alternating, occupied & ~alternating);
         ASSERT_TRUE(board);
         EXPECT_EQ(board->legal_moves(), vacant) << "hole " << hole;
     }
@@ -61,7 +64,8 @@ TYPED_TEST(BoardTest, OneVacancyExcludesOnlyItsNeighboursFromPermanentStones) {
     for (int hole = 0; hole < TypeParam::board_size; ++hole) {
         SCOPED_TRACE(hole);
         const Bitboard occupied = TypeParam::valid_cell_mask ^ (Bitboard{1} << hole);
-        const auto board = Board<TypeParam>::from_stones(occupied & alternating, occupied & ~alternating).value();
+        const auto board =
+            Board<TypeParam>::from_stones(occupied & alternating, occupied & ~alternating).value();
         const Bitboard adjacent = TypeParam::neighbour_masks[hole];
         EXPECT_EQ(permanent_stones(board, Side::first), board.first_stones() & ~adjacent);
         EXPECT_EQ(permanent_stones(board, Side::second), board.second_stones() & ~adjacent);

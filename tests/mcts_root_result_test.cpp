@@ -1,4 +1,5 @@
 #include <search/mcts/mcts_root_result.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -67,7 +68,8 @@ TEST(MctsRootResultTest, TerminalRootHasNoMoveOrDistribution) {
     const auto result = mcts_root_result(tree, 0);
     EXPECT_FALSE(result.move);
     EXPECT_FALSE(result.visit_distribution());
-    for (const auto& visits : result.visits) EXPECT_FALSE(visits.has_value());
+    for (const auto& visits : result.visits)
+        EXPECT_FALSE(visits.has_value());
 }
 
 } // namespace

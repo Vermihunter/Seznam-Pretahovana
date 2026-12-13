@@ -1,7 +1,6 @@
-#include <cli/offline/generate-dataset/options.hpp>
-
 #include <cli/common/alpha_beta_options.hpp>
 #include <cli/common/cli_arguments.hpp>
+#include <cli/offline/generate-dataset/options.hpp>
 #include <config/mcts_config.hpp>
 
 #include <set>
@@ -100,21 +99,26 @@ DatasetOptions parse_dataset_options(int argc, char* argv[], SelfPlayArguments* 
     }
 
     // Explicit temperature settings select visit sampling even without the flag.
-    const bool sample_visits = self_play || seen.contains("--sample-visits") || seen.contains("--temperature") ||
+    const bool sample_visits = self_play || seen.contains("--sample-visits") ||
+                               seen.contains("--temperature") ||
                                temperature.greedy_from_ply.has_value();
     if (teacher == "mcts") {
         if (seen.contains("--max-depth") || seen.contains("--endgame-empties")) {
-            throw std::invalid_argument("--max-depth and --endgame-empties apply only to alpha-beta");
+            throw std::invalid_argument(
+                "--max-depth and --endgame-empties apply only to alpha-beta");
         }
         auto mcts = mcts_config ? load_mcts_options(*mcts_config) : load_mcts_options();
         if (simulations) {
             mcts.simulation_limit = *simulations;
         }
-        run.teacher = training::MctsTeacherOptions{
-            .search = mcts, .node_limit = search.node_limit, .sample_visits = sample_visits, .temperature = temperature};
+        run.teacher = training::MctsTeacherOptions{.search = mcts,
+                                                   .node_limit = search.node_limit,
+                                                   .sample_visits = sample_visits,
+                                                   .temperature = temperature};
     } else if (teacher == "alphabeta" || teacher == "alpha-beta") {
         if (mcts_config || simulations || sample_visits) {
-            throw std::invalid_argument("MCTS configuration, simulations and visit sampling apply only to MCTS");
+            throw std::invalid_argument(
+                "MCTS configuration, simulations and visit sampling apply only to MCTS");
         }
         run.teacher = search;
     } else {

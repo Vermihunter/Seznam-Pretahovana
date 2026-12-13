@@ -1,9 +1,9 @@
-#include <players/neural/neural_mcts_player.hpp>
-#include <players/neural/neural_policy_player.hpp>
-#include <neural/inference/torch_policy_value_predictor.hpp>
 #include <neural/inference/board_encoding.hpp>
 #include <neural/inference/device.hpp>
+#include <neural/inference/torch_policy_value_predictor.hpp>
 #include <neural/model/model_checkpoint.hpp>
+#include <players/neural/neural_mcts_player.hpp>
+#include <players/neural/neural_policy_player.hpp>
 
 #include <ATen/Context.h>
 #include <ATen/core/grad_mode.h>
@@ -25,7 +25,8 @@ protected:
 
     void SetUp() override {
         at::manual_seed(42);
-        network = PolicyValueNetwork(PolicyValueOptions{.holes = 7, .hidden_width = 5, .hidden_depth = 2});
+        network = PolicyValueNetwork(
+            PolicyValueOptions{.holes = 7, .hidden_width = 5, .hidden_depth = 2});
         auto pattern = (fs::temp_directory_path() / "pretahovana-model-XXXXXX").string();
         ASSERT_NE(mkdtemp(pattern.data()), nullptr);
         directory = pattern;
@@ -33,7 +34,8 @@ protected:
     }
 
     void TearDown() override {
-        if (!directory.empty()) fs::remove_all(directory);
+        if (!directory.empty())
+            fs::remove_all(directory);
     }
 };
 
@@ -41,7 +43,8 @@ TEST_F(NeuralCheckpoint, PolicyPlayerUsesFrozenWeightsAndRejectsIncompatibleGeom
     using Geometry = HexGeometry<1>;
     {
         at::NoGradGuard guard;
-        for (auto& parameter : network->parameters()) parameter.zero_();
+        for (auto& parameter : network->parameters())
+            parameter.zero_();
         network->named_parameters()["policy.bias"][5].fill_(4);
     }
     save_model_checkpoint(path, *network, "policy-1");
@@ -56,12 +59,14 @@ TEST_F(NeuralCheckpoint, MctsSearchUsesPriorsFromTheLoadedCheckpoint) {
     using Geometry = HexGeometry<1>;
     {
         at::NoGradGuard guard;
-        for (auto& parameter : network->parameters()) parameter.zero_();
+        for (auto& parameter : network->parameters())
+            parameter.zero_();
         network->named_parameters()["policy.bias"][5].fill_(4);
     }
     save_model_checkpoint(path, *network, "mcts-1");
-    NeuralMctsPlayer<Geometry> player({.uct_exploration = 1.0, .simulation_limit = 3},
-                                      load_policy_value_predictor<Geometry>(path, select_device("auto")));
+    NeuralMctsPlayer<Geometry> player(
+        {.uct_exploration = 1.0, .simulation_limit = 3},
+        load_policy_value_predictor<Geometry>(path, select_device("auto")));
     const auto result = player.choose_move({}, Side::second, {});
     ASSERT_TRUE(result.mcts);
     EXPECT_EQ(result.mcts->completed_simulations, 3u);
@@ -80,7 +85,8 @@ TEST_F(NeuralCheckpoint, RestoresIdenticalCpuPredictionsAndArchitecture) {
     EXPECT_EQ(loaded.network->options().hidden_width, 5);
     EXPECT_EQ(loaded.network->options().hidden_depth, 2);
     EXPECT_EQ(loaded.network->options().holes, 7);
-    for (const auto& p : loaded.network->parameters()) EXPECT_TRUE(p.device().is_cpu());
+    for (const auto& p : loaded.network->parameters())
+        EXPECT_TRUE(p.device().is_cpu());
     const auto after = loaded.network->forward(features);
     EXPECT_TRUE(before.policy_logits.equal(after.policy_logits));
     EXPECT_TRUE(before.value.equal(after.value));

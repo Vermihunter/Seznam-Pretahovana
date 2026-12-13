@@ -9,7 +9,7 @@ namespace pretahovana {
 struct UniformRandomPolicy {
     std::mt19937& rng;
 
-    template<class Geometry>
+    template <class Geometry>
     Move operator()(const Board<Geometry>& board, Side) const {
         return random_move(board.legal_moves(), rng).value();
     }

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <tournament/local_game.hpp>
 #include <core/game/opening.hpp>
+#include <tournament/local_game.hpp>
 
 #include <cstddef>
 #include <stdexcept>
@@ -10,10 +10,9 @@ namespace pretahovana {
 
 // Play each opening twice. In each returned pair, a plays first, then b plays first.
 // The first pair uses opening_seed; subsequent pairs use consecutive seeds.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 std::vector<GameResult<Geometry>> run_paired_tournament(
-    IPlayer<Geometry>& a, IPlayer<Geometry>& b, std::size_t game_count,
-    std::uint32_t opening_seed,
+    IPlayer<Geometry>& a, IPlayer<Geometry>& b, std::size_t game_count, std::uint32_t opening_seed,
     std::optional<std::chrono::steady_clock::duration> move_budget = std::nullopt) {
     if (game_count % 2 != 0) {
         throw std::invalid_argument("Paired tournaments require an even game count");

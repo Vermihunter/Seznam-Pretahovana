@@ -1,6 +1,7 @@
 #pragma once
 
 #include <llm/inference_request.hpp>
+
 #include <stdexcept>
 #include <string_view>
 
@@ -8,9 +9,12 @@ namespace pretahovana::llm::detail {
 
 inline std::string_view role_name(Role role) {
     switch (role) {
-        case Role::system: return "system";
-        case Role::user: return "user";
-        case Role::assistant: return "assistant";
+    case Role::system:
+        return "system";
+    case Role::user:
+        return "user";
+    case Role::assistant:
+        return "assistant";
     }
     throw std::invalid_argument("Unknown chat role");
 }

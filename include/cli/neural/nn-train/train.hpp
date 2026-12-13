@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cli/neural/nn-train/options.hpp>
+
 #include <nlohmann/json_fwd.hpp>
 
 namespace pretahovana::cli {

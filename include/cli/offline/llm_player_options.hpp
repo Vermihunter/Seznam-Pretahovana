@@ -16,17 +16,24 @@ struct LlmSeatOptions {
     std::optional<std::chrono::milliseconds> budget;
 
     bool parse(std::string_view field, std::string_view value) {
-        if (field == "config") file = value;
-        else if (field == "provider" || field == "model" || field == "endpoint") settings[std::string(field)] = value;
-        else if (field == "budget-ms") budget = std::chrono::milliseconds(unsigned_number(field, value));
-        else return false;
+        if (field == "config")
+            file = value;
+        else if (field == "provider" || field == "model" || field == "endpoint")
+            settings[std::string(field)] = value;
+        else if (field == "budget-ms")
+            budget = std::chrono::milliseconds(unsigned_number(field, value));
+        else
+            return false;
         return true;
     }
 
-    bool specified() const { return !file.empty() || !settings.empty() || budget.has_value(); }
+    bool specified() const {
+        return !file.empty() || !settings.empty() || budget.has_value();
+    }
 
     llm::ProviderConfig provider_config() const {
-        return file.empty() ? llm::parse_provider_config(settings) : llm::load_provider_config(file, settings);
+        return file.empty() ? llm::parse_provider_config(settings)
+                            : llm::load_provider_config(file, settings);
     }
 };
 

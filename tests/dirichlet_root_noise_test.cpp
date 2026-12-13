@@ -1,5 +1,6 @@
-#include <search/mcts/dirichlet_root_noise.hpp>
 #include <core/move_probabilities.hpp>
+#include <search/mcts/dirichlet_root_noise.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {

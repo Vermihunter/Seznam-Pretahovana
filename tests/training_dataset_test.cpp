@@ -25,11 +25,17 @@ protected:
         dataset = root / "training";
     }
 
-    void TearDown() override { if (!root.empty()) fs::remove_all(root); }
+    void TearDown() override {
+        if (!root.empty())
+            fs::remove_all(root);
+    }
 
     fs::path root, dataset;
-    GameMetadata<Geometry> game{.game_id = 42, .opening_group = 8, .seed = UINT64_MAX,
-                                .teacher = "neural-mcts", .model = "net-7",
+    GameMetadata<Geometry> game{.game_id = 42,
+                                .opening_group = 8,
+                                .seed = UINT64_MAX,
+                                .teacher = "neural-mcts",
+                                .model = "net-7",
                                 .budget = {.simulations = 200, .depth = 8, .move_time_ms = 25}};
 
     Sample example() const {
@@ -50,7 +56,8 @@ protected:
 };
 
 TEST_F(TrainingDatasetTest, RoundTripsACompletedCompetitionBoardTeacherGame) {
-    const MctsTeacherOptions options{.search = {.uct_exploration = 1.4, .simulation_limit = 32, .seed = 7}};
+    const MctsTeacherOptions options{
+        .search = {.uct_exploration = 1.4, .simulation_limit = 32, .seed = 7}};
     const auto game = collect_teacher_game(42, 19, options);
     ASSERT_TRUE(game);
     DatasetWriter<> writer(dataset);
@@ -118,7 +125,8 @@ TEST_F(TrainingDatasetTest, ReadsVersionOneWithAnUnknownSimulationCount) {
     shard["version"] = 1u;
     shard["samples"][0].erase(6); // Version 1 rows end with the value target.
     const auto bytes = nlohmann::json::to_cbor(shard);
-    std::ofstream(shard_path, std::ios::binary).write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+    std::ofstream(shard_path, std::ios::binary)
+        .write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
 
     const auto manifest_path = dataset / "manifest.json";
     auto manifest = nlohmann::json::parse(std::ifstream(manifest_path));
@@ -167,11 +175,13 @@ TEST_F(TrainingDatasetTest, UnpublishedWritesStayInvisibleAndCannotReplaceAWinne
 }
 
 TEST_F(TrainingDatasetTest, AbruptExitLeavesDestinationAvailableForRetry) {
-    ASSERT_EXIT({
-        Writer interrupted(dataset);
-        interrupted.add_game(game, std::array{example()});
-        std::_Exit(0); // Simulate process loss before the manifest is published.
-    }, testing::ExitedWithCode(0), "");
+    ASSERT_EXIT(
+        {
+            Writer interrupted(dataset);
+            interrupted.add_game(game, std::array{example()});
+            std::_Exit(0); // Simulate process loss before the manifest is published.
+        },
+        testing::ExitedWithCode(0), "");
     EXPECT_FALSE(fs::exists(dataset));
     publish_one();
     EXPECT_EQ(Reader(dataset).index().size(), 1u);

@@ -1,8 +1,8 @@
-#include <players/neural/neural_value_player.hpp>
-#include <players/classical/alpha_beta_player.hpp>
 #include <evaluation/neural/neural_leaf_evaluator.hpp>
 #include <neural/inference/device.hpp>
 #include <neural/inference/torch_policy_value_predictor.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <players/neural/neural_value_player.hpp>
 
 #include <ATen/core/grad_mode.h>
 #include <gtest/gtest.h>
@@ -25,7 +25,8 @@ auto example_network() {
     auto network = std::make_unique<PolicyValueNetworkImpl>(
         PolicyValueOptions{.holes = Geometry::board_size, .hidden_width = 1, .hidden_depth = 1});
     auto weights = network->named_parameters();
-    for (auto& weight : weights) weight.value().zero_();
+    for (auto& weight : weights)
+        weight.value().zero_();
     weights["trunk.0.weight"][0][0].fill_(1);
     weights["value.weight"].fill_(1);
     weights["policy.bias"][1].fill_(std::log(2.0));
@@ -40,7 +41,8 @@ void check_fixed_weight_predictions(c10::Device device) {
     EXPECT_EQ(api.model_id(), "weights-v1");
     EXPECT_FALSE(model->is_training());
     std::vector<at::Tensor> before;
-    for (const auto& weight : model->parameters()) before.push_back(weight.detach().clone());
+    for (const auto& weight : model->parameters())
+        before.push_back(weight.detach().clone());
 
     const auto board = Board<Geometry>::from_stones(1, 64).value();
     for (const auto side : {Side::first, Side::second}) {
@@ -49,8 +51,10 @@ void check_fixed_weight_predictions(c10::Device device) {
         EXPECT_NEAR(result->value, side == Side::first ? std::tanh(1.0) : 0.0, 1e-6);
         for (int hole = 0; hole < Geometry::board_size; ++hole) {
             double expected = 1.0 / 6;
-            if (hole == 1) expected = 2.0 / 6;
-            if (hole == 0 || hole == 6) expected = 0;
+            if (hole == 1)
+                expected = 2.0 / 6;
+            if (hole == 0 || hole == 6)
+                expected = 0;
             EXPECT_NEAR(result->priors[hole], expected, 1e-6);
         }
     }
@@ -68,7 +72,8 @@ TEST(Neural, PredictorReturnsLegalPriorsAndSideRelativeValueWithoutChangingWeigh
 }
 
 TEST(Neural, CudaPredictorMatchesKnownPolicyAndValue) {
-    if (!torch::cuda::is_available()) GTEST_SKIP() << "CUDA device unavailable";
+    if (!torch::cuda::is_available())
+        GTEST_SKIP() << "CUDA device unavailable";
     check_fixed_weight_predictions(select_device("cuda"));
 }
 
@@ -98,19 +103,22 @@ TEST(Neural, ValuePlayerPicksTheSuccessorPreferredByFrozenWeights) {
         params["trunk.0.weight"][0][Geometry::board_size + 4].fill_(1);
         params["value.weight"].fill_(-1);
     }
-    NeuralValuePlayer<Geometry> player(std::make_unique<Predictor>(std::move(network), select_device("auto"), "value-test"));
+    NeuralValuePlayer<Geometry> player(
+        std::make_unique<Predictor>(std::move(network), select_device("auto"), "value-test"));
     EXPECT_EQ(player.choose_move({}, Side::second, {}).move, Move{4});
 }
 
 TEST(Neural, AlphaBetaUsesTheValueHeadAtTheDepthLimit) {
-    NeuralLeafEvaluator<Geometry> leaf(std::make_unique<Predictor>(example_network(), select_device("auto"), "leaf-test"));
+    NeuralLeafEvaluator<Geometry> leaf(
+        std::make_unique<Predictor>(example_network(), select_device("auto"), "leaf-test"));
     const auto board = Board<Geometry>::from_stones(1, 64).value();
     EXPECT_EQ(alpha_beta_negamax(board, Side::first, 0, leaf).score, 5);
     EXPECT_EQ(alpha_beta_negamax(board, Side::second, 0, leaf).score, 0);
 }
 
 TEST(Neural, OrderingAndLeafEvaluationCanShareOneFrozenPredictor) {
-    auto model = std::make_shared<Predictor>(example_network(), select_device("auto"), "shared-test");
+    auto model =
+        std::make_shared<Predictor>(example_network(), select_device("auto"), "shared-test");
     using Leaf = NeuralLeafEvaluator<Geometry>;
     const AlphaBetaOptions options{.max_depth = 2};
     AlphaBetaPlayer<Geometry, Leaf> standard(options, Leaf(model));
@@ -134,7 +142,8 @@ TEST(Neural, TerminalPredictionUsesExactMarginAndNeverEvaluatesTheNetwork) {
         const auto result = predictor.predict({full, side});
         ASSERT_TRUE(result);
         EXPECT_DOUBLE_EQ(result->value, side == Side::first ? 1.0 / 7 : -1.0 / 7);
-        for (const double prior : result->priors) EXPECT_EQ(prior, 0);
+        for (const double prior : result->priors)
+            EXPECT_EQ(prior, 0);
     }
     EXPECT_FALSE(predictor.predict({full, Side::first}, [] { return true; }));
 }

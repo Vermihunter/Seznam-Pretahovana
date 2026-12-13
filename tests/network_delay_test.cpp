@@ -1,5 +1,7 @@
 #include <mock_server/middleware/network_delay.hpp>
+
 #include <gtest/gtest.h>
+
 #include <set>
 
 namespace pretahovana::mock_server {
@@ -21,8 +23,12 @@ TEST(NetworkDelayTest, DisabledByDefaultAndFixedDelaysAreIndependent) {
 }
 
 TEST(NetworkDelayTest, SeedReplaysJitterAndSpikesOnBothLegs) {
-    NetworkDelayConfig config{.request = 5ms, .response = 11ms, .jitter = 4ms,
-                              .spike = 100ms, .spike_percent = 25, .seed = 42};
+    NetworkDelayConfig config{.request = 5ms,
+                              .response = 11ms,
+                              .jitter = 4ms,
+                              .spike = 100ms,
+                              .spike_percent = 25,
+                              .seed = 42};
     NetworkDelaySampler first(config);
     NetworkDelaySampler replay(config);
     std::set<std::chrono::milliseconds> offsets;

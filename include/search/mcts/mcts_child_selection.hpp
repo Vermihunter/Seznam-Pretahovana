@@ -13,7 +13,7 @@ struct ScoredMctsChild {
 };
 
 // A strict comparison preserves child insertion order on ties for both UCT and PUCT.
-template<class Geometry, class Score>
+template <class Geometry, class Score>
 ScoredMctsChild highest_scoring_child(const MctsNode<Geometry>& parent, Score score_child) {
     ScoredMctsChild best;
     for (const auto id : parent.children) {

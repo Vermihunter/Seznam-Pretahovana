@@ -1,10 +1,10 @@
-#include <tournament/reporting/mcts_statistics_json.hpp>
-#include <http/competition/game_log.hpp>
-#include <http/competition/remote_game.hpp>
 #include <http/client/client.hpp>
+#include <http/competition/game_log.hpp>
 #include <http/competition/move_recovery.hpp>
+#include <http/competition/remote_game.hpp>
 #include <http/competition/search_budget.hpp>
 #include <protocol/position.hpp>
+#include <tournament/reporting/mcts_statistics_json.hpp>
 
 #include <algorithm>
 #include <stdexcept>
@@ -22,8 +22,8 @@ struct TurnChoice {
 };
 
 // Use the server's first legal hole when the player runs out of time without a legal move.
-TurnChoice choose_turn(IPlayer<>& player, const protocol::Game& game, const protocol::Position& position,
-                       SearchLimits limits) {
+TurnChoice choose_turn(IPlayer<>& player, const protocol::Game& game,
+                       const protocol::Position& position, SearchLimits limits) {
     TurnChoice choice{Move{static_cast<std::uint8_t>(game.legal_moves.front())}, {}, true};
     if (steady_clock::now() >= limits.deadline) {
         return choice;
@@ -31,7 +31,8 @@ TurnChoice choose_turn(IPlayer<>& player, const protocol::Game& game, const prot
 
     choice.search = player.choose_move(position.board, *position.to_move, limits);
     const auto candidate = choice.search.move;
-    if (candidate && std::ranges::find(game.legal_moves, candidate->hole) != game.legal_moves.end()) {
+    if (candidate &&
+        std::ranges::find(game.legal_moves, candidate->hole) != game.legal_moves.end()) {
         choice.move = *candidate;
         choice.fallback = false;
         return choice;
@@ -61,8 +62,11 @@ void log_start(GameLog& log, const Client& client, const protocol::Game& game) {
 // Keep search telemetry separate from submission latency, which includes recovery.
 void log_choice(GameLog& log, int ply, const TurnChoice& choice) {
     const auto& search = choice.search;
-    nlohmann::json fields{{"ply", ply}, {"hole", choice.move.hole}, {"fallback", choice.fallback},
-                          {"nodes_visited", search.nodes_visited}, {"cutoffs", search.cutoffs},
+    nlohmann::json fields{{"ply", ply},
+                          {"hole", choice.move.hole},
+                          {"fallback", choice.fallback},
+                          {"nodes_visited", search.nodes_visited},
+                          {"cutoffs", search.cutoffs},
                           {"completed_depth", search.completed_depth},
                           {"search_us", duration_cast<microseconds>(search.elapsed).count()}};
 
@@ -96,15 +100,19 @@ protocol::Game resolve_turn(Client& client, const protocol::Game& game, Move mov
         throw std::invalid_argument("Move response did not advance the game");
     }
 
-    log.write("turn_resolved", {{"ply", game.ply}, {"hole", move.hole}, {"latency_us", latency.count()},
-                                {"result_ply", next.ply}, {"status", next.status}});
+    log.write("turn_resolved", {{"ply", game.ply},
+                                {"hole", move.hole},
+                                {"latency_us", latency.count()},
+                                {"result_ply", next.ply},
+                                {"status", next.status}});
     return next;
 }
 
 } // namespace
 
 // Play successive server snapshots with one player session until a terminal snapshot arrives.
-protocol::Game run_remote_game(Client& client, IPlayer<>& player, protocol::Game game, SubmissionTiming* timing) {
+protocol::Game run_remote_game(Client& client, IPlayer<>& player, protocol::Game game,
+                               SubmissionTiming* timing) {
     player.reset();
     GameLog log(client.log_directory(), game.id);
     log_start(log, client, game);
@@ -112,7 +120,8 @@ protocol::Game run_remote_game(Client& client, IPlayer<>& player, protocol::Game
     for (;;) {
         const auto position = protocol::to_position(game);
         if (!position.to_move) {
-            log.write("game_finished", {{"ply", game.ply}, {"status", game.status}, {"stones", game.stones}});
+            log.write("game_finished",
+                      {{"ply", game.ply}, {"status", game.status}, {"stones", game.stones}});
             return game;
         }
 

@@ -62,7 +62,8 @@ private:
     }
 
     // Handle the source's three outcomes under the issuance lock: wait, end, or a new game.
-    std::optional<protocol::Game> acquire_locked(Client& client, std::unique_lock<std::mutex>& lock) {
+    std::optional<protocol::Game> acquire_locked(Client& client,
+                                                 std::unique_lock<std::mutex>& lock) {
         while (ready_to_issue(lock)) {
             auto request = source_(client);
             if (std::holds_alternative<WaitForGameCompletion>(request)) {
@@ -96,8 +97,9 @@ private:
 };
 
 // Play issued games with one worker-owned player and one reusable HTTP client.
-std::vector<protocol::Game> run_worker(const ClientConfig& config, std::unique_ptr<IPlayer<>> player,
-                                       GameIssuance& issuance, const std::stop_source& shutdown) {
+std::vector<protocol::Game> run_worker(const ClientConfig& config,
+                                       std::unique_ptr<IPlayer<>> player, GameIssuance& issuance,
+                                       const std::stop_source& shutdown) {
     std::vector<protocol::Game> finished;
     try {
         Client client(config);
@@ -120,23 +122,26 @@ std::vector<protocol::Game> run_worker(const ClientConfig& config, std::unique_p
 using WorkerResult = std::future<std::vector<protocol::Game>>;
 
 // Launch one player per worker and collect completed games in launch order.
-std::vector<protocol::Game> launch_and_collect_workers(const ClientConfig& config, PlayerFactory& make_player,
-                                                       GameIssuance& issuance, const std::stop_source& shutdown,
+std::vector<protocol::Game> launch_and_collect_workers(const ClientConfig& config,
+                                                       PlayerFactory& make_player,
+                                                       GameIssuance& issuance,
+                                                       const std::stop_source& shutdown,
                                                        std::vector<WorkerResult>& workers) {
     for (int i = 0; i < config.concurrency && !shutdown.stop_requested(); ++i) {
         auto player = make_player();
         if (!player) {
             throw std::invalid_argument("Player factory returned null");
         }
-        workers.push_back(std::async(std::launch::async, run_worker, std::cref(config), std::move(player),
-                                     std::ref(issuance), std::cref(shutdown)));
+        workers.push_back(std::async(std::launch::async, run_worker, std::cref(config),
+                                     std::move(player), std::ref(issuance), std::cref(shutdown)));
     }
 
     // Joining in worker order preserves the existing result collection order.
     std::vector<protocol::Game> results;
     for (auto& worker : workers) {
         auto games = worker.get();
-        results.insert(results.end(), std::make_move_iterator(games.begin()), std::make_move_iterator(games.end()));
+        results.insert(results.end(), std::make_move_iterator(games.begin()),
+                       std::make_move_iterator(games.end()));
     }
     return results;
 }
@@ -145,7 +150,8 @@ std::vector<protocol::Game> launch_and_collect_workers(const ClientConfig& confi
 
 // Stop issuing games on cancellation or failure, then join workers with games already in flight.
 std::vector<protocol::Game> run_remote_games(const ClientConfig& config, PlayerFactory make_player,
-                                             GameSource next_game, std::stop_token stop, GameFinished on_finished) {
+                                             GameSource next_game, std::stop_token stop,
+                                             GameFinished on_finished) {
     if (config.concurrency < 1 || config.concurrency > 20) {
         throw std::invalid_argument("Game concurrency must be between 1 and 20");
     }

@@ -1,8 +1,8 @@
 #pragma once
 
+#include <neural/inference/policy_value_prediction.hpp>
 #include <search/mcts/mcts_position.hpp>
 #include <search/mcts/mcts_reward.hpp>
-#include <neural/inference/policy_value_prediction.hpp>
 
 #include <functional>
 #include <optional>
@@ -15,7 +15,7 @@
 
 namespace pretahovana {
 
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class PolicyValuePredictor {
 public:
     using Position = MctsPosition<Geometry>;
@@ -25,7 +25,9 @@ public:
     virtual ~PolicyValuePredictor() = default;
 
     // Cache and tree entries can be reused only for the same model version.
-    std::string_view model_id() const { return model_id_; }
+    std::string_view model_id() const {
+        return model_id_;
+    }
 
     /**
      * Return legal move priors and a value in [-1, 1] for the player to move.
@@ -34,13 +36,17 @@ public:
      * finishes, but its result is discarded if cancellation was requested.
      * Malformed model outputs raise an exception.
      */
-    std::optional<Prediction> predict(const Position& position, const ShouldStop& should_stop = {}) const {
-        if (should_stop && should_stop()) return std::nullopt;
+    std::optional<Prediction> predict(const Position& position,
+                                      const ShouldStop& should_stop = {}) const {
+        if (should_stop && should_stop())
+            return std::nullopt;
         if (position.board.is_terminal()) {
-            return Prediction{.value = NormalizedStoneMarginReward{}(position.board, position.to_move)};
+            return Prediction{.value =
+                                  NormalizedStoneMarginReward{}(position.board, position.to_move)};
         }
         auto prediction = predict_nonterminal(position);
-        if (should_stop && should_stop()) return std::nullopt;
+        if (should_stop && should_stop())
+            return std::nullopt;
         return prediction;
     }
 
@@ -52,7 +58,8 @@ public:
         values.reserve(positions.size());
         for (const auto& position : positions) {
             const auto prediction = predict(position, should_stop);
-            if (!prediction) break;
+            if (!prediction)
+                break;
             values.push_back(prediction->value);
         }
         return values;
@@ -61,7 +68,8 @@ public:
 protected:
     // Supply a new identity whenever the frozen model's weights or architecture change.
     explicit PolicyValuePredictor(std::string model_id) : model_id_(std::move(model_id)) {
-        if (model_id_.empty()) throw std::invalid_argument("A policy/value model needs a nonempty ID");
+        if (model_id_.empty())
+            throw std::invalid_argument("A policy/value model needs a nonempty ID");
     }
 
 private:

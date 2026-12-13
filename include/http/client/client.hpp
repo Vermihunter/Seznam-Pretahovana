@@ -1,11 +1,14 @@
 #pragma once
 
 #include <http/client/transport.hpp>
-#include <protocol/match.hpp>
 #include <protocol/listings.hpp>
+#include <protocol/match.hpp>
 #include <protocol/training.hpp>
-#include <optional>
+
+#include <chrono>
 #include <filesystem>
+#include <optional>
+#include <string>
 
 namespace pretahovana::http {
 
@@ -14,15 +17,15 @@ void validate_origin(std::string& url);
 
 struct ClientConfig {
     std::string base_url;
-    std::string token;
+    std::string token{};
     std::string user_agent = "pretahovana-client/1";
-    Timeouts timeouts;
+    Timeouts timeouts{};
     std::chrono::milliseconds submit_reserve{2000};
     int concurrency{1};
     std::filesystem::path log_directory{"logs"};
-    std::string log_commit;
-    std::string log_player;
-    std::filesystem::path ca_bundle; // Empty selects the system trust store.
+    std::string log_commit{};
+    std::string log_player{};
+    std::filesystem::path ca_bundle{}; // Empty selects the system trust store.
 };
 
 ClientConfig client_config();
@@ -33,10 +36,18 @@ enum class Access { public_route, authenticated };
 class Client {
 public:
     explicit Client(ClientConfig config = client_config());
-    std::chrono::milliseconds submit_reserve() const { return config_.submit_reserve; }
-    const std::filesystem::path& log_directory() const { return config_.log_directory; }
-    const std::string& log_commit() const { return config_.log_commit; }
-    const std::string& log_player() const { return config_.log_player; }
+    std::chrono::milliseconds submit_reserve() const {
+        return config_.submit_reserve;
+    }
+    const std::filesystem::path& log_directory() const {
+        return config_.log_directory;
+    }
+    const std::string& log_commit() const {
+        return config_.log_commit;
+    }
+    const std::string& log_player() const {
+        return config_.log_player;
+    }
 
     // Read account usage and the published rules. Only rules are public.
     protocol::Account me();
@@ -61,12 +72,14 @@ public:
     protocol::Next next_game(const std::string& match_id);
 
     Response get(const std::string& path, Access access);
-    Response post(const std::string& path, Access access, const std::optional<std::string>& json = std::nullopt,
+    Response post(const std::string& path, Access access,
+                  const std::optional<std::string>& json = std::nullopt,
                   RequestControl control = {});
 
 private:
     static std::string resource_path(const char* collection, const std::string& id);
-    Response request(const std::string& path, Access access, bool post, const std::string* json, RequestControl control = {});
+    Response request(const std::string& path, Access access, bool post, const std::string* json,
+                     RequestControl control = {});
     ClientConfig config_;
     Transport transport_;
 };

@@ -1,4 +1,5 @@
 #include <players/classical/mcts_player.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -28,7 +29,8 @@ TEST(MctsPlayerTest, SharesTheConfiguredSeedButKeepsSearchWorkLocalToEachMove) {
     ASSERT_TRUE(fallback.mcts);
     EXPECT_EQ(fallback.mcts->completed_simulations, 0u);
     EXPECT_EQ(fallback.mcts->max_depth, 0);
-    for (auto visits : fallback.mcts->root_visits) EXPECT_EQ(visits, 0u);
+    for (auto visits : fallback.mcts->root_visits)
+        EXPECT_EQ(visits, 0u);
 }
 
 TEST(MctsPlayerTest, ReportsTreeDepthAndRootVisitsForTheCurrentPosition) {
@@ -49,11 +51,13 @@ TEST(MctsPlayerTest, ReportsTreeDepthAndRootVisitsForTheCurrentPosition) {
 TEST(MctsPlayerTest, UsesTheConfiguredRolloutPolicyForSearch) {
     const auto board = Board<HexGeometry<1>>::from_stones(1, 2).value();
     for (auto strategy : {RolloutStrategy::uniform_random, RolloutStrategy::capture_gain}) {
-        MctsOptions options{.uct_exploration = 1, .simulation_limit = 25, .seed = 42, .rollout = strategy};
+        MctsOptions options{
+            .uct_exploration = 1, .simulation_limit = 25, .seed = 42, .rollout = strategy};
         std::mt19937 rng(options.seed);
-        const auto expected = strategy == RolloutStrategy::capture_gain
-            ? run_mcts_search(board, Side::first, options, {}, rng, CaptureGainPolicy{rng})
-            : run_mcts_search(board, Side::first, options, {}, rng, UniformRandomPolicy{rng});
+        const auto expected =
+            strategy == RolloutStrategy::capture_gain
+                ? run_mcts_search(board, Side::first, options, {}, rng, CaptureGainPolicy{rng})
+                : run_mcts_search(board, Side::first, options, {}, rng, UniformRandomPolicy{rng});
         MctsPlayer<HexGeometry<1>> player(options);
         const auto result = player.choose_move(board, Side::first, {});
         EXPECT_EQ(result.move, expected.move);
@@ -74,7 +78,8 @@ TEST(MctsPlayerTest, ReusesThePlayedReplyWithAFreshSimulationBudgetUnlessReset) 
         const Move reply{static_cast<std::uint8_t>(std::countr_zero(board.legal_moves()))};
         board.play(Side::second, reply).value();
 
-        if (reset) player.reset();
+        if (reset)
+            player.reset();
         const auto next = player.choose_move(board, Side::first, {});
         ASSERT_TRUE(next.move);
         ASSERT_TRUE(next.mcts);
@@ -85,17 +90,19 @@ TEST(MctsPlayerTest, ReusesThePlayedReplyWithAFreshSimulationBudgetUnlessReset) 
         const auto target = player.root_policy_target();
         ASSERT_TRUE(target);
         EXPECT_DOUBLE_EQ(target->probabilities[next.move->hole], 1.0);
-        if (reset) EXPECT_EQ(target->simulations, 150u);
-        else EXPECT_GT(target->simulations, 150u); // Retained visits are also training evidence.
+        if (reset)
+            EXPECT_EQ(target->simulations, 150u);
+        else
+            EXPECT_GT(target->simulations, 150u); // Retained visits are also training evidence.
     }
 }
 
 TEST(MctsPlayerTest, SolvesSmallEndgamesFromEitherSideAndReportsNormalizedRewards) {
     using Geometry = HexGeometry<1>;
     MctsPlayer<Geometry> player({.simulation_limit = 1, .endgame_empties = 4});
-    for (const auto board : {Board<Geometry>::from_stones(3, 8).value(),
-                             Board<Geometry>::from_stones(9, 18).value(),
-                             Board<Geometry>::from_stones(12, 97).value()}) {
+    for (const auto board :
+         {Board<Geometry>::from_stones(3, 8).value(), Board<Geometry>::from_stones(9, 18).value(),
+          Board<Geometry>::from_stones(12, 97).value()}) {
         for (const auto side : {Side::first, Side::second}) {
             const auto oracle = exhaustive_negamax(board, side);
             const auto result = player.choose_move(board, side, {});
@@ -107,7 +114,8 @@ TEST(MctsPlayerTest, SolvesSmallEndgamesFromEitherSideAndReportsNormalizedReward
             EXPECT_EQ(result.mcts->endgame->nodes_visited, result.nodes_visited);
             EXPECT_EQ(result.mcts->tree_nodes, 0u);
             EXPECT_EQ(result.mcts->completed_simulations, 0u);
-            for (const auto count : result.mcts->root_visits) EXPECT_EQ(count.value_or(0), 0u);
+            for (const auto count : result.mcts->root_visits)
+                EXPECT_EQ(count.value_or(0), 0u);
         }
     }
 

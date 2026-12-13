@@ -26,7 +26,8 @@ int pretahovana::apps::run_neural_check(int argc, char** argv) {
             std::cerr << "LibTorch tensor check failed on " << device << '\n';
             return 1;
         }
-        std::cout << "LibTorch " << TORCH_VERSION << " tensor check passed on " << tensor.device() << '\n';
+        std::cout << "LibTorch " << TORCH_VERSION << " tensor check passed on " << tensor.device()
+                  << '\n';
     } catch (const std::exception& error) {
         return pretahovana::cli::report_error(error);
     }

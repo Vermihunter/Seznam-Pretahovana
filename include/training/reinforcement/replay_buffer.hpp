@@ -22,11 +22,12 @@ struct ReplayMix {
 };
 
 // One owner per replay directory. Published dataset shards remain at their original paths.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class ReplayBuffer {
 public:
     // Supply options to create a buffer. Reopening restores its manifest and sampling state.
-    explicit ReplayBuffer(const std::filesystem::path& directory, std::optional<ReplayOptions> options = {});
+    explicit ReplayBuffer(const std::filesystem::path& directory,
+                          std::optional<ReplayOptions> options = {});
 
     // Add unseen training games. The generation number groups self-play games across sources.
     std::size_t ingest(const DatasetSplit<Geometry>& split, std::uint64_t generation);
@@ -37,11 +38,12 @@ public:
     std::size_t size() const;
 
     // Draw with replacement, optionally applying a random board symmetry to each position.
-    std::vector<TrainingSample<Geometry>> sample_batch(std::size_t count, ReplayMix mix = {}, bool augment = true);
+    std::vector<TrainingSample<Geometry>> sample_batch(std::size_t count, const ReplayMix& mix = {},
+                                                       bool augment = true);
 
     // Use a phase-local generator when the caller checkpoints or retries a whole training phase.
-    std::vector<TrainingSample<Geometry>> sample_batch(std::size_t count, ReplayMix mix, bool augment,
-                                                      std::mt19937_64& rng) const;
+    std::vector<TrainingSample<Geometry>> sample_batch(std::size_t count, const ReplayMix& mix,
+                                                       bool augment, std::mt19937_64& rng) const;
 
 private:
     struct Game {
@@ -59,7 +61,8 @@ private:
     };
     using Pools = std::array<std::vector<Row>, 3>;
 
-    std::size_t ingest_split(const DatasetSplit<Geometry>& split, std::uint64_t generation, bool inherit_holdouts);
+    std::size_t ingest_split(const DatasetSplit<Geometry>& split, std::uint64_t generation,
+                             bool inherit_holdouts);
     Pools active_rows(const std::vector<Game>& games) const;
     void save_index(const std::vector<Game>& games) const;
 

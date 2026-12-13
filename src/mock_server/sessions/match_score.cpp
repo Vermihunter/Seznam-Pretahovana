@@ -6,20 +6,23 @@ namespace {
 void score_finished_game(protocol::MatchSide& side, const GameOutcome& result) {
     ++side.games;
     side.stones += result.stones;
-    if (result.status == protocol::GameStatus::won) ++side.won;
-    if (result.status == protocol::GameStatus::lost_on_time) ++side.lost_on_time;
+    if (result.status == protocol::GameStatus::won)
+        ++side.won;
+    if (result.status == protocol::GameStatus::lost_on_time)
+        ++side.lost_on_time;
     side.avg_stones = static_cast<double>(side.stones) / side.games;
 }
 
 } // namespace
 
 std::vector<protocol::MatchGame> refresh_match_score(MatchSession& match, GameSessionStore& games,
-                                              std::chrono::steady_clock::time_point now) {
+                                                     std::chrono::steady_clock::time_point now) {
     std::vector<protocol::MatchGame> records;
     protocol::MatchSide first{};
     protocol::MatchSide second{};
     auto record = [&](int index, protocol::Side side, const std::optional<std::string>& id) {
-        if (!id) return;
+        if (!id)
+            return;
         const auto result = games.outcome(*id, now);
         protocol::MatchGame game{index, *id, side, result.status, std::nullopt};
         if (result.status != protocol::GameStatus::playing) {

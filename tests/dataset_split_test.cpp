@@ -1,4 +1,5 @@
 #include <training/dataset/dataset_split.hpp>
+
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
@@ -17,7 +18,10 @@ protected:
         ASSERT_NE(mkdtemp(path.data()), nullptr);
         root = path;
     }
-    void TearDown() override { if (!root.empty()) fs::remove_all(root); }
+    void TearDown() override {
+        if (!root.empty())
+            fs::remove_all(root);
+    }
     fs::path root;
     void write_source(const std::string& teacher) {
         DatasetWriter<Geo> writer(root / teacher);
@@ -41,7 +45,8 @@ TEST_F(DatasetSplitTest, SharedOpeningsAcrossTeachersStayTogetherAndManifestRepl
     DatasetSplit<Geo> split({b, a}, {.seed = 19, .validation_percent = 20, .test_percent = 10});
     const auto manifest = split.manifest();
     EXPECT_EQ(manifest, DatasetSplit<Geo>({a, b}, split.options()).manifest());
-    EXPECT_EQ(manifest, DatasetSplit<Geo>::from_manifest(nlohmann::json::parse(manifest.dump())).manifest());
+    EXPECT_EQ(manifest,
+              DatasetSplit<Geo>::from_manifest(nlohmann::json::parse(manifest.dump())).manifest());
     std::map<std::uint64_t, Partition> groups;
     std::map<Partition, unsigned> counts;
     ASSERT_EQ(split.games().size(), 20u);
@@ -54,7 +59,9 @@ TEST_F(DatasetSplitTest, SharedOpeningsAcrossTeachersStayTogetherAndManifestRepl
     EXPECT_EQ(counts[Partition::train], 14u);
     EXPECT_EQ(counts[Partition::validation], 4u);
     EXPECT_EQ(counts[Partition::test], 2u);
-    EXPECT_NE(manifest.at("games"), DatasetSplit<Geo>({a, b}, {.seed = 88, .validation_percent = 20}).manifest().at("games"));
+    EXPECT_NE(
+        manifest.at("games"),
+        DatasetSplit<Geo>({a, b}, {.seed = 88, .validation_percent = 20}).manifest().at("games"));
     auto changed = manifest;
     changed.at("games").at(0)["crc32"] = -1;
     EXPECT_ANY_THROW(DatasetSplit<Geo>::from_manifest(changed));

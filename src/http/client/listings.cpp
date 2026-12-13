@@ -22,17 +22,21 @@ std::string encode_cursor(const std::string& cursor) {
 
 protocol::GamePage Client::games(int limit, std::optional<std::string> before,
                                  std::optional<int> level, std::optional<std::string> status) {
-    if (limit < 1 || limit > 100) throw std::invalid_argument("Page size must be 1 through 100");
+    if (limit < 1 || limit > 100)
+        throw std::invalid_argument("Page size must be 1 through 100");
     std::string path = "/games?limit=" + std::to_string(limit);
     if (level) {
-        if (*level < 1 || *level > 14) throw std::invalid_argument("Invalid game level filter");
+        if (*level < 1 || *level > 14)
+            throw std::invalid_argument("Invalid game level filter");
         path += "&level=" + std::to_string(*level);
     }
     if (status) {
-        if (*status != "playing" && *status != "finished") throw std::invalid_argument("Invalid status filter");
+        if (*status != "playing" && *status != "finished")
+            throw std::invalid_argument("Invalid status filter");
         path += "&status=" + *status;
     }
-    if (before) path += "&before=" + encode_cursor(*before);
+    if (before)
+        path += "&before=" + encode_cursor(*before);
     return get(path, Access::authenticated).decode<protocol::GamePage>();
 }
 

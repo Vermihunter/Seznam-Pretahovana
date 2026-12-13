@@ -2,6 +2,7 @@
 #include <protocol/json/training.hpp>
 
 #include <gtest/gtest.h>
+
 #include <cstdlib>
 
 namespace {
@@ -20,7 +21,8 @@ TEST(TrainingClientTest, ReadsRulesAndAccountAndCreatesAndRetrievesAGame) {
     EXPECT_EQ(client.me().games, 0);
     EXPECT_THROW(client.create_game({0}), std::invalid_argument);
     EXPECT_THROW(client.create_game({14}), std::invalid_argument);
-    EXPECT_THROW(client.create_game({1, static_cast<protocol::RequestedSide>(50)}), std::invalid_argument);
+    EXPECT_THROW(client.create_game({1, static_cast<protocol::RequestedSide>(50)}),
+                 std::invalid_argument);
     EXPECT_THROW(client.game("../me"), std::invalid_argument);
 
     const auto created = client.create_game({13, protocol::RequestedSide::second});
@@ -79,7 +81,8 @@ TEST(TrainingClientTest, ReadsRulesAndAccountAndCreatesAndRetrievesAGame) {
 }
 
 TEST(TrainingClientTest, RejectsIncompleteAccountAndRules) {
-    const http::Response account{200, R"({"name":"local","games":0,"max_games":1,"matches":0,"max_matches":1})"};
+    const http::Response account{
+        200, R"({"name":"local","games":0,"max_games":1,"matches":0,"max_matches":1})"};
     EXPECT_THROW(account.decode<protocol::Account>(), http::ProtocolError);
     const http::Response rules{200, R"({"holes":[]})"};
     EXPECT_THROW(rules.decode<protocol::Rules>(), http::ProtocolError);

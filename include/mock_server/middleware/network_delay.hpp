@@ -23,7 +23,8 @@ struct RequestDelays {
 // Draw both legs together so response completion order does not affect the sequence.
 class NetworkDelaySampler {
 public:
-    explicit NetworkDelaySampler(NetworkDelayConfig config) : config_(config), random_(config.seed) {}
+    explicit NetworkDelaySampler(NetworkDelayConfig config)
+        : config_(config), random_(config.seed) {}
 
     RequestDelays next() {
         std::lock_guard lock(mutex_);
@@ -41,7 +42,8 @@ private:
             std::uniform_int_distribution<std::int64_t> jitter(0, config_.jitter.count());
             delay += std::chrono::milliseconds(jitter(random_));
         }
-        if (config_.spike_percent > 0 && std::uniform_int_distribution<unsigned>(1, 100)(random_) <= config_.spike_percent) {
+        if (config_.spike_percent > 0 &&
+            std::uniform_int_distribution<unsigned>(1, 100)(random_) <= config_.spike_percent) {
             delay += config_.spike;
         }
         return delay;

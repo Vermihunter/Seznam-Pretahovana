@@ -1,4 +1,5 @@
 #include <llm/prompt/move_response_schema.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana::llm {
@@ -24,7 +25,8 @@ TEST(MoveResponseSchema, RequiresExactlyOneIntegerMoveFromTheLegalHoles) {
 
 TEST(MoveResponseSchema, SingleRemainingHoleIsStillAnIntegerEnum) {
     using Geometry = HexGeometry<4>;
-    const auto board = Board<Geometry>::from_stones(0, Geometry::valid_cell_mask ^ (Bitboard{1} << 60)).value();
+    const auto board =
+        Board<Geometry>::from_stones(0, Geometry::valid_cell_mask ^ (Bitboard{1} << 60)).value();
     const auto schema = move_response_schema(board);
     ASSERT_TRUE(schema);
     EXPECT_EQ(schema->at("properties").at("move").at("enum"), json::array({60}));

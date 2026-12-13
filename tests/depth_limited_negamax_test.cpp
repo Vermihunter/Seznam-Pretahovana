@@ -1,5 +1,6 @@
-#include <search/alphabeta/depth_limited_negamax.hpp>
 #include <evaluation/material_evaluator.hpp>
+#include <search/alphabeta/depth_limited_negamax.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -9,7 +10,9 @@ using SmallBoard = Board<Geometry>;
 
 // A fixed estimate distinguishes a cutoff from scoring the board by material.
 class FixedEvaluator final : public IEvaluator<Geometry> {
-    int estimate_for_first(const SmallBoard&) const override { return 2; }
+    int estimate_for_first(const SmallBoard&) const override {
+        return 2;
+    }
 };
 
 TEST(DepthLimitedNegamaxTest, ZeroDepthUsesTheEvaluatorFromTheRequestedSide) {
@@ -46,7 +49,8 @@ TEST(DepthLimitedNegamaxTest, MatchesTheExhaustiveSolverWhenDepthCoversAllMoves)
 }
 
 TEST(DepthLimitedNegamaxTest, RejectsNegativeDepth) {
-    EXPECT_THROW(depth_limited_negamax(SmallBoard{}, Side::first, -1, FixedEvaluator{}), std::invalid_argument);
+    EXPECT_THROW(depth_limited_negamax(SmallBoard{}, Side::first, -1, FixedEvaluator{}),
+                 std::invalid_argument);
 }
 } // namespace
 } // namespace pretahovana
