@@ -28,7 +28,7 @@ cmake --build --preset release --target local-game
 | [include/](include/) | Public C++ interfaces and template implementations, including the board and search players. |
 | [src/](src/) | Library implementations and the runners behind the command-line tools. |
 | [tests/](tests/) | Rule examples, search checks and client integration tests. |
-| [benchmarks/](benchmarks/) | Benchmark drivers, fixed board positions and recorded measurements. |
+| [benchmarks/](benchmarks/README.md) | Benchmark drivers, fixed board positions and recorded measurements. |
 | [docs/](docs/README.md) | The documentation index, organized by topic. |
 
 ## Documentation guide

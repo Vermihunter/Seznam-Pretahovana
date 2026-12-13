@@ -32,4 +32,4 @@ On the seven time-limited searches, canonical keys increased the hit rate from 1
 ./build/benchmarks/symmetry_proof 60000 48 o..o.xxx..xoox.oxo.oxo.xoox..xxx.o..o 18
 ```
 
-[Full per-hole results and build metadata](results/symmetry-proof-v1.json)
+[Full per-hole results and build metadata](../results/symmetry-proof-v1.json)

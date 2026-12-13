@@ -5,7 +5,7 @@ Run the paired grid search from the project root.
 ```sh
 cmake -S . -B build/bench-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 cmake --build build/bench-release --target weight_tuning
-./build/bench-release/benchmarks/weight_tuning benchmarks/weight-grid.json > build/weight-tuning.json
+./build/bench-release/benchmarks/weight_tuning benchmarks/weight-tuning/weight-grid.json > build/weight-tuning.json
 jq '{weights: .selected, validation: .validation.result}' build/weight-tuning.json
 ```
 
@@ -38,7 +38,7 @@ The selected weights were material 1 and vulnerability 1. On fresh seeds
 Swapping seats gave each player 50 wins and 18.50 mean stones, as expected
 for deterministic self-play. All 1,300 games finished without a timeout.
 
-[Full configuration, opening seeds and results](results/weight-tuning-v1.json)
+[Full configuration, opening seeds and results](../results/weight-tuning-v1.json)
 
 ## Depth and capture weights
 
@@ -67,4 +67,4 @@ stones per game. The approximate 95% interval was −0.36 to +0.37, using the
 standard error of the 200 opening-pair means. Neither player timed out in
 any of the 1,600 games. This gives little reason to change the baseline.
 
-[Match configurations, side results and confirmation scores by opening](results/weight-depth-comparison.json)
+[Match configurations, side results and confirmation scores by opening](../results/weight-depth-comparison.json)

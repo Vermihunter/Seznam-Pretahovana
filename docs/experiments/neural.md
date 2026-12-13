@@ -2,7 +2,7 @@
 
 ## Which player used the checkpoint best?
 
-Neural alpha-beta won **5 of 8** against classical MCTS and **2 of 8** against material alpha-beta. The policy-only player lost all sixteen games against those two opponents. With the same checkpoint, searching ahead produced better outcomes than selecting moves directly from its policy on these openings. [Neural player benchmark](../../benchmarks/neural-players.md)
+Neural alpha-beta won **5 of 8** against classical MCTS and **2 of 8** against material alpha-beta. The policy-only player lost all sixteen games against those two opponents. With the same checkpoint, searching ahead produced better outcomes than selecting moves directly from its policy on these openings. [Neural player benchmark](../../benchmarks/neural-players/README.md)
 
 ## How far does the comparison generalize?
 

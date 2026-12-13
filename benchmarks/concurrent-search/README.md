@@ -42,4 +42,4 @@ fewer than six empty holes naturally finish at a shallower depth.
 | 4 | 16.0 | 24.01 | 190 | 29.47 |
 | 8 | 31.8 | 24.01 | 190 | 29.47 |
 
-[Full reports for both runs](results/concurrent-search.json)
+[Full reports for both runs](../results/concurrent-search.json)

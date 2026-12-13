@@ -10,7 +10,7 @@ First can play **18** to flip **11 and 12** together. Hole 11 has support at 5 a
 
 ## What the experiment measured
 
-At depth three, adding vulnerability to material won **83 of 100 held-out games** against material alone across 50 openings played from both seats. This measures a particular evaluator, opponent and budget. [Ablation conditions and results](../../benchmarks/evaluation-ablation.md)
+At depth three, adding vulnerability to material won **83 of 100 held-out games** against material alone across 50 openings played from both seats. This measures a particular evaluator, opponent and budget. [Ablation conditions and results](../../benchmarks/evaluation-ablation/README.md)
 
 ## Who controls an empty hole?
 

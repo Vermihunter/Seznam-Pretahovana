@@ -102,7 +102,7 @@ Run after build/tests, with no build or test process in parallel:
   > build/baseline-m8-release/search.json
 ```
 
-The unchanged `benchmarks/search_benchmark.cpp` uses the frozen v1 tuning fixture:
+The benchmark (then `benchmarks/search_benchmark.cpp`, now [search throughput](../benchmarks/search-throughput/README.md)) uses the frozen v1 tuning fixture:
 seeds 42–46, each at opening/midgame/endgame, 15 positions and 30 searches.
 Each search uses `MaterialEvaluator`, target depth 6, a 2,000,000-node budget,
 no wall-clock deadline, and either no transposition table or a fresh 1 MiB table.

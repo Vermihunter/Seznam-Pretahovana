@@ -21,4 +21,4 @@ The one-ply value player sends its successor positions together. For a batch of 
 
 ## What the benchmark measures
 
-The paired player benchmark tested one pretrained checkpoint on four openings with swapped seats, a CPU and 100 ms per move. Its results describe those players and settings. The separate forward-pass benchmark measures synthetic batches already on the selected device. Neither experiment measures gains from reinforcement training or a CPU-to-GPU speedup. [Paired player results](../../benchmarks/neural-players.md) · [Inference benchmark](../experiments/inference-benchmark.md)
+The paired player benchmark tested one pretrained checkpoint on four openings with swapped seats, a CPU and 100 ms per move. Its results describe those players and settings. The separate forward-pass benchmark measures synthetic batches already on the selected device. Neither experiment measures gains from reinforcement training or a CPU-to-GPU speedup. [Paired player results](../../benchmarks/neural-players/README.md) · [Inference benchmark](../experiments/inference-benchmark.md)

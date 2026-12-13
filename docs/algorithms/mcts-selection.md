@@ -14,6 +14,6 @@ Suppose a rollout finishes 20–17 for the leaf’s side. Classical MCTS backs u
 
 ## Compare under a fixed budget
 
-A wider opening spreads a fixed simulation budget across more legal holes. The rollout policy and the turn deadline therefore matter when comparing players. At the three-second local budget on 20 paired openings, uniform MCTS lost 15–25 to depth-four vulnerability alpha-beta. Capture-guided MCTS with a different exploration setting and an exact last-six solver won 23–17. Several settings changed together, so this comparison cannot isolate the effect of rollouts alone. [Competition-budget experiment](../../benchmarks/mcts-tuning.md#competition-search-budget)
+A wider opening spreads a fixed simulation budget across more legal holes. The rollout policy and the turn deadline therefore matter when comparing players. At the three-second local budget on 20 paired openings, uniform MCTS lost 15–25 to depth-four vulnerability alpha-beta. Capture-guided MCTS with a different exploration setting and an exact last-six solver won 23–17. Several settings changed together, so this comparison cannot isolate the effect of rollouts alone. [Competition-budget experiment](../../benchmarks/mcts-tuning/README.md#competition-search-budget)
 
-A follow-up experiment would hold exploration, endgame threshold, seeds and deadline fixed and vary only the rollout policy. Both policies are already implemented. [Rollout experiments](../../benchmarks/mcts-rollouts.md)
+A follow-up experiment would hold exploration, endgame threshold, seeds and deadline fixed and vary only the rollout policy. Both policies are already implemented. [Rollout experiments](../../benchmarks/mcts-rollouts/README.md)

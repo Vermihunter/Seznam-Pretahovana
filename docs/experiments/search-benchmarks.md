@@ -22,13 +22,13 @@ depth, cutoffs, and wall time. Compare timings from the same machine and build.
 ## Compare evaluation and search settings
 
 To compare strategic features by final stones, build `evaluation_ablation` in
-the same Release directory. The [evaluation experiment](../../benchmarks/evaluation-ablation.md)
+the same Release directory. The [evaluation experiment](../../benchmarks/evaluation-ablation/README.md)
 includes the commands and paired-game results.
 To tune combinations against the vulnerability baseline, run the
-[weight search](../../benchmarks/weight-tuning.md).
+[weight search](../../benchmarks/weight-tuning/README.md).
 Compare search latency and scoring at 1–8 workers with the
-[concurrent search benchmark](../../benchmarks/concurrent-search.md).
+[concurrent search benchmark](../../benchmarks/concurrent-search/README.md).
 Compare MCTS configurations against the frozen vulnerability player with the
-[paired MCTS benchmark](../../benchmarks/mcts-tuning.md).
+[paired MCTS benchmark](../../benchmarks/mcts-tuning/README.md).
 
 [Documentation index](../README.md)

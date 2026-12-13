@@ -49,6 +49,6 @@ AlphaBetaPlayer<CompetitionGeometry, PhaseEvaluator<>> player({.max_depth = 4}, 
 
 ## What was measured?
 
-At depth three, adding unit vulnerability to material won 83 of 100 held-out games against material alone. The extra feature also cost more per evaluation. Those paired results establish a comparison for the tested openings and depth. A different deadline or combination of features needs its own run. [Evaluation ablation](../../benchmarks/evaluation-ablation.md) · [Weight tuning](../../benchmarks/weight-tuning.md)
+At depth three, adding unit vulnerability to material won 83 of 100 held-out games against material alone. The extra feature also cost more per evaluation. Those paired results establish a comparison for the tested openings and depth. A different deadline or combination of features needs its own run. [Evaluation ablation](../../benchmarks/evaluation-ablation/README.md) · [Weight tuning](../../benchmarks/weight-tuning/README.md)
 
 [Algorithms index](README.md) · [Documentation index](../README.md)
