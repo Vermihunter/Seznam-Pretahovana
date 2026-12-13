@@ -1,4 +1,4 @@
-#include <core/connectivity.hpp>
+#include <evaluation/features/connectivity.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

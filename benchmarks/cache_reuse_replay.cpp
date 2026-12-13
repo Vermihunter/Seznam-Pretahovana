@@ -1,7 +1,7 @@
-#include "../app/cli_arguments.hpp"
-#include <core/alpha_beta_player.hpp>
-#include <core/board_text.hpp>
-#include <core/weighted_evaluator.hpp>
+#include <cli/common/cli_arguments.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <core/board/board_text.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 #include <nlohmann/json.hpp>
 
 #include <algorithm>

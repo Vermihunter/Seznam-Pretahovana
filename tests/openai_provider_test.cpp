@@ -1,12 +1,12 @@
 #include <config/provider_config.hpp>
-#include <core/local_game.hpp>
+#include <tournament/local_game.hpp>
 #include <llm/llm_player.hpp>
-#include <llm/openai_provider.hpp>
+#include <llm/providers/openai_provider.hpp>
 #include <llm/inference_budget.hpp>
-#include <llm/board_state_prompt.hpp>
-#include <llm/move_response_schema.hpp>
-#include <llm/move_response_validator.hpp>
-#include <llm/rules_prompt.hpp>
+#include <llm/prompt/board_state_prompt.hpp>
+#include <llm/prompt/move_response_schema.hpp>
+#include <llm/prompt/move_response_validator.hpp>
+#include <llm/prompt/rules_prompt.hpp>
 #include <gtest/gtest.h>
 #include <cstdlib>
 

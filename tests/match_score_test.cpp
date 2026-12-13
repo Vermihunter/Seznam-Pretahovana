@@ -1,5 +1,5 @@
-#include <mock_server/match_score.hpp>
-#include <mock_server/match_issuance.hpp>
+#include <mock_server/sessions/match_score.hpp>
+#include <mock_server/sessions/match_issuance.hpp>
 #include <protocol/json/match.hpp>
 #include <gtest/gtest.h>
 #include <fstream>

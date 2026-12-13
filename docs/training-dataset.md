@@ -34,7 +34,7 @@ The reader also accepts version 1 shards. Their six fields map to the same posit
 
 ## Reading and writing
 
-Link against `pretahovana_training` and include `<training/dataset.hpp>`.
+Link against `pretahovana_training` and include `<training/dataset/dataset.hpp>`.
 Call `DatasetWriter<Geometry>::add_game(metadata, samples)` for each game, then
 `publish()` once. The destination must be a new directory under an existing
 parent. A same-filesystem rename publishes the completed dataset atomically.
@@ -54,7 +54,7 @@ final stone count minus the opponent's, divided by the board size.
 
 ```cpp
 #include <config/mcts_config.hpp>
-#include <training/teacher_game.hpp>
+#include <training/self_play/teacher_game.hpp>
 
 using namespace pretahovana;
 using namespace pretahovana::training;
@@ -112,7 +112,7 @@ dataset can be passed directly to `nn-train --dataset`.
 
 ## Parallel generation and resume
 
-Call `generate_teacher_dataset(output, options)` from `<training/parallel_generation.hpp>`
+Call `generate_teacher_dataset(output, options)` from `<training/self_play/parallel_generation.hpp>`
 to generate a complete offline dataset. Set `games`, `workers`, the base opening
 `seed`, and the MCTS or alpha-beta teacher options. An optional positive
 `move_time` gives each search a fresh deadline. With no deadline, the configured
@@ -143,8 +143,8 @@ rotation or reflection. The final stone margin still belongs to the original
 mover. The dataset stores one copy of each position.
 
 ```cpp
-#include <training/dataset.hpp>
-#include <training/symmetry_augmentation.hpp>
+#include <training/dataset/dataset.hpp>
+#include <training/dataset/symmetry_augmentation.hpp>
 
 using namespace pretahovana::training;
 
@@ -175,7 +175,7 @@ In a neural build, stream one partition at a time. This example reads datasets
 created in two separate directories.
 
 ```cpp
-#include <neural/training_batch.hpp>
+#include <training/supervised/training_batch.hpp>
 #include <nlohmann/json.hpp>
 #include <fstream>
 
@@ -201,7 +201,7 @@ up to one shuffle window and one batch of samples. It emits the last partial bat
 ## Policy and value loss
 
 In a neural build, pass the network output and the matching batch to
-`policy_value_loss` from `<neural/policy_value_loss.hpp>`. The policy component
+`policy_value_loss` from `<training/supervised/policy_value_loss.hpp>`. The policy component
 is the mean soft-target cross-entropy over boards. On each board, the network's
 move probabilities are normalized over legal holes and weighted by the teacher's
 move distribution. The value component is the mean squared error against the
@@ -222,7 +222,7 @@ targets on the prediction device before computing the loss.
 
 ## Supervised training
 
-Use `train_supervised` from `<neural/supervised_training.hpp>` with a persisted
+Use `train_supervised` from `<training/supervised/supervised_training.hpp>` with a persisted
 dataset split that includes both training and validation games.
 
 ```cpp
@@ -252,7 +252,7 @@ order within a split. Eviction removes the oldest positions first, in shard row
 order, so the oldest active game can contribute just its last few rows.
 
 ```cpp
-#include <training/replay_buffer.hpp>
+#include <training/reinforcement/replay_buffer.hpp>
 
 using namespace pretahovana::training;
 ReplayBuffer<> replay("runs/replay", ReplayOptions{.capacity = 100000, .seed = 42});
@@ -291,7 +291,7 @@ next iteration.
 
 ```cpp
 #include <config/mcts_config.hpp>
-#include <neural/reinforcement.hpp>
+#include <training/reinforcement/reinforcement.hpp>
 
 using namespace pretahovana;
 neural::ReinforcementOptions options;

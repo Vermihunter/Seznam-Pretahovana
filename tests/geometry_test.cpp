@@ -1,4 +1,4 @@
-#include <core/geometry.hpp>
+#include <core/geometry/geometry.hpp>
 #include <gtest/gtest.h>
 
 #include <cmath>

@@ -1,8 +1,8 @@
-#include "../app/cli_arguments.hpp"
-#include <core/alpha_beta.hpp>
-#include <core/board_text.hpp>
-#include <core/material_evaluator.hpp>
-#include <core/symmetry_transposition_table.hpp>
+#include <cli/common/cli_arguments.hpp>
+#include <search/alphabeta/alpha_beta.hpp>
+#include <core/board/board_text.hpp>
+#include <evaluation/material_evaluator.hpp>
+#include <search/alphabeta/symmetry_transposition_table.hpp>
 #include <nlohmann/json.hpp>
 
 #include <bit>

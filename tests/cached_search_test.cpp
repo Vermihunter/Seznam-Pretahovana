@@ -1,6 +1,6 @@
-#include <core/alpha_beta_player.hpp>
-#include <core/depth_limited_negamax.hpp>
-#include <core/symmetry_transposition_table.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <search/alphabeta/depth_limited_negamax.hpp>
+#include <search/alphabeta/symmetry_transposition_table.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

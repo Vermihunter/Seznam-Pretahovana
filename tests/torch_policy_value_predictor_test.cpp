@@ -1,8 +1,8 @@
-#include <core/neural_value_player.hpp>
-#include <core/alpha_beta_player.hpp>
-#include <core/neural_leaf_evaluator.hpp>
-#include <neural/device.hpp>
-#include <neural/torch_policy_value_predictor.hpp>
+#include <players/neural/neural_value_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <evaluation/neural/neural_leaf_evaluator.hpp>
+#include <neural/inference/device.hpp>
+#include <neural/inference/torch_policy_value_predictor.hpp>
 
 #include <ATen/core/grad_mode.h>
 #include <gtest/gtest.h>

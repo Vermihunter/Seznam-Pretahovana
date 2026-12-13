@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/tournament_statistics.hpp>
+#include <tournament/reporting/tournament_statistics.hpp>
 #include <nlohmann/json.hpp>
 
 #include <chrono>

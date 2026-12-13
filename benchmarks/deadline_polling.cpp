@@ -17,8 +17,13 @@ using Measure = Sample(Position, int, Clock::time_point);
 using Choose = int(Position, Clock::time_point);
 
 #ifdef VARIANT
+#if __has_include(<players/classical/alpha_beta_player.hpp>)
+#include <players/classical/alpha_beta_player.hpp>
+#include <evaluation/weighted_evaluator.hpp>
+#else
 #include <core/alpha_beta_player.hpp>
 #include <core/weighted_evaluator.hpp>
+#endif
 
 namespace VARIANT {
 using namespace pretahovana;
@@ -52,9 +57,15 @@ int choose(Position pos, Clock::time_point deadline) {
 } // namespace VARIANT
 
 #else
+#if __has_include(<core/board/board_text.hpp>)
+#include <core/board/board_text.hpp>
+#include <tournament/local_game.hpp>
+#include <core/game/opening.hpp>
+#else
 #include <core/board_text.hpp>
 #include <core/local_game.hpp>
 #include <core/opening.hpp>
+#endif
 
 #include <iomanip>
 #include <iostream>

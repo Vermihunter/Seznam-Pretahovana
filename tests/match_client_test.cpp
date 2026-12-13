@@ -1,6 +1,6 @@
-#include <http/client.hpp>
-#include <http/remote_game.hpp>
-#include <core/greedy_player.hpp>
+#include <http/client/client.hpp>
+#include <http/competition/remote_game.hpp>
+#include <players/classical/greedy_player.hpp>
 
 #include <gtest/gtest.h>
 #include <cstdlib>

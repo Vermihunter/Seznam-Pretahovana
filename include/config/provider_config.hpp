@@ -2,7 +2,7 @@
 
 #include <llm/provider.hpp>
 #include <llm/token_pricing.hpp>
-#include <http/timeouts.hpp>
+#include <http/client/timeouts.hpp>
 #include <filesystem>
 #include <memory>
 

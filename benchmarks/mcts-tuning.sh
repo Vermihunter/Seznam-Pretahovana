@@ -10,12 +10,14 @@ before_pool=52da6f28a3740683fadc7562dc8723d219bca682
 after_pool=422007d4467a03ace384eef936eaa3ce4e8cf46b
 compiler=${CXX:-c++}
 flags=(-std=c++23 -O3 -DNDEBUG)
+# Use the original benchmark driver with the archived flat header layout.
+git archive 3d7b9b8ee5056b4102622686ee6aa86c0cf69ee1 benchmarks/mcts_match.cpp benchmarks/evaluation_match.hpp | tar -x -C "$work"
 for rev in "$current" "$before_pool" "$after_pool"; do
     src="$work/$rev"
     mkdir "$src"
     git archive "$rev" include src/config/mcts_config.cpp src/core/mcts_options.cpp | tar -x -C "$src"
     "$compiler" "${flags[@]}" -I"$src/include" '-DMCTS_DEFAULT_CONFIG_FILE="config/mcts.json"' \
-        benchmarks/mcts_match.cpp "$src/src/config/mcts_config.cpp" "$src/src/core/mcts_options.cpp" -o "$src/match"
+        "$work/benchmarks/mcts_match.cpp" "$src/src/config/mcts_config.cpp" "$src/src/core/mcts_options.cpp" -o "$src/match"
 done
 
 base='{"uct_exploration":1.4142135623730951,"rollout":"uniform_random","reuse":true,

@@ -17,7 +17,7 @@ target_sources(core_tests PRIVATE training_sample_test.cpp training_dataset_test
 target_sources(core_tests PRIVATE symmetry_test.cpp dataset_split_test.cpp replay_buffer_test.cpp)
 target_sources(core_tests PRIVATE llm_provider_test.cpp inference_budget_test.cpp rules_prompt_test.cpp board_state_prompt_test.cpp)
 target_sources(core_tests PRIVATE move_response_schema_test.cpp move_response_validator_test.cpp move_fallback_test.cpp llm_player_test.cpp llm_telemetry_test.cpp)
-target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core pretahovana_training mock_server_sessions)
+target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_tournament pretahovana_training mock_server_sessions)
 
 include(GoogleTest)
 gtest_discover_tests(core_tests)
@@ -65,9 +65,9 @@ add_test(NAME Http.PersistentConnections
     COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/http_connection_fixture.mjs $<TARGET_FILE:http_transport_tests>)
 set_tests_properties(Http.PersistentConnections PROPERTIES TIMEOUT 10)
 
-add_executable(http_response_tests http_response_test.cpp search_budget_test.cpp remote_player_options_test.cpp win_proof_player_test.cpp score_player_test.cpp)
-target_sources(http_response_tests PRIVATE training_report_test.cpp "${PROJECT_SOURCE_DIR}/app/train/report.cpp")
-target_link_libraries(http_response_tests PRIVATE GTest::gtest_main pretahovana_http)
+add_executable(http_response_tests http_response_test.cpp search_budget_test.cpp remote_player_options_test.cpp score_player_test.cpp win_proof_player_test.cpp)
+target_sources(http_response_tests PRIVATE training_report_test.cpp)
+target_link_libraries(http_response_tests PRIVATE GTest::gtest_main training_report pretahovana_search)
 target_compile_definitions(http_response_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
 gtest_discover_tests(http_response_tests)
 
@@ -101,7 +101,7 @@ add_test(NAME ConcurrentSearch.MeasuresPairedGamesAndDeadlines
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/concurrent_search_test.sh $<TARGET_FILE:concurrent_search_benchmark>)
 
 add_test(NAME TrainingCli.CleanRevision
-    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/training_revision_test.sh ${PROJECT_SOURCE_DIR}/app/train/clean-revision.sh)
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/training_revision_test.sh ${PROJECT_SOURCE_DIR}/scripts/clean-revision.sh)
 
 add_test(NAME MctsCli.LoadsConfigBeforeStartingGames
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mcts_cli_test.sh $<TARGET_FILE:tournament> $<TARGET_FILE:train> $<TARGET_FILE:compete> $<TARGET_FILE:mock_server>)
@@ -122,7 +122,7 @@ if(TARGET neural-check)
     add_test(NAME Neural.LibtorchRuntime COMMAND neural-check)
     add_executable(neural_tests neural_device_test.cpp board_encoding_test.cpp legal_move_mask_test.cpp
         policy_value_network_test.cpp torch_policy_value_predictor_test.cpp model_checkpoint_test.cpp training_batch_test.cpp policy_value_loss_test.cpp supervised_training_test.cpp reinforcement_test.cpp candidate_tournament_test.cpp)
-    target_link_libraries(neural_tests PRIVATE GTest::gtest_main pretahovana_neural)
+    target_link_libraries(neural_tests PRIVATE GTest::gtest_main pretahovana_neural_training)
     gtest_discover_tests(neural_tests)
 endif()
 

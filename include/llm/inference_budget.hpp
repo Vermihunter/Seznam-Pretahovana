@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/player.hpp>
+#include <players/player.hpp>
 #include <llm/provider.hpp>
 
 namespace pretahovana::llm {

@@ -1,4 +1,4 @@
-#include <core/mcts_player.hpp>
+#include <players/classical/mcts_player.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

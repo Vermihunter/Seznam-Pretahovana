@@ -1,5 +1,5 @@
-#include <training/replay_buffer.hpp>
-#include <training/teacher_game.hpp>
+#include <training/reinforcement/replay_buffer.hpp>
+#include <training/self_play/teacher_game.hpp>
 
 #include <gtest/gtest.h>
 #include <cstdlib>

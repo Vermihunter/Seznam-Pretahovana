@@ -1,4 +1,4 @@
-#include "../app/train/report.hpp"
+#include <cli/remote/train/report.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana::train {

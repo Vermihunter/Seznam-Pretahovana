@@ -1,4 +1,4 @@
-#include <training/sample_visit_move.hpp>
+#include <training/self_play/sample_visit_move.hpp>
 #include <gtest/gtest.h>
 
 #include <limits>

@@ -1,5 +1,5 @@
-#include <mock_server/match_issuance.hpp>
-#include <mock_server/game_turn.hpp>
+#include <mock_server/sessions/match_issuance.hpp>
+#include <mock_server/sessions/game_turn.hpp>
 #include <gtest/gtest.h>
 #include <set>
 

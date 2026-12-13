@@ -1,5 +1,5 @@
-#include <core/greedy_player.hpp>
-#include <http/remote_match.hpp>
+#include <players/classical/greedy_player.hpp>
+#include <http/competition/remote_match.hpp>
 
 #include <cstdlib>
 #include <gtest/gtest.h>

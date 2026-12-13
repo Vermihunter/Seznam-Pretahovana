@@ -1,6 +1,7 @@
-#include <core/greedy_player.hpp>
-#include <core/local_game.hpp>
-#include <core/opening.hpp>
+#include <players/classical/random_player.hpp>
+#include <players/classical/greedy_player.hpp>
+#include <tournament/local_game.hpp>
+#include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 #include <thread>
 

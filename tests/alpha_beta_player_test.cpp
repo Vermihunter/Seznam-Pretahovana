@@ -1,5 +1,6 @@
-#include <core/alpha_beta_player.hpp>
-#include <core/opening.hpp>
+#include <players/classical/random_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

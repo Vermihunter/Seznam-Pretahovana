@@ -1,6 +1,6 @@
-#include "../app/remote_player_options.hpp"
-#include <core/board_text.hpp>
-#include <core/opening.hpp>
+#include <cli/remote/remote_player_options.hpp>
+#include <core/board/board_text.hpp>
+#include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 #include <numeric>
 #include <random>

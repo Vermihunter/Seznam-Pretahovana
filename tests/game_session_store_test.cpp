@@ -1,5 +1,5 @@
-#include <mock_server/game_session_store.hpp>
-#include <mock_server/game_state.hpp>
+#include <mock_server/sessions/game_session_store.hpp>
+#include <mock_server/sessions/game_state.hpp>
 #include <protocol/json/game.hpp>
 #include <gtest/gtest.h>
 #include <future>

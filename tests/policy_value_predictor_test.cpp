@@ -1,4 +1,4 @@
-#include <core/policy_value_predictor.hpp>
+#include <neural/inference/policy_value_predictor.hpp>
 
 #include <gtest/gtest.h>
 

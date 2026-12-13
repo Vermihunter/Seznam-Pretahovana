@@ -1,4 +1,4 @@
-#include <mock_server/game_turn.hpp>
+#include <mock_server/sessions/game_turn.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana::mock_server {

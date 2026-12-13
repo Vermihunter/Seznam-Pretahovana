@@ -1,4 +1,4 @@
-#include <core/neural_policy_player.hpp>
+#include <players/neural/neural_policy_player.hpp>
 #include <gtest/gtest.h>
 
 #include <thread>

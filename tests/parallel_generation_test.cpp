@@ -1,5 +1,5 @@
-#include <training/parallel_generation.hpp>
-#include <training/dataset.hpp>
+#include <training/self_play/parallel_generation.hpp>
+#include <training/dataset/dataset.hpp>
 
 #include <gtest/gtest.h>
 #include <cstdlib>

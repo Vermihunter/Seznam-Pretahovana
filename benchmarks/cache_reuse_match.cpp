@@ -1,9 +1,9 @@
-#include "../app/cli_arguments.hpp"
+#include <cli/common/cli_arguments.hpp>
 #include "evaluation_match.hpp"
-#include <core/alpha_beta_player.hpp>
-#include <core/board_text.hpp>
-#include <core/opening.hpp>
-#include <core/weighted_evaluator.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <core/board/board_text.hpp>
+#include <core/game/opening.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 
 #include <algorithm>
 #include <array>

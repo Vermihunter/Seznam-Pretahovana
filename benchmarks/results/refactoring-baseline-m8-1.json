@@ -1,0 +1,401 @@
+{
+  "build_type": "Release",
+  "cached_table_bytes": 1048576,
+  "compiler": "GNU 11.4.0",
+  "cxx_flags": " -O3 -DNDEBUG",
+  "cxx_standard": 202100,
+  "dataset_version": 1,
+  "node_limit": 2000000,
+  "positions": [
+    {
+      "board": "......o......x...............o.....x.",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 24374,
+        "move": 0,
+        "nodes": 138361,
+        "nodes_per_second": 22639924.390136942,
+        "score": 0,
+        "wall_ms": 6.111372
+      },
+      "phase": "opening",
+      "seed": 42,
+      "side": "first",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 50883,
+        "move": 0,
+        "nodes": 224706,
+        "nodes_per_second": 26969730.976015344,
+        "score": 0,
+        "wall_ms": 8.331785
+      }
+    },
+    {
+      "board": "..oxxoo......xxo...ox....xo.oo....xx.",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 7129,
+        "move": 12,
+        "nodes": 32699,
+        "nodes_per_second": 13516161.193625135,
+        "score": 2,
+        "wall_ms": 2.419252
+      },
+      "phase": "midgame",
+      "seed": 42,
+      "side": "first",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 12124,
+        "move": 12,
+        "nodes": 47459,
+        "nodes_per_second": 19447110.203432694,
+        "score": 2,
+        "wall_ms": 2.440414
+      }
+    },
+    {
+      "board": "ooxxooxxx.o.xxox..xxo..xxxooxxoooxooo",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 144,
+        "move": 21,
+        "nodes": 525,
+        "nodes_per_second": 5301156.156914222,
+        "score": 5,
+        "wall_ms": 0.099035
+      },
+      "phase": "endgame",
+      "seed": 42,
+      "side": "second",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 167,
+        "move": 21,
+        "nodes": 616,
+        "nodes_per_second": 8250626.1635927735,
+        "score": 5,
+        "wall_ms": 0.07466099999999999
+      }
+    },
+    {
+      "board": "...ox.............o....x.............",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 21689,
+        "move": 0,
+        "nodes": 121245,
+        "nodes_per_second": 23981780.61135986,
+        "score": 0,
+        "wall_ms": 5.055713
+      },
+      "phase": "opening",
+      "seed": 43,
+      "side": "first",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 60502,
+        "move": 0,
+        "nodes": 220735,
+        "nodes_per_second": 26047477.718895398,
+        "score": 0,
+        "wall_ms": 8.474333000000001
+      }
+    },
+    {
+      "board": ".o.oxxxx.ox.x...x.oo...xx.......ox...",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 4699,
+        "move": 11,
+        "nodes": 26132,
+        "nodes_per_second": 18489797.0735573,
+        "score": 8,
+        "wall_ms": 1.4133200000000001
+      },
+      "phase": "midgame",
+      "seed": 43,
+      "side": "first",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 10579,
+        "move": 11,
+        "nodes": 47252,
+        "nodes_per_second": 21638741.278468054,
+        "score": 8,
+        "wall_ms": 2.1836759999999997
+      }
+    },
+    {
+      "board": "xooxooooxxoooox.ooooo.xooooox..oxoo..",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 118,
+        "move": 15,
+        "nodes": 472,
+        "nodes_per_second": 5441298.533616158,
+        "score": -17,
+        "wall_ms": 0.086744
+      },
+      "phase": "endgame",
+      "seed": 43,
+      "side": "second",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 163,
+        "move": 15,
+        "nodes": 611,
+        "nodes_per_second": 8222201.289176568,
+        "score": -17,
+        "wall_ms": 0.074311
+      }
+    },
+    {
+      "board": ".o.x...........o..............x......",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 12629,
+        "move": 2,
+        "nodes": 83973,
+        "nodes_per_second": 26721429.266954627,
+        "score": 0,
+        "wall_ms": 3.1425340000000004
+      },
+      "phase": "opening",
+      "seed": 44,
+      "side": "first",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 40346,
+        "move": 2,
+        "nodes": 158810,
+        "nodes_per_second": 28006195.53971224,
+        "score": 0,
+        "wall_ms": 5.670531
+      }
+    },
+    {
+      "board": "oo.x.o..x.o.oxxoo......o.x.x..xx.....",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 5404,
+        "move": 7,
+        "nodes": 27105,
+        "nodes_per_second": 18966416.04360771,
+        "score": 2,
+        "wall_ms": 1.4291049999999998
+      },
+      "phase": "midgame",
+      "seed": 44,
+      "side": "first",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 10644,
+        "move": 7,
+        "nodes": 43015,
+        "nodes_per_second": 23001615.968463484,
+        "score": 2,
+        "wall_ms": 1.870086
+      }
+    },
+    {
+      "board": "xxoo.xx.ooxxoooxx.oooxoxxo.oxxoox..oo",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 125,
+        "move": 17,
+        "nodes": 474,
+        "nodes_per_second": 5285636.227795309,
+        "score": 1,
+        "wall_ms": 0.089677
+      },
+      "phase": "endgame",
+      "seed": 44,
+      "side": "second",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 140,
+        "move": 17,
+        "nodes": 514,
+        "nodes_per_second": 7642327.192708566,
+        "score": 1,
+        "wall_ms": 0.067257
+      }
+    },
+    {
+      "board": "..........o.........x...o...........x",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 28042,
+        "move": 8,
+        "nodes": 157556,
+        "nodes_per_second": 21692352.06771666,
+        "score": 0,
+        "wall_ms": 7.263205
+      },
+      "phase": "opening",
+      "seed": 45,
+      "side": "first",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 63983,
+        "move": 8,
+        "nodes": 299628,
+        "nodes_per_second": 30257938.962433472,
+        "score": 0,
+        "wall_ms": 9.902459
+      }
+    },
+    {
+      "board": "..x.....xoo...oxoo.xx...oo.....o.o.xx",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 4978,
+        "move": 13,
+        "nodes": 21751,
+        "nodes_per_second": 17060102.920633774,
+        "score": 0,
+        "wall_ms": 1.274963
+      },
+      "phase": "midgame",
+      "seed": 45,
+      "side": "first",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 9189,
+        "move": 13,
+        "nodes": 32844,
+        "nodes_per_second": 19748970.881632447,
+        "score": 0,
+        "wall_ms": 1.6630740000000002
+      }
+    },
+    {
+      "board": "xooo.x..oxxxxxxoxxooxx..ooooo.oooxxoo",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 95,
+        "move": 6,
+        "nodes": 393,
+        "nodes_per_second": 5543800.2539145155,
+        "score": -3,
+        "wall_ms": 0.07089
+      },
+      "phase": "endgame",
+      "seed": 45,
+      "side": "second",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 137,
+        "move": 6,
+        "nodes": 513,
+        "nodes_per_second": 7932090.175340941,
+        "score": -3,
+        "wall_ms": 0.064674
+      }
+    },
+    {
+      "board": ".........o.............x.o...x.......",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 21093,
+        "move": 0,
+        "nodes": 109704,
+        "nodes_per_second": 22134440.94314703,
+        "score": 0,
+        "wall_ms": 4.956258
+      },
+      "phase": "opening",
+      "seed": 46,
+      "side": "first",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 54739,
+        "move": 0,
+        "nodes": 212052,
+        "nodes_per_second": 28229554.367305838,
+        "score": 0,
+        "wall_ms": 7.5117020000000005
+      }
+    },
+    {
+      "board": ".....o.xoo.x........ox.xoo.xxx...xo.o",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 5157,
+        "move": 17,
+        "nodes": 24791,
+        "nodes_per_second": 16260893.178309014,
+        "score": 4,
+        "wall_ms": 1.524578
+      },
+      "phase": "midgame",
+      "seed": 46,
+      "side": "first",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 10798,
+        "move": 17,
+        "nodes": 39343,
+        "nodes_per_second": 18984754.96622911,
+        "score": 4,
+        "wall_ms": 2.072347
+      }
+    },
+    {
+      "board": "oxxo.xxxxxxx.xxoooo.xo.ooo.ooooooox.x",
+      "cached": {
+        "completed_depth": 6,
+        "cutoffs": 114,
+        "move": 4,
+        "nodes": 462,
+        "nodes_per_second": 4992381.75511395,
+        "score": -5,
+        "wall_ms": 0.092541
+      },
+      "phase": "endgame",
+      "seed": 46,
+      "side": "second",
+      "target_depth": 6,
+      "uncached": {
+        "completed_depth": 6,
+        "cutoffs": 136,
+        "move": 4,
+        "nodes": 546,
+        "nodes_per_second": 7686892.862170913,
+        "score": -5,
+        "wall_ms": 0.07103
+      }
+    }
+  ],
+  "split": "tuning",
+  "provenance": {
+    "source_revision": "0d53ba5a9e3ba6282ff12dc437fd11bfc9bf9808",
+    "recorded_date": "2026-12-13",
+    "command": "./build/baseline-m8-release/benchmarks/search_benchmark",
+    "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+    "architecture": "x86_64",
+    "physical_cores": 8,
+    "logical_cpus": 16,
+    "reported_ram_gib": 31,
+    "os": "Ubuntu 22.04.5 LTS",
+    "kernel": "Linux 6.8.0-149-generic",
+    "cmake": "4.2.3",
+    "conditions": "Single offline run after clean build and CTest; no concurrent build/tests; CPU affinity/frequency, thermals and background load uncontrolled."
+  }
+}

@@ -1,4 +1,4 @@
-#include <core/mcts_expansion.hpp>
+#include <search/mcts/mcts_expansion.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

@@ -1,5 +1,5 @@
-#include <core/mcts_iteration.hpp>
-#include <core/uniform_random_policy.hpp>
+#include <search/mcts/mcts_iteration.hpp>
+#include <search/mcts/uniform_random_policy.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

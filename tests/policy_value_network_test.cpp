@@ -1,6 +1,6 @@
-#include <neural/board_encoding.hpp>
-#include <neural/device.hpp>
-#include <neural/policy_value_network.hpp>
+#include <neural/inference/board_encoding.hpp>
+#include <neural/inference/device.hpp>
+#include <neural/model/policy_value_network.hpp>
 
 #include <ATen/Context.h>
 #include <ATen/core/grad_mode.h>

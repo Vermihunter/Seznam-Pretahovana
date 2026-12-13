@@ -1,8 +1,8 @@
-#include <neural/reinforcement.hpp>
-#include <neural/candidate_tournament.hpp>
-#include <neural/model_checkpoint.hpp>
-#include <neural/device.hpp>
-#include <training/teacher_game.hpp>
+#include <training/reinforcement/reinforcement.hpp>
+#include <training/reinforcement/candidate_tournament.hpp>
+#include <neural/model/model_checkpoint.hpp>
+#include <neural/inference/device.hpp>
+#include <training/self_play/teacher_game.hpp>
 
 #include <gtest/gtest.h>
 #include <cstdlib>

@@ -1,5 +1,5 @@
-#include <http/search_budget.hpp>
-#include <http/response.hpp>
+#include <http/competition/search_budget.hpp>
+#include <http/client/response.hpp>
 #include <fstream>
 #include <gtest/gtest.h>
 

@@ -1,6 +1,6 @@
-#include <core/board_text.hpp>
-#include <core/iterative_deepening.hpp>
-#include <core/material_evaluator.hpp>
+#include <core/board/board_text.hpp>
+#include <search/alphabeta/iterative_deepening.hpp>
+#include <evaluation/material_evaluator.hpp>
 #include "tuning_positions.hpp"
 #include <nlohmann/json.hpp>
 

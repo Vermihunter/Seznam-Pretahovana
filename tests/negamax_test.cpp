@@ -1,4 +1,4 @@
-#include <core/negamax.hpp>
+#include <search/alphabeta/negamax.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

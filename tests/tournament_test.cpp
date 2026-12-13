@@ -1,6 +1,7 @@
-#include <core/tournament.hpp>
-#include <core/parallel_tournament.hpp>
-#include <core/tournament_statistics.hpp>
+#include <players/classical/random_player.hpp>
+#include <tournament/tournament.hpp>
+#include <tournament/parallel_tournament.hpp>
+#include <tournament/reporting/tournament_statistics.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

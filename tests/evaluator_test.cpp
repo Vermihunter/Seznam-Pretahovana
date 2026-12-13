@@ -1,7 +1,7 @@
-#include <core/evaluator.hpp>
-#include <core/material_evaluator.hpp>
-#include <core/phase_evaluator.hpp>
-#include <core/weighted_evaluator.hpp>
+#include <evaluation/evaluator.hpp>
+#include <evaluation/material_evaluator.hpp>
+#include <evaluation/phase_evaluator.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

@@ -1,4 +1,4 @@
-#include <core/neighbours.hpp>
+#include <core/geometry/neighbours.hpp>
 #include <gtest/gtest.h>
 
 #include <bit>

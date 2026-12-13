@@ -1,6 +1,6 @@
-#include <neural/supervised_training.hpp>
-#include <neural/model_checkpoint.hpp>
-#include <neural/device.hpp>
+#include <training/supervised/supervised_training.hpp>
+#include <neural/model/model_checkpoint.hpp>
+#include <neural/inference/device.hpp>
 #include <ATen/core/grad_mode.h>
 #include <gtest/gtest.h>
 

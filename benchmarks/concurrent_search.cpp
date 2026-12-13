@@ -1,11 +1,11 @@
 #include "evaluation_match.hpp"
 #include "tuning_positions.hpp"
 
-#include <core/alpha_beta_player.hpp>
-#include <core/board_text.hpp>
-#include <core/greedy_player.hpp>
-#include <core/parallel_tournament.hpp>
-#include <core/weighted_evaluator.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <core/board/board_text.hpp>
+#include <players/classical/greedy_player.hpp>
+#include <tournament/parallel_tournament.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 
 #include <algorithm>
 #include <charconv>

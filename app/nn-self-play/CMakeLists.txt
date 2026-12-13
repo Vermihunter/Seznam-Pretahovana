@@ -1,2 +1,2 @@
-add_executable(nn-self-play main.cpp ../generate-dataset/options.cpp)
-target_link_libraries(nn-self-play PRIVATE pretahovana_neural)
+add_executable(nn-self-play main.cpp)
+target_link_libraries(nn-self-play PRIVATE dataset_cli_options pretahovana_neural)

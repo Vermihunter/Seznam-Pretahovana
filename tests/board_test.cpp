@@ -1,4 +1,5 @@
-#include <core/board.hpp>
+#include <evaluation/features/stability.hpp>
+#include <core/board/board.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -62,8 +63,8 @@ TYPED_TEST(BoardTest, OneVacancyExcludesOnlyItsNeighboursFromPermanentStones) {
         const Bitboard occupied = TypeParam::valid_cell_mask ^ (Bitboard{1} << hole);
         const auto board = Board<TypeParam>::from_stones(occupied & alternating, occupied & ~alternating).value();
         const Bitboard adjacent = TypeParam::neighbour_masks[hole];
-        EXPECT_EQ(board.permanent_stones(Side::first), board.first_stones() & ~adjacent);
-        EXPECT_EQ(board.permanent_stones(Side::second), board.second_stones() & ~adjacent);
+        EXPECT_EQ(permanent_stones(board, Side::first), board.first_stones() & ~adjacent);
+        EXPECT_EQ(permanent_stones(board, Side::second), board.second_stones() & ~adjacent);
     }
 }
 
@@ -74,10 +75,10 @@ TYPED_TEST(BoardTest, FillingTheLastNeighbourMakesACornerPermanent) {
     const Bitboard other_neighbours = neighbours ^ (Bitboard{1} << last);
     // The corner has mixed-colour neighbours. The final placement cannot flip it.
     auto board = Board<TypeParam>::from_stones(corner | other_neighbours, 0).value();
-    EXPECT_EQ(board.permanent_stones(Side::first), 0u);
+    EXPECT_EQ(permanent_stones(board, Side::first), 0u);
     ASSERT_TRUE(board.play(Side::second, Move{static_cast<std::uint8_t>(last)}));
-    EXPECT_EQ(board.permanent_stones(Side::first), corner);
-    EXPECT_EQ(board.permanent_stones(Side::second), 0u);
+    EXPECT_EQ(permanent_stones(board, Side::first), corner);
+    EXPECT_EQ(permanent_stones(board, Side::second), 0u);
 }
 
 TYPED_TEST(BoardTest, EmptyBoardHasZeroScoreAndIsNotTerminal) {

@@ -1,4 +1,4 @@
-#include <core/opening.hpp>
+#include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -25,6 +25,12 @@ TYPED_TEST(OpeningTest, FourSavedMovesReplayToTheGeneratedPosition) {
         EXPECT_EQ(opening.board.first_stones(), replay.first_stones());
         EXPECT_EQ(opening.board.second_stones(), replay.second_stones());
     }
+}
+
+TEST(OpeningSeedTest, MatchesTheFrozenCompetitionOpening) {
+    // First four moves of the v1 tuning fixture at seed 42.
+    const std::array<Move, 4> expected{Move{13}, Move{29}, Move{35}, Move{6}};
+    EXPECT_EQ(generate_opening(42).moves, expected);
 }
 
 TEST(OpeningSeedTest, SameSeedReproducesTheOrderedMoves) {

@@ -1,6 +1,6 @@
-#include <core/alpha_beta_player.hpp>
-#include <core/depth_limited_negamax.hpp>
-#include <core/policy_value_predictor.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <search/alphabeta/depth_limited_negamax.hpp>
+#include <neural/inference/policy_value_predictor.hpp>
 
 #include <gtest/gtest.h>
 #include <thread>

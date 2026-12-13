@@ -1,6 +1,6 @@
-#include <mock_server/match_session_store.hpp>
+#include <mock_server/sessions/match_session_store.hpp>
 
-#include <mock_server/game_session_store.hpp>
+#include <mock_server/sessions/game_session_store.hpp>
 #include <gtest/gtest.h>
 
 #include <future>

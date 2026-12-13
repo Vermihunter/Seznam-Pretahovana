@@ -13,6 +13,19 @@ cmake --build build
 ./build/app/pretahovana/pretahovana 18
 ```
 
+The [pre-refactoring baseline](docs/refactoring-baseline.md) records saved competition
+evidence and reproducible build, test and Release benchmark measurements (M8.1).
+
+Each executable has its entry point and CMake target in `app/<name>/`. The runners
+and argument handling live in `src/cli/` and `include/cli/`.
+
+When adding a C++ consumer, link the target that owns the API. Use
+`pretahovana_core` for rules and board geometry, `pretahovana_search` for
+classical search and players, and `pretahovana_training` for offline datasets.
+With the neural option enabled, `pretahovana_neural` provides inference and
+model checkpoints. Link `pretahovana_neural_training` for supervised training,
+candidate evaluation, or reinforcement learning.
+
 ## Optional neural build
 
 The default build uses only the classical engine. For neural tools on Linux x86-64,
@@ -89,9 +102,9 @@ A neural build can use the trained policy directly through the player interface.
 Load the checkpoint once, then call the same player on each turn.
 
 ```cpp
-#include <core/neural_policy_player.hpp>
-#include <neural/device.hpp>
-#include <neural/torch_policy_value_predictor.hpp>
+#include <players/neural/neural_policy_player.hpp>
+#include <neural/inference/device.hpp>
+#include <neural/inference/torch_policy_value_predictor.hpp>
 
 using namespace pretahovana;
 NeuralPolicyPlayer<> player(neural::load_policy_value_predictor<>(
@@ -99,7 +112,7 @@ NeuralPolicyPlayer<> player(neural::load_policy_value_predictor<>(
 auto result = player.choose_move(board, side_to_move, limits);
 ```
 
-Use `NeuralValuePlayer<>` from `<core/neural_value_player.hpp>` with the same
+Use `NeuralValuePlayer<>` from `<players/neural/neural_value_player.hpp>` with the same
 checkpoint loader to look one move ahead. It evaluates legal successor boards
 in a batch and chooses the move with the lowest predicted value for the opponent.
 The final placement uses the exact stone margin.
@@ -126,7 +139,7 @@ AlphaBetaPlayer<CompetitionGeometry, NeuralLeafEvaluator<>> both({}, NeuralLeafE
 Omit the third argument to use classical ordering with either evaluator.
 
 For neural MCTS, pass the same predictor and your MCTS options to
-`NeuralMctsPlayer<>` from `<core/neural_mcts_player.hpp>`. PUCT uses the policy
+`NeuralMctsPlayer<>` from `<players/neural/neural_mcts_player.hpp>`. PUCT uses the policy
 priors from the first move selection. Each new nonterminal leaf supplies its
 value and priors in one prediction. The player retains these predictions with
 the game tree and clears them when `set_predictor` switches model IDs. The
@@ -358,9 +371,9 @@ to the alpha-beta player. This example gives an extra point for each permanent
 friendly stone and each vulnerable enemy stone, relative to the opponent.
 
 ```cpp
-#include <core/alpha_beta_player.hpp>
-#include <core/tournament.hpp>
-#include <core/weighted_evaluator.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <tournament/tournament.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 
 using namespace pretahovana;
 const WeightedEvaluator<> evaluator({.permanent = 1, .vulnerability = 1});
@@ -373,7 +386,7 @@ auto games = run_paired_tournament(strategic, material, 100, 42);
 The search clamps their sum to the possible stone margin. A finished board
 always uses the actual margin.
 
-Use `PhaseEvaluator` from `<core/phase_evaluator.hpp>` to supply separate opening,
+Use `PhaseEvaluator` from `<evaluation/phase_evaluator.hpp>` to supply separate opening,
 midgame, and endgame weights. The evaluator selects weights for each position
 searched. Opening lasts while more than two thirds of the holes are empty,
 midgame while more than one third are empty, and endgame covers the rest.

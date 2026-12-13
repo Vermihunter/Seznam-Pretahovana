@@ -1,4 +1,4 @@
-#include <core/neural_value_player.hpp>
+#include <players/neural/neural_value_player.hpp>
 
 #include <gtest/gtest.h>
 

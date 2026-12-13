@@ -1,4 +1,4 @@
-#include <core/positional_evaluation.hpp>
+#include <evaluation/features/positional_evaluation.hpp>
 #include <gtest/gtest.h>
 
 #include <algorithm>

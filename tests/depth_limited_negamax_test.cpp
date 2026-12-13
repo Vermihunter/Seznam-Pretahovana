@@ -1,5 +1,5 @@
-#include <core/depth_limited_negamax.hpp>
-#include <core/material_evaluator.hpp>
+#include <search/alphabeta/depth_limited_negamax.hpp>
+#include <evaluation/material_evaluator.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

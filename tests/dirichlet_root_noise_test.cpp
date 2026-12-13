@@ -1,4 +1,4 @@
-#include <core/dirichlet_root_noise.hpp>
+#include <search/mcts/dirichlet_root_noise.hpp>
 #include <core/move_probabilities.hpp>
 #include <gtest/gtest.h>
 

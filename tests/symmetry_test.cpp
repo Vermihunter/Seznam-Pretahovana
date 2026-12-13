@@ -1,6 +1,6 @@
-#include <core/hex_symmetry.hpp>
-#include <core/symmetry_transposition_table.hpp>
-#include <training/symmetry_augmentation.hpp>
+#include <core/geometry/hex_symmetry.hpp>
+#include <search/alphabeta/symmetry_transposition_table.hpp>
+#include <training/dataset/symmetry_augmentation.hpp>
 
 #include <gtest/gtest.h>
 #include <set>

@@ -33,8 +33,11 @@ def build(tmp, args):
                         f"-DVARIANT={name}", "-c", source, "-o", obj], check=True)
         objects.append(obj)
         rev = subprocess.run(["git", "-C", tree, "rev-parse", "HEAD"], capture_output=True, text=True)
+        header = include / "search/alphabeta/alpha_beta.hpp"
+        if not header.exists():
+            header = include / "core/alpha_beta.hpp"
         versions[name] = dict(revision=rev.stdout.strip() or None,
-                              alpha_beta_sha256=hashlib.sha256((include / "core/alpha_beta.hpp").read_bytes()).hexdigest())
+                              alpha_beta_sha256=hashlib.sha256(header.read_bytes()).hexdigest())
     binary = tmp / "compare"
     subprocess.run([compiler, *FLAGS, "-I", args.candidate / "include", source, *objects, "-o", binary], check=True)
     for name, interval in zip(VARIANTS, output(binary, "intervals").split()):
