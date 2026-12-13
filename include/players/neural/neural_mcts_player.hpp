@@ -1,7 +1,7 @@
 #pragma once
 
 #include <search/mcts/dirichlet_root_noise.hpp>
-#include <core/mcts_player_base.hpp>
+#include <players/mcts_player_base.hpp>
 #include <search/mcts/neural_mcts_iteration.hpp>
 
 namespace pretahovana {

@@ -1,4 +1,4 @@
-#include <core/greedy_player.hpp>
+#include <players/classical/greedy_player.hpp>
 #include <http/match_checkpoint.hpp>
 
 #include <cstdlib>

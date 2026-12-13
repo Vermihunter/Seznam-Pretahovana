@@ -92,7 +92,7 @@ A neural build can use the trained policy directly through the player interface.
 Load the checkpoint once, then call the same player on each turn.
 
 ```cpp
-#include <core/neural_policy_player.hpp>
+#include <players/neural/neural_policy_player.hpp>
 #include <neural/device.hpp>
 #include <neural/torch_policy_value_predictor.hpp>
 
@@ -102,7 +102,7 @@ NeuralPolicyPlayer<> player(neural::load_policy_value_predictor<>(
 auto result = player.choose_move(board, side_to_move, limits);
 ```
 
-Use `NeuralValuePlayer<>` from `<core/neural_value_player.hpp>` with the same
+Use `NeuralValuePlayer<>` from `<players/neural/neural_value_player.hpp>` with the same
 checkpoint loader to look one move ahead. It evaluates legal successor boards
 in a batch and chooses the move with the lowest predicted value for the opponent.
 The final placement uses the exact stone margin.
@@ -129,7 +129,7 @@ AlphaBetaPlayer<CompetitionGeometry, NeuralLeafEvaluator<>> both({}, NeuralLeafE
 Omit the third argument to use classical ordering with either evaluator.
 
 For neural MCTS, pass the same predictor and your MCTS options to
-`NeuralMctsPlayer<>` from `<core/neural_mcts_player.hpp>`. PUCT uses the policy
+`NeuralMctsPlayer<>` from `<players/neural/neural_mcts_player.hpp>`. PUCT uses the policy
 priors from the first move selection. Each new nonterminal leaf supplies its
 value and priors in one prediction. The player retains these predictions with
 the game tree and clears them when `set_predictor` switches model IDs. The
@@ -359,7 +359,7 @@ to the alpha-beta player. This example gives an extra point for each permanent
 friendly stone and each vulnerable enemy stone, relative to the opponent.
 
 ```cpp
-#include <core/alpha_beta_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
 #include <core/tournament.hpp>
 #include <evaluation/weighted_evaluator.hpp>
 

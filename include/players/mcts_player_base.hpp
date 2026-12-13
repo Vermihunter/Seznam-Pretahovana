@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/alpha_beta_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
 #include <search/mcts/mcts_search.hpp>
 
 namespace pretahovana {

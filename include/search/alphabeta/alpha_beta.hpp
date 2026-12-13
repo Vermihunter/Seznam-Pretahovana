@@ -4,7 +4,7 @@
 #include <evaluation/evaluator.hpp>
 #include <search/alphabeta/move_history.hpp>
 #include <search/alphabeta/negamax.hpp>
-#include <core/player.hpp>
+#include <players/player.hpp>
 #include <search/alphabeta/policy_move_order.hpp>
 #include <search/alphabeta/score_bound.hpp>
 

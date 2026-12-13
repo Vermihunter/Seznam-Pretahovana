@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/player.hpp>
+#include <players/player.hpp>
 #include <core/policy_value_predictor.hpp>
 
 #include <bit>

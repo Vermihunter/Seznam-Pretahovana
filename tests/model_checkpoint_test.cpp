@@ -1,5 +1,5 @@
-#include <core/neural_mcts_player.hpp>
-#include <core/neural_policy_player.hpp>
+#include <players/neural/neural_mcts_player.hpp>
+#include <players/neural/neural_policy_player.hpp>
 #include <neural/torch_policy_value_predictor.hpp>
 #include <neural/board_encoding.hpp>
 #include <neural/device.hpp>

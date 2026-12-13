@@ -4,10 +4,10 @@
 #include "llm_player_options.hpp"
 #include "neural_player_options.hpp"
 #include <config/mcts_config.hpp>
-#include <core/alpha_beta_player.hpp>
-#include <core/greedy_player.hpp>
-#include <core/mcts_player.hpp>
-#include <core/random_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <players/classical/greedy_player.hpp>
+#include <players/classical/mcts_player.hpp>
+#include <players/classical/random_player.hpp>
 #include <core/tournament_export.hpp>
 
 namespace pretahovana::cli {

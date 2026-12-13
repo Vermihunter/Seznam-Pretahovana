@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/player.hpp>
+#include <players/player.hpp>
 
 #include <core/random_move.hpp>
 #include <random>

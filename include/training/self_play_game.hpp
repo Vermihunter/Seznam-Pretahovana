@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/neural_mcts_player.hpp>
+#include <players/neural/neural_mcts_player.hpp>
 #include <training/self_play_options.hpp>
 #include <training/teacher_game.hpp>
 

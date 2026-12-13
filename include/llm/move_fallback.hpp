@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/greedy_player.hpp>
+#include <players/classical/greedy_player.hpp>
 #include <llm/inference_budget.hpp>
 #include <llm/move_decision.hpp>
 

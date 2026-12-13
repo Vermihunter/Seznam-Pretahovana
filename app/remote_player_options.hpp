@@ -3,11 +3,11 @@
 #include "alpha_beta_options.hpp"
 #include "neural_player_options.hpp"
 #include <config/mcts_config.hpp>
-#include <core/mcts_player.hpp>
-#include <core/alpha_beta_player.hpp>
-#include <core/greedy_player.hpp>
-#include <core/player_factory.hpp>
-#include <core/random_player.hpp>
+#include <players/classical/mcts_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <players/classical/greedy_player.hpp>
+#include <players/player_factory.hpp>
+#include <players/classical/random_player.hpp>
 #include <evaluation/weighted_evaluator.hpp>
 #include <http/client.hpp>
 

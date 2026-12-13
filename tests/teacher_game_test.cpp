@@ -1,8 +1,8 @@
 #include <training/self_play_game.hpp>
 #include <training/teacher_game.hpp>
 
-#include <core/alpha_beta_player.hpp>
-#include <core/mcts_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <players/classical/mcts_player.hpp>
 #include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 

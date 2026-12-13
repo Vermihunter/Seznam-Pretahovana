@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/mcts_player_base.hpp>
+#include <players/mcts_player_base.hpp>
 #include <search/mcts/capture_gain_policy.hpp>
 #include <search/mcts/uniform_random_policy.hpp>
 

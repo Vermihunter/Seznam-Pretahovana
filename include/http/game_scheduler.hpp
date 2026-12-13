@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/player_factory.hpp>
+#include <players/player_factory.hpp>
 #include <http/client.hpp>
 #include <http/remote_game.hpp>
 

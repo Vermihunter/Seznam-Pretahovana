@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/alpha_beta_player.hpp>
-#include <core/mcts_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <players/classical/mcts_player.hpp>
 #include <core/game/opening.hpp>
 #include <training/dataset.hpp>
 #include <training/mcts_teacher_options.hpp>

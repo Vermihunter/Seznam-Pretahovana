@@ -1,4 +1,4 @@
-#include <core/neural_mcts_player.hpp>
+#include <players/neural/neural_mcts_player.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

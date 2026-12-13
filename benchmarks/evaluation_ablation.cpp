@@ -1,4 +1,4 @@
-#include <core/alpha_beta_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
 #include <core/board/board_text.hpp>
 #include "evaluation_match.hpp"
 #include <evaluation/weighted_evaluator.hpp>

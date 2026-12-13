@@ -1,9 +1,9 @@
 // One local match per process so peak RSS belongs to a single configuration.
 #include "evaluation_match.hpp"
 #include <config/mcts_config.hpp>
-#include <core/alpha_beta_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
 #include <core/board/board_text.hpp>
-#include <core/mcts_player.hpp>
+#include <players/classical/mcts_player.hpp>
 #include <evaluation/weighted_evaluator.hpp>
 
 #include <sys/resource.h>

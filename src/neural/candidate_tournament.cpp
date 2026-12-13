@@ -1,11 +1,11 @@
 #include <neural/candidate_tournament.hpp>
 #include <neural/torch_policy_value_predictor.hpp>
 
-#include <core/alpha_beta_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
 #include <core/board/board_text.hpp>
 #include <core/geometry/hex_symmetry.hpp>
-#include <core/mcts_player.hpp>
-#include <core/neural_mcts_player.hpp>
+#include <players/classical/mcts_player.hpp>
+#include <players/neural/neural_mcts_player.hpp>
 #include <search/alphabeta/position_key.hpp>
 #include <core/tournament_statistics.hpp>
 #include <evaluation/weighted_evaluator.hpp>

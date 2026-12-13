@@ -1,9 +1,9 @@
 #include "neural_player_options.hpp"
 
 #include <evaluation/neural/neural_leaf_evaluator.hpp>
-#include <core/neural_mcts_player.hpp>
-#include <core/neural_policy_player.hpp>
-#include <core/neural_value_player.hpp>
+#include <players/neural/neural_mcts_player.hpp>
+#include <players/neural/neural_policy_player.hpp>
+#include <players/neural/neural_value_player.hpp>
 #include <neural/device.hpp>
 #include <neural/torch_policy_value_predictor.hpp>
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/player.hpp>
+#include <players/player.hpp>
 
 #include <bit>
 #include <limits>

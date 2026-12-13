@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/random_player.hpp>
+#include <players/classical/random_player.hpp>
 
 #include <array>
 #include <cstdint>

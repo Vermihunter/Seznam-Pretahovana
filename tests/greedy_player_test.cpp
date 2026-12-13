@@ -1,4 +1,4 @@
-#include <core/greedy_player.hpp>
+#include <players/classical/greedy_player.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

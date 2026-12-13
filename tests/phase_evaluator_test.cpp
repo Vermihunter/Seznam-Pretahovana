@@ -1,4 +1,4 @@
-#include <core/alpha_beta_player.hpp>
+#include <players/classical/alpha_beta_player.hpp>
 #include <evaluation/phase_evaluator.hpp>
 #include <gtest/gtest.h>
 

@@ -2,7 +2,7 @@
 #include <core/board/board.hpp>
 #include <evaluation/features/capture_potential.hpp>
 #include <evaluation/features/multi_capture_threats.hpp>
-#include <core/random_player.hpp>
+#include <players/classical/random_player.hpp>
 #include <gtest/gtest.h>
 
 #include <initializer_list>
