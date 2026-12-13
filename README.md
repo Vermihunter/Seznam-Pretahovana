@@ -13,6 +13,9 @@ cmake --build build
 ./build/app/pretahovana/pretahovana 18
 ```
 
+The [pre-refactoring baseline](docs/refactoring-baseline.md) records saved competition
+evidence and reproducible build, test and Release benchmark measurements (M8.1).
+
 ## Optional neural build
 
 The default build uses only the classical engine. For neural tools on Linux x86-64,
