@@ -4,6 +4,12 @@ project(Pretahovana LANGUAGES CXX)
 set(CMAKE_CXX_EXTENSIONS OFF)
 option(PRETAHOVANA_ENABLE_NEURAL "Build neural tools with LibTorch" OFF)
 
+set(PRETAHOVANA_SANITIZER "" CACHE STRING "Project instrumentation: address,undefined or thread")
+set_property(CACHE PRETAHOVANA_SANITIZER PROPERTY STRINGS "" "address,undefined" "thread")
+if(NOT PRETAHOVANA_SANITIZER STREQUAL "" AND NOT PRETAHOVANA_SANITIZER MATCHES "^(address,undefined|thread)$")
+    message(FATAL_ERROR "Unsupported PRETAHOVANA_SANITIZER: ${PRETAHOVANA_SANITIZER}")
+endif()
+
 include(cmake/Dotenv.cmake)
 add_project_dotenv()
 
@@ -47,6 +53,8 @@ if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
 
+include(cmake/ProjectDiagnostics.cmake)
+
 # Apply diagnostics privately to targets declared in our source directories.
 if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$" AND NOT MSVC)
     get_property(subdirs DIRECTORY PROPERTY SUBDIRECTORIES)
@@ -57,12 +65,13 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$" AND NOT MSVC)
             foreach(target IN LISTS targets)
                 get_target_property(kind "${target}" TYPE)
                 if(kind MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY|OBJECT_LIBRARY)$")
-                    target_compile_options("${target}" PRIVATE
-                        "$<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic>")
+                    apply_project_diagnostics("${target}" "${kind}")
                 endif()
             endforeach()
         endif()
     endforeach()
+elseif(PRETAHOVANA_SANITIZER)
+    message(FATAL_ERROR "Sanitizer presets require a GNU-style GCC or Clang toolchain")
 endif()
 
 find_package(Doxygen QUIET)

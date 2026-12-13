@@ -1,25 +1,52 @@
 # Build and test
 
-## Build the classical tools
+## Choose a preset
 
-The competition client transport requires libcurl 7.80 or later. On Ubuntu, install `libcurl4-openssl-dev` before configuring CMake.
+Run commands from the repository root with CMake 3.20 or newer, Make and a C++23 compiler. The presets use Unix Makefiles. Each writes to `build/presets/<name>/`. In guides that show `./build/app/…`, substitute your preset directory for `./build`.
 
-Build and run from the project root:
+| Preset | Use |
+| --- | --- |
+| `debug` | Classical engine and tests with debug symbols. |
+| `release` | Optimized classical tools, tests and benchmarks. |
+| `neural-debug`, `neural-release` | Corresponding builds with LibTorch tools and tests. |
+| `asan` | Debug build with AddressSanitizer and UndefinedBehaviorSanitizer. |
+| `tsan` | Separate debug build with ThreadSanitizer. |
+| `analysis` | Debug build with `compile_commands.json` for clang-tidy. |
+
+## Build and test the classical engine
+
+The client requires libcurl 7.80 or newer. On Ubuntu install `libcurl4-openssl-dev`. The test suite also uses Node.js 22, jq and loopback HTTP fixtures. The first configure may download pinned dependencies. [Linux CI packages](../.github/workflows/ci.yml)
 
 ```sh
-cmake -S . -B build
-cmake --build build
-./build/app/pretahovana/pretahovana
-./build/app/pretahovana/pretahovana 18
+cmake --preset release
+cmake --build --preset release --parallel 2
+ctest --preset release
+./build/presets/release/app/pretahovana/pretahovana 18
 ```
 
-## Run the tests
+Omit the hole number to print the game’s name. Use the same preset name for configure, build and test. To see the available names, run `cmake --list-presets=all`.
 
-Run commands from the repository root. The full test suite uses Node.js 22, jq and loopback HTTP fixtures. The Linux workflow lists the packages installed on a clean runner. [Linux CI](../.github/workflows/ci.yml)
+## Instrument a debug build
+
+The sanitizer presets instrument project targets and link the corresponding runtime into project executables. Use a GCC or GNU-style Clang toolchain with the sanitizer runtime available on your host.
 
 ```sh
-ctest --test-dir build --output-on-failure --no-tests=error
+cmake --preset asan
+cmake --build --preset asan --parallel 2
+ctest --preset asan -R '^CapturesTest'
 ```
+
+For thread checks, select the compiler on the first configure of the `tsan` directory. On the verification host, the GCC 11 TSan runtime stopped at startup with `unexpected memory mapping`. The Clang 21 runtime ran the board-inspection tool successfully.
+
+```sh
+CXX=clang++-21 cmake --preset tsan
+cmake --build --preset tsan --parallel 2
+ctest --preset tsan -R '^TournamentTest\.Parallel'
+```
+
+For the tested compiler combinations, commands and results, see [sanitizer verification](development/sanitizers.md).
+
+For the compilation database, use the [clang-tidy workflow](development/static-analysis.md).
 
 ## Optional neural build
 
@@ -31,12 +58,13 @@ Both use the C++11 libstdc++ ABI. Build with a compatible compiler and keep its
 default `_GLIBCXX_USE_CXX11_ABI=1`. For CUDA, install the matching toolkit
 and a compatible NVIDIA driver.
 
+Set `CMAKE_PREFIX_PATH` to the extracted LibTorch directory for the configure command. Local overrides can also go in the ignored `CMakeUserPresets.json`.
+
 ```sh
-cmake -S . -B build-neural -DPRETAHOVANA_ENABLE_NEURAL=ON -DBUILD_TESTING=ON \
-  -DCMAKE_PREFIX_PATH=/absolute/path/to/libtorch
-cmake --build build-neural --target neural-check neural_tests nn-benchmark nn-train nn-self-play nn-evaluate nn-reinforce generate-dataset neural-tournament neural-train neural-compete
-ctest --test-dir build-neural -R '^Neural' --output-on-failure
-./build-neural/app/neural-check/neural-check --device auto
+CMAKE_PREFIX_PATH=/absolute/path/to/libtorch cmake --preset neural-release
+cmake --build --preset neural-release --parallel 2
+ctest --preset neural-release -R '^Neural'
+./build/presets/neural-release/app/neural-check/neural-check --device auto
 ```
 
 ## Check the selected device
