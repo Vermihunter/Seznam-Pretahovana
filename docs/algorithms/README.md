@@ -3,8 +3,11 @@
 ## Classical players
 
 - [Configure alpha-beta search](alpha-beta.md)
-- [Configure evaluation weights](evaluation.md)
+- [Transposition bounds and move ordering](search-cache.md)
+- [Evaluate a search leaf](evaluation.md)
 - [Monte Carlo tree search](mcts.md)
+- [UCT, PUCT and reward perspective](mcts-selection.md)
+- [Exact endgames and proof players](endgame.md)
 
 ## Neural players
 

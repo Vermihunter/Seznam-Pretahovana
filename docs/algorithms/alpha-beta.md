@@ -1,4 +1,14 @@
-# Configure alpha-beta search
+# Alpha-beta search
+
+## Negamax and pruning
+
+Every node asks what stone margin the **side to move** can secure. At a terminal board the answer is the actual margin. At the depth limit the evaluator estimates it. Negamax tries each placement, negates the opponent’s reply and keeps the largest result.
+
+Suppose move A already guarantees +3. To challenge it, move B must survive every opponent reply. If one reply gives the opponent +2, B can yield at most −2 for us. Search can skip B’s remaining replies. In code, the child receives the reversed window `[-beta, -alpha]`. A score reaching `beta` is enough for a cutoff. [Search implementation](../../include/search/alphabeta/alpha_beta.hpp)
+
+## Iterative deepening
+
+Depths 1, 2, 3 and so on share one deadline and one node budget. Only a finished iteration replaces the chosen move and principal variation (the best line found). If depth four is interrupted, depth three’s move survives. Until depth one finishes, the fallback is the lowest legal hole. [Iterative search](../../include/search/alphabeta/iterative_deepening.hpp) · [Cache bounds and ordering](search-cache.md)
 
 ## Set search limits
 
@@ -9,7 +19,7 @@ by default. Use `--max-depth N` to set the usual depth and `--node-limit N` to c
 With `--endgame-empties 6`, the player attempts to solve the game once six or fewer
 holes remain, even if this exceeds the usual depth. If the time or node budget
 runs out, it uses the deepest completed search, or a legal fallback if none finished.
-The default threshold of zero disables the extension.
+The default threshold of zero disables the extension. [Exact endgames](endgame.md)
 The tournament's `--move-time-ms` sets the per-move deadline; the remote clients
 use the server deadline and their configured submission reserve.
 
@@ -27,13 +37,5 @@ To try retaining the 1 MiB search table between turns, select
 ```
 
 Games come in pairs with swapped sides. Omit `--output` to print JSON to standard output. Add `--move-time-ms 100` for a 100 ms budget per move.
-
-## Search for a forced win
-
-The `alpha-beta-proof` player uses material and vulnerability alpha-beta. With 18 or fewer empty holes it saves a fallback, then searches for a forced win within the same move deadline. A completed proof is recorded as `forced_win` in the turn log. Use a Release build with CPU-native optimizations for timed local or server runs.
-
-```bash
-./build/app/train/train --url https://pretahovana.prcek.io --player alpha-beta-proof --max-depth 37 --level 13 --side second --games 1 --concurrency 1
-```
 
 [Algorithms index](README.md) · [Documentation index](../README.md)

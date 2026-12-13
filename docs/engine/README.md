@@ -33,4 +33,6 @@ Run an offline tournament from the project root and save the JSON report:
 ./build/app/tournament/tournament --player-a random --player-b greedy --games 10 --seed 42 --threads 2 --output results.json
 ```
 
+[Inspect an MCTS tournament report](mcts-tournament-report.md)
+
 [Documentation index](../README.md)
