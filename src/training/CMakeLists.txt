@@ -1,5 +1,7 @@
 find_package(ZLIB 1.2.9 REQUIRED)
 add_library(pretahovana_training STATIC
+    run_lock.cpp
+    reinforcement/json_file.cpp
     dataset/dataset.cpp
     dataset/dataset_split.cpp
     reinforcement/replay_buffer.cpp

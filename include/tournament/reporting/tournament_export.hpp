@@ -10,6 +10,7 @@
 
 namespace pretahovana {
 
+// Identify the model and inference settings used for one seat.
 struct TournamentModelConfig {
     std::string checkpoint;
     std::string id;
@@ -17,6 +18,7 @@ struct TournamentModelConfig {
     bool policy_ordering;
 };
 
+// Capture the settings for the player assigned to a tournament seat.
 struct TournamentPlayerConfig {
     std::string type;
     std::optional<std::uint32_t> seed;
@@ -27,6 +29,7 @@ struct TournamentPlayerConfig {
     std::optional<TournamentLlmConfig> llm;
 };
 
+// Describe the opening schedule and the two configured players.
 struct TournamentConfig {
     std::uint32_t opening_seed;
     TournamentPlayerConfig a;
@@ -35,43 +38,17 @@ struct TournamentConfig {
     std::size_t max_workers = 1;
 };
 
+namespace detail {
+// Combine the per-game records with the configuration and aggregate statistics.
+std::string format_tournament_report(const TournamentConfig& config, nlohmann::json records,
+                                     const TournamentStatistics& totals, const LlmStatistics& llm_a,
+                                     const LlmStatistics& llm_b);
+} // namespace detail
+
 // Export results in paired schedule order. The caller supplies the settings used for the run.
 template<class Geometry>
 std::string export_tournament(const TournamentConfig& config, const std::vector<GameResult<Geometry>>& games) {
     using Json = nlohmann::json;
-    const auto player = [](const TournamentPlayerConfig& p) -> Json {
-        Json config{{"type", p.type}, {"seed", p.seed ? Json(*p.seed) : Json(nullptr)}};
-        if (p.search) {
-            config["max_depth"] = p.search->max_depth;
-            config["endgame_empties"] = p.search->endgame_empties;
-            config["node_limit"] = p.search->node_limit;
-            config["table_bytes"] = p.search->table_bytes;
-        }
-        if (p.llm) {
-            config["node_limit"] = p.node_limit;
-            config["llm"] = llm_settings_report(*p.llm);
-        }
-        if (p.model) {
-            config["node_limit"] = p.node_limit;
-            config["model"] = {{"checkpoint", p.model->checkpoint}, {"id", p.model->id}, {"device", p.model->device}};
-            if (p.type == "neural-alphabeta") config["policy_ordering"] = p.model->policy_ordering;
-        }
-        if (p.mcts) {
-            config["exploration"] = p.mcts->uct_exploration;
-            config["simulation_limit"] = p.mcts->simulation_limit;
-            config["endgame_empties"] = p.mcts->endgame_empties;
-            config["node_limit"] = p.node_limit;
-            if (p.type == "mcts")
-                config["rollout"] = p.mcts->rollout == RolloutStrategy::capture_gain ? "capture_gain" : "uniform_random";
-        }
-        return config;
-    };
-    const auto score = [](const TournamentScore& s) -> Json {
-        return {{"stones", s.stones}, {"wins", s.wins}, {"timeouts", s.timeouts}};
-    };
-    const auto statistics = [&](const PlayerStatistics& p) -> Json {
-        return {{"total", score(p.total())}, {"as_first", score(p.as_first)}, {"as_second", score(p.as_second)}};
-    };
     const auto side = [](std::optional<Side> value) -> Json {
         if (!value) return nullptr;
         return *value == Side::first ? "first" : "second";
@@ -106,15 +83,7 @@ std::string export_tournament(const TournamentConfig& config, const std::vector<
             records.back()["timeout_llm"] = record_llm(*game.timed_out_by, *game.timeout_llm, true);
     }
     const auto totals = summarize_tournament(games);
-    Json report = {
-        {"config", {{"opening_seed", config.opening_seed}, {"a", player(config.a)}, {"b", player(config.b)},
-                    {"max_workers", config.max_workers}, {"game_count", games.size()},
-                    {"move_budget_ns", config.move_budget ? Json(config.move_budget->count()) : Json(nullptr)}}},
-        {"games", std::move(records)},
-        {"statistics", {{"a", statistics(totals.a)}, {"b", statistics(totals.b)}}}};
-    if (config.a.llm) report["statistics"]["a"]["llm"] = llm_statistics_report(llm_a, config.a.llm->pricing);
-    if (config.b.llm) report["statistics"]["b"]["llm"] = llm_statistics_report(llm_b, config.b.llm->pricing);
-    return report.dump();
+    return detail::format_tournament_report(config, std::move(records), totals, llm_a, llm_b);
 }
 
 } // namespace pretahovana

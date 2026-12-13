@@ -1,35 +1,18 @@
 #pragma once
 
 #include <filesystem>
-#include <fstream>
+#include <string>
 #include <nlohmann/json.hpp>
 
 namespace pretahovana::training {
 
 // Load one published record and reject missing files before parsing.
-inline nlohmann::json read_json(const std::filesystem::path& path) {
-    std::ifstream in(path);
-    if (!in) {
-        throw std::runtime_error("Cannot open " + path.string());
-    }
-    return nlohmann::json::parse(in);
-}
+nlohmann::json read_json(const std::filesystem::path& path);
 
 // The caller owns the directory lock. Readers see only complete records.
-inline void publish_text(const std::filesystem::path& path, const std::string& contents) {
-    auto staging = path;
-    staging += ".tmp";
-    std::ofstream out;
-    out.exceptions(std::ios::badbit | std::ios::failbit);
-    out.open(staging);
-    out << contents << '\n';
-    out.close();
-    std::filesystem::rename(staging, path);
-}
+void publish_text(const std::filesystem::path& path, const std::string& contents);
 
 // Preserve the indented journal format used for human-readable training records.
-inline void publish_json(const std::filesystem::path& path, const nlohmann::json& value) {
-    publish_text(path, value.dump(2));
-}
+void publish_json(const std::filesystem::path& path, const nlohmann::json& value);
 
 } // namespace pretahovana::training
