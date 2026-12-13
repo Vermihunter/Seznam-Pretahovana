@@ -3,8 +3,8 @@
 #include "tuning_positions.hpp"
 
 #include <core/alpha_beta_player.hpp>
-#include <core/board_text.hpp>
-#include <core/opening.hpp>
+#include <core/board/board_text.hpp>
+#include <core/game/opening.hpp>
 #include <core/weighted_evaluator.hpp>
 
 #include <algorithm>

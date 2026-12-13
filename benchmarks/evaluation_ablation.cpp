@@ -1,5 +1,5 @@
 #include <core/alpha_beta_player.hpp>
-#include <core/board_text.hpp>
+#include <core/board/board_text.hpp>
 #include "evaluation_match.hpp"
 #include <core/weighted_evaluator.hpp>
 #include "held_out_positions.hpp"

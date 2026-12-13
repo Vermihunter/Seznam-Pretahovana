@@ -1,4 +1,4 @@
-#include <core/game.hpp>
+#include <core/game/game.hpp>
 
 namespace pretahovana {
 

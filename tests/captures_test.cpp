@@ -1,4 +1,4 @@
-#include <core/board.hpp>
+#include <core/board/board.hpp>
 #include <core/capture_potential.hpp>
 #include <core/multi_capture_threats.hpp>
 #include <core/random_player.hpp>

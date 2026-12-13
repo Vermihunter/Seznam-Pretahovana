@@ -2,7 +2,7 @@
 #include "tuning_positions.hpp"
 
 #include <core/alpha_beta_player.hpp>
-#include <core/board_text.hpp>
+#include <core/board/board_text.hpp>
 #include <core/greedy_player.hpp>
 #include <core/parallel_tournament.hpp>
 #include <core/weighted_evaluator.hpp>

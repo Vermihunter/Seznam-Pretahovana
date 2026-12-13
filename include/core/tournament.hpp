@@ -1,7 +1,7 @@
 #pragma once
 
 #include <core/local_game.hpp>
-#include <core/opening.hpp>
+#include <core/game/opening.hpp>
 
 #include <cstddef>
 #include <stdexcept>

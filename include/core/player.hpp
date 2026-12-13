@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/board.hpp>
+#include <core/board/board.hpp>
 #include <core/mcts_search_statistics.hpp>
 
 #include <algorithm>

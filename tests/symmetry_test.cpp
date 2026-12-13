@@ -1,4 +1,4 @@
-#include <core/hex_symmetry.hpp>
+#include <core/geometry/hex_symmetry.hpp>
 #include <training/symmetry_augmentation.hpp>
 
 #include <gtest/gtest.h>

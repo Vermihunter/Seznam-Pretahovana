@@ -1,6 +1,6 @@
 #include <core/alpha_beta_player.hpp>
 #include <core/negamax.hpp>
-#include <core/opening.hpp>
+#include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

@@ -1,5 +1,5 @@
 #include <protocol/position.hpp>
-#include <core/board_text.hpp>
+#include <core/board/board_text.hpp>
 
 #include <bit>
 #include <stdexcept>

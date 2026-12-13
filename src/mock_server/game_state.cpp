@@ -1,5 +1,5 @@
 #include <mock_server/game_state.hpp>
-#include <core/board_render.hpp>
+#include <core/board/board_render.hpp>
 #include <mock_server/timestamp.hpp>
 
 #include <algorithm>

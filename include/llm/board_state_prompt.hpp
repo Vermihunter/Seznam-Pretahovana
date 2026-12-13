@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/board.hpp>
+#include <core/board/board.hpp>
 #include <llm/hole_indices.hpp>
 #include <llm/inference_request.hpp>
 

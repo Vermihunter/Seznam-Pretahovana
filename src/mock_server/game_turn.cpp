@@ -1,7 +1,7 @@
 #include <mock_server/game_turn.hpp>
 #include <mock_server/match_schedule.hpp>
 #include <core/greedy_player.hpp>
-#include <core/opening.hpp>
+#include <core/game/opening.hpp>
 
 namespace pretahovana::mock_server {
 namespace {

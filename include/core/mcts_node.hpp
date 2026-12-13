@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/board.hpp>
+#include <core/board/board.hpp>
 #include <core/policy_value_prediction.hpp>
 
 #include <bit>

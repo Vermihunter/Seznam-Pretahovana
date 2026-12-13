@@ -1,5 +1,5 @@
-#include <core/game.hpp>
-#include <core/neighbours.hpp>
+#include <core/game/game.hpp>
+#include <core/geometry/neighbours.hpp>
 
 #include <charconv>
 #include <iostream>

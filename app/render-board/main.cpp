@@ -1,4 +1,4 @@
-#include <core/board_render.hpp>
+#include <core/board/board_render.hpp>
 
 #include <iostream>
 

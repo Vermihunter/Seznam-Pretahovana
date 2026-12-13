@@ -1,7 +1,7 @@
 #include <neural/candidate_tournament.hpp>
 #include <neural/model_checkpoint.hpp>
-#include <core/board_text.hpp>
-#include <core/hex_symmetry.hpp>
+#include <core/board/board_text.hpp>
+#include <core/geometry/hex_symmetry.hpp>
 #include <core/position_key.hpp>
 
 #include <gtest/gtest.h>

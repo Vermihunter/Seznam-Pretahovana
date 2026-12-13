@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/board.hpp>
+#include <core/board/board.hpp>
 #include <mock_server/move_timing.hpp>
 #include <mock_server/training_statistics.hpp>
 #include <protocol/game.hpp>

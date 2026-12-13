@@ -1,7 +1,7 @@
 #pragma once
 
 #include <core/alpha_beta_options.hpp>
-#include <core/board_text.hpp>
+#include <core/board/board_text.hpp>
 #include <core/llm_report.hpp>
 #include <core/mcts_options.hpp>
 #include <core/mcts_statistics_json.hpp>

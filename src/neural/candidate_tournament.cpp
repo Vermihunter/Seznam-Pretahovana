@@ -2,8 +2,8 @@
 #include <neural/torch_policy_value_predictor.hpp>
 
 #include <core/alpha_beta_player.hpp>
-#include <core/board_text.hpp>
-#include <core/hex_symmetry.hpp>
+#include <core/board/board_text.hpp>
+#include <core/geometry/hex_symmetry.hpp>
 #include <core/mcts_player.hpp>
 #include <core/neural_mcts_player.hpp>
 #include <core/position_key.hpp>

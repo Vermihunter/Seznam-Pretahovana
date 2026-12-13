@@ -2,7 +2,7 @@
 #include "evaluation_match.hpp"
 #include <config/mcts_config.hpp>
 #include <core/alpha_beta_player.hpp>
-#include <core/board_text.hpp>
+#include <core/board/board_text.hpp>
 #include <core/mcts_player.hpp>
 #include <core/weighted_evaluator.hpp>
 

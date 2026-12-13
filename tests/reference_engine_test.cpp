@@ -1,4 +1,4 @@
-#include <core/board.hpp>
+#include <core/board/board.hpp>
 #include <gtest/gtest.h>
 
 #include <algorithm>

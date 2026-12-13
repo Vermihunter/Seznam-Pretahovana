@@ -1,6 +1,6 @@
 #include <core/greedy_player.hpp>
 #include <core/local_game.hpp>
-#include <core/opening.hpp>
+#include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 #include <thread>
 

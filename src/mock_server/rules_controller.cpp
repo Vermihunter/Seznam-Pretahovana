@@ -1,5 +1,5 @@
 #include <mock_server/rules_controller.hpp>
-#include <core/coordinates.hpp>
+#include <core/geometry/coordinates.hpp>
 #include <mock_server/responses.hpp>
 
 #include <drogon/HttpSimpleController.h>

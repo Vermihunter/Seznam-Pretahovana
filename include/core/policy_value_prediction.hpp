@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/geometry.hpp>
+#include <core/geometry/geometry.hpp>
 
 #include <array>
 

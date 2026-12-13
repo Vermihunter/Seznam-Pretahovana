@@ -1,5 +1,5 @@
 #include <neural/promotion.hpp>
-#include <core/board.hpp>
+#include <core/board/board.hpp>
 
 #include <cmath>
 #include <set>

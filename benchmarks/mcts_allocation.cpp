@@ -1,5 +1,5 @@
 #include <core/mcts_player.hpp>
-#include <core/opening.hpp>
+#include <core/game/opening.hpp>
 
 #include <chrono>
 #include <cmath>

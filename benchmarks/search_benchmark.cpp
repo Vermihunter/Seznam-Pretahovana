@@ -1,4 +1,4 @@
-#include <core/board_text.hpp>
+#include <core/board/board_text.hpp>
 #include <core/iterative_deepening.hpp>
 #include <core/material_evaluator.hpp>
 #include "tuning_positions.hpp"

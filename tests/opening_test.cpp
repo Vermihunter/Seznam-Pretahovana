@@ -1,4 +1,4 @@
-#include <core/opening.hpp>
+#include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

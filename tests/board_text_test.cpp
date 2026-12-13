@@ -1,4 +1,4 @@
-#include <core/board_text.hpp>
+#include <core/board/board_text.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

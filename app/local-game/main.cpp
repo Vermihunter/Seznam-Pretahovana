@@ -1,8 +1,8 @@
 #include "../offline_players.hpp"
 #include "../offline_report.hpp"
-#include <core/board_render.hpp>
+#include <core/board/board_render.hpp>
 #include <core/local_game.hpp>
-#include <core/opening.hpp>
+#include <core/game/opening.hpp>
 
 #include <iostream>
 

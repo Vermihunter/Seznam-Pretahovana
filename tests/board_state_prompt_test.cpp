@@ -1,4 +1,4 @@
-#include <core/board_text.hpp>
+#include <core/board/board_text.hpp>
 #include <llm/board_state_prompt.hpp>
 #include <gtest/gtest.h>
 #include <initializer_list>

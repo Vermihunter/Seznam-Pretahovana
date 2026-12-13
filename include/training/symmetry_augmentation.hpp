@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/hex_symmetry.hpp>
+#include <core/geometry/hex_symmetry.hpp>
 #include <training/training_sample.hpp>
 
 #include <random>

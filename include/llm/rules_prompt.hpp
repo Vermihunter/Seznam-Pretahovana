@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/geometry.hpp>
+#include <core/geometry/geometry.hpp>
 #include <llm/inference_request.hpp>
 
 #include <bit>

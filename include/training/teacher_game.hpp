@@ -2,7 +2,7 @@
 
 #include <core/alpha_beta_player.hpp>
 #include <core/mcts_player.hpp>
-#include <core/opening.hpp>
+#include <core/game/opening.hpp>
 #include <training/dataset.hpp>
 #include <training/mcts_teacher_options.hpp>
 #include <training/sample_visit_move.hpp>
