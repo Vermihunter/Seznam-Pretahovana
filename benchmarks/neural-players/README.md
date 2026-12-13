@@ -33,7 +33,7 @@ for the neural player and its opponent, in that order.
 From the repository root, with the neural Release build and the same checkpoint:
 
 ```sh
-benchmarks/neural-players.sh ./build-neural/app/tournament/neural-tournament \
+benchmarks/neural-players/neural-players.sh ./build-neural/app/tournament/neural-tournament \
   logs/neural-pretraining/mcts-256-seed42/model/best.pt > comparison.json
 ```
 
@@ -41,4 +41,4 @@ The recorded run pinned the process to logical CPU 6 with `taskset -c 6`. The
 script sets OpenMP and MKL to one thread. Wall-clock searches can vary by machine
 and system load. The result file records both opponents' mean move time, per-seat
 scores, and the checkpoint SHA-256. A null node limit denotes an unlimited budget.
-[Machine-readable comparison](results/neural-players-v1.json)
+[Machine-readable comparison](../results/neural-players-v1.json)

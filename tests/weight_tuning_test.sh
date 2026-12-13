@@ -24,7 +24,7 @@ jq -e --slurpfile config "$tmp/config.json" '
 ' "$tmp/report.json" >/dev/null
 
 # The earlier ablation used both frozen splits. Validation boards must be fresh.
-positions=$(dirname "$2")/positions/v1
+positions=$3
 jq -e --slurpfile tuning "$positions/tuning.json" --slurpfile previous "$positions/held-out.json" '
   [$tuning[0].games[], $previous[0].games[] | .positions.opening.board] as $used |
   all(.validation.openings[]; .board as $board | ($used | index($board)) == null)

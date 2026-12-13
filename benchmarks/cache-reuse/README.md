@@ -24,7 +24,7 @@ Each opening started with four seeded random placements and was played twice wit
 | Next four | 4 | 4 | 148 | 148 |
 | All eight | 9 | 7 | 298 | 294 |
 
-With the same eight openings as second, reuse won 2 games and averaged 17.125 stones. The baseline won 1 and averaged 16.875. Neither player timed out. The first four openings accounted for the entire net gain. The second four tied on both wins and stones in each seat. Treat the candidate as an experiment for level-13 training. [Game scores, replay choices, depths and times](results/per-game-cache-v1.json)
+With the same eight openings as second, reuse won 2 games and averaged 17.125 stones. The baseline won 1 and averaged 16.875. Neither player timed out. The first four openings accounted for the entire net gain. The second four tied on both wins and stones in each seat. Treat the candidate as an experiment for level-13 training. [Game scores, replay choices, depths and times](../results/per-game-cache-v1.json)
 
 ## Reproduce locally
 

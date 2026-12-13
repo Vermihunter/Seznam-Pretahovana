@@ -11,16 +11,7 @@
 
 ## Benchmark reports
 
-- [Concurrent search benchmark](../../benchmarks/concurrent-search.md)
-- [Classical alpha-beta deadline polling](../../benchmarks/deadline-polling.md)
-- [Evaluation feature experiment](../../benchmarks/evaluation-ablation.md)
-- [Capture-guided MCTS rollouts](../../benchmarks/mcts-rollouts.md)
-- [Classical MCTS against the frozen alpha-beta player](../../benchmarks/mcts-tuning.md)
-- [Neural players against classical search](../../benchmarks/neural-players.md)
-- [Reusing the alpha-beta search table between turns](../../benchmarks/per-game-cache.md)
-- [Score search against the win-proof player](../../benchmarks/score-search.md)
-- [Exact proofs with hex-board symmetry](../../benchmarks/symmetry-proof.md)
-- [Evaluation weight tuning](../../benchmarks/weight-tuning.md)
+[Browse the benchmark studies](../../benchmarks/README.md) for reproduction commands, fixed inputs and measurements.
 
 ## Fixtures and saved results
 

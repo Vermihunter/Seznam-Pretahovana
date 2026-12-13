@@ -4,7 +4,7 @@ From the candidate checkout, run on an idle machine with Python 3 and a C++23 co
 
 ```sh
 git worktree add --detach ../pretahovana-per-node 0d53ba5
-python3 benchmarks/deadline-polling.py ../pretahovana-per-node . > deadline-results.json
+python3 benchmarks/deadline-polling/deadline-polling.py ../pretahovana-per-node . > deadline-results.json
 ```
 
 The runner compiles each engine in a separate namespace with the same compiler and flags. It uses one worker, a 1 MiB transposition table per move, and material and vulnerability weights of 1. The report records both engine revisions, search header hashes, compiled polling intervals, CPU, kernel, Linux clocksource and compiler. Set `CXX` to select the compiler.
@@ -42,4 +42,4 @@ At 2,950 ms the candidate searched one or two plies deeper on every opening and 
 
 The candidate outscored the baseline across both seats on six opening pairs, tied one pair and lost one. Its largest in-game overrun of the search window was 0.157 ms, within the 1 ms return reserve. These results support adopting periodic polling on this laptop. The first player won 15 of 16 games, so the second-seat weakness remains.
 
-[Full report with board positions, seeds, timings and game scores](results/deadline-polling-v1.json)
+[Full report with board positions, seeds, timings and game scores](../results/deadline-polling-v1.json)

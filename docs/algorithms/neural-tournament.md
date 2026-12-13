@@ -19,6 +19,6 @@ Neural alpha-beta uses the value head for leaf evaluation. Add `--policy-orderin
 also order moves with the policy head (default off). Use `--mcts-config FILE` to set the
 PUCT exploration constant, simulation cap, and root endgame threshold for neural MCTS.
 The tournament JSON includes the model ID, resolved device, per-seat scores, and move timings.
-[Paired neural-player benchmark](../../benchmarks/neural-players.md)
+[Paired neural-player benchmark](../../benchmarks/neural-players/README.md)
 
 [Algorithms index](README.md) · [Documentation index](../README.md)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run from any directory. Standard output is the complete JSON experiment report.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 

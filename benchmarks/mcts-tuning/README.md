@@ -5,7 +5,7 @@ and the nlohmann JSON headers. The script builds the match driver against pinned
 revisions in a temporary directory. Run it from a clone containing those commits.
 
 ```sh
-benchmarks/mcts-tuning.sh > /tmp/mcts-tuning.json
+benchmarks/mcts-tuning/mcts-tuning.sh > /tmp/mcts-tuning.json
 jq '.validation | {name, mcts, alpha_beta, simulations_per_second, process_peak_rss_kib}' /tmp/mcts-tuning.json
 ```
 
@@ -60,9 +60,9 @@ settings was measured only on the small tuning split.
 
 The allocation revisions had similar throughput in these short games. For peak
 heap and allocation counts from a longer fixed-work search, see the
-[allocation measurements](mcts-rollouts.md#node-allocation-and-tree-reuse).
+[allocation measurements](../mcts-rollouts/README.md#node-allocation-and-tree-reuse).
 
-[Full settings, split seeds and results by seat](results/mcts-tuning-v1.json)
+[Full settings, split seeds and results by seat](../results/mcts-tuning-v1.json)
 
 ## Competition search budget
 
@@ -80,4 +80,4 @@ configuration as above. Both MCTS candidates reused the tree and completed
 
 There were zero timeouts across 80 games. Capture-guided MCTS had a 0.65-stone
 average advantage on these openings, with most wins from the first seat.
-[Configurations and scores for each opening](results/mcts-competition-budget-v1.json)
+[Configurations and scores for each opening](../results/mcts-competition-budget-v1.json)

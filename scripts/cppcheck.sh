@@ -11,4 +11,4 @@ options=(--std=c++23 --library=googletest --enable=warning,performance,portabili
 git ls-files -- app benchmarks include src tests |
     grep -E '\.(cpp|hpp)$' |
     cppcheck "${options[@]}" -UVARIANT --file-list=- -j4
-cppcheck "${options[@]}" -DVARIANT=candidate benchmarks/deadline_polling.cpp
+cppcheck "${options[@]}" -DVARIANT=candidate benchmarks/deadline-polling/deadline_polling.cpp

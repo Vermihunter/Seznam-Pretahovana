@@ -57,7 +57,7 @@ To reproduce the opening benchmark, compile the same driver against each revisio
 Run the binary directly for timing and under DHAT for heap measurements.
 
 ```sh
-g++ -std=c++23 -O3 -DNDEBUG -g -Iinclude benchmarks/mcts_allocation.cpp \
+g++ -std=c++23 -O3 -DNDEBUG -g -Iinclude benchmarks/mcts-rollouts/mcts_allocation.cpp \
     src/search/mcts/mcts_options.cpp -o /tmp/mcts-allocation
 /tmp/mcts-allocation
 valgrind --tool=dhat --dhat-out-file=/tmp/mcts-allocation.dhat /tmp/mcts-allocation

@@ -20,4 +20,4 @@ The legal table move goes first, then the previous iteration’s principal-varia
 
 ## Reuse across turns
 
-Ordinary iterative deepening shares entries across depths within one move. The remote vulnerability-reuse player also keeps entries between turns and resets them for a new game. In the eight-opening reuse comparison, the entire net gain came from the first four openings. [Per-game cache experiment](../../benchmarks/per-game-cache.md)
+Ordinary iterative deepening shares entries across depths within one move. The remote vulnerability-reuse player also keeps entries between turns and resets them for a new game. In the eight-opening reuse comparison, the entire net gain came from the first four openings. [Per-game cache experiment](../../benchmarks/cache-reuse/README.md)

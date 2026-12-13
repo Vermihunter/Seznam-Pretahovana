@@ -60,7 +60,7 @@ def cpu_model():
 
 
 def positions(binary, args):
-    fixture = json.loads((HERE / "positions/v1/held-out.json").read_text())
+    fixture = json.loads((HERE.parent / "positions/v1/held-out.json").read_text())
     rows = []
     for game in fixture["games"][:args.positions]:
         for phase, pos in game["positions"].items():
