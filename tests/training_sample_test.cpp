@@ -1,4 +1,4 @@
-#include <training/training_sample.hpp>
+#include <training/dataset/training_sample.hpp>
 #include <gtest/gtest.h>
 
 #include <limits>

@@ -1,7 +1,7 @@
 #include "../alpha_beta_options.hpp"
-#include <neural/candidate_tournament.hpp>
-#include <neural/device.hpp>
-#include <training/replay_buffer.hpp>
+#include <training/reinforcement/candidate_tournament.hpp>
+#include <neural/inference/device.hpp>
+#include <training/reinforcement/replay_buffer.hpp>
 
 #include <charconv>
 #include <iostream>

@@ -3,7 +3,7 @@
 #include <search/alphabeta/alpha_beta_options.hpp>
 #include <search/mcts/mcts_options.hpp>
 #include <players/player_factory.hpp>
-#include <core/policy_value_predictor.hpp>
+#include <neural/inference/policy_value_predictor.hpp>
 
 #include <filesystem>
 

@@ -1,6 +1,6 @@
-#include <neural/policy_value_loss.hpp>
-#include <neural/device.hpp>
-#include <neural/training_batch.hpp>
+#include <training/supervised/policy_value_loss.hpp>
+#include <neural/inference/device.hpp>
+#include <training/supervised/training_batch.hpp>
 
 #include <ATen/ops/tensor.h>
 #include <gtest/gtest.h>

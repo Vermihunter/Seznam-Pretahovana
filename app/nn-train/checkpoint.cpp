@@ -1,5 +1,5 @@
 #include "checkpoint.hpp"
-#include <neural/training_metrics_json.hpp>
+#include <training/supervised/training_metrics_json.hpp>
 
 #include <c10/util/ScopeExit.h>
 

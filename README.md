@@ -93,8 +93,8 @@ Load the checkpoint once, then call the same player on each turn.
 
 ```cpp
 #include <players/neural/neural_policy_player.hpp>
-#include <neural/device.hpp>
-#include <neural/torch_policy_value_predictor.hpp>
+#include <neural/inference/device.hpp>
+#include <neural/inference/torch_policy_value_predictor.hpp>
 
 using namespace pretahovana;
 NeuralPolicyPlayer<> player(neural::load_policy_value_predictor<>(

@@ -1,5 +1,5 @@
-#include <neural/candidate_tournament.hpp>
-#include <neural/model_checkpoint.hpp>
+#include <training/reinforcement/candidate_tournament.hpp>
+#include <neural/model/model_checkpoint.hpp>
 #include <core/board/board_text.hpp>
 #include <core/geometry/hex_symmetry.hpp>
 #include <search/alphabeta/position_key.hpp>

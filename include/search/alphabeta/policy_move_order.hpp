@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/policy_value_predictor.hpp>
+#include <neural/inference/policy_value_predictor.hpp>
 
 #include <algorithm>
 #include <bit>

@@ -1,4 +1,4 @@
-#include <training/dataset_split.hpp>
+#include <training/dataset/dataset_split.hpp>
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 

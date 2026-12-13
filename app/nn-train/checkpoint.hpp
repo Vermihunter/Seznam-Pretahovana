@@ -1,7 +1,7 @@
 #pragma once
 
 #include "options.hpp"
-#include <neural/supervised_training.hpp>
+#include <training/supervised/supervised_training.hpp>
 #include <nlohmann/json.hpp>
 #include <torch/serialize/archive.h>
 

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <players/player.hpp>
-#include <core/policy_value_predictor.hpp>
+#include <neural/inference/policy_value_predictor.hpp>
 
 #include <bit>
 #include <memory>

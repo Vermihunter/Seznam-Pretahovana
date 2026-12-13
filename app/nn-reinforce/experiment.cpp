@@ -1,8 +1,8 @@
 #include "experiment.hpp"
 #include "settings.hpp"
 
-#include <neural/model_checkpoint.hpp>
-#include <training/json_file.hpp>
+#include <neural/model/model_checkpoint.hpp>
+#include <training/reinforcement/json_file.hpp>
 #include <ATen/Context.h>
 
 #include <iostream>

@@ -1,5 +1,5 @@
-#include <training/self_play_game.hpp>
-#include <training/teacher_game.hpp>
+#include <training/self_play/self_play_game.hpp>
+#include <training/self_play/teacher_game.hpp>
 
 #include <players/classical/alpha_beta_player.hpp>
 #include <players/classical/mcts_player.hpp>

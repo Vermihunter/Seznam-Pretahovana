@@ -1,4 +1,4 @@
-#include <neural/training_batch.hpp>
+#include <training/supervised/training_batch.hpp>
 #include <gtest/gtest.h>
 
 #include <cstdlib>

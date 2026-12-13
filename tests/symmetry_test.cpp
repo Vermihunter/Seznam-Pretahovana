@@ -1,5 +1,5 @@
 #include <core/geometry/hex_symmetry.hpp>
-#include <training/symmetry_augmentation.hpp>
+#include <training/dataset/symmetry_augmentation.hpp>
 
 #include <gtest/gtest.h>
 #include <set>

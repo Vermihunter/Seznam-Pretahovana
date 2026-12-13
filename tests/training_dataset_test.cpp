@@ -1,5 +1,5 @@
-#include <training/dataset.hpp>
-#include <training/teacher_game.hpp>
+#include <training/dataset/dataset.hpp>
+#include <training/self_play/teacher_game.hpp>
 
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>

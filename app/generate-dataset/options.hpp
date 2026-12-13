@@ -1,6 +1,6 @@
 #pragma once
 
-#include <training/parallel_generation.hpp>
+#include <training/self_play/parallel_generation.hpp>
 
 namespace pretahovana::cli {
 

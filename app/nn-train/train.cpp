@@ -1,8 +1,8 @@
 #include "train.hpp"
 #include "checkpoint.hpp"
 
-#include <neural/device.hpp>
-#include <neural/model_checkpoint.hpp>
+#include <neural/inference/device.hpp>
+#include <neural/model/model_checkpoint.hpp>
 #include <training/run_lock.hpp>
 #include <ATen/Context.h>
 #include <ATen/core/grad_mode.h>

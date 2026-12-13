@@ -1,7 +1,7 @@
 #pragma once
 
 #include <core/board/board.hpp>
-#include <core/policy_value_prediction.hpp>
+#include <neural/inference/policy_value_prediction.hpp>
 
 #include <bit>
 #include <cstddef>

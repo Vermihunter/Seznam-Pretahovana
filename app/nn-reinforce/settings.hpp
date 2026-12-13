@@ -1,7 +1,7 @@
 #pragma once
 
-#include <neural/candidate_tournament.hpp>
-#include <neural/reinforcement.hpp>
+#include <training/reinforcement/candidate_tournament.hpp>
+#include <training/reinforcement/reinforcement.hpp>
 
 namespace pretahovana::cli {
 

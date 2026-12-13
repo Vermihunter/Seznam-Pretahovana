@@ -1,4 +1,4 @@
-#include <neural/board_encoding.hpp>
+#include <neural/inference/board_encoding.hpp>
 
 #include <gtest/gtest.h>
 

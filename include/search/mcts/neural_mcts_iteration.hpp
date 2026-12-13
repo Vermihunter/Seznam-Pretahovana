@@ -1,7 +1,7 @@
 #pragma once
 
 #include <search/mcts/mcts_iteration.hpp>
-#include <core/policy_value_predictor.hpp>
+#include <neural/inference/policy_value_predictor.hpp>
 
 namespace pretahovana::detail {
 

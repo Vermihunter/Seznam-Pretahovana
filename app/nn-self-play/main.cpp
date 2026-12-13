@@ -1,7 +1,7 @@
 #include "../generate-dataset/options.hpp"
 
-#include <neural/device.hpp>
-#include <neural/torch_policy_value_predictor.hpp>
+#include <neural/inference/device.hpp>
+#include <neural/inference/torch_policy_value_predictor.hpp>
 #include <nlohmann/json.hpp>
 #include <iostream>
 

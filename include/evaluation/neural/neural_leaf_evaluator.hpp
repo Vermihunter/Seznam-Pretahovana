@@ -1,7 +1,7 @@
 #pragma once
 
 #include <evaluation/leaf_evaluator.hpp>
-#include <core/policy_value_predictor.hpp>
+#include <neural/inference/policy_value_predictor.hpp>
 
 #include <cmath>
 #include <memory>

@@ -1,4 +1,4 @@
-#include <neural/device.hpp>
+#include <neural/inference/device.hpp>
 
 #include <gtest/gtest.h>
 #include <torch/cuda.h>

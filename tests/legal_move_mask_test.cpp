@@ -1,6 +1,6 @@
-#include <neural/board_encoding.hpp>
-#include <neural/device.hpp>
-#include <neural/legal_move_mask.hpp>
+#include <neural/inference/board_encoding.hpp>
+#include <neural/inference/device.hpp>
+#include <neural/inference/legal_move_mask.hpp>
 
 #include <ATen/ops/tensor.h>
 #include <ATen/ops/zeros_like.h>

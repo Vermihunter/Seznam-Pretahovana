@@ -4,8 +4,8 @@
 #include <players/neural/neural_mcts_player.hpp>
 #include <players/neural/neural_policy_player.hpp>
 #include <players/neural/neural_value_player.hpp>
-#include <neural/device.hpp>
-#include <neural/torch_policy_value_predictor.hpp>
+#include <neural/inference/device.hpp>
+#include <neural/inference/torch_policy_value_predictor.hpp>
 
 namespace pretahovana::cli {
 

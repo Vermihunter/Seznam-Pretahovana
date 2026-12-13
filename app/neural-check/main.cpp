@@ -1,4 +1,4 @@
-#include <neural/device.hpp>
+#include <neural/inference/device.hpp>
 
 #include <ATen/ops/ones.h>
 #include <torch/version.h>

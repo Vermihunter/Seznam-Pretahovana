@@ -1,7 +1,7 @@
 #include "settings.hpp"
 
-#include <neural/device.hpp>
-#include <training/json_file.hpp>
+#include <neural/inference/device.hpp>
+#include <training/reinforcement/json_file.hpp>
 #include <cmath>
 #include <limits>
 
