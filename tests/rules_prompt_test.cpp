@@ -1,4 +1,4 @@
-#include <llm/rules_prompt.hpp>
+#include <llm/prompt/rules_prompt.hpp>
 
 #include <gtest/gtest.h>
 

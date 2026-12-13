@@ -1,4 +1,4 @@
-#include <llm/move_response_validator.hpp>
+#include <llm/prompt/move_response_validator.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana::llm {

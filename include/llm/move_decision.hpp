@@ -1,7 +1,7 @@
 #pragma once
 
 #include <llm/inference_result.hpp>
-#include <llm/move_response_validator.hpp>
+#include <llm/prompt/move_response_validator.hpp>
 
 namespace pretahovana::llm {
 

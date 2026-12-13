@@ -1,6 +1,6 @@
 #include <config/provider_config.hpp>
-#include <llm/ollama_provider.hpp>
-#include <llm/openai_provider.hpp>
+#include <llm/providers/ollama_provider.hpp>
+#include <llm/providers/openai_provider.hpp>
 
 #include <fstream>
 #include <cmath>

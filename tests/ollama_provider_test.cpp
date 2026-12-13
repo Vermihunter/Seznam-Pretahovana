@@ -1,7 +1,7 @@
 #include <config/provider_config.hpp>
-#include <llm/ollama_provider.hpp>
+#include <llm/providers/ollama_provider.hpp>
 #include <llm/inference_budget.hpp>
-#include <llm/move_response_schema.hpp>
+#include <llm/prompt/move_response_schema.hpp>
 #include <gtest/gtest.h>
 #include <cstdlib>
 #include <thread>

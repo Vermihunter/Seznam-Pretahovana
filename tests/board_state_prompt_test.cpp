@@ -1,5 +1,5 @@
 #include <core/board/board_text.hpp>
-#include <llm/board_state_prompt.hpp>
+#include <llm/prompt/board_state_prompt.hpp>
 #include <gtest/gtest.h>
 #include <initializer_list>
 

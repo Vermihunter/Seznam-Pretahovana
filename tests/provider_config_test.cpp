@@ -1,5 +1,5 @@
 #include <config/provider_config.hpp>
-#include <llm/ollama_provider.hpp>
+#include <llm/providers/ollama_provider.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana::llm {

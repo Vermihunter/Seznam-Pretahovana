@@ -1,9 +1,9 @@
 #pragma once
 
-#include <llm/board_state_prompt.hpp>
+#include <llm/prompt/board_state_prompt.hpp>
 #include <llm/move_fallback.hpp>
-#include <llm/move_response_schema.hpp>
-#include <llm/rules_prompt.hpp>
+#include <llm/prompt/move_response_schema.hpp>
+#include <llm/prompt/rules_prompt.hpp>
 
 #include <memory>
 #include <stdexcept>

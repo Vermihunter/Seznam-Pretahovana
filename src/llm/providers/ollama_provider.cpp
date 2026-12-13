@@ -1,4 +1,4 @@
-#include <llm/ollama_provider.hpp>
+#include <llm/providers/ollama_provider.hpp>
 #include "prompt_messages.hpp"
 
 namespace pretahovana::llm {

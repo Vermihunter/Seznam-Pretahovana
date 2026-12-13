@@ -1,7 +1,7 @@
 #pragma once
 
 #include <core/board/board.hpp>
-#include <llm/hole_indices.hpp>
+#include <llm/prompt/hole_indices.hpp>
 #include <nlohmann/json.hpp>
 
 #include <optional>

@@ -1,4 +1,4 @@
-#include <llm/openai_provider.hpp>
+#include <llm/providers/openai_provider.hpp>
 #include "prompt_messages.hpp"
 
 #include <cstdlib>
