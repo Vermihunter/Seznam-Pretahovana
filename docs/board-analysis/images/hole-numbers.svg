@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="475" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">Přetahovaná hole numbers</title>
+  <desc id="desc">Holes 0 to 36 run left to right across seven staggered rows. Hole 18 is highlighted at the centre.</desc>
+  <rect width="760" height="640" fill="#f8fafc" />
+  <g font-family="system-ui,sans-serif" fill="#152b40">
+    <text x="380" y="45" text-anchor="middle" font-size="26" font-weight="bold">Competition board</text>
+    <text x="380" y="74" text-anchor="middle" font-size="16">Hole numbers 0–36 · Centre at 18</text>
+    <g text-anchor="middle">
+      <polygon points="251.00,78.56 291.70,102.06 291.70,149.06 251.00,172.56 210.30,149.06 210.30,102.06 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="251" y="132.56" font-weight="bold" font-size="25" fill="#152b40">0</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="337.00,78.56 377.70,102.06 377.70,149.06 337.00,172.56 296.30,149.06 296.30,102.06 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="337" y="132.56" font-weight="bold" font-size="25" fill="#152b40">1</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="423.00,78.56 463.70,102.06 463.70,149.06 423.00,172.56 382.30,149.06 382.30,102.06 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="423" y="132.56" font-weight="bold" font-size="25" fill="#152b40">2</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="509.00,78.56 549.70,102.06 549.70,149.06 509.00,172.56 468.30,149.06 468.30,102.06 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="509" y="132.56" font-weight="bold" font-size="25" fill="#152b40">3</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="208.00,153.04 248.70,176.54 248.70,223.54 208.00,247.04 167.30,223.54 167.30,176.54 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="208" y="207.04" font-weight="bold" font-size="25" fill="#152b40">4</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="294.00,153.04 334.70,176.54 334.70,223.54 294.00,247.04 253.30,223.54 253.30,176.54 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="294" y="207.04" font-weight="bold" font-size="25" fill="#152b40">5</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="380.00,153.04 420.70,176.54 420.70,223.54 380.00,247.04 339.30,223.54 339.30,176.54 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="380" y="207.04" font-weight="bold" font-size="25" fill="#152b40">6</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="466.00,153.04 506.70,176.54 506.70,223.54 466.00,247.04 425.30,223.54 425.30,176.54 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="466" y="207.04" font-weight="bold" font-size="25" fill="#152b40">7</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="552.00,153.04 592.70,176.54 592.70,223.54 552.00,247.04 511.30,223.54 511.30,176.54 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="552" y="207.04" font-weight="bold" font-size="25" fill="#152b40">8</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="165.00,227.52 205.70,251.02 205.70,298.02 165.00,321.52 124.30,298.02 124.30,251.02 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="165" y="281.52" font-weight="bold" font-size="25" fill="#152b40">9</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="251.00,227.52 291.70,251.02 291.70,298.02 251.00,321.52 210.30,298.02 210.30,251.02 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="251" y="281.52" font-weight="bold" font-size="25" fill="#152b40">10</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="337.00,227.52 377.70,251.02 377.70,298.02 337.00,321.52 296.30,298.02 296.30,251.02 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="337" y="281.52" font-weight="bold" font-size="25" fill="#152b40">11</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="423.00,227.52 463.70,251.02 463.70,298.02 423.00,321.52 382.30,298.02 382.30,251.02 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="423" y="281.52" font-weight="bold" font-size="25" fill="#152b40">12</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="509.00,227.52 549.70,251.02 549.70,298.02 509.00,321.52 468.30,298.02 468.30,251.02 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="509" y="281.52" font-weight="bold" font-size="25" fill="#152b40">13</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="595.00,227.52 635.70,251.02 635.70,298.02 595.00,321.52 554.30,298.02 554.30,251.02 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="595" y="281.52" font-weight="bold" font-size="25" fill="#152b40">14</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="122.00,302.00 162.70,325.50 162.70,372.50 122.00,396.00 81.30,372.50 81.30,325.50 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="122" y="356.0" font-weight="bold" font-size="25" fill="#152b40">15</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="208.00,302.00 248.70,325.50 248.70,372.50 208.00,396.00 167.30,372.50 167.30,325.50 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="208" y="356.0" font-weight="bold" font-size="25" fill="#152b40">16</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="294.00,302.00 334.70,325.50 334.70,372.50 294.00,396.00 253.30,372.50 253.30,325.50 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="294" y="356.0" font-weight="bold" font-size="25" fill="#152b40">17</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="380.00,302.00 420.70,325.50 420.70,372.50 380.00,396.00 339.30,372.50 339.30,325.50 " fill="#155e75" stroke="#155e75" />
+      <text x="380" y="356.0" font-weight="bold" font-size="25" fill="white">18</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="466.00,302.00 506.70,325.50 506.70,372.50 466.00,396.00 425.30,372.50 425.30,325.50 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="466" y="356.0" font-weight="bold" font-size="25" fill="#152b40">19</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="552.00,302.00 592.70,325.50 592.70,372.50 552.00,396.00 511.30,372.50 511.30,325.50 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="552" y="356.0" font-weight="bold" font-size="25" fill="#152b40">20</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="638.00,302.00 678.70,325.50 678.70,372.50 638.00,396.00 597.30,372.50 597.30,325.50 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="638" y="356.0" font-weight="bold" font-size="25" fill="#152b40">21</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="165.00,376.48 205.70,399.98 205.70,446.98 165.00,470.48 124.30,446.98 124.30,399.98 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="165" y="430.48" font-weight="bold" font-size="25" fill="#152b40">22</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="251.00,376.48 291.70,399.98 291.70,446.98 251.00,470.48 210.30,446.98 210.30,399.98 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="251" y="430.48" font-weight="bold" font-size="25" fill="#152b40">23</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="337.00,376.48 377.70,399.98 377.70,446.98 337.00,470.48 296.30,446.98 296.30,399.98 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="337" y="430.48" font-weight="bold" font-size="25" fill="#152b40">24</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="423.00,376.48 463.70,399.98 463.70,446.98 423.00,470.48 382.30,446.98 382.30,399.98 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="423" y="430.48" font-weight="bold" font-size="25" fill="#152b40">25</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="509.00,376.48 549.70,399.98 549.70,446.98 509.00,470.48 468.30,446.98 468.30,399.98 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="509" y="430.48" font-weight="bold" font-size="25" fill="#152b40">26</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="595.00,376.48 635.70,399.98 635.70,446.98 595.00,470.48 554.30,446.98 554.30,399.98 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="595" y="430.48" font-weight="bold" font-size="25" fill="#152b40">27</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="208.00,450.96 248.70,474.46 248.70,521.46 208.00,544.96 167.30,521.46 167.30,474.46 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="208" y="504.96" font-weight="bold" font-size="25" fill="#152b40">28</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="294.00,450.96 334.70,474.46 334.70,521.46 294.00,544.96 253.30,521.46 253.30,474.46 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="294" y="504.96" font-weight="bold" font-size="25" fill="#152b40">29</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="380.00,450.96 420.70,474.46 420.70,521.46 380.00,544.96 339.30,521.46 339.30,474.46 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="380" y="504.96" font-weight="bold" font-size="25" fill="#152b40">30</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="466.00,450.96 506.70,474.46 506.70,521.46 466.00,544.96 425.30,521.46 425.30,474.46 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="466" y="504.96" font-weight="bold" font-size="25" fill="#152b40">31</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="552.00,450.96 592.70,474.46 592.70,521.46 552.00,544.96 511.30,521.46 511.30,474.46 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="552" y="504.96" font-weight="bold" font-size="25" fill="#152b40">32</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="251.00,525.44 291.70,548.94 291.70,595.94 251.00,619.44 210.30,595.94 210.30,548.94 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="251" y="579.44" font-weight="bold" font-size="25" fill="#152b40">33</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="337.00,525.44 377.70,548.94 377.70,595.94 337.00,619.44 296.30,595.94 296.30,548.94 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="337" y="579.44" font-weight="bold" font-size="25" fill="#152b40">34</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="423.00,525.44 463.70,548.94 463.70,595.94 423.00,619.44 382.30,595.94 382.30,548.94 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="423" y="579.44" font-weight="bold" font-size="25" fill="#152b40">35</text>
+    </g>
+    <g text-anchor="middle">
+      <polygon points="509.00,525.44 549.70,548.94 549.70,595.94 509.00,619.44 468.30,595.94 468.30,548.94 " fill="#ffffff" stroke="#94a3b8" />
+      <text x="509" y="579.44" font-weight="bold" font-size="25" fill="#152b40">36</text>
+    </g>
+  </g>
+</svg>

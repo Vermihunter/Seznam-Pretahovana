@@ -53,7 +53,7 @@ Json read_shard(const fs::path& path, const ShardInfo& info) {
 } // namespace
 
 // Write the ordered shard index with its schema and geometry.
-void detail::write_manifest(const fs::path& path, int holes, const ShardIndex& index) {
+void detail::write_manifest(const std::filesystem::path& path, int holes, const ShardIndex& index) {
     Json shards = Json::array();
     for (const auto& [id, info] : index) {
         shards.push_back({{"game_id", id}, {"samples", info.samples}, {"bytes", info.bytes}, {"crc32", info.crc32}});
@@ -65,7 +65,7 @@ void detail::write_manifest(const fs::path& path, int holes, const ShardIndex& i
 }
 
 // Bind generation settings to a directory or verify its existing plan.
-void detail::check_generation_plan(const fs::path& directory, unsigned games, std::uint32_t seed,
+void detail::check_generation_plan(const std::filesystem::path& directory, unsigned games, std::uint32_t seed,
                                    int holes, const std::string& teacher, const SearchBudget& budget,
                                    const std::optional<std::string>& model) {
     Json plan = {{"version", 1}, {"holes", holes}, {"games", games}, {"seed", seed},
@@ -93,7 +93,7 @@ void detail::check_generation_plan(const fs::path& directory, unsigned games, st
 
 // Stage files beside the destination for an atomic directory rename.
 template<class Geometry>
-DatasetWriter<Geometry>::DatasetWriter(const fs::path& destination) : destination_(fs::absolute(destination)) {
+DatasetWriter<Geometry>::DatasetWriter(const std::filesystem::path& destination) : destination_(fs::absolute(destination)) {
     if (fs::exists(destination_)) {
         throw std::runtime_error("Training dataset destination already exists");
     }

@@ -46,3 +46,17 @@ include(CTest)
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
+
+find_package(Doxygen QUIET)
+if(Doxygen_FOUND)
+    # Share the root settings and keep the generated site in the active build tree.
+    file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile.project" CONTENT
+"@INCLUDE = \"${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile\"
+OUTPUT_DIRECTORY = \"${CMAKE_CURRENT_BINARY_DIR}/api\"
+")
+    add_custom_target(docs
+        COMMAND Doxygen::doxygen "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile.project"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        COMMENT "Generating searchable API documentation"
+        VERBATIM)
+endif()
