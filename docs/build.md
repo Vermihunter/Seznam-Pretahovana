@@ -44,6 +44,8 @@ cmake --build --preset tsan --parallel 2
 ctest --preset tsan -R '^TournamentTest\.Parallel'
 ```
 
+For the tested compiler combinations, commands and results, see [sanitizer verification](development/sanitizers.md).
+
 For the compilation database, use the [clang-tidy workflow](development/static-analysis.md).
 
 ## Optional neural build
