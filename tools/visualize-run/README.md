@@ -29,3 +29,15 @@ The parser rejects multiple log directories and conflicting recorded player, rev
 ```sh
 python3 -m unittest discover -s tests -v
 ```
+
+## Render the charts
+
+With Matplotlib installed, pass the parser output to the headless SVG renderer. The same call accepts a summary loaded from JSON.
+
+```python
+from run_charts import write_charts
+
+write_charts(report, "charts")
+```
+
+Open `overview.svg` for the score and seat comparison. The other four charts show the stone distribution, results by seat and difficulty, search measurements by ply, and submission latency. Official summaries supply the overview and seat totals when available. Distributions and timing charts use logged observations.
