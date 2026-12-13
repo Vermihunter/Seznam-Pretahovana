@@ -1,4 +1,4 @@
-#include <core/tournament_export.hpp>
+#include <tournament/reporting/tournament_export.hpp>
 #include <llm/llm_player.hpp>
 #include <gtest/gtest.h>
 #include <thread>

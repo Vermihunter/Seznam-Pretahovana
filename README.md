@@ -360,7 +360,7 @@ friendly stone and each vulnerable enemy stone, relative to the opponent.
 
 ```cpp
 #include <players/classical/alpha_beta_player.hpp>
-#include <core/tournament.hpp>
+#include <tournament/tournament.hpp>
 #include <evaluation/weighted_evaluator.hpp>
 
 using namespace pretahovana;

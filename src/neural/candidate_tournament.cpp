@@ -7,7 +7,7 @@
 #include <players/classical/mcts_player.hpp>
 #include <players/neural/neural_mcts_player.hpp>
 #include <search/alphabeta/position_key.hpp>
-#include <core/tournament_statistics.hpp>
+#include <tournament/reporting/tournament_statistics.hpp>
 #include <evaluation/weighted_evaluator.hpp>
 #include "held_out_positions.hpp"
 

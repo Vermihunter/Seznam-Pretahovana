@@ -1,5 +1,5 @@
 #include <players/classical/greedy_player.hpp>
-#include <core/local_game.hpp>
+#include <tournament/local_game.hpp>
 #include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 #include <thread>

@@ -1,4 +1,4 @@
-#include <core/llm_report.hpp>
+#include <tournament/reporting/llm_report.hpp>
 #include <nlohmann/json.hpp>
 
 #include <cmath>

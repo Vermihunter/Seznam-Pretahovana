@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/tournament.hpp>
+#include <tournament/tournament.hpp>
 
 #include <algorithm>
 #include <future>

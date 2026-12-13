@@ -8,7 +8,7 @@
 #include <players/classical/greedy_player.hpp>
 #include <players/classical/mcts_player.hpp>
 #include <players/classical/random_player.hpp>
-#include <core/tournament_export.hpp>
+#include <tournament/reporting/tournament_export.hpp>
 
 namespace pretahovana::cli {
 

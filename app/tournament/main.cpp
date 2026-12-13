@@ -1,6 +1,6 @@
 #include "../offline_players.hpp"
 #include "../offline_report.hpp"
-#include <core/parallel_tournament.hpp>
+#include <tournament/parallel_tournament.hpp>
 
 #include <iostream>
 

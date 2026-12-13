@@ -4,7 +4,7 @@
 #include <players/classical/alpha_beta_player.hpp>
 #include <core/board/board_text.hpp>
 #include <players/classical/greedy_player.hpp>
-#include <core/parallel_tournament.hpp>
+#include <tournament/parallel_tournament.hpp>
 #include <evaluation/weighted_evaluator.hpp>
 
 #include <algorithm>

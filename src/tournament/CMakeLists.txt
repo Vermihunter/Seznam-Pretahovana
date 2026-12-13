@@ -1,0 +1,2 @@
+add_library(pretahovana_tournament STATIC reporting/llm_report.cpp)
+target_link_libraries(pretahovana_tournament PUBLIC pretahovana_core)

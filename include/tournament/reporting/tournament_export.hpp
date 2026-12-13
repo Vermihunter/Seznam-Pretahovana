@@ -2,10 +2,10 @@
 
 #include <search/alphabeta/alpha_beta_options.hpp>
 #include <core/board/board_text.hpp>
-#include <core/llm_report.hpp>
+#include <tournament/reporting/llm_report.hpp>
 #include <search/mcts/mcts_options.hpp>
-#include <search/mcts/mcts_statistics_json.hpp>
-#include <core/tournament_statistics.hpp>
+#include <tournament/reporting/mcts_statistics_json.hpp>
+#include <tournament/reporting/tournament_statistics.hpp>
 #include <nlohmann/json.hpp>
 
 namespace pretahovana {

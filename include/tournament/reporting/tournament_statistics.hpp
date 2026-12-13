@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/local_game.hpp>
+#include <tournament/local_game.hpp>
 
 #include <cstddef>
 #include <cstdint>

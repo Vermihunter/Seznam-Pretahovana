@@ -1,5 +1,5 @@
 #include <config/provider_config.hpp>
-#include <core/local_game.hpp>
+#include <tournament/local_game.hpp>
 #include <llm/llm_player.hpp>
 #include <llm/openai_provider.hpp>
 #include <llm/inference_budget.hpp>

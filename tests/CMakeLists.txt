@@ -17,7 +17,7 @@ target_sources(core_tests PRIVATE training_sample_test.cpp training_dataset_test
 target_sources(core_tests PRIVATE symmetry_test.cpp dataset_split_test.cpp replay_buffer_test.cpp)
 target_sources(core_tests PRIVATE llm_provider_test.cpp inference_budget_test.cpp rules_prompt_test.cpp board_state_prompt_test.cpp)
 target_sources(core_tests PRIVATE move_response_schema_test.cpp move_response_validator_test.cpp move_fallback_test.cpp llm_player_test.cpp llm_telemetry_test.cpp)
-target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_core pretahovana_training mock_server_sessions)
+target_link_libraries(core_tests PRIVATE GTest::gtest_main pretahovana_tournament pretahovana_training mock_server_sessions)
 
 include(GoogleTest)
 gtest_discover_tests(core_tests)

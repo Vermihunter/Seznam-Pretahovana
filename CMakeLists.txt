@@ -16,6 +16,7 @@ endfunction()
 add_project_dotenv()
 
 add_subdirectory(src/core)
+add_subdirectory(src/tournament)
 add_subdirectory(src/training)
 add_subdirectory(src/http)
 add_subdirectory(src/llm)
