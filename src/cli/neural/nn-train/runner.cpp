@@ -1,3 +1,4 @@
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <cli/neural/nn-train/train.hpp>
 
@@ -27,17 +28,17 @@ Each completed epoch publishes training.pt. The inference model is best.pt.
 )";
 } // namespace
 
+// Run the nn-train command and report its exit status.
 int pretahovana::apps::run_nn_train(int argc, char** argv) {
     using namespace pretahovana::cli;
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+    if (pretahovana::cli::help_requested(argc, argv)) {
         std::cout << usage;
         return 0;
     }
     try {
         std::cout << run_training(parse_train_options(argc, argv)).dump() << '\n';
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
-        return 1;
+        return pretahovana::cli::report_error(error);
     }
     return 0;
 }

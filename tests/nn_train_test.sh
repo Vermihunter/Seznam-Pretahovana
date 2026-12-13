@@ -32,6 +32,20 @@ reject() {
     fi
     test -s error
 }
+# Keep the separate-token grammar and its diagnostics across parser updates.
+reject --seed 1 --seed 2
+grep -Fxq 'Duplicate --seed' error
+reject --seed --output
+grep -Fxq 'Missing value for --seed' error
+reject --seed=1 value
+grep -Fxq 'Unknown option --seed=1' error
+reject --learning-rate nan --seed
+grep -Fxq 'Invalid number for --learning-rate' error
+
+# Repeated datasets reach the checkpoint rule after parsing both paths.
+reject --resume --output staged --dataset teacher --dataset teacher
+grep -Fxq 'Resume restores --dataset from the checkpoint' error
+
 reject "${options[@]}" --output full
 reject --output staged --resume --learning-rate 0.5
 reject --output wrong --warm-start staged/best.pt --dataset teacher --hidden-width 32

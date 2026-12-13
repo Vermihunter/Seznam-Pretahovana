@@ -1,3 +1,4 @@
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <cli/offline/generate-dataset/options.hpp>
 
@@ -25,9 +26,10 @@ Rerun the same settings to resume. Each complete game is checkpointed.
 )";
 }
 
+// Run the nn-self-play command and report its exit status.
 int pretahovana::apps::run_nn_self_play(int argc, char** argv) {
     using namespace pretahovana;
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+    if (pretahovana::cli::help_requested(argc, argv)) {
         std::cout << usage;
         return 0;
     }
@@ -52,8 +54,7 @@ int pretahovana::apps::run_nn_self_play(int argc, char** argv) {
             {"games", run.games}, {"generated", result.generated}, {"resumed", result.resumed}, {"samples", result.samples}};
         std::cout << summary.dump() << '\n';
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
-        return 1;
+        return pretahovana::cli::report_error(error);
     }
     return 0;
 }

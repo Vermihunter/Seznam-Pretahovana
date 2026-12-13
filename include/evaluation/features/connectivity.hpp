@@ -1,5 +1,6 @@
 #pragma once
 
+#include <evaluation/score_perspective.hpp>
 #include <core/board/board.hpp>
 
 namespace pretahovana {
@@ -7,6 +8,7 @@ namespace pretahovana {
 // Friendly adjacent pairs minus opposing adjacent pairs, counting each shared edge once.
 template<class Geometry>
 constexpr int connectivity_advantage(const Board<Geometry>& board, Side side) {
+    // Count each friendly connection once as its first endpoint is removed.
     const auto count_pairs = [](Bitboard stones) {
         int pairs = 0;
         while (stones) {
@@ -18,7 +20,7 @@ constexpr int connectivity_advantage(const Board<Geometry>& board, Side side) {
         return pairs;
     };
     const int difference = count_pairs(board.first_stones()) - count_pairs(board.second_stones());
-    return side == Side::first ? difference : -difference;
+    return score_for_side(difference, side);
 }
 
 } // namespace pretahovana

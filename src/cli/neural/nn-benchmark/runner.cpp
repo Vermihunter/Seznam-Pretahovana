@@ -1,3 +1,4 @@
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <cli/neural/nn-benchmark/options.hpp>
 
@@ -76,8 +77,9 @@ nlohmann::json run(const Options& options) {
 } // namespace
 } // namespace pretahovana::benchmark
 
+// Run the nn-benchmark command and report its exit status.
 int pretahovana::apps::run_nn_benchmark(int argc, char** argv) {
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+    if (pretahovana::cli::help_requested(argc, argv)) {
         std::cout << "Usage: nn-benchmark [--model FILE] [--device auto|cpu|cuda] [--batch-size N] "
                      "[--warmup N] [--repetitions N] [--seed N]\n";
         return 0;
@@ -86,8 +88,7 @@ int pretahovana::apps::run_nn_benchmark(int argc, char** argv) {
         using namespace pretahovana::benchmark;
         std::cout << run(parse_options(argc, argv)).dump() << '\n';
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
-        return 1;
+        return pretahovana::cli::report_error(error);
     }
     return 0;
 }

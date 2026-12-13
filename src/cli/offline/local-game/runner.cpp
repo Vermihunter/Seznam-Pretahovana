@@ -1,3 +1,4 @@
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <cli/offline/offline_players.hpp>
 #include <cli/offline/offline_report.hpp>
@@ -34,8 +35,9 @@ void print_llm_summary(const GameResult<CompetitionGeometry>& game, Side side, c
 }
 } // namespace
 
+// Run the local-game command and report its exit status.
 int pretahovana::apps::run_local_game(int argc, char** argv) {
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+    if (pretahovana::cli::help_requested(argc, argv)) {
         usage(std::cout);
         return 0;
     }

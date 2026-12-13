@@ -1,5 +1,5 @@
 add_library(training_report STATIC remote/train/report.cpp)
-target_link_libraries(training_report PUBLIC pretahovana_http)
+target_link_libraries(training_report PUBLIC pretahovana_protocol)
 
 add_library(dataset_cli_options STATIC offline/generate-dataset/options.cpp)
 target_link_libraries(dataset_cli_options PUBLIC pretahovana_training)

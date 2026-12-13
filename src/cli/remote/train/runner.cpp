@@ -1,3 +1,4 @@
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <cli/remote/train/options.hpp>
 #include <cli/remote/train/official_training.hpp>
@@ -50,17 +51,17 @@ nlohmann::json train_games(train::Options options) {
 }
 } // namespace
 
+// Run the train command and report its exit status.
 int pretahovana::apps::run_train(int argc, char** argv) {
     using namespace pretahovana;
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+    if (pretahovana::cli::help_requested(argc, argv)) {
         std::cout << train::usage << cli::neural_help << '\n';
         return 0;
     }
     try {
         std::cout << train_games(train::parse_options(argc, argv)).dump() << '\n';
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
-        return 1;
+        return pretahovana::cli::report_error(error);
     }
     return 0;
 }

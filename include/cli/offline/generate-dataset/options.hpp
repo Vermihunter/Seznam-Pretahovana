@@ -4,11 +4,13 @@
 
 namespace pretahovana::cli {
 
+// Offline generation starts with one game at a reproducible opening seed.
 struct DatasetOptions {
     std::filesystem::path output;
-    training::GenerationOptions generation;
+    training::GenerationOptions generation{.games = 1, .seed = 42};
 };
 
+// Additional arguments accepted when a neural model supplies the teacher.
 struct SelfPlayArguments {
     std::filesystem::path model;
     std::string device = "auto";

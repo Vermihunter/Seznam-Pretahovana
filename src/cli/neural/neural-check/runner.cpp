@@ -1,3 +1,4 @@
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <neural/inference/device.hpp>
 
@@ -8,6 +9,7 @@
 #include <iostream>
 #include <string_view>
 
+// Run the neural-check command and report its exit status.
 int pretahovana::apps::run_neural_check(int argc, char** argv) {
     std::string_view mode = "auto";
     if (argc == 3 && std::string_view(argv[1]) == "--device") {
@@ -26,8 +28,7 @@ int pretahovana::apps::run_neural_check(int argc, char** argv) {
         }
         std::cout << "LibTorch " << TORCH_VERSION << " tensor check passed on " << tensor.device() << '\n';
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
-        return 1;
+        return pretahovana::cli::report_error(error);
     }
     return 0;
 }
