@@ -16,6 +16,9 @@ cmake --build build
 The [pre-refactoring baseline](docs/refactoring-baseline.md) records saved competition
 evidence and reproducible build, test and Release benchmark measurements (M8.1).
 
+Each executable has its entry point and CMake target in `app/<name>/`. The runners
+and argument handling live in `src/cli/` and `include/cli/`.
+
 ## Optional neural build
 
 The default build uses only the classical engine. For neural tools on Linux x86-64,

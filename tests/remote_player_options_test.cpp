@@ -1,4 +1,4 @@
-#include "../app/remote_player_options.hpp"
+#include <cli/remote/remote_player_options.hpp>
 #include <core/board/board_text.hpp>
 #include <gtest/gtest.h>
 

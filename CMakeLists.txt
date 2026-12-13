@@ -4,15 +4,7 @@ project(Pretahovana LANGUAGES CXX)
 set(CMAKE_CXX_EXTENSIONS OFF)
 option(PRETAHOVANA_ENABLE_NEURAL "Build neural tools with LibTorch" OFF)
 
-# cpp-dotenv bundles an ANTLR runtime whose minimum predates CMake 4.
-function(add_project_dotenv)
-    include(FetchContent)
-    set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
-    FetchContent_Declare(cpp_dotenv
-        GIT_REPOSITORY https://github.com/adeharo9/cpp-dotenv.git
-        GIT_TAG 8ed6f82dd5fdd437f6c2820b37ef88103b4e8360)
-    FetchContent_MakeAvailable(cpp_dotenv)
-endfunction()
+include(cmake/Dotenv.cmake)
 add_project_dotenv()
 
 add_subdirectory(src/core)
@@ -23,7 +15,7 @@ add_subdirectory(src/llm)
 add_subdirectory(src/mock_server)
 if(PRETAHOVANA_ENABLE_NEURAL)
     add_subdirectory(src/neural)
-    add_library(neural_player_cli STATIC app/neural_player_options.cpp)
+    add_library(neural_player_cli STATIC src/cli/neural/neural_player_options.cpp)
     target_compile_definitions(neural_player_cli PUBLIC PRETAHOVANA_NEURAL_PLAYERS)
     target_link_libraries(neural_player_cli PUBLIC pretahovana_neural)
 endif()

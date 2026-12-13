@@ -9,3 +9,19 @@ add_library(mock_server_sessions STATIC
     sessions/timestamp.cpp
     sessions/training_statistics.cpp)
 target_link_libraries(mock_server_sessions PUBLIC pretahovana_core)
+
+include("${PROJECT_SOURCE_DIR}/cmake/Drogon.cmake")
+# Drogon discovers controllers through static registration in their object files.
+add_library(pretahovana_mock_server OBJECT
+    middleware/move_fault_middleware.cpp
+    middleware/network_delay_middleware.cpp
+    server_config.cpp
+    server.cpp
+    controllers/health_controller.cpp
+    controllers/games_controller.cpp
+    controllers/account.cpp
+    controllers/matches_controller.cpp
+    controllers/rules_controller.cpp
+    middleware/bearer_auth.cpp
+    controllers/responses.cpp)
+target_link_libraries(pretahovana_mock_server PUBLIC mock_server_sessions ${mock_http_library} cpp_dotenv)

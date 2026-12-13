@@ -66,7 +66,7 @@ add_test(NAME Http.PersistentConnections
 set_tests_properties(Http.PersistentConnections PROPERTIES TIMEOUT 10)
 
 add_executable(http_response_tests http_response_test.cpp search_budget_test.cpp remote_player_options_test.cpp)
-target_sources(http_response_tests PRIVATE training_report_test.cpp "${PROJECT_SOURCE_DIR}/app/train/report.cpp")
+target_sources(http_response_tests PRIVATE training_report_test.cpp "${PROJECT_SOURCE_DIR}/src/cli/remote/train/report.cpp")
 target_link_libraries(http_response_tests PRIVATE GTest::gtest_main pretahovana_http)
 target_compile_definitions(http_response_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
 gtest_discover_tests(http_response_tests)
@@ -101,7 +101,7 @@ add_test(NAME ConcurrentSearch.MeasuresPairedGamesAndDeadlines
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/concurrent_search_test.sh $<TARGET_FILE:concurrent_search_benchmark>)
 
 add_test(NAME TrainingCli.CleanRevision
-    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/training_revision_test.sh ${PROJECT_SOURCE_DIR}/app/train/clean-revision.sh)
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/training_revision_test.sh ${PROJECT_SOURCE_DIR}/scripts/clean-revision.sh)
 
 add_test(NAME MctsCli.LoadsConfigBeforeStartingGames
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mcts_cli_test.sh $<TARGET_FILE:tournament> $<TARGET_FILE:train> $<TARGET_FILE:compete> $<TARGET_FILE:mock_server>)
