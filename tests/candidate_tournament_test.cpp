@@ -2,7 +2,7 @@
 #include <neural/model_checkpoint.hpp>
 #include <core/board/board_text.hpp>
 #include <core/geometry/hex_symmetry.hpp>
-#include <core/position_key.hpp>
+#include <search/alphabeta/position_key.hpp>
 
 #include <gtest/gtest.h>
 #include <cstdlib>

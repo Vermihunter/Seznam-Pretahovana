@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/mcts_node.hpp>
+#include <search/mcts/mcts_node.hpp>
 #include <core/random_move.hpp>
 
 namespace pretahovana {

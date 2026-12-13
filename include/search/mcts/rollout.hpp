@@ -1,7 +1,7 @@
 #pragma once
 
 #include <core/board/board.hpp>
-#include <core/mcts_reward.hpp>
+#include <search/mcts/mcts_reward.hpp>
 
 #include <concepts>
 #include <optional>

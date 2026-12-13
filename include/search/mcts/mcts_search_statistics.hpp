@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/mcts_endgame_statistics.hpp>
+#include <search/mcts/mcts_endgame_statistics.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/alpha_beta_options.hpp>
-#include <core/iterative_deepening.hpp>
+#include <search/alphabeta/alpha_beta_options.hpp>
+#include <search/alphabeta/iterative_deepening.hpp>
 #include <core/material_evaluator.hpp>
 #include <memory>
 #include <utility>

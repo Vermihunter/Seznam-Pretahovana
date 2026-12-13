@@ -1,6 +1,6 @@
-#include <core/mcts_tree.hpp>
-#include <core/mcts_search.hpp>
-#include <core/uniform_random_policy.hpp>
+#include <search/mcts/mcts_tree.hpp>
+#include <search/mcts/mcts_search.hpp>
+#include <search/mcts/uniform_random_policy.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <core/dirichlet_root_noise.hpp>
+#include <search/mcts/dirichlet_root_noise.hpp>
 #include <core/mcts_player_base.hpp>
-#include <core/neural_mcts_iteration.hpp>
+#include <search/mcts/neural_mcts_iteration.hpp>
 
 namespace pretahovana {
 

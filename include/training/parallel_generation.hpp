@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/alpha_beta_options.hpp>
+#include <search/alphabeta/alpha_beta_options.hpp>
 #include <training/self_play_options.hpp>
 
 #include <filesystem>

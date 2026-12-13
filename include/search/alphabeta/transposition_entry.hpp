@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/position_key.hpp>
-#include <core/score_bound.hpp>
+#include <search/alphabeta/position_key.hpp>
+#include <search/alphabeta/score_bound.hpp>
 
 #include <optional>
 

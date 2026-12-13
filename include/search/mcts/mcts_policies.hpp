@@ -1,10 +1,10 @@
 #pragma once
 
-#include <core/mcts_position.hpp>
+#include <search/mcts/mcts_position.hpp>
 #include <core/move_probabilities.hpp>
-#include <core/puct_score.hpp>
-#include <core/rollout.hpp>
-#include <core/uct_score.hpp>
+#include <search/mcts/puct_score.hpp>
+#include <search/mcts/rollout.hpp>
+#include <search/mcts/uct_score.hpp>
 
 #include <array>
 #include <cmath>

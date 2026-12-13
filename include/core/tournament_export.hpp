@@ -1,10 +1,10 @@
 #pragma once
 
-#include <core/alpha_beta_options.hpp>
+#include <search/alphabeta/alpha_beta_options.hpp>
 #include <core/board/board_text.hpp>
 #include <core/llm_report.hpp>
-#include <core/mcts_options.hpp>
-#include <core/mcts_statistics_json.hpp>
+#include <search/mcts/mcts_options.hpp>
+#include <search/mcts/mcts_statistics_json.hpp>
 #include <core/tournament_statistics.hpp>
 #include <nlohmann/json.hpp>
 

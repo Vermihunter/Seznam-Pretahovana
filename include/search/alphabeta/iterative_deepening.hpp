@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/alpha_beta.hpp>
+#include <search/alphabeta/alpha_beta.hpp>
 
 namespace pretahovana {
 

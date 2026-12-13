@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/mcts_search_statistics.hpp>
+#include <search/mcts/mcts_search_statistics.hpp>
 #include <nlohmann/json.hpp>
 #include <utility>
 

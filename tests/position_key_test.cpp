@@ -1,4 +1,4 @@
-#include <core/position_key.hpp>
+#include <search/alphabeta/position_key.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

@@ -1,9 +1,9 @@
 #pragma once
 
-#include <core/mcts_iteration.hpp>
-#include <core/mcts_options.hpp>
-#include <core/mcts_root_result.hpp>
-#include <core/mcts_tree.hpp>
+#include <search/mcts/mcts_iteration.hpp>
+#include <search/mcts/mcts_options.hpp>
+#include <search/mcts/mcts_root_result.hpp>
+#include <search/mcts/mcts_tree.hpp>
 #include <algorithm>
 #include <bit>
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/dirichlet_root_noise.hpp>
+#include <search/mcts/dirichlet_root_noise.hpp>
 #include <core/policy_value_predictor.hpp>
 #include <training/mcts_teacher_options.hpp>
 

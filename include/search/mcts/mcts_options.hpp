@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/mcts_budget.hpp>
+#include <search/mcts/mcts_budget.hpp>
 
 namespace pretahovana {
 

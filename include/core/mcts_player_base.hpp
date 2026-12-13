@@ -1,7 +1,7 @@
 #pragma once
 
 #include <core/alpha_beta_player.hpp>
-#include <core/mcts_search.hpp>
+#include <search/mcts/mcts_search.hpp>
 
 namespace pretahovana {
 

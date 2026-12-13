@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/negamax.hpp>
-#include <core/transposition_table.hpp>
+#include <search/alphabeta/negamax.hpp>
+#include <search/alphabeta/transposition_table.hpp>
 #include <vector>
 
 namespace pretahovana::detail {

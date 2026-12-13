@@ -1,8 +1,8 @@
 #pragma once
 
-#include <core/mcts_reward.hpp>
+#include <search/mcts/mcts_reward.hpp>
 #include <core/move_probabilities.hpp>
-#include <core/position_key.hpp>
+#include <search/alphabeta/position_key.hpp>
 #include <training/game_metadata.hpp>
 
 #include <array>

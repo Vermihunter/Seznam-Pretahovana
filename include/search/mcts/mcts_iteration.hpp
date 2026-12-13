@@ -1,9 +1,9 @@
 #pragma once
 
-#include <core/mcts_backpropagation.hpp>
-#include <core/mcts_expansion.hpp>
-#include <core/mcts_selection.hpp>
-#include <core/rollout.hpp>
+#include <search/mcts/mcts_backpropagation.hpp>
+#include <search/mcts/mcts_expansion.hpp>
+#include <search/mcts/mcts_selection.hpp>
+#include <search/mcts/rollout.hpp>
 
 namespace pretahovana {
 

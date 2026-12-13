@@ -1,4 +1,4 @@
-#include <core/transposition_table.hpp>
+#include <search/alphabeta/transposition_table.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

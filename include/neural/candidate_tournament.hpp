@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/alpha_beta_options.hpp>
-#include <core/mcts_options.hpp>
+#include <search/alphabeta/alpha_beta_options.hpp>
+#include <search/mcts/mcts_options.hpp>
 #include <c10/core/Device.h>
 #include <nlohmann/json.hpp>
 

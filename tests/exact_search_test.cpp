@@ -1,5 +1,5 @@
 #include <core/alpha_beta_player.hpp>
-#include <core/negamax.hpp>
+#include <search/alphabeta/negamax.hpp>
 #include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 

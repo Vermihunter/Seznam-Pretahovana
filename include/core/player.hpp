@@ -1,7 +1,7 @@
 #pragma once
 
 #include <core/board/board.hpp>
-#include <core/mcts_search_statistics.hpp>
+#include <search/mcts/mcts_search_statistics.hpp>
 
 #include <algorithm>
 #include <chrono>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/transposition_entry.hpp>
+#include <search/alphabeta/transposition_entry.hpp>
 
 #include <algorithm>
 #include <cstddef>

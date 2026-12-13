@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/mcts_position.hpp>
-#include <core/position_key.hpp>
+#include <search/mcts/mcts_position.hpp>
+#include <search/alphabeta/position_key.hpp>
 
 #include <ATen/ops/empty.h>
 

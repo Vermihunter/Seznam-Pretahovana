@@ -1,6 +1,6 @@
-#include <core/rollout.hpp>
-#include <core/capture_gain_policy.hpp>
-#include <core/uniform_random_policy.hpp>
+#include <search/mcts/rollout.hpp>
+#include <search/mcts/capture_gain_policy.hpp>
+#include <search/mcts/uniform_random_policy.hpp>
 #include <core/random_player.hpp>
 #include <gtest/gtest.h>
 

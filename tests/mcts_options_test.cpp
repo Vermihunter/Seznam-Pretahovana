@@ -1,4 +1,4 @@
-#include <core/mcts_options.hpp>
+#include <search/mcts/mcts_options.hpp>
 #include <gtest/gtest.h>
 
 #include <limits>

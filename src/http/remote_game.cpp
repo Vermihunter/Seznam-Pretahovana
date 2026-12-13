@@ -1,4 +1,4 @@
-#include <core/mcts_statistics_json.hpp>
+#include <search/mcts/mcts_statistics_json.hpp>
 #include <http/game_log.hpp>
 #include <http/remote_game.hpp>
 #include <http/client.hpp>

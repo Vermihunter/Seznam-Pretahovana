@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/mcts_node.hpp>
-#include <core/mcts_reward.hpp>
+#include <search/mcts/mcts_node.hpp>
+#include <search/mcts/mcts_reward.hpp>
 
 #include <optional>
 #include <ranges>

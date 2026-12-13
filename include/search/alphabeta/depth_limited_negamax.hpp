@@ -1,7 +1,7 @@
 #pragma once
 
 #include <core/evaluator.hpp>
-#include <core/negamax.hpp>
+#include <search/alphabeta/negamax.hpp>
 
 #include <stdexcept>
 

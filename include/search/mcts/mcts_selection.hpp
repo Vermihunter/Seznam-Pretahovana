@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/mcts_policies.hpp>
-#include <core/uct_score.hpp>
+#include <search/mcts/mcts_policies.hpp>
+#include <search/mcts/uct_score.hpp>
 
 #include <limits>
 #include <optional>

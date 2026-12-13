@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/mcts_options.hpp>
+#include <search/mcts/mcts_options.hpp>
 #include <training/temperature_schedule.hpp>
 
 #include <limits>

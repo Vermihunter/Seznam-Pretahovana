@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/mcts_node.hpp>
-#include <core/mcts_policy_target.hpp>
+#include <search/mcts/mcts_node.hpp>
+#include <search/mcts/mcts_policy_target.hpp>
 
 #include <array>
 #include <cstdint>

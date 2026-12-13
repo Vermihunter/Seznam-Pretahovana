@@ -1,4 +1,4 @@
-#include <core/uct_score.hpp>
+#include <search/mcts/uct_score.hpp>
 #include <gtest/gtest.h>
 
 #include <limits>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <core/board/board.hpp>
-#include <core/mcts_policy_target.hpp>
+#include <search/mcts/mcts_policy_target.hpp>
 #include <training/temperature_schedule.hpp>
 
 #include <bit>

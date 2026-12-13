@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/mcts_position.hpp>
-#include <core/mcts_reward.hpp>
+#include <search/mcts/mcts_position.hpp>
+#include <search/mcts/mcts_reward.hpp>
 #include <core/policy_value_prediction.hpp>
 
 #include <functional>

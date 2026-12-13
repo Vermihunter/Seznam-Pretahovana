@@ -1,12 +1,12 @@
 #pragma once
 
-#include <core/cached_search.hpp>
+#include <search/alphabeta/cached_search.hpp>
 #include <core/evaluator.hpp>
-#include <core/move_history.hpp>
-#include <core/negamax.hpp>
+#include <search/alphabeta/move_history.hpp>
+#include <search/alphabeta/negamax.hpp>
 #include <core/player.hpp>
-#include <core/policy_move_order.hpp>
-#include <core/score_bound.hpp>
+#include <search/alphabeta/policy_move_order.hpp>
+#include <search/alphabeta/score_bound.hpp>
 
 #include <algorithm>
 #include <array>

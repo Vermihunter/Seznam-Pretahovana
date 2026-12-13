@@ -1,8 +1,8 @@
 #pragma once
 
 #include <core/mcts_player_base.hpp>
-#include <core/capture_gain_policy.hpp>
-#include <core/uniform_random_policy.hpp>
+#include <search/mcts/capture_gain_policy.hpp>
+#include <search/mcts/uniform_random_policy.hpp>
 
 namespace pretahovana {
 
