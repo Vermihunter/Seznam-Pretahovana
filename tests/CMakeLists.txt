@@ -66,8 +66,8 @@ add_test(NAME Http.PersistentConnections
 set_tests_properties(Http.PersistentConnections PROPERTIES TIMEOUT 10)
 
 add_executable(http_response_tests http_response_test.cpp search_budget_test.cpp remote_player_options_test.cpp)
-target_sources(http_response_tests PRIVATE training_report_test.cpp "${PROJECT_SOURCE_DIR}/src/cli/remote/train/report.cpp")
-target_link_libraries(http_response_tests PRIVATE GTest::gtest_main pretahovana_http)
+target_sources(http_response_tests PRIVATE training_report_test.cpp)
+target_link_libraries(http_response_tests PRIVATE GTest::gtest_main training_report pretahovana_search)
 target_compile_definitions(http_response_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
 gtest_discover_tests(http_response_tests)
 
@@ -122,6 +122,6 @@ if(TARGET neural-check)
     add_test(NAME Neural.LibtorchRuntime COMMAND neural-check)
     add_executable(neural_tests neural_device_test.cpp board_encoding_test.cpp legal_move_mask_test.cpp
         policy_value_network_test.cpp torch_policy_value_predictor_test.cpp model_checkpoint_test.cpp training_batch_test.cpp policy_value_loss_test.cpp supervised_training_test.cpp reinforcement_test.cpp candidate_tournament_test.cpp)
-    target_link_libraries(neural_tests PRIVATE GTest::gtest_main pretahovana_neural)
+    target_link_libraries(neural_tests PRIVATE GTest::gtest_main pretahovana_neural_training)
     gtest_discover_tests(neural_tests)
 endif()

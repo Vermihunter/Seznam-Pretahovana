@@ -1,5 +1,5 @@
 add_executable(search_benchmark search_benchmark.cpp)
-target_link_libraries(search_benchmark PRIVATE pretahovana_core)
+target_link_libraries(search_benchmark PRIVATE pretahovana_search nlohmann_json::nlohmann_json)
 
 # Embed frozen fixtures so benchmarks run from any working directory.
 foreach(split IN ITEMS tuning held-out)
@@ -13,15 +13,15 @@ endforeach()
 target_include_directories(search_benchmark PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 
 add_executable(evaluation_ablation evaluation_ablation.cpp)
-target_link_libraries(evaluation_ablation PRIVATE pretahovana_core)
+target_link_libraries(evaluation_ablation PRIVATE pretahovana_tournament)
 target_include_directories(evaluation_ablation PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 
 add_executable(weight_tuning weight_tuning.cpp)
-target_link_libraries(weight_tuning PRIVATE pretahovana_core)
+target_link_libraries(weight_tuning PRIVATE pretahovana_tournament)
 target_include_directories(weight_tuning PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 
 add_executable(concurrent_search_benchmark concurrent_search.cpp)
-target_link_libraries(concurrent_search_benchmark PRIVATE pretahovana_core)
+target_link_libraries(concurrent_search_benchmark PRIVATE pretahovana_tournament)
 target_include_directories(concurrent_search_benchmark PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_definitions(concurrent_search_benchmark PRIVATE BENCH_ARCHITECTURE="${CMAKE_SYSTEM_PROCESSOR}")
 

@@ -1,9 +1,11 @@
 #pragma once
 
-#include <players/classical/random_player.hpp>
+#include <core/board/board.hpp>
+#include <core/random_move.hpp>
 
 #include <array>
 #include <cstdint>
+#include <random>
 
 namespace pretahovana {
 
@@ -17,10 +19,10 @@ struct Opening {
 template<class Geometry = CompetitionGeometry>
 Opening<Geometry> generate_opening(std::uint32_t seed) {
     Opening<Geometry> opening;
-    RandomPlayer<Geometry> player(seed);
+    std::mt19937 rng(seed);
     Side side = Side::first;
     for (Move& move : opening.moves) {
-        move = player.choose_move(opening.board, side, {}).move.value();
+        move = random_move(opening.board.legal_moves(), rng).value();
         side = opening.board.play_unchecked(side, move);
     }
     return opening;

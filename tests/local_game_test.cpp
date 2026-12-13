@@ -1,3 +1,4 @@
+#include <players/classical/random_player.hpp>
 #include <players/classical/greedy_player.hpp>
 #include <tournament/local_game.hpp>
 #include <core/game/opening.hpp>

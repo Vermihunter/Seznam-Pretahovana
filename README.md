@@ -19,6 +19,13 @@ evidence and reproducible build, test and Release benchmark measurements (M8.1).
 Each executable has its entry point and CMake target in `app/<name>/`. The runners
 and argument handling live in `src/cli/` and `include/cli/`.
 
+When adding a C++ consumer, link the target that owns the API. Use
+`pretahovana_core` for rules and board geometry, `pretahovana_search` for
+classical search and players, and `pretahovana_training` for offline datasets.
+With the neural option enabled, `pretahovana_neural` provides inference and
+model checkpoints. Link `pretahovana_neural_training` for supervised training,
+candidate evaluation, or reinforcement learning.
+
 ## Optional neural build
 
 The default build uses only the classical engine. For neural tools on Linux x86-64,

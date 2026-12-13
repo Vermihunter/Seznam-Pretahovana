@@ -1,3 +1,4 @@
+#include <players/classical/random_player.hpp>
 #include <mock_server/sessions/game_turn.hpp>
 #include <mock_server/sessions/match_schedule.hpp>
 #include <players/classical/greedy_player.hpp>

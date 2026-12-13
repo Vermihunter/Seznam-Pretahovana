@@ -27,6 +27,12 @@ TYPED_TEST(OpeningTest, FourSavedMovesReplayToTheGeneratedPosition) {
     }
 }
 
+TEST(OpeningSeedTest, MatchesTheFrozenCompetitionOpening) {
+    // First four moves of the v1 tuning fixture at seed 42.
+    const std::array<Move, 4> expected{Move{13}, Move{29}, Move{35}, Move{6}};
+    EXPECT_EQ(generate_opening(42).moves, expected);
+}
+
 TEST(OpeningSeedTest, SameSeedReproducesTheOrderedMoves) {
     const auto opening = generate_opening(42);
     EXPECT_EQ(opening.moves, generate_opening(42).moves);

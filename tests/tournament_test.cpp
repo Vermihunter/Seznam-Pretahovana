@@ -1,3 +1,4 @@
+#include <players/classical/random_player.hpp>
 #include <tournament/tournament.hpp>
 #include <tournament/parallel_tournament.hpp>
 #include <tournament/reporting/tournament_statistics.hpp>
