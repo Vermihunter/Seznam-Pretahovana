@@ -1,3 +1,4 @@
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <cli/remote/compete/options.hpp>
 #include <http/competition/match_checkpoint.hpp>
@@ -17,9 +18,10 @@ std::string start_match(const compete::Options& options) {
 }
 } // namespace
 
+// Run the compete command and report its exit status.
 int pretahovana::apps::run_compete(int argc, char** argv) {
     using namespace pretahovana;
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+    if (pretahovana::cli::help_requested(argc, argv)) {
         std::cout << compete::usage << cli::neural_help << '\n';
         return 0;
     }
@@ -33,8 +35,7 @@ int pretahovana::apps::run_compete(int argc, char** argv) {
                                    {"games", match.games}, {"first", match.first}, {"second", match.second}};
         std::cout << score.dump() << '\n';
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
-        return 1;
+        return pretahovana::cli::report_error(error);
     }
     return 0;
 }

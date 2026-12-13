@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cli/common/alpha_beta_options.hpp>
+#include <cli/common/player_names.hpp>
 #include <cli/offline/llm_player_options.hpp>
 #include <cli/neural/neural_player_options.hpp>
 #include <config/mcts_config.hpp>
@@ -38,9 +39,9 @@ struct OfflinePlayerOptions {
             return true;
         }
         if (key != "--player-a" && key != "--player-b") return false;
-        if (value != "random" && value != "greedy" && value != "alpha-beta" && value != "mcts"
-            && value != "alpha-beta-vulnerability" && value != "alpha-beta-proof" && value != "alpha-beta-score" && value != "llm" && !is_neural_player(value))
+        if (!is_classical_player(value) && value != "llm" && !is_neural_player(value)) {
             throw std::invalid_argument("Unknown player: " + std::string(value));
+        }
         (key == "--player-a" ? a : b).type = value;
         return true;
     }

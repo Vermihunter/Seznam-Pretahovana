@@ -1,3 +1,5 @@
+#include <cli/common/cli_arguments.hpp>
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <cli/neural/nn-reinforce/experiment.hpp>
 
@@ -30,9 +32,7 @@ ExperimentArguments parse(int argc, char** argv) {
             throw std::invalid_argument("Duplicate " + std::string(flag));
         if (flag == "--random") { args.random = true; continue; }
         if (flag == "--resume") { args.resume = true; continue; }
-        if (++i == argc || !*argv[i] || std::string_view(argv[i]).starts_with("--"))
-            throw std::invalid_argument("Missing value for " + std::string(flag));
-        const std::string_view value = argv[i];
+        const auto value = pretahovana::cli::option_value(argc, argv, i, flag);
         if (flag == "--output") args.output = value;
         else if (flag == "--config") args.config = value;
         else if (flag == "--initial") args.initial = value;
@@ -59,16 +59,16 @@ ExperimentArguments parse(int argc, char** argv) {
 }
 } // namespace
 
+// Run the nn-reinforce command and report its exit status.
 int pretahovana::apps::run_nn_reinforce(int argc, char** argv) {
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+    if (pretahovana::cli::help_requested(argc, argv)) {
         std::cout << usage;
         return 0;
     }
     try {
         std::cout << pretahovana::cli::run_experiment(parse(argc, argv)).dump() << '\n';
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
-        return 1;
+        return pretahovana::cli::report_error(error);
     }
     return 0;
 }

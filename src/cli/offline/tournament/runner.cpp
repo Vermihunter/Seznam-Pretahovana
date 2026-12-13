@@ -1,3 +1,4 @@
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <cli/offline/offline_players.hpp>
 #include <cli/offline/offline_report.hpp>
@@ -38,8 +39,9 @@ Options parse(int argc, char** argv) {
 }
 } // namespace
 
+// Run the tournament command and report its exit status.
 int pretahovana::apps::run_tournament(int argc, char** argv) {
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+    if (pretahovana::cli::help_requested(argc, argv)) {
         usage(std::cout);
         return 0;
     }

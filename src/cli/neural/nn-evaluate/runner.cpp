@@ -1,3 +1,5 @@
+#include <cli/common/cli_arguments.hpp>
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <cli/common/alpha_beta_options.hpp>
 #include <training/reinforcement/candidate_tournament.hpp>
@@ -42,9 +44,7 @@ Arguments parse(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         const std::string_view flag = argv[i];
         if (!seen.insert(flag).second && flag != "--exclude-dataset") throw std::invalid_argument("Duplicate " + std::string(flag));
-        if (++i == argc || !*argv[i] || std::string_view(argv[i]).starts_with("--"))
-            throw std::invalid_argument("Missing value for " + std::string(flag));
-        const std::string_view value = argv[i];
+        const auto value = pretahovana::cli::option_value(argc, argv, i, flag);
         if (flag == "--candidate") args.candidate = value;
         else if (flag == "--champion") args.champion = value;
         else if (flag == "--replay") args.replay = value;
@@ -62,8 +62,9 @@ Arguments parse(int argc, char** argv) {
 }
 } // namespace
 
+// Run the nn-evaluate command and report its exit status.
 int pretahovana::apps::run_nn_evaluate(int argc, char** argv) {
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+    if (pretahovana::cli::help_requested(argc, argv)) {
         std::cout << usage;
         return 0;
     }
@@ -81,8 +82,7 @@ int pretahovana::apps::run_nn_evaluate(int argc, char** argv) {
         for (const auto& source : args.exclude) sources["excluded_datasets"].push_back(fs::canonical(source));
         std::cout << report.value().dump(2) << '\n';
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
-        return 1;
+        return pretahovana::cli::report_error(error);
     }
     return 0;
 }

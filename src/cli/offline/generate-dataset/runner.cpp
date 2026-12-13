@@ -1,3 +1,4 @@
+#include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
 #include <cli/offline/generate-dataset/options.hpp>
 
@@ -27,8 +28,9 @@ Rerun with the same output and search settings to resume. The thread count may c
 )";
 }
 
+// Run the generate-dataset command and report its exit status.
 int pretahovana::apps::run_generate_dataset(int argc, char** argv) {
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+    if (pretahovana::cli::help_requested(argc, argv)) {
         std::cout << usage;
         return 0;
     }
@@ -45,8 +47,7 @@ int pretahovana::apps::run_generate_dataset(int argc, char** argv) {
                                         {"samples", result.samples}};
         std::cout << summary.dump() << '\n';
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
-        return 1;
+        return pretahovana::cli::report_error(error);
     }
     return 0;
 }

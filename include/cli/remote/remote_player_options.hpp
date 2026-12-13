@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cli/common/alpha_beta_options.hpp>
+#include <cli/common/player_names.hpp>
 #include <cli/neural/neural_player_options.hpp>
 #include <config/mcts_config.hpp>
 #include <players/classical/mcts_player.hpp>
@@ -48,10 +49,10 @@ inline bool parse_remote_option(std::string_view key, std::string_view value,
     else if (key == "--concurrency") client.concurrency = positive_integer(key, value, 20);
     else if (key == "--mcts-config") player.mcts_config = value;
     else if (key == "--player") {
-        if (value != "greedy" && value != "random" && value != "alpha-beta" && value != "mcts"
-            && value != "alpha-beta-proof" && value != "alpha-beta-score" && !is_vulnerability_player(value) && !is_neural_player(value))
+        if (!is_classical_player(value) && value != "alpha-beta-vulnerability-reuse" && !is_neural_player(value)) {
             throw std::invalid_argument("Expected --player greedy, random, alpha-beta, alpha-beta-vulnerability, "
                                         "alpha-beta-vulnerability-reuse, alpha-beta-proof, alpha-beta-score or mcts");
+        }
         player.name = value;
     } else {
         return false;
