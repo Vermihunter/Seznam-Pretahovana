@@ -1,43 +1,43 @@
-# Run-log parser
+# Visualize a run
 
-## Analyze a local run
+Generate a JSON summary and five SVG charts from a local run. The tool uses Python 3.10+ and Matplotlib. Run the following commands from the repository root.
 
-From this directory, call the standard-library Python 3.10+ parser with the directory containing the client’s `game-*.jsonl` files. A parent directory is accepted when all discovered logs belong to one subdirectory.
-
-```python
-from run_summary import summarize_run
-
-report = summarize_run("path/to/run")
-# For a competition with a saved final server response:
-report = summarize_run("path/to/run", match_summary="path/to/final-match.json")
-```
-
-## Read the results
-
-`results`, `by_side`, `by_level` and `score_distribution` describe observed terminal games. Ordinary losses and timeouts are separate counts. A timeout awards zero stones. Repeated starts mark a game as resumed, and conflicting terminal snapshots exclude the game from scoring.
-
-`total_stones` uses the official final score when supplied. The `official` section includes unissued games and server-side seat totals. `partial` flags missing or questionable log evidence, and `issues` explains discrepancies. Without a summary, `source` is `logs` and the scheduled quota is unknown.
-
-## Interpret telemetry
-
-`telemetry` and `by_ply` report sample counts, median, P95 and P99 with linear interpolation. Search and submission times are in microseconds. Node throughput uses turns with both a node count and positive search duration. Missing metrics are omitted.
-
-The parser rejects multiple log directories and conflicting recorded player, revision or match identifiers. Historical logs can omit these fields. Keep each run in a separate directory when its identity cannot be verified from the events.
-
-## Run the tests
+## Install
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 -m pip install -r tools/visualize-run/requirements.txt
 ```
 
-## Render the charts
+## Training logs
 
-With Matplotlib installed, pass the parser output to the headless SVG renderer. The same call accepts a summary loaded from JSON.
+Point the CLI at a single training run. The report groups completed games by seat and difficulty level.
 
-```python
-from run_charts import write_charts
-
-write_charts(report, "charts")
+```sh
+python3 tools/visualize-run/visualize_run.py logs/my-training-run --output reports/training
 ```
 
-Open `overview.svg` for the score and seat comparison. The other four charts show the stone distribution, results by seat and difficulty, search measurements by ply, and submission latency. Official summaries supply the overview and seat totals when available. Distributions and timing charts use logged observations.
+## Competition logs
+
+Supply the final server response when available. Omit `--match-summary` to report the score recorded by the client.
+
+```sh
+python3 tools/visualize-run/visualize_run.py logs/my-match --output reports/match \
+  --match-summary path/to/final-match.json
+```
+
+## Read the report
+
+Open `overview.svg` for the score and seat comparison. The other charts cover stone distribution, results by seat and level, search performance, and submission latency.
+
+In `summary.json`, `source` identifies where `total_stones` came from. An official summary supplies the scheduled quota and authoritative score. The log-derived `results` count ordinary losses and timeouts separately. Timeouts award zero stones. Conflicting terminal snapshots are excluded from scoring.
+
+Partial evidence produces a report and a warning. Inspect `incomplete` and `issues` before publishing. Missing measurements are omitted from telemetry percentiles. Use a separate input directory per run, especially for historical logs that omit player and revision identifiers.
+
+## Offline smoke test
+
+Run against the bundled synthetic fixtures from a fresh checkout. They include incomplete and malformed records, so a partial-evidence warning is expected.
+
+```sh
+python3 tools/visualize-run/visualize_run.py tools/visualize-run/tests/fixtures --output build/visualize-smoke
+python3 -m unittest discover -s tools/visualize-run/tests -v
+```
