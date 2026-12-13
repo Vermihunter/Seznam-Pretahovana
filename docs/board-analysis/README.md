@@ -9,6 +9,13 @@ The competition board has 37 holes. Hole numbers start at zero and increase acro
 - [Geometry](geometry.md) — Read axial coordinates, count neighbours, measure distances and transform a position.
 - [Captures](captures.md) — Follow one placement and see why two stones can flip together but captures cannot chain.
 
+## Analyse a position
+
+- [Stability](stability.md) — Prove that a stone keeps its colour.
+- [Threats and move order](strategy.md) — Find multi-captures and track who gets the final placement.
+- [State space](state-space.md) — Count openings and distinguish move histories from board states.
+- [Independent regions](decomposition.md) — Separate local capture effects while accounting for the shared turn order.
+
 ## Inspect a numbered hole
 
 Inspect a hole with `./build/app/pretahovana/pretahovana 18`. To inspect a saved position, use the [board rendering example](../engine/README.md) and the [benchmark position fixtures](../../benchmarks/positions/README.md).
