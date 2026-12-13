@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 280" width="320" height="280" role="img" aria-labelledby="title">
+  <title id="title">Competition board hole numbers</title>
+  <circle cx="94" cy="25" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="94" y="30" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">0</text>
+  <circle cx="138" cy="25" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="138" y="30" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">1</text>
+  <circle cx="182" cy="25" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="182" y="30" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">2</text>
+  <circle cx="226" cy="25" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="226" y="30" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">3</text>
+  <circle cx="72" cy="63" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="72" y="68" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">4</text>
+  <circle cx="116" cy="63" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="116" y="68" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">5</text>
+  <circle cx="160" cy="63" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="160" y="68" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">6</text>
+  <circle cx="204" cy="63" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="204" y="68" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">7</text>
+  <circle cx="248" cy="63" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="248" y="68" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">8</text>
+  <circle cx="50" cy="101" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="50" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">9</text>
+  <circle cx="94" cy="101" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="94" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">10</text>
+  <circle cx="138" cy="101" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="138" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">11</text>
+  <circle cx="182" cy="101" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="182" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">12</text>
+  <circle cx="226" cy="101" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="226" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">13</text>
+  <circle cx="270" cy="101" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="270" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">14</text>
+  <circle cx="28" cy="139" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="28" y="144" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">15</text>
+  <circle cx="72" cy="139" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="72" y="144" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">16</text>
+  <circle cx="116" cy="139" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="116" y="144" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">17</text>
+  <circle cx="160" cy="139" r="17" fill="#ffe5ad" stroke="#364954"/>
+  <text x="160" y="144" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">18</text>
+  <circle cx="204" cy="139" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="204" y="144" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">19</text>
+  <circle cx="248" cy="139" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="248" y="144" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">20</text>
+  <circle cx="292" cy="139" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="292" y="144" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">21</text>
+  <circle cx="50" cy="177" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="50" y="182" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">22</text>
+  <circle cx="94" cy="177" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="94" y="182" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">23</text>
+  <circle cx="138" cy="177" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="138" y="182" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">24</text>
+  <circle cx="182" cy="177" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="182" y="182" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">25</text>
+  <circle cx="226" cy="177" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="226" y="182" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">26</text>
+  <circle cx="270" cy="177" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="270" y="182" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">27</text>
+  <circle cx="72" cy="215" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="72" y="220" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">28</text>
+  <circle cx="116" cy="215" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="116" y="220" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">29</text>
+  <circle cx="160" cy="215" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="160" y="220" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">30</text>
+  <circle cx="204" cy="215" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="204" y="220" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">31</text>
+  <circle cx="248" cy="215" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="248" y="220" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">32</text>
+  <circle cx="94" cy="253" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="94" y="258" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">33</text>
+  <circle cx="138" cy="253" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="138" y="258" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">34</text>
+  <circle cx="182" cy="253" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="182" y="258" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">35</text>
+  <circle cx="226" cy="253" r="17" fill="#f0f3f5" stroke="#364954"/>
+  <text x="226" y="258" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#19242a">36</text>
+</svg>
