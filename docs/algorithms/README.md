@@ -11,6 +11,7 @@
 
 ## Neural players
 
+- [Board encoding, policy and value heads](neural.md)
 - [Use a neural player](neural-players.md)
 - [Use a model in search](neural-search.md)
 - [Play a neural tournament](neural-tournament.md)

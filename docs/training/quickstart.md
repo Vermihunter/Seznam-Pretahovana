@@ -14,7 +14,7 @@ Four completed games produce 132 training samples. The command writes a manifest
 
 ## Train the first model
 
-Train a policy/value model on those games with the optional neural build. For this
+Build `nn-train` with the [optional LibTorch configuration](../build.md#optional-neural-build). Train both heads of the [policy/value network](../algorithms/neural.md) on the generated positions. For this
 four-game example, reserve one of the four opening groups for validation.
 
 ```sh

@@ -9,10 +9,12 @@ held-out fixture. The replay history excludes training openings, including
 evicted games and rotated or reflected copies. For weights pretrained outside
 that replay, pass each upstream dataset with `--exclude-dataset`.
 
+After the [CPU reinforcement example](reinforcement-experiment.md), evaluate its first candidate against the initial champion:
+
 ```bash
-./build/app/nn-evaluate/nn-evaluate \
-  --candidate runs/trial/iteration-1/candidate.pt --champion best.pt \
-  --replay runs/trial/replay --exclude-dataset datasets/pretraining \
+./build-neural/app/nn-evaluate/nn-evaluate \
+  --candidate runs/smoke/run/iteration-1/candidate.pt --champion runs/smoke/run/initial.pt \
+  --replay runs/smoke/replay \
   --pairs 4 --simulations 64 --node-limit 500 --device cpu > evaluation.json
 ```
 

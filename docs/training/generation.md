@@ -31,6 +31,8 @@ of each hole and the sum of completed child visits. Occupied and unvisited holes
 have zero probability. Retained visits count, so this sum can exceed the current
 turn's simulation budget. With zero completed child visits, the target is empty.
 
+If two holes receive 3 and 1 completed child visits and all other counts are zero, their targets are 0.75 and 0.25. Both probabilities are saved even though only one move is played.
+
 ## Choose the played move
 
 The teacher stores this target before applying the move. By default it plays
