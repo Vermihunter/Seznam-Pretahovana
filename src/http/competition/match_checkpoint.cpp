@@ -15,7 +15,7 @@ protocol::Match create_saved_match(Client& client, const fs::path& checkpoint) {
         throw std::runtime_error("Match creation already pending at " + pending.string());
     }
     const fs::path staged = pending / "match.json";
-    protocol::Match match;
+    protocol::Match match{};
     bool creation_started = false;
     try {
         if (fs::exists(checkpoint))

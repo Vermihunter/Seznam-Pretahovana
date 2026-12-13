@@ -11,7 +11,8 @@ template <class Geometry = CompetitionGeometry>
 class PhaseEvaluator final : public IEvaluator<Geometry> {
 public:
     PhaseEvaluator() = default;
-    PhaseEvaluator(EvaluationWeights opening, EvaluationWeights midgame, EvaluationWeights endgame)
+    PhaseEvaluator(const EvaluationWeights& opening, const EvaluationWeights& midgame,
+                   const EvaluationWeights& endgame)
         : opening_(opening), midgame_(midgame), endgame_(endgame) {}
 
     bool supports_periodic_deadline_checks() const override {

@@ -31,7 +31,7 @@ TEST(IterativeDeepeningTest, SearchesPreviousBestMoveFirstAtTheNextDepth) {
 
 TEST(IterativeDeepeningTest, UsesTheHintOnlyAlongItsLegalPrefix) {
     const SmallBoard board;
-    const auto first_leaf = [&](std::vector<Move> hint) {
+    const auto first_leaf = [&](const std::vector<Move>& hint) {
         RecordingEvaluator evaluator;
         const auto iteration =
             alpha_beta_negamax(board, Side::first, 2, evaluator, {}, -8, 8, hint);

@@ -38,11 +38,11 @@ public:
     std::size_t size() const;
 
     // Draw with replacement, optionally applying a random board symmetry to each position.
-    std::vector<TrainingSample<Geometry>> sample_batch(std::size_t count, ReplayMix mix = {},
+    std::vector<TrainingSample<Geometry>> sample_batch(std::size_t count, const ReplayMix& mix = {},
                                                        bool augment = true);
 
     // Use a phase-local generator when the caller checkpoints or retries a whole training phase.
-    std::vector<TrainingSample<Geometry>> sample_batch(std::size_t count, ReplayMix mix,
+    std::vector<TrainingSample<Geometry>> sample_batch(std::size_t count, const ReplayMix& mix,
                                                        bool augment, std::mt19937_64& rng) const;
 
 private:

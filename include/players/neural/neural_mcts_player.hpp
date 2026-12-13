@@ -11,7 +11,7 @@ class NeuralMctsPlayer final : public MctsPlayerBase<Geometry> {
 public:
     using Predictor = PolicyValuePredictor<Geometry>;
 
-    NeuralMctsPlayer(MctsOptions options, std::shared_ptr<const Predictor> model,
+    NeuralMctsPlayer(const MctsOptions& options, std::shared_ptr<const Predictor> model,
                      std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max(),
                      DirichletRootNoise noise = {})
         : MctsPlayerBase<Geometry>(options, node_limit), noise_(noise), rng_(options.seed) {

@@ -9,7 +9,7 @@ namespace pretahovana {
 template <class Geometry = CompetitionGeometry>
 class MctsPlayerBase : public IPlayer<Geometry> {
 public:
-    explicit MctsPlayerBase(MctsOptions options,
+    explicit MctsPlayerBase(const MctsOptions& options,
                             std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max())
         : options_(options), node_limit_(node_limit) {
         options_.validate();

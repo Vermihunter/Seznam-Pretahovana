@@ -23,7 +23,7 @@ public:
     WeightedEvaluator() = default;
 
     // Keep this set of feature weights for the evaluator's lifetime.
-    explicit WeightedEvaluator(EvaluationWeights weights) : weights_(weights) {}
+    explicit WeightedEvaluator(const EvaluationWeights& weights) : weights_(weights) {}
 
     // This synchronous evaluator supports periodic deadline polling during search.
     bool supports_periodic_deadline_checks() const override {

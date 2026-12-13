@@ -21,12 +21,17 @@ constexpr Bitboard padded(Bitboard compact) {
            row(compact, 15, 7, 24) | row(compact, 22, 6, 32) | row(compact, 28, 5, 40) |
            row(compact, 33, 4, 48);
 }
-static_assert([] {
-    for (int h = 0; h < CompetitionGeometry::board_size; ++h)
-        if (padded(Bitboard{1} << h) != (Bitboard{1} << cell_index(h)))
+
+// Verify that every compact hole maps to its designated padded bit.
+constexpr bool padding_matches_geometry() {
+    for (int h = 0; h < CompetitionGeometry::board_size; ++h) {
+        if (padded(Bitboard{1} << h) != (Bitboard{1} << cell_index(h))) {
             return false;
+        }
+    }
     return true;
-}());
+}
+static_assert(padding_matches_geometry());
 
 constexpr Bitboard adjacent(Bitboard stones) {
     return (stones << 8) | (stones >> 8) | (stones << 7) | (stones >> 7) | (stones << 1) |
@@ -34,20 +39,29 @@ constexpr Bitboard adjacent(Bitboard stones) {
 }
 
 constexpr Bitboard board_mask = padded(CompetitionGeometry::valid_cell_mask);
-constexpr auto neighbours = [] {
+
+// Expand each compact neighbour mask into its padded row.
+constexpr auto make_neighbour_masks() {
     std::array<Bitboard, 64> masks{};
-    for (int h = 0; h < CompetitionGeometry::board_size; ++h)
+    for (int h = 0; h < CompetitionGeometry::board_size; ++h) {
         masks[cell_index(h)] = padded(CompetitionGeometry::neighbour_masks[h]);
+    }
     return masks;
-}();
-static_assert([] {
+}
+
+constexpr auto neighbours = make_neighbour_masks();
+
+// Verify shifted neighbours against the competition geometry for every hole.
+constexpr bool adjacency_matches_geometry() {
     for (int h = 0; h < CompetitionGeometry::board_size; ++h) {
         const int cell = cell_index(h);
-        if ((adjacent(Bitboard{1} << cell) & board_mask) != neighbours[cell])
+        if ((adjacent(Bitboard{1} << cell) & board_mask) != neighbours[cell]) {
             return false;
+        }
     }
     return true;
-}());
+}
+static_assert(adjacency_matches_geometry());
 
 // A neighbour of the new stone can flip if two other friendly stones already touch it.
 constexpr Bitboard supported_twice(Bitboard stones) {

@@ -16,7 +16,7 @@ namespace {
 template <class Geometry>
 SplitMetrics run_partition(PolicyValueNetworkImpl& model,
                            const training::DatasetSplit<Geometry>& data,
-                           const SupervisedOptions& options, BatchOptions batches,
+                           const SupervisedOptions& options, const BatchOptions& batches,
                            torch::optim::AdamW* optimizer) {
     const bool training = optimizer != nullptr;
     model.train(training);

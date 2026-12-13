@@ -293,7 +293,7 @@ std::size_t ReplayBuffer<Geometry>::ingest_split(const DatasetSplit<Geometry>& s
 // Draw a batch and persist the new sampling state after success.
 template <class Geometry>
 std::vector<TrainingSample<Geometry>>
-ReplayBuffer<Geometry>::sample_batch(std::size_t count, ReplayMix mix, bool augment) {
+ReplayBuffer<Geometry>::sample_batch(std::size_t count, const ReplayMix& mix, bool augment) {
     auto next_rng = rng_;
     auto batch = sample_batch(count, mix, augment, next_rng);
     save_rng(directory_ / "sampling.rng", next_rng);
@@ -304,7 +304,7 @@ ReplayBuffer<Geometry>::sample_batch(std::size_t count, ReplayMix mix, bool augm
 // Use the caller's RNG to draw a reproducible batch from eligible pools.
 template <class Geometry>
 std::vector<TrainingSample<Geometry>>
-ReplayBuffer<Geometry>::sample_batch(std::size_t count, ReplayMix mix, bool augment,
+ReplayBuffer<Geometry>::sample_batch(std::size_t count, const ReplayMix& mix, bool augment,
                                      std::mt19937_64& rng) const {
     if (!count) {
         throw std::invalid_argument("Replay batch size must be positive");

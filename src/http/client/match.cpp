@@ -6,8 +6,10 @@ namespace pretahovana::http {
 protocol::Match Client::create_match() {
     auto ids = [this] {
         Ids result;
-        for (const auto& item : matches().matches)
+        const auto snapshot = matches();
+        for (const auto& item : snapshot.matches) {
             result.insert(item.id);
+        }
         return result;
     };
     const auto before = ids();

@@ -25,7 +25,8 @@ protected:
             fs::remove_all(root);
     }
 
-    fs::path dataset(std::string name, unsigned first_id, unsigned count, bool neural = false) {
+    fs::path dataset(const std::string& name, unsigned first_id, unsigned count,
+                     bool neural = false) {
         const auto path = root / name;
         DatasetWriter<Geo> writer(path);
         for (auto id = first_id; id < first_id + count; ++id) {
