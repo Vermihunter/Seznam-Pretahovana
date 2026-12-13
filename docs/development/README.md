@@ -2,6 +2,7 @@
 
 - [Configure builds and run tests](../build.md)
 - [Reproduce the memory-safety and concurrency checks](sanitizers.md)
+- [Review the final clean builds and baseline comparison](final-verification.md)
 - [Run compiler warnings and clang-tidy](static-analysis.md)
 - [Run Cppcheck and review its remaining findings](cppcheck.md)
 - [Generate the searchable C++ API reference](api.md)
