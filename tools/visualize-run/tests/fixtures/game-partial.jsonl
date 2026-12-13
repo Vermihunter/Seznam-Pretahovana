@@ -1,0 +1,2 @@
+{"event":"game_started","game_id":"partial","timestamp_ms":200,"ply":4,"level":14,"you_are":"first"}
+{"event":"move_chosen","game_id":"partial","timestamp_ms":201,"ply":4,"hole":5,"fallback":true}

@@ -1,0 +1,4 @@
+{"event":"game_started","game_id":"normal","timestamp_ms":100,"ply":4,"level":14,"you_are":"first","player":"alpha-beta"}
+{"event":"move_chosen","game_id":"normal","timestamp_ms":110,"ply":4,"hole":3,"fallback":false,"search_us":100,"nodes_visited":20,"completed_depth":2,"cutoffs":1}
+{"event":"turn_resolved","game_id":"normal","timestamp_ms":111,"ply":4,"hole":3,"latency_us":12,"result_ply":6,"status":"playing"}
+{"event":"game_finished","game_id":"normal","timestamp_ms":200,"ply":37,"status":"won","stones":{"you":20,"owl":17}}

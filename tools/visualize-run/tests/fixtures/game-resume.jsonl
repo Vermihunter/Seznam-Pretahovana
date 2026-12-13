@@ -1,0 +1,5 @@
+{"event":"game_started","game_id":"resume","timestamp_ms":100,"ply":5,"level":8,"you_are":"second"}
+{"event":"move_chosen","game_id":"resume","timestamp_ms":110,"ply":5,"hole":1,"fallback":false,"search_us":300,"mcts":{"completed_simulations":7,"max_depth":2,"tree_nodes":8,"reused_nodes":0}}
+{"event":"game_started","game_id":"resume","timestamp_ms":120,"ply":7,"level":8,"you_are":"second"}
+{"event":"game_finished","game_id":"resume","timestamp_ms":130,"ply":37,"status":"lost","stones":{"you":15,"owl":22}}
+{"event":"game_finished","game_id":"resume","timestamp_ms":140,"ply":37,"status":"lost","stones":{"you":15,"owl":22}}

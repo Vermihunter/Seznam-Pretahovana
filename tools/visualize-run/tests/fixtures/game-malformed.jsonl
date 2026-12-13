@@ -1,0 +1,3 @@
+{"event":"game_started","game_id":"malformed","timestamp_ms":200,"ply":4,"level":14,"you_are":"first"}
+{"event":"game_finished",
+{"event":"game_finished","game_id":"malformed","timestamp_ms":300,"ply":37,"status":"lost","stones":{"owl":20}}
