@@ -1,4 +1,10 @@
-# Local games and tournaments
+# Game engine
+
+## Understand a position
+
+- [Game rules and simultaneous captures](rules.md)
+- [Bitboards, turn ownership and geometry](board-representation.md)
+- [Numbered competition board](../board-analysis/README.md)
 
 ## Render a position
 

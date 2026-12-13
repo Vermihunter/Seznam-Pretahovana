@@ -8,4 +8,4 @@ The competition board has 37 holes. Hole numbers start at zero and increase acro
 
 Inspect a hole with `./build/app/pretahovana/pretahovana 18`. To inspect a saved position, use the [board rendering example](../engine/README.md) and the [benchmark position fixtures](../../benchmarks/positions/README.md).
 
-[Documentation index](../README.md)
+[Capture example on this board](../engine/rules.md#a-capture-that-cannot-chain) · [Board representation](../engine/board-representation.md)
