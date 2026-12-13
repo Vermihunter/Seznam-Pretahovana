@@ -1,4 +1,4 @@
-#include <core/evaluator.hpp>
+#include <evaluation/evaluator.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

@@ -1,5 +1,5 @@
 #include <core/alpha_beta_player.hpp>
-#include <core/weighted_evaluator.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 #include <gtest/gtest.h>
 
 #include <limits>

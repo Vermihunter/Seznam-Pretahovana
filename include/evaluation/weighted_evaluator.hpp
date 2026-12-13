@@ -1,11 +1,13 @@
 #pragma once
 
-#include <core/capture_potential.hpp>
-#include <core/connectivity.hpp>
-#include <core/evaluation_breakdown.hpp>
-#include <core/evaluation_weights.hpp>
-#include <core/evaluator.hpp>
-#include <core/multi_capture_threats.hpp>
+#include <evaluation/features/vulnerability.hpp>
+#include <evaluation/features/stability.hpp>
+#include <evaluation/features/capture_potential.hpp>
+#include <evaluation/features/connectivity.hpp>
+#include <evaluation/evaluation_breakdown.hpp>
+#include <evaluation/evaluation_weights.hpp>
+#include <evaluation/evaluator.hpp>
+#include <evaluation/features/multi_capture_threats.hpp>
 
 #include <algorithm>
 #include <bit>
@@ -36,8 +38,8 @@ private:
         result.material = weighted(weights_.material, board.score(side));
 
         if (weights_.permanent) {
-            const int ours = std::popcount(board.permanent_stones(side));
-            const int theirs = std::popcount(board.permanent_stones(opponent));
+            const int ours = std::popcount(permanent_stones(board, side));
+            const int theirs = std::popcount(permanent_stones(board, opponent));
             result.permanent = weighted(weights_.permanent, ours - theirs);
         }
         if (weights_.capture_opportunities) {
@@ -48,8 +50,8 @@ private:
             // Each distinct capture target is a vulnerable stone for the other side.
             result.vulnerability = weighted(weights_.vulnerability, ours.distinct_stones - theirs.distinct_stones);
         } else if (weights_.vulnerability) {
-            const int ours = std::popcount(board.vulnerable_stones(side));
-            const int theirs = std::popcount(board.vulnerable_stones(opponent));
+            const int ours = std::popcount(vulnerable_stones(board, side));
+            const int theirs = std::popcount(vulnerable_stones(board, opponent));
             result.vulnerability = weighted(weights_.vulnerability, theirs - ours);
         }
         if (weights_.connectivity) {

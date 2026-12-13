@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/positional_evaluation.hpp>
+#include <evaluation/features/positional_evaluation.hpp>
 #include <cstdint>
 
 namespace pretahovana {

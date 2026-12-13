@@ -361,7 +361,7 @@ friendly stone and each vulnerable enemy stone, relative to the opponent.
 ```cpp
 #include <core/alpha_beta_player.hpp>
 #include <core/tournament.hpp>
-#include <core/weighted_evaluator.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 
 using namespace pretahovana;
 const WeightedEvaluator<> evaluator({.permanent = 1, .vulnerability = 1});
@@ -374,7 +374,7 @@ auto games = run_paired_tournament(strategic, material, 100, 42);
 The search clamps their sum to the possible stone margin. A finished board
 always uses the actual margin.
 
-Use `PhaseEvaluator` from `<core/phase_evaluator.hpp>` to supply separate opening,
+Use `PhaseEvaluator` from `<evaluation/phase_evaluator.hpp>` to supply separate opening,
 midgame, and endgame weights. The evaluator selects weights for each position
 searched. Opening lasts while more than two thirds of the holes are empty,
 midgame while more than one third are empty, and endgame covers the rest.

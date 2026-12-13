@@ -1,6 +1,7 @@
+#include <evaluation/features/vulnerability.hpp>
 #include <core/board/board.hpp>
-#include <core/capture_potential.hpp>
-#include <core/multi_capture_threats.hpp>
+#include <evaluation/features/capture_potential.hpp>
+#include <evaluation/features/multi_capture_threats.hpp>
 #include <core/random_player.hpp>
 #include <gtest/gtest.h>
 
@@ -53,7 +54,7 @@ TEST(CapturesTest, SeveralPlacementsThreatenTheSameStoneWithoutChaining) {
     // Both 10 and 18 can flip 11. Flipping 11 cannot help flip 12 on that turn.
     EXPECT_EQ(board.captures(Side::first, Move{10}), stones({11}));
     EXPECT_EQ(board.captures(Side::first, Move{18}), stones({11}));
-    EXPECT_EQ(board.vulnerable_stones(Side::second), stones({11}));
+    EXPECT_EQ(vulnerable_stones(board, Side::second), stones({11}));
 }
 
 TEST(CapturesTest, CapturePlacementsAndVulnerableStonesMatchEverySmallBoardMove) {
@@ -72,7 +73,7 @@ TEST(CapturesTest, CapturePlacementsAndVulnerableStonesMatchEverySmallBoardMove)
                 }
                 const Side defender = side == Side::first ? Side::second : Side::first;
                 ASSERT_EQ(board->capturing_moves(side), placements);
-                ASSERT_EQ(board->vulnerable_stones(defender), threatened);
+                ASSERT_EQ(vulnerable_stones(*board, defender), threatened);
             }
         }
     }

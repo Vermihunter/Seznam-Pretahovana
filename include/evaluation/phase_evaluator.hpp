@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/weighted_evaluator.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 #include <bit>
 
 namespace pretahovana {

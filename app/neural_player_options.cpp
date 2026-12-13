@@ -1,6 +1,6 @@
 #include "neural_player_options.hpp"
 
-#include <core/neural_leaf_evaluator.hpp>
+#include <evaluation/neural/neural_leaf_evaluator.hpp>
 #include <core/neural_mcts_player.hpp>
 #include <core/neural_policy_player.hpp>
 #include <core/neural_value_player.hpp>

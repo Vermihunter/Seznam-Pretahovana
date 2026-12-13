@@ -1,7 +1,7 @@
 #pragma once
 
 #include <search/alphabeta/cached_search.hpp>
-#include <core/evaluator.hpp>
+#include <evaluation/evaluator.hpp>
 #include <search/alphabeta/move_history.hpp>
 #include <search/alphabeta/negamax.hpp>
 #include <core/player.hpp>

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <evaluation/features/vulnerability.hpp>
 #include <core/board/board.hpp>
 
 namespace pretahovana {
@@ -13,7 +14,7 @@ struct CapturePotential {
 template<class Geometry>
 constexpr CapturePotential capture_potential(const Board<Geometry>& board, Side attacker) {
     const Side defender = attacker == Side::first ? Side::second : Side::first;
-    Bitboard targets = board.vulnerable_stones(defender);
+    Bitboard targets = vulnerable_stones(board, defender);
     const Bitboard empty = board.legal_moves();
     CapturePotential result{.distinct_stones = std::popcount(targets)};
     // Every empty neighbour of a vulnerable stone is a placement that flips it.

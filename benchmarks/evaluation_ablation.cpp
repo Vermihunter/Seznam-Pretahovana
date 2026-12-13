@@ -1,7 +1,7 @@
 #include <core/alpha_beta_player.hpp>
 #include <core/board/board_text.hpp>
 #include "evaluation_match.hpp"
-#include <core/weighted_evaluator.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 #include "held_out_positions.hpp"
 #include "tuning_positions.hpp"
 

@@ -4,7 +4,7 @@
 #include <core/alpha_beta_player.hpp>
 #include <core/board/board_text.hpp>
 #include <core/mcts_player.hpp>
-#include <core/weighted_evaluator.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 
 #include <sys/resource.h>
 #include <fstream>

@@ -1,5 +1,5 @@
 #include <core/alpha_beta_player.hpp>
-#include <core/phase_evaluator.hpp>
+#include <evaluation/phase_evaluator.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {

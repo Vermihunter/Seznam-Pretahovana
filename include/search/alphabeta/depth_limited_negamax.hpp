@@ -1,6 +1,6 @@
 #pragma once
 
-#include <core/evaluator.hpp>
+#include <evaluation/evaluator.hpp>
 #include <search/alphabeta/negamax.hpp>
 
 #include <stdexcept>

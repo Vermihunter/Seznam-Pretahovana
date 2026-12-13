@@ -1,5 +1,5 @@
 #include <search/alphabeta/alpha_beta.hpp>
-#include <core/material_evaluator.hpp>
+#include <evaluation/material_evaluator.hpp>
 #include <search/alphabeta/move_history.hpp>
 #include <gtest/gtest.h>
 

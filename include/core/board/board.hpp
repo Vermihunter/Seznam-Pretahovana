@@ -8,6 +8,15 @@
 
 namespace pretahovana {
 
+namespace detail {
+
+// Placing next to the target supplies the third friendly neighbour.
+constexpr bool can_flip_from_adjacent_hole(Bitboard neighbours, Bitboard friendly) {
+    return std::popcount(neighbours & friendly) >= 2;
+}
+
+} // namespace detail
+
 template<class Geometry = CompetitionGeometry>
 class Board {
 public:
@@ -43,32 +52,6 @@ public:
         return std::popcount(side == Side::first ? first_ : second_);
     }
 
-    // Stones with no empty neighbour keep their colour for the rest of the game.
-    // Other stones may also be safe, depending on which captures are possible.
-    constexpr Bitboard permanent_stones(Side side) const {
-        Bitboard stones = side == Side::first ? first_ : second_;
-        for (Bitboard empty = legal_moves(); empty && stones; empty &= empty - 1) {
-            stones &= ~Geometry::neighbour_masks[std::countr_zero(empty)];
-        }
-        return stones;
-    }
-
-    // Return this side's stones that the opponent could flip on their next placement.
-    constexpr Bitboard vulnerable_stones(Side side) const {
-        Bitboard stones = side == Side::first ? first_ : second_;
-        const Bitboard opponent = side == Side::first ? second_ : first_;
-        const Bitboard empty = legal_moves();
-        Bitboard vulnerable = 0;
-        for (; stones; stones &= stones - 1) {
-            const int hole = std::countr_zero(stones);
-            const Bitboard neighbours = Geometry::neighbour_masks[hole];
-            if ((neighbours & empty) && can_flip_from_adjacent_hole(neighbours, opponent)) {
-                vulnerable |= Bitboard{1} << hole;
-            }
-        }
-        return vulnerable;
-    }
-
     // Return the given side's stone count minus its opponent's, at any point in the game.
     constexpr int score(Side side) const {
         const int difference = stone_count(Side::first) - stone_count(Side::second);
@@ -87,7 +70,7 @@ public:
         Bitboard placements = 0;
         for (; enemies; enemies &= enemies - 1) {
             const auto neighbours = Geometry::neighbour_masks[std::countr_zero(enemies)];
-            if (can_flip_from_adjacent_hole(neighbours, friendly)) placements |= neighbours;
+            if (detail::can_flip_from_adjacent_hole(neighbours, friendly)) placements |= neighbours;
         }
         return placements & legal_moves();
     }
@@ -121,11 +104,6 @@ private:
         return move.hole < Geometry::board_size && (legal_moves() & (Bitboard{1} << move.hole)) != 0;
     }
 
-    // Placing next to the target supplies the third friendly neighbour.
-    static constexpr bool can_flip_from_adjacent_hole(Bitboard neighbours, Bitboard friendly) {
-        return std::popcount(neighbours & friendly) >= 2;
-    }
-
     // For a legal placement, collect all flips using the same pre-flip position.
     constexpr Bitboard captures_unchecked(Side side, Move move) const {
         const Bitboard friendly = side == Side::first ? first_ : second_;
@@ -134,7 +112,7 @@ private:
         Bitboard result = 0;
         while (candidates != 0) {
             const int hole = std::countr_zero(candidates);
-            if (can_flip_from_adjacent_hole(Geometry::neighbour_masks[hole], friendly)) {
+            if (detail::can_flip_from_adjacent_hole(Geometry::neighbour_masks[hole], friendly)) {
                 result |= Bitboard{1} << hole;
             }
             candidates &= candidates - 1;

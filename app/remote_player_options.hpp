@@ -8,7 +8,7 @@
 #include <core/greedy_player.hpp>
 #include <core/player_factory.hpp>
 #include <core/random_player.hpp>
-#include <core/weighted_evaluator.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 #include <http/client.hpp>
 
 #include <charconv>

@@ -5,7 +5,7 @@
 #include <core/board/board_text.hpp>
 #include <core/greedy_player.hpp>
 #include <core/parallel_tournament.hpp>
-#include <core/weighted_evaluator.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 
 #include <algorithm>
 #include <charconv>
