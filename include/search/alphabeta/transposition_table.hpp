@@ -42,6 +42,13 @@ public:
     // Forget all entries while retaining the allocated slots and replacement policy.
     void clear() { std::fill(slots_.begin(), slots_.end(), std::nullopt); }
 
+    // Drop a matching entry without evicting an unrelated position in its slot.
+    void erase(const PositionKey& key) {
+        if (slots_.empty()) return;
+        auto& slot = slots_[key.hash() % slots_.size()];
+        if (slot && slot->key == key) slot.reset();
+    }
+
 private:
     std::vector<Slot> slots_;
     Replacement policy_;

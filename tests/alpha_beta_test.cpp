@@ -3,6 +3,8 @@
 #include <evaluation/material_evaluator.hpp>
 #include <gtest/gtest.h>
 
+#include <thread>
+
 namespace pretahovana {
 namespace {
 using Geometry = HexGeometry<1>;
@@ -127,6 +129,36 @@ TEST(AlphaBetaTest, ExpiredDeadlineStopsBeforeTheRoot) {
     ASSERT_TRUE(std::holds_alternative<AbortedSearch>(result));
     EXPECT_EQ(std::get<AbortedSearch>(result).nodes_visited, 0u);
     EXPECT_EQ(std::get<AbortedSearch>(result).cutoffs, 0u);
+}
+
+TEST(AlphaBetaTest, PollsAfter64NodesOnlyWhenTheEvaluatorOptsIn) {
+    using TestGeometry = HexGeometry<2>; // The first root move's subtree spans more than 64 nodes.
+    struct PausedLeaf final : ILeafEvaluator<TestGeometry> {
+        explicit PausedLeaf(bool periodic) : periodic(periodic) {}
+        bool supports_periodic_deadline_checks() const override { return periodic; }
+        std::optional<int> evaluate_leaf(const Board<TestGeometry>&, Side, Deadline deadline) const override {
+            // Simulate preemption during the first leaf, so the next deadline poll stops the search.
+            if (first_leaf) {
+                first_leaf = false;
+                std::this_thread::sleep_until(deadline);
+            }
+            return 0;
+        }
+        bool periodic;
+        mutable bool first_leaf = true;
+    };
+
+    struct Case { bool periodic; int depth; unsigned expected_nodes; };
+    for (const Case test : {Case{false, 4, 5},   // Check immediately after the first leaf.
+                                 {true, 4, 64},   // Poll within the first root move's subtree.
+                                 {true, 1, 2}}) { // Always check before starting the next root move.
+        const PausedLeaf evaluator(test.periodic);
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(100);
+        const auto result = alpha_beta_negamax(Board<TestGeometry>{}, Side::first, test.depth, evaluator,
+                                                SearchLimits{.deadline = deadline});
+        ASSERT_TRUE(std::holds_alternative<AbortedSearch>(result));
+        EXPECT_EQ(std::get<AbortedSearch>(result).nodes_visited, test.expected_nodes);
+    }
 }
 
 TEST(AlphaBetaTest, NodeBudgetAbortsEvenAfterSomeRootMovesWereScored) {

@@ -1,0 +1,1370 @@
+{
+  "base_revision": "b5a819471f67ddf4b111bca925707c1808bebf4e",
+  "machine": "AMD Ryzen 7 5800H",
+  "compiler": "GNU 11.4.0 -std=c++23 -O3 -DNDEBUG",
+  "linux": "6.8.0-149-generic",
+  "clocksource": "hpet",
+  "cpu": 4,
+  "workers": 1,
+  "search": {
+    "max_depth": 37,
+    "table_bytes": 1048576,
+    "material": 1,
+    "vulnerability": 1,
+    "hard_cap_ms": 2951,
+    "return_reserve_ms": 1
+  },
+  "candidate_header_sha256": "56be9cb2d9a5b180c11e14f4a990a4c02950f0d81a3a6526fc174a7e33182718",
+  "replay_fixture_sha256": "84415775d8ad0feffadce00ce3df87dee5e6e7c046708b75c7d962a7e76140dc",
+  "replay_summary": {
+    "decisions": 48,
+    "changed": 3,
+    "changed_through_ply_15": 1,
+    "warm_deeper": 0,
+    "same_depth": 42,
+    "cold_deeper": 6,
+    "avoided_known_loss_for_unknown": 0,
+    "unknown_to_known_loss": 0,
+    "cold": {
+      "hits_cap": 0,
+      "selected_known_losses": 31,
+      "selected_unresolved": 17,
+      "selected_wins": 0,
+      "exact_roots": 21,
+      "nodes": 579918519,
+      "avg_depth": 9.333333333333334,
+      "max_return_us": 2950097
+    },
+    "warm": {
+      "hits_cap": 0,
+      "selected_known_losses": 31,
+      "selected_unresolved": 17,
+      "selected_wins": 0,
+      "exact_roots": 21,
+      "nodes": 594902859,
+      "avg_depth": 9.208333333333334,
+      "max_return_us": 2950018
+    }
+  },
+  "replays": [
+    {
+      "recorded_result": "18-19",
+      "turns": [
+        {
+          "cold": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 21,
+            "nodes": 26465075,
+            "outcome": "unknown",
+            "wall_us": 2950097
+          },
+          "first_searched": "cold",
+          "ply": 5,
+          "recorded": 21,
+          "warm": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 21,
+            "nodes": 26282355,
+            "outcome": "unknown",
+            "wall_us": 2950010
+          }
+        },
+        {
+          "cold": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 26,
+            "nodes": 25003250,
+            "outcome": "unknown",
+            "wall_us": 2950007
+          },
+          "first_searched": "warm",
+          "ply": 7,
+          "recorded": 26,
+          "warm": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 26,
+            "nodes": 25253836,
+            "outcome": "unknown",
+            "wall_us": 2950007
+          }
+        },
+        {
+          "cold": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 12,
+            "nodes": 23600844,
+            "outcome": "unknown",
+            "wall_us": 2950010
+          },
+          "first_searched": "cold",
+          "ply": 9,
+          "recorded": 12,
+          "warm": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 12,
+            "nodes": 24059442,
+            "outcome": "unknown",
+            "wall_us": 2950008
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 27,
+            "nodes": 21945979,
+            "outcome": "unknown",
+            "wall_us": 2950012
+          },
+          "first_searched": "warm",
+          "ply": 11,
+          "recorded": 27,
+          "warm": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 27,
+            "nodes": 21665110,
+            "outcome": "unknown",
+            "wall_us": 2950007
+          }
+        },
+        {
+          "cold": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 0,
+            "nodes": 19825673,
+            "outcome": "unknown",
+            "wall_us": 2950016
+          },
+          "first_searched": "cold",
+          "ply": 13,
+          "recorded": 0,
+          "warm": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 0,
+            "nodes": 20447558,
+            "outcome": "unknown",
+            "wall_us": 2950014
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 23,
+            "nodes": 18656120,
+            "outcome": "loss",
+            "wall_us": 2950008
+          },
+          "first_searched": "warm",
+          "ply": 15,
+          "recorded": 23,
+          "warm": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 23,
+            "nodes": 18933377,
+            "outcome": "loss",
+            "wall_us": 2950018
+          }
+        },
+        {
+          "cold": {
+            "depth": 12,
+            "exceeded_cap": false,
+            "hole": 18,
+            "nodes": 18504569,
+            "outcome": "loss",
+            "wall_us": 2950014
+          },
+          "first_searched": "cold",
+          "ply": 17,
+          "recorded": 18,
+          "warm": {
+            "depth": 11,
+            "exceeded_cap": false,
+            "hole": 18,
+            "nodes": 18999628,
+            "outcome": "loss",
+            "wall_us": 2950014
+          }
+        },
+        {
+          "cold": {
+            "depth": 13,
+            "exceeded_cap": false,
+            "hole": 24,
+            "nodes": 18389879,
+            "outcome": "loss",
+            "wall_us": 2950010
+          },
+          "first_searched": "warm",
+          "ply": 19,
+          "recorded": 24,
+          "warm": {
+            "depth": 13,
+            "exceeded_cap": false,
+            "hole": 24,
+            "nodes": 18683443,
+            "outcome": "loss",
+            "wall_us": 2950011
+          }
+        },
+        {
+          "cold": {
+            "depth": 14,
+            "exceeded_cap": false,
+            "hole": 35,
+            "nodes": 18334291,
+            "outcome": "loss",
+            "wall_us": 2950008
+          },
+          "first_searched": "cold",
+          "ply": 21,
+          "recorded": 35,
+          "warm": {
+            "depth": 13,
+            "exceeded_cap": false,
+            "hole": 35,
+            "nodes": 18830475,
+            "outcome": "loss",
+            "wall_us": 2950007
+          }
+        },
+        {
+          "cold": {
+            "depth": 14,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 3,
+            "nodes": 2582513,
+            "outcome": "loss",
+            "wall_us": 416688
+          },
+          "first_searched": "warm",
+          "ply": 23,
+          "recorded": 3,
+          "warm": {
+            "depth": 14,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 3,
+            "nodes": 4663708,
+            "outcome": "loss",
+            "wall_us": 710958
+          }
+        },
+        {
+          "cold": {
+            "depth": 12,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 9,
+            "nodes": 217323,
+            "outcome": "loss",
+            "wall_us": 38556
+          },
+          "first_searched": "cold",
+          "ply": 25,
+          "recorded": 9,
+          "warm": {
+            "depth": 12,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 9,
+            "nodes": 584165,
+            "outcome": "loss",
+            "wall_us": 95202
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 16,
+            "nodes": 13528,
+            "outcome": "loss",
+            "wall_us": 2294
+          },
+          "first_searched": "warm",
+          "ply": 27,
+          "recorded": 16,
+          "warm": {
+            "depth": 10,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 16,
+            "nodes": 27489,
+            "outcome": "loss",
+            "wall_us": 4157
+          }
+        },
+        {
+          "cold": {
+            "depth": 8,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 22,
+            "nodes": 2294,
+            "outcome": "loss",
+            "wall_us": 500
+          },
+          "first_searched": "cold",
+          "ply": 29,
+          "recorded": 22,
+          "warm": {
+            "depth": 8,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 22,
+            "nodes": 3323,
+            "outcome": "loss",
+            "wall_us": 655
+          }
+        },
+        {
+          "cold": {
+            "depth": 6,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 5,
+            "nodes": 435,
+            "outcome": "loss",
+            "wall_us": 170
+          },
+          "first_searched": "warm",
+          "ply": 31,
+          "recorded": 5,
+          "warm": {
+            "depth": 6,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 5,
+            "nodes": 534,
+            "outcome": "loss",
+            "wall_us": 158
+          }
+        },
+        {
+          "cold": {
+            "depth": 4,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 33,
+            "nodes": 67,
+            "outcome": "loss",
+            "wall_us": 69
+          },
+          "first_searched": "cold",
+          "ply": 33,
+          "recorded": 33,
+          "warm": {
+            "depth": 4,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 33,
+            "nodes": 79,
+            "outcome": "loss",
+            "wall_us": 53
+          }
+        },
+        {
+          "cold": {
+            "depth": 2,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 28,
+            "nodes": 8,
+            "outcome": "loss",
+            "wall_us": 35
+          },
+          "first_searched": "warm",
+          "ply": 35,
+          "recorded": 28,
+          "warm": {
+            "depth": 2,
+            "exact_margin": -1,
+            "exceeded_cap": false,
+            "hole": 28,
+            "nodes": 8,
+            "outcome": "loss",
+            "wall_us": 21
+          }
+        }
+      ]
+    },
+    {
+      "recorded_result": "15-22",
+      "turns": [
+        {
+          "cold": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 7,
+            "nodes": 27699699,
+            "outcome": "unknown",
+            "wall_us": 2950009
+          },
+          "first_searched": "warm",
+          "ply": 5,
+          "recorded": 3,
+          "warm": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 7,
+            "nodes": 27481971,
+            "outcome": "unknown",
+            "wall_us": 2950012
+          }
+        },
+        {
+          "cold": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 9,
+            "nodes": 25904923,
+            "outcome": "unknown",
+            "wall_us": 2950019
+          },
+          "first_searched": "cold",
+          "ply": 7,
+          "recorded": 13,
+          "warm": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 9,
+            "nodes": 25404358,
+            "outcome": "unknown",
+            "wall_us": 2950011
+          }
+        },
+        {
+          "cold": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 7,
+            "nodes": 23303853,
+            "outcome": "unknown",
+            "wall_us": 2950008
+          },
+          "first_searched": "warm",
+          "ply": 9,
+          "recorded": 7,
+          "warm": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 7,
+            "nodes": 23239315,
+            "outcome": "unknown",
+            "wall_us": 2950008
+          }
+        },
+        {
+          "cold": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 8,
+            "nodes": 21646718,
+            "outcome": "unknown",
+            "wall_us": 2950011
+          },
+          "first_searched": "cold",
+          "ply": 11,
+          "recorded": 6,
+          "warm": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 8,
+            "nodes": 21863575,
+            "outcome": "unknown",
+            "wall_us": 2950009
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 8,
+            "nodes": 19877380,
+            "outcome": "unknown",
+            "wall_us": 2950013
+          },
+          "first_searched": "warm",
+          "ply": 13,
+          "recorded": 8,
+          "warm": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 8,
+            "nodes": 20579323,
+            "outcome": "unknown",
+            "wall_us": 2950009
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 32,
+            "nodes": 18961786,
+            "outcome": "unknown",
+            "wall_us": 2950009
+          },
+          "first_searched": "cold",
+          "ply": 15,
+          "recorded": 26,
+          "warm": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 26,
+            "nodes": 19388482,
+            "outcome": "unknown",
+            "wall_us": 2950007
+          }
+        },
+        {
+          "cold": {
+            "depth": 11,
+            "exceeded_cap": false,
+            "hole": 31,
+            "nodes": 17456479,
+            "outcome": "loss",
+            "wall_us": 2950007
+          },
+          "first_searched": "warm",
+          "ply": 17,
+          "recorded": 31,
+          "warm": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 31,
+            "nodes": 17879053,
+            "outcome": "loss",
+            "wall_us": 2950016
+          }
+        },
+        {
+          "cold": {
+            "depth": 12,
+            "exceeded_cap": false,
+            "hole": 32,
+            "nodes": 16688282,
+            "outcome": "loss",
+            "wall_us": 2950010
+          },
+          "first_searched": "cold",
+          "ply": 19,
+          "recorded": 32,
+          "warm": {
+            "depth": 11,
+            "exceeded_cap": false,
+            "hole": 14,
+            "nodes": 16996017,
+            "outcome": "loss",
+            "wall_us": 2950014
+          }
+        },
+        {
+          "cold": {
+            "depth": 13,
+            "exceeded_cap": false,
+            "hole": 10,
+            "nodes": 16419241,
+            "outcome": "loss",
+            "wall_us": 2950014
+          },
+          "first_searched": "warm",
+          "ply": 21,
+          "recorded": 14,
+          "warm": {
+            "depth": 12,
+            "exceeded_cap": false,
+            "hole": 14,
+            "nodes": 16666263,
+            "outcome": "loss",
+            "wall_us": 2950016
+          }
+        },
+        {
+          "cold": {
+            "depth": 14,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 25,
+            "nodes": 2064202,
+            "outcome": "loss",
+            "wall_us": 363235
+          },
+          "first_searched": "cold",
+          "ply": 23,
+          "recorded": 25,
+          "warm": {
+            "depth": 14,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 25,
+            "nodes": 3928473,
+            "outcome": "loss",
+            "wall_us": 637538
+          }
+        },
+        {
+          "cold": {
+            "depth": 12,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 12,
+            "nodes": 285911,
+            "outcome": "loss",
+            "wall_us": 52174
+          },
+          "first_searched": "warm",
+          "ply": 25,
+          "recorded": 12,
+          "warm": {
+            "depth": 12,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 12,
+            "nodes": 826809,
+            "outcome": "loss",
+            "wall_us": 137348
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 30,
+            "nodes": 20063,
+            "outcome": "loss",
+            "wall_us": 3406
+          },
+          "first_searched": "cold",
+          "ply": 27,
+          "recorded": 30,
+          "warm": {
+            "depth": 10,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 30,
+            "nodes": 75081,
+            "outcome": "loss",
+            "wall_us": 11799
+          }
+        },
+        {
+          "cold": {
+            "depth": 8,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 4,
+            "nodes": 2574,
+            "outcome": "loss",
+            "wall_us": 625
+          },
+          "first_searched": "warm",
+          "ply": 29,
+          "recorded": 4,
+          "warm": {
+            "depth": 8,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 4,
+            "nodes": 5173,
+            "outcome": "loss",
+            "wall_us": 930
+          }
+        },
+        {
+          "cold": {
+            "depth": 6,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 10,
+            "nodes": 466,
+            "outcome": "loss",
+            "wall_us": 173
+          },
+          "first_searched": "cold",
+          "ply": 31,
+          "recorded": 10,
+          "warm": {
+            "depth": 6,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 10,
+            "nodes": 623,
+            "outcome": "loss",
+            "wall_us": 166
+          }
+        },
+        {
+          "cold": {
+            "depth": 4,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 22,
+            "nodes": 76,
+            "outcome": "loss",
+            "wall_us": 72
+          },
+          "first_searched": "warm",
+          "ply": 33,
+          "recorded": 22,
+          "warm": {
+            "depth": 4,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 22,
+            "nodes": 75,
+            "outcome": "loss",
+            "wall_us": 53
+          }
+        },
+        {
+          "cold": {
+            "depth": 2,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 34,
+            "nodes": 8,
+            "outcome": "loss",
+            "wall_us": 36
+          },
+          "first_searched": "cold",
+          "ply": 35,
+          "recorded": 34,
+          "warm": {
+            "depth": 2,
+            "exact_margin": -7,
+            "exceeded_cap": false,
+            "hole": 34,
+            "nodes": 8,
+            "outcome": "loss",
+            "wall_us": 29
+          }
+        }
+      ]
+    },
+    {
+      "recorded_result": "14-23",
+      "turns": [
+        {
+          "cold": {
+            "depth": 8,
+            "exceeded_cap": false,
+            "hole": 4,
+            "nodes": 25528324,
+            "outcome": "unknown",
+            "wall_us": 2950009
+          },
+          "first_searched": "cold",
+          "ply": 5,
+          "recorded": 6,
+          "warm": {
+            "depth": 8,
+            "exceeded_cap": false,
+            "hole": 4,
+            "nodes": 25938436,
+            "outcome": "unknown",
+            "wall_us": 2950012
+          }
+        },
+        {
+          "cold": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 11,
+            "nodes": 25308735,
+            "outcome": "unknown",
+            "wall_us": 2950007
+          },
+          "first_searched": "warm",
+          "ply": 7,
+          "recorded": 0,
+          "warm": {
+            "depth": 9,
+            "exceeded_cap": false,
+            "hole": 11,
+            "nodes": 25266509,
+            "outcome": "unknown",
+            "wall_us": 2950012
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 1,
+            "nodes": 24395463,
+            "outcome": "unknown",
+            "wall_us": 2950009
+          },
+          "first_searched": "cold",
+          "ply": 9,
+          "recorded": 1,
+          "warm": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 1,
+            "nodes": 25759285,
+            "outcome": "unknown",
+            "wall_us": 2950010
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 3,
+            "nodes": 23802333,
+            "outcome": "unknown",
+            "wall_us": 2950007
+          },
+          "first_searched": "warm",
+          "ply": 11,
+          "recorded": 3,
+          "warm": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 3,
+            "nodes": 24153585,
+            "outcome": "unknown",
+            "wall_us": 2950008
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 4,
+            "nodes": 21999555,
+            "outcome": "unknown",
+            "wall_us": 2950014
+          },
+          "first_searched": "cold",
+          "ply": 13,
+          "recorded": 4,
+          "warm": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 4,
+            "nodes": 22470789,
+            "outcome": "unknown",
+            "wall_us": 2950008
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 9,
+            "nodes": 19784396,
+            "outcome": "unknown",
+            "wall_us": 2950007
+          },
+          "first_searched": "warm",
+          "ply": 15,
+          "recorded": 15,
+          "warm": {
+            "depth": 10,
+            "exceeded_cap": false,
+            "hole": 9,
+            "nodes": 20191409,
+            "outcome": "unknown",
+            "wall_us": 2950012
+          }
+        },
+        {
+          "cold": {
+            "depth": 11,
+            "exceeded_cap": false,
+            "hole": 16,
+            "nodes": 18773462,
+            "outcome": "loss",
+            "wall_us": 2950010
+          },
+          "first_searched": "cold",
+          "ply": 17,
+          "recorded": 16,
+          "warm": {
+            "depth": 11,
+            "exceeded_cap": false,
+            "hole": 16,
+            "nodes": 19064889,
+            "outcome": "loss",
+            "wall_us": 2950015
+          }
+        },
+        {
+          "cold": {
+            "depth": 11,
+            "exceeded_cap": false,
+            "hole": 2,
+            "nodes": 17284366,
+            "outcome": "loss",
+            "wall_us": 2950008
+          },
+          "first_searched": "warm",
+          "ply": 19,
+          "recorded": 2,
+          "warm": {
+            "depth": 11,
+            "exceeded_cap": false,
+            "hole": 2,
+            "nodes": 17708793,
+            "outcome": "loss",
+            "wall_us": 2950009
+          }
+        },
+        {
+          "cold": {
+            "depth": 14,
+            "exceeded_cap": false,
+            "hole": 13,
+            "nodes": 18023878,
+            "outcome": "loss",
+            "wall_us": 2950011
+          },
+          "first_searched": "cold",
+          "ply": 21,
+          "recorded": 10,
+          "warm": {
+            "depth": 14,
+            "exceeded_cap": false,
+            "hole": 13,
+            "nodes": 18063862,
+            "outcome": "loss",
+            "wall_us": 2950008
+          }
+        },
+        {
+          "cold": {
+            "depth": 14,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 13,
+            "nodes": 1029947,
+            "outcome": "loss",
+            "wall_us": 174002
+          },
+          "first_searched": "warm",
+          "ply": 23,
+          "recorded": 13,
+          "warm": {
+            "depth": 14,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 13,
+            "nodes": 3058284,
+            "outcome": "loss",
+            "wall_us": 482222
+          }
+        },
+        {
+          "cold": {
+            "depth": 12,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 23,
+            "nodes": 94663,
+            "outcome": "loss",
+            "wall_us": 17058
+          },
+          "first_searched": "cold",
+          "ply": 25,
+          "recorded": 23,
+          "warm": {
+            "depth": 12,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 23,
+            "nodes": 413815,
+            "outcome": "loss",
+            "wall_us": 71064
+          }
+        },
+        {
+          "cold": {
+            "depth": 10,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 28,
+            "nodes": 17293,
+            "outcome": "loss",
+            "wall_us": 3009
+          },
+          "first_searched": "warm",
+          "ply": 27,
+          "recorded": 28,
+          "warm": {
+            "depth": 10,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 28,
+            "nodes": 39238,
+            "outcome": "loss",
+            "wall_us": 6117
+          }
+        },
+        {
+          "cold": {
+            "depth": 8,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 9,
+            "nodes": 2179,
+            "outcome": "loss",
+            "wall_us": 488
+          },
+          "first_searched": "cold",
+          "ply": 29,
+          "recorded": 9,
+          "warm": {
+            "depth": 8,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 9,
+            "nodes": 3874,
+            "outcome": "loss",
+            "wall_us": 719
+          }
+        },
+        {
+          "cold": {
+            "depth": 6,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 19,
+            "nodes": 348,
+            "outcome": "loss",
+            "wall_us": 203
+          },
+          "first_searched": "warm",
+          "ply": 31,
+          "recorded": 19,
+          "warm": {
+            "depth": 6,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 19,
+            "nodes": 872,
+            "outcome": "loss",
+            "wall_us": 190
+          }
+        },
+        {
+          "cold": {
+            "depth": 4,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 26,
+            "nodes": 60,
+            "outcome": "loss",
+            "wall_us": 77
+          },
+          "first_searched": "cold",
+          "ply": 33,
+          "recorded": 26,
+          "warm": {
+            "depth": 4,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 26,
+            "nodes": 82,
+            "outcome": "loss",
+            "wall_us": 54
+          }
+        },
+        {
+          "cold": {
+            "depth": 2,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 31,
+            "nodes": 8,
+            "outcome": "loss",
+            "wall_us": 37
+          },
+          "first_searched": "warm",
+          "ply": 35,
+          "recorded": 31,
+          "warm": {
+            "depth": 2,
+            "exact_margin": -9,
+            "exceeded_cap": false,
+            "hole": 31,
+            "nodes": 8,
+            "outcome": "loss",
+            "wall_us": 21
+          }
+        }
+      ]
+    }
+  ],
+  "matches": {
+    "overall": {
+      "games": 16,
+      "candidate_wins": 9,
+      "baseline_wins": 7,
+      "candidate_stones": 298,
+      "baseline_stones": 294,
+      "candidate_timeouts": 0,
+      "baseline_timeouts": 0,
+      "mean_stone_margin": 0.25
+    },
+    "candidate_first": {
+      "games": 8,
+      "candidate_wins": 7,
+      "baseline_wins": 1,
+      "candidate_stones": 161,
+      "baseline_stones": 135,
+      "candidate_timeouts": 0,
+      "baseline_timeouts": 0,
+      "mean_stone_margin": 3.25
+    },
+    "candidate_second": {
+      "games": 8,
+      "candidate_wins": 2,
+      "baseline_wins": 6,
+      "candidate_stones": 137,
+      "baseline_stones": 159,
+      "candidate_timeouts": 0,
+      "baseline_timeouts": 0,
+      "mean_stone_margin": -2.75
+    },
+    "pairs": [
+      {
+        "games": [
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "first",
+            "first_stones": 19,
+            "peak_ms_first": 2950.015594,
+            "peak_ms_second": 2950.113861,
+            "second_stones": 18,
+            "timeout_side": null
+          },
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "second",
+            "first_stones": 18,
+            "peak_ms_first": 2950.013848,
+            "peak_ms_second": 2950.014895,
+            "second_stones": 19,
+            "timeout_side": null
+          }
+        ],
+        "opening": "x..................o....o........x...",
+        "seed": 812610
+      },
+      {
+        "games": [
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "second",
+            "first_stones": 22,
+            "peak_ms_first": 2950.014476,
+            "peak_ms_second": 2950.014826,
+            "second_stones": 15,
+            "timeout_side": null
+          },
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "first",
+            "first_stones": 21,
+            "peak_ms_first": 2950.019086,
+            "peak_ms_second": 2950.019296,
+            "second_stones": 16,
+            "timeout_side": null
+          }
+        ],
+        "opening": ".o.x...........o..x..................",
+        "seed": 812611
+      },
+      {
+        "games": [
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "first",
+            "first_stones": 22,
+            "peak_ms_first": 2950.016013,
+            "peak_ms_second": 2950.019925,
+            "second_stones": 15,
+            "timeout_side": null
+          },
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "second",
+            "first_stones": 20,
+            "peak_ms_first": 2950.015173,
+            "peak_ms_second": 2950.01629,
+            "second_stones": 17,
+            "timeout_side": null
+          }
+        ],
+        "opening": "................x......o.....o..x....",
+        "seed": 812612
+      },
+      {
+        "games": [
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "second",
+            "first_stones": 20,
+            "peak_ms_first": 2950.019223,
+            "peak_ms_second": 2950.016665,
+            "second_stones": 17,
+            "timeout_side": null
+          },
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "first",
+            "first_stones": 20,
+            "peak_ms_first": 2950.015548,
+            "peak_ms_second": 2950.015618,
+            "second_stones": 17,
+            "timeout_side": null
+          }
+        ],
+        "opening": ".............o......o.x............x.",
+        "seed": 812613
+      },
+      {
+        "games": [
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "first",
+            "first_stones": 19,
+            "peak_ms_first": 2950.017783,
+            "peak_ms_second": 2950.153974,
+            "second_stones": 18,
+            "timeout_side": null
+          },
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "second",
+            "first_stones": 20,
+            "peak_ms_first": 2950.016875,
+            "peak_ms_second": 2950.013173,
+            "second_stones": 17,
+            "timeout_side": null
+          }
+        ],
+        "opening": ".........x..............o.......o...x",
+        "seed": 812614
+      },
+      {
+        "games": [
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "second",
+            "first_stones": 18,
+            "peak_ms_first": 2950.026094,
+            "peak_ms_second": 2950.016385,
+            "second_stones": 19,
+            "timeout_side": null
+          },
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "first",
+            "first_stones": 18,
+            "peak_ms_first": 2950.019947,
+            "peak_ms_second": 2950.018551,
+            "second_stones": 19,
+            "timeout_side": null
+          }
+        ],
+        "opening": "......o.............o....x..x........",
+        "seed": 812615
+      },
+      {
+        "games": [
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "first",
+            "first_stones": 21,
+            "peak_ms_first": 2950.0145,
+            "peak_ms_second": 2950.015128,
+            "second_stones": 16,
+            "timeout_side": null
+          },
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "second",
+            "first_stones": 20,
+            "peak_ms_first": 2950.01464,
+            "peak_ms_second": 2950.013796,
+            "second_stones": 17,
+            "timeout_side": null
+          }
+        ],
+        "opening": "......x..............xoo.............",
+        "seed": 812616
+      },
+      {
+        "games": [
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "second",
+            "first_stones": 21,
+            "peak_ms_first": 2950.014005,
+            "peak_ms_second": 2950.016239,
+            "second_stones": 16,
+            "timeout_side": null
+          },
+          {
+            "accepted_moves": 33,
+            "candidate_seat": "first",
+            "first_stones": 21,
+            "peak_ms_first": 2950.013865,
+            "peak_ms_second": 2950.015541,
+            "second_stones": 16,
+            "timeout_side": null
+          }
+        ],
+        "opening": "o...........x..........x..o..........",
+        "seed": 812617
+      }
+    ],
+    "same_seat_comparison": {
+      "first": {
+        "games_per_player": 8,
+        "reuse": {
+          "wins": 7,
+          "stones": 161,
+          "timeouts": 0
+        },
+        "baseline": {
+          "wins": 6,
+          "stones": 159,
+          "timeouts": 0
+        }
+      },
+      "second": {
+        "games_per_player": 8,
+        "reuse": {
+          "wins": 2,
+          "stones": 137,
+          "timeouts": 0
+        },
+        "baseline": {
+          "wins": 1,
+          "stones": 135,
+          "timeouts": 0
+        }
+      }
+    }
+  }
+}

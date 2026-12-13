@@ -1,0 +1,1578 @@
+{
+  "config": {
+    "compiler": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0",
+    "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+    "system": "Linux",
+    "kernel": "6.8.0-149-generic",
+    "clocksource": "hpet",
+    "flags": [
+      "-std=c++23",
+      "-O3",
+      "-DNDEBUG"
+    ],
+    "workers": 1,
+    "variants": {
+      "baseline": {
+        "revision": "0d53ba5a9e3ba6282ff12dc437fd11bfc9bf9808",
+        "alpha_beta_sha256": "11b6c2cce99fc66323a68a5139530a4c1ebb0d3d9540b1b722262751d06fe5d9",
+        "interval_nodes": 1
+      },
+      "candidate": {
+        "revision": "0d53ba5a9e3ba6282ff12dc437fd11bfc9bf9808",
+        "alpha_beta_sha256": "bff602215c7070b339bfc2293b7c775f3fad18b87a021d8ae124401432c4eaac",
+        "interval_nodes": 64
+      }
+    },
+    "max_depth": 37,
+    "table_bytes": 1048576,
+    "evaluator": {
+      "material": 1,
+      "vulnerability": 1
+    }
+  },
+  "positions": {
+    "fixture": "benchmarks/positions/v1/held-out.json",
+    "summary": [
+      {
+        "mode": "fixed",
+        "budget_ms": 60000,
+        "positions": 9,
+        "baseline": {
+          "mean_depth": 7.0,
+          "nodes": 3877892,
+          "total_wall_ms": 5777.500536,
+          "max_deadline_overshoot_ms": 0,
+          "nodes_per_second": 671205.8226280708
+        },
+        "candidate": {
+          "mean_depth": 7.0,
+          "nodes": 3877892,
+          "total_wall_ms": 408.384137,
+          "max_deadline_overshoot_ms": 0,
+          "nodes_per_second": 9495696.939864242
+        }
+      },
+      {
+        "mode": "timed",
+        "budget_ms": 5,
+        "positions": 9,
+        "baseline": {
+          "mean_depth": 4.222222222222222,
+          "nodes": 19430,
+          "total_wall_ms": 35.04253,
+          "max_deadline_overshoot_ms": 0.10676799999999975,
+          "nodes_per_second": 554469.0979789416
+        },
+        "candidate": {
+          "mean_depth": 5.444444444444445,
+          "nodes": 252188,
+          "total_wall_ms": 32.486806,
+          "max_deadline_overshoot_ms": 0.09719999999999995,
+          "nodes_per_second": 7762782.219957234
+        }
+      },
+      {
+        "mode": "timed",
+        "budget_ms": 25,
+        "positions": 9,
+        "baseline": {
+          "mean_depth": 5.0,
+          "nodes": 98084,
+          "total_wall_ms": 155.263788,
+          "max_deadline_overshoot_ms": 0.13427400000000134,
+          "nodes_per_second": 631724.8938947696
+        },
+        "candidate": {
+          "mean_depth": 6.333333333333333,
+          "nodes": 1311764,
+          "total_wall_ms": 152.573266,
+          "max_deadline_overshoot_ms": 0.13057099999999977,
+          "nodes_per_second": 8597600.578334609
+        }
+      },
+      {
+        "mode": "timed",
+        "budget_ms": 100,
+        "positions": 9,
+        "baseline": {
+          "mean_depth": 5.666666666666667,
+          "nodes": 393212,
+          "total_wall_ms": 605.140003,
+          "max_deadline_overshoot_ms": 0.12600500000000636,
+          "nodes_per_second": 649786.8229676432
+        },
+        "candidate": {
+          "mean_depth": 6.888888888888889,
+          "nodes": 5326119,
+          "total_wall_ms": 602.684224,
+          "max_deadline_overshoot_ms": 0.16323099999999613,
+          "nodes_per_second": 8837329.380634326
+        }
+      },
+      {
+        "mode": "timed",
+        "budget_ms": 2950,
+        "positions": 9,
+        "baseline": {
+          "mean_depth": 7.555555555555555,
+          "nodes": 11328769,
+          "total_wall_ms": 17705.119237,
+          "max_deadline_overshoot_ms": 0.1635870000000068,
+          "nodes_per_second": 639858.3849311357
+        },
+        "candidate": {
+          "mean_depth": 8.555555555555555,
+          "nodes": 151695190,
+          "total_wall_ms": 17702.791686,
+          "max_deadline_overshoot_ms": 0.20654000000013184,
+          "nodes_per_second": 8568998.194785627
+        }
+      }
+    ],
+    "rows": [
+      {
+        "seed": 7000,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": "..x..............oo.................x",
+        "mode": "fixed",
+        "max_depth": 7,
+        "budget_ms": 60000,
+        "baseline": {
+          "depth": 7,
+          "move": 0,
+          "score": 1,
+          "nodes": 1285897,
+          "wall_ms": 1841.294117,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 7,
+          "move": 0,
+          "score": 1,
+          "nodes": 1285897,
+          "wall_ms": 116.805152,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": "..x..............oo.................x",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 5,
+        "candidate": {
+          "depth": 5,
+          "move": 0,
+          "score": 1,
+          "nodes": 50615,
+          "wall_ms": 5.092799,
+          "overshoot_ms": 0.0927990000000003
+        },
+        "baseline": {
+          "depth": 3,
+          "move": 0,
+          "score": 1,
+          "nodes": 3077,
+          "wall_ms": 5.106768,
+          "overshoot_ms": 0.10676799999999975
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": "..x..............oo.................x",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 25,
+        "baseline": {
+          "depth": 4,
+          "move": 0,
+          "score": 0,
+          "nodes": 16220,
+          "wall_ms": 25.129524,
+          "overshoot_ms": 0.12952399999999997
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 0,
+          "score": 0,
+          "nodes": 256085,
+          "wall_ms": 25.098654,
+          "overshoot_ms": 0.0986539999999998
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": "..x..............oo.................x",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 100,
+        "candidate": {
+          "depth": 6,
+          "move": 0,
+          "score": 0,
+          "nodes": 1048917,
+          "wall_ms": 100.115669,
+          "overshoot_ms": 0.11566899999999691
+        },
+        "baseline": {
+          "depth": 5,
+          "move": 0,
+          "score": 1,
+          "nodes": 70650,
+          "wall_ms": 100.126005,
+          "overshoot_ms": 0.12600500000000636
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": "..x..............oo.................x",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 2950,
+        "baseline": {
+          "depth": 7,
+          "move": 0,
+          "score": 1,
+          "nodes": 2025646,
+          "wall_ms": 2950.107086,
+          "overshoot_ms": 0.10708599999998114
+        },
+        "candidate": {
+          "depth": 8,
+          "move": 0,
+          "score": 0,
+          "nodes": 30276912,
+          "wall_ms": 2950.108343,
+          "overshoot_ms": 0.10834299999987707
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": ".xx....x....o.o.oooo...oo..xo...x..xx",
+        "mode": "fixed",
+        "max_depth": 8,
+        "budget_ms": 60000,
+        "candidate": {
+          "depth": 8,
+          "move": 3,
+          "score": -3,
+          "nodes": 301186,
+          "wall_ms": 43.367541,
+          "overshoot_ms": 0
+        },
+        "baseline": {
+          "depth": 8,
+          "move": 3,
+          "score": -3,
+          "nodes": 301186,
+          "wall_ms": 510.023755,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": ".xx....x....o.o.oooo...oo..xo...x..xx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 5,
+        "baseline": {
+          "depth": 4,
+          "move": 0,
+          "score": -3,
+          "nodes": 2782,
+          "wall_ms": 5.08365,
+          "overshoot_ms": 0.08364999999999956
+        },
+        "candidate": {
+          "depth": 5,
+          "move": 3,
+          "score": 0,
+          "nodes": 32513,
+          "wall_ms": 5.0972,
+          "overshoot_ms": 0.09719999999999995
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": ".xx....x....o.o.oooo...oo..xo...x..xx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 25,
+        "candidate": {
+          "depth": 7,
+          "move": 3,
+          "score": 0,
+          "nodes": 178057,
+          "wall_ms": 25.130571,
+          "overshoot_ms": 0.13057099999999977
+        },
+        "baseline": {
+          "depth": 5,
+          "move": 3,
+          "score": 0,
+          "nodes": 15732,
+          "wall_ms": 25.095093,
+          "overshoot_ms": 0.09509299999999854
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": ".xx....x....o.o.oooo...oo..xo...x..xx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 100,
+        "baseline": {
+          "depth": 6,
+          "move": 3,
+          "score": -3,
+          "nodes": 60703,
+          "wall_ms": 100.117903,
+          "overshoot_ms": 0.11790299999999831
+        },
+        "candidate": {
+          "depth": 8,
+          "move": 3,
+          "score": -3,
+          "nodes": 687874,
+          "wall_ms": 100.126214,
+          "overshoot_ms": 0.1262140000000045
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": ".xx....x....o.o.oooo...oo..xo...x..xx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 2950,
+        "candidate": {
+          "depth": 11,
+          "move": 0,
+          "score": -1,
+          "nodes": 19402916,
+          "wall_ms": 2950.145708,
+          "overshoot_ms": 0.14570800000001327
+        },
+        "baseline": {
+          "depth": 9,
+          "move": 3,
+          "score": -1,
+          "nodes": 1801204,
+          "wall_ms": 2950.100729,
+          "overshoot_ms": 0.1007289999997738
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oxxx.xxx.o.xooo.ooooxxxoooxxo..xxooxx",
+        "mode": "fixed",
+        "max_depth": 6,
+        "budget_ms": 60000,
+        "baseline": {
+          "depth": 6,
+          "move": 8,
+          "score": -1,
+          "nodes": 406,
+          "wall_ms": 1.344177,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 8,
+          "score": -1,
+          "nodes": 406,
+          "wall_ms": 0.697301,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oxxx.xxx.o.xooo.ooooxxxoooxxo..xxooxx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 5,
+        "candidate": {
+          "depth": 6,
+          "move": 8,
+          "score": -1,
+          "nodes": 406,
+          "wall_ms": 0.615726,
+          "overshoot_ms": 0
+        },
+        "baseline": {
+          "depth": 6,
+          "move": 8,
+          "score": -1,
+          "nodes": 406,
+          "wall_ms": 1.305764,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oxxx.xxx.o.xooo.ooooxxxoooxxo..xxooxx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 25,
+        "baseline": {
+          "depth": 6,
+          "move": 8,
+          "score": -1,
+          "nodes": 406,
+          "wall_ms": 1.335586,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 8,
+          "score": -1,
+          "nodes": 406,
+          "wall_ms": 0.60937,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oxxx.xxx.o.xooo.ooooxxxoooxxo..xxooxx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 100,
+        "candidate": {
+          "depth": 6,
+          "move": 8,
+          "score": -1,
+          "nodes": 406,
+          "wall_ms": 0.651345,
+          "overshoot_ms": 0
+        },
+        "baseline": {
+          "depth": 6,
+          "move": 8,
+          "score": -1,
+          "nodes": 406,
+          "wall_ms": 1.300875,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7000,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oxxx.xxx.o.xooo.ooooxxxoooxxo..xxooxx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 2950,
+        "baseline": {
+          "depth": 6,
+          "move": 8,
+          "score": -1,
+          "nodes": 406,
+          "wall_ms": 1.268189,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 8,
+          "score": -1,
+          "nodes": 406,
+          "wall_ms": 0.599732,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": ".......o.......x....o.x..............",
+        "mode": "fixed",
+        "max_depth": 7,
+        "budget_ms": 60000,
+        "candidate": {
+          "depth": 7,
+          "move": 3,
+          "score": 2,
+          "nodes": 1139958,
+          "wall_ms": 102.544978,
+          "overshoot_ms": 0
+        },
+        "baseline": {
+          "depth": 7,
+          "move": 3,
+          "score": 2,
+          "nodes": 1139958,
+          "wall_ms": 1617.838683,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": ".......o.......x....o.x..............",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 5,
+        "baseline": {
+          "depth": 3,
+          "move": 3,
+          "score": 2,
+          "nodes": 3358,
+          "wall_ms": 5.074082,
+          "overshoot_ms": 0.07408199999999976
+        },
+        "candidate": {
+          "depth": 5,
+          "move": 3,
+          "score": 3,
+          "nodes": 51461,
+          "wall_ms": 5.067167,
+          "overshoot_ms": 0.06716700000000042
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": ".......o.......x....o.x..............",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 25,
+        "candidate": {
+          "depth": 6,
+          "move": 0,
+          "score": 0,
+          "nodes": 263393,
+          "wall_ms": 25.103054,
+          "overshoot_ms": 0.1030540000000002
+        },
+        "baseline": {
+          "depth": 4,
+          "move": 0,
+          "score": 0,
+          "nodes": 16637,
+          "wall_ms": 25.082451,
+          "overshoot_ms": 0.08245099999999894
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": ".......o.......x....o.x..............",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 100,
+        "baseline": {
+          "depth": 5,
+          "move": 3,
+          "score": 3,
+          "nodes": 70941,
+          "wall_ms": 100.101909,
+          "overshoot_ms": 0.10190900000000624
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 0,
+          "score": 0,
+          "nodes": 1137121,
+          "wall_ms": 100.115389,
+          "overshoot_ms": 0.1153889999999933
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": ".......o.......x....o.x..............",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 2950,
+        "candidate": {
+          "depth": 9,
+          "move": 3,
+          "score": 2,
+          "nodes": 32197568,
+          "wall_ms": 2950.164146,
+          "overshoot_ms": 0.1641460000000734
+        },
+        "baseline": {
+          "depth": 7,
+          "move": 3,
+          "score": 2,
+          "nodes": 2093341,
+          "wall_ms": 2950.163587,
+          "overshoot_ms": 0.1635870000000068
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": "......oo...x..xx.x..ooxx..o.ox.o.xo..",
+        "mode": "fixed",
+        "max_depth": 8,
+        "budget_ms": 60000,
+        "baseline": {
+          "depth": 8,
+          "move": 10,
+          "score": -1,
+          "nodes": 468724,
+          "wall_ms": 783.828615,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 8,
+          "move": 10,
+          "score": -1,
+          "nodes": 468724,
+          "wall_ms": 68.915348,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": "......oo...x..xx.x..ooxx..o.ox.o.xo..",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 5,
+        "candidate": {
+          "depth": 5,
+          "move": 5,
+          "score": 3,
+          "nodes": 32497,
+          "wall_ms": 5.072964,
+          "overshoot_ms": 0.0729639999999998
+        },
+        "baseline": {
+          "depth": 3,
+          "move": 1,
+          "score": 2,
+          "nodes": 2871,
+          "wall_ms": 5.089377,
+          "overshoot_ms": 0.08937699999999982
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": "......oo...x..xx.x..ooxx..o.ox.o.xo..",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 25,
+        "baseline": {
+          "depth": 5,
+          "move": 5,
+          "score": 3,
+          "nodes": 15440,
+          "wall_ms": 25.086083,
+          "overshoot_ms": 0.08608299999999858
+        },
+        "candidate": {
+          "depth": 7,
+          "move": 5,
+          "score": 3,
+          "nodes": 167923,
+          "wall_ms": 25.088736,
+          "overshoot_ms": 0.08873600000000081
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": "......oo...x..xx.x..ooxx..o.ox.o.xo..",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 100,
+        "candidate": {
+          "depth": 8,
+          "move": 10,
+          "score": -1,
+          "nodes": 676084,
+          "wall_ms": 100.099325,
+          "overshoot_ms": 0.09932499999999322
+        },
+        "baseline": {
+          "depth": 6,
+          "move": 10,
+          "score": -1,
+          "nodes": 60247,
+          "wall_ms": 100.090455,
+          "overshoot_ms": 0.09045500000000573
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": "......oo...x..xx.x..ooxx..o.ox.o.xo..",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 2950,
+        "baseline": {
+          "depth": 9,
+          "move": 10,
+          "score": 3,
+          "nodes": 1812596,
+          "wall_ms": 2950.112114,
+          "overshoot_ms": 0.11211400000001959
+        },
+        "candidate": {
+          "depth": 10,
+          "move": 10,
+          "score": -1,
+          "nodes": 18821471,
+          "wall_ms": 2950.20654,
+          "overshoot_ms": 0.20654000000013184
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oo...ooooxxooxoxxx.oooxxx.oxoxxx.xxxx",
+        "mode": "fixed",
+        "max_depth": 6,
+        "budget_ms": 60000,
+        "candidate": {
+          "depth": 6,
+          "move": 4,
+          "score": -3,
+          "nodes": 559,
+          "wall_ms": 0.727403,
+          "overshoot_ms": 0
+        },
+        "baseline": {
+          "depth": 6,
+          "move": 4,
+          "score": -3,
+          "nodes": 559,
+          "wall_ms": 1.716224,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oo...ooooxxooxoxxx.oooxxx.oxoxxx.xxxx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 5,
+        "baseline": {
+          "depth": 6,
+          "move": 4,
+          "score": -3,
+          "nodes": 559,
+          "wall_ms": 1.660979,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 4,
+          "score": -3,
+          "nodes": 559,
+          "wall_ms": 0.713714,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oo...ooooxxooxoxxx.oooxxx.oxoxxx.xxxx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 25,
+        "candidate": {
+          "depth": 6,
+          "move": 4,
+          "score": -3,
+          "nodes": 559,
+          "wall_ms": 0.66706,
+          "overshoot_ms": 0
+        },
+        "baseline": {
+          "depth": 6,
+          "move": 4,
+          "score": -3,
+          "nodes": 559,
+          "wall_ms": 1.729983,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oo...ooooxxooxoxxx.oooxxx.oxoxxx.xxxx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 100,
+        "baseline": {
+          "depth": 6,
+          "move": 4,
+          "score": -3,
+          "nodes": 559,
+          "wall_ms": 1.639538,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 4,
+          "score": -3,
+          "nodes": 559,
+          "wall_ms": 0.633396,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7001,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oo...ooooxxooxoxxx.oooxxx.oxoxxx.xxxx",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 2950,
+        "candidate": {
+          "depth": 6,
+          "move": 4,
+          "score": -3,
+          "nodes": 559,
+          "wall_ms": 0.743956,
+          "overshoot_ms": 0
+        },
+        "baseline": {
+          "depth": 6,
+          "move": 4,
+          "score": -3,
+          "nodes": 559,
+          "wall_ms": 1.601055,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": "ox........................o...x......",
+        "mode": "fixed",
+        "max_depth": 7,
+        "budget_ms": 60000,
+        "baseline": {
+          "depth": 7,
+          "move": 4,
+          "score": 3,
+          "nodes": 465542,
+          "wall_ms": 664.609588,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 7,
+          "move": 4,
+          "score": 3,
+          "nodes": 465542,
+          "wall_ms": 42.669332,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": "ox........................o...x......",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 5,
+        "candidate": {
+          "depth": 5,
+          "move": 4,
+          "score": 3,
+          "nodes": 52176,
+          "wall_ms": 5.069961,
+          "overshoot_ms": 0.06996100000000016
+        },
+        "baseline": {
+          "depth": 3,
+          "move": 4,
+          "score": 3,
+          "nodes": 3076,
+          "wall_ms": 5.098387,
+          "overshoot_ms": 0.09838699999999978
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": "ox........................o...x......",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 25,
+        "baseline": {
+          "depth": 4,
+          "move": 4,
+          "score": 1,
+          "nodes": 17384,
+          "wall_ms": 25.134274,
+          "overshoot_ms": 0.13427400000000134
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 4,
+          "score": 0,
+          "nodes": 266165,
+          "wall_ms": 25.103194,
+          "overshoot_ms": 0.10319399999999845
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": "ox........................o...x......",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 100,
+        "candidate": {
+          "depth": 7,
+          "move": 4,
+          "score": 3,
+          "nodes": 1052486,
+          "wall_ms": 100.163231,
+          "overshoot_ms": 0.16323099999999613
+        },
+        "baseline": {
+          "depth": 5,
+          "move": 4,
+          "score": 3,
+          "nodes": 66104,
+          "wall_ms": 100.113783,
+          "overshoot_ms": 0.11378299999999797
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "opening",
+        "ply": 4,
+        "side": "first",
+        "board": "ox........................o...x......",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 2950,
+        "baseline": {
+          "depth": 8,
+          "move": 4,
+          "score": 0,
+          "nodes": 1871401,
+          "wall_ms": 2950.119378,
+          "overshoot_ms": 0.11937799999986964
+        },
+        "candidate": {
+          "depth": 9,
+          "move": 4,
+          "score": 3,
+          "nodes": 31061467,
+          "wall_ms": 2950.116164,
+          "overshoot_ms": 0.11616400000002614
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": "oxox......xoo...x....x...oo..xxo...xo",
+        "mode": "fixed",
+        "max_depth": 8,
+        "budget_ms": 60000,
+        "candidate": {
+          "depth": 8,
+          "move": 6,
+          "score": 0,
+          "nodes": 215088,
+          "wall_ms": 31.848313,
+          "overshoot_ms": 0
+        },
+        "baseline": {
+          "depth": 8,
+          "move": 6,
+          "score": 0,
+          "nodes": 215088,
+          "wall_ms": 355.20549,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": "oxox......xoo...x....x...oo..xxo...xo",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 5,
+        "baseline": {
+          "depth": 4,
+          "move": 32,
+          "score": 1,
+          "nodes": 2769,
+          "wall_ms": 5.066678,
+          "overshoot_ms": 0.06667799999999957
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 32,
+          "score": 1,
+          "nodes": 31429,
+          "wall_ms": 5.084977,
+          "overshoot_ms": 0.0849770000000003
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": "oxox......xoo...x....x...oo..xxo...xo",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 25,
+        "candidate": {
+          "depth": 7,
+          "move": 32,
+          "score": 4,
+          "nodes": 178644,
+          "wall_ms": 25.118279,
+          "overshoot_ms": 0.11827900000000113
+        },
+        "baseline": {
+          "depth": 5,
+          "move": 32,
+          "score": 3,
+          "nodes": 15174,
+          "wall_ms": 25.112832,
+          "overshoot_ms": 0.11283200000000093
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": "oxox......xoo...x....x...oo..xxo...xo",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 100,
+        "baseline": {
+          "depth": 6,
+          "move": 32,
+          "score": 1,
+          "nodes": 63070,
+          "wall_ms": 100.103725,
+          "overshoot_ms": 0.10372499999999718
+        },
+        "candidate": {
+          "depth": 9,
+          "move": 6,
+          "score": 3,
+          "nodes": 722140,
+          "wall_ms": 100.137948,
+          "overshoot_ms": 0.1379479999999944
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "midgame",
+        "ply": 16,
+        "side": "first",
+        "board": "oxox......xoo...x....x...oo..xxo...xo",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 2950,
+        "candidate": {
+          "depth": 12,
+          "move": 6,
+          "score": 1,
+          "nodes": 19933359,
+          "wall_ms": 2950.108203,
+          "overshoot_ms": 0.10820299999977578
+        },
+        "baseline": {
+          "depth": 10,
+          "move": 6,
+          "score": 1,
+          "nodes": 1723084,
+          "wall_ms": 2950.097377,
+          "overshoot_ms": 0.09737700000005134
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oxxxoxx..oxxox.oxx.oox.x.oooxxxxxooxo",
+        "mode": "fixed",
+        "max_depth": 6,
+        "budget_ms": 60000,
+        "baseline": {
+          "depth": 6,
+          "move": 7,
+          "score": -3,
+          "nodes": 532,
+          "wall_ms": 1.639887,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 7,
+          "score": -3,
+          "nodes": 532,
+          "wall_ms": 0.808769,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oxxxoxx..oxxox.oxx.oox.x.oooxxxxxooxo",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 5,
+        "candidate": {
+          "depth": 6,
+          "move": 7,
+          "score": -3,
+          "nodes": 532,
+          "wall_ms": 0.672298,
+          "overshoot_ms": 0
+        },
+        "baseline": {
+          "depth": 6,
+          "move": 7,
+          "score": -3,
+          "nodes": 532,
+          "wall_ms": 1.556845,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oxxxoxx..oxxox.oxx.oox.x.oooxxxxxooxo",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 25,
+        "baseline": {
+          "depth": 6,
+          "move": 7,
+          "score": -3,
+          "nodes": 532,
+          "wall_ms": 1.557962,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 7,
+          "score": -3,
+          "nodes": 532,
+          "wall_ms": 0.654348,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oxxxoxx..oxxox.oxx.oox.x.oooxxxxxooxo",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 100,
+        "candidate": {
+          "depth": 6,
+          "move": 7,
+          "score": -3,
+          "nodes": 532,
+          "wall_ms": 0.641707,
+          "overshoot_ms": 0
+        },
+        "baseline": {
+          "depth": 6,
+          "move": 7,
+          "score": -3,
+          "nodes": 532,
+          "wall_ms": 1.54581,
+          "overshoot_ms": 0
+        }
+      },
+      {
+        "seed": 7002,
+        "phase": "endgame",
+        "ply": 31,
+        "side": "second",
+        "board": "oxxxoxx..oxxox.oxx.oox.x.oooxxxxxooxo",
+        "mode": "timed",
+        "max_depth": 37,
+        "budget_ms": 2950,
+        "baseline": {
+          "depth": 6,
+          "move": 7,
+          "score": -3,
+          "nodes": 532,
+          "wall_ms": 1.549722,
+          "overshoot_ms": 0
+        },
+        "candidate": {
+          "depth": 6,
+          "move": 7,
+          "score": -3,
+          "nodes": 532,
+          "wall_ms": 0.598894,
+          "overshoot_ms": 0
+        }
+      }
+    ]
+  },
+  "matches": {
+    "hard_cap_ms": 2951,
+    "search_budget_ms": 2950,
+    "pairs": 8,
+    "by_seat": {
+      "baseline": {
+        "first": {
+          "wins": 7,
+          "stones": 171,
+          "timeouts": 0
+        },
+        "second": {
+          "wins": 0,
+          "stones": 113,
+          "timeouts": 0
+        }
+      },
+      "candidate": {
+        "first": {
+          "wins": 8,
+          "stones": 183,
+          "timeouts": 0
+        },
+        "second": {
+          "wins": 1,
+          "stones": 125,
+          "timeouts": 0
+        }
+      }
+    },
+    "games": [
+      {
+        "seed": 781000,
+        "opening": "............x.....o.o..........x.....",
+        "candidate_seat": "first",
+        "awarded_stones": {
+          "first": 24,
+          "second": 13
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.11064699999997174,
+          "second": 0.009167000000161352
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781000,
+        "opening": "............x.....o.o..........x.....",
+        "candidate_seat": "second",
+        "awarded_stones": {
+          "first": 23,
+          "second": 14
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.10422199999993609,
+          "second": 0.024742000000060216
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781001,
+        "opening": "..o............o........x.......x....",
+        "candidate_seat": "second",
+        "awarded_stones": {
+          "first": 20,
+          "second": 17
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.1208440000000337,
+          "second": 0.016779000000042288
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781001,
+        "opening": "..o............o........x.......x....",
+        "candidate_seat": "first",
+        "awarded_stones": {
+          "first": 23,
+          "second": 14
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.10282499999993888,
+          "second": 0.010703999999805092
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781002,
+        "opening": ".........xx.....oo...................",
+        "candidate_seat": "first",
+        "awarded_stones": {
+          "first": 24,
+          "second": 13
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.15674300000000585,
+          "second": 0.012287000000014814
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781002,
+        "opening": ".........xx.....oo...................",
+        "candidate_seat": "second",
+        "awarded_stones": {
+          "first": 23,
+          "second": 14
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.11851699999988341,
+          "second": 0.013475000000198634
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781003,
+        "opening": ".....o........x......o......x........",
+        "candidate_seat": "second",
+        "awarded_stones": {
+          "first": 21,
+          "second": 16
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.10496800000009898,
+          "second": 0.015291000000161148
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781003,
+        "opening": ".....o........x......o......x........",
+        "candidate_seat": "first",
+        "awarded_stones": {
+          "first": 22,
+          "second": 15
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.11851699999988341,
+          "second": 0.009285000000090804
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781004,
+        "opening": "......x..x.o................o........",
+        "candidate_seat": "first",
+        "awarded_stones": {
+          "first": 23,
+          "second": 14
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.10706299999992552,
+          "second": 0.00949399999990419
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781004,
+        "opening": "......x..x.o................o........",
+        "candidate_seat": "second",
+        "awarded_stones": {
+          "first": 23,
+          "second": 14
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.10112600000002203,
+          "second": 0.014521999999942636
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781005,
+        "opening": "...........o..oxx....................",
+        "candidate_seat": "second",
+        "awarded_stones": {
+          "first": 18,
+          "second": 19
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.1366760000000795,
+          "second": 0.014657000000170228
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781005,
+        "opening": "...........o..oxx....................",
+        "candidate_seat": "first",
+        "awarded_stones": {
+          "first": 24,
+          "second": 13
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.10789500000009866,
+          "second": 0.011444000000210508
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781006,
+        "opening": ".x..................o.o.........x....",
+        "candidate_seat": "first",
+        "awarded_stones": {
+          "first": 23,
+          "second": 14
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.10517200000003868,
+          "second": 0.009767999999894528
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781006,
+        "opening": ".x..................o.o.........x....",
+        "candidate_seat": "second",
+        "awarded_stones": {
+          "first": 22,
+          "second": 15
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.159020000000055,
+          "second": 0.018893999999818334
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781007,
+        "opening": "...........x..................x..o..o",
+        "candidate_seat": "second",
+        "awarded_stones": {
+          "first": 21,
+          "second": 16
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.11695199999985562,
+          "second": 0.020359999999982392
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      },
+      {
+        "seed": 781007,
+        "opening": "...........x..................x..o..o",
+        "candidate_seat": "first",
+        "awarded_stones": {
+          "first": 20,
+          "second": 17
+        },
+        "max_search_overshoot_ms": {
+          "first": 0.1288249999997788,
+          "second": 0.01023399999985486
+        },
+        "accepted_moves": 33,
+        "timeout_side": null
+      }
+    ]
+  }
+}

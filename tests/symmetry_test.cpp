@@ -1,4 +1,5 @@
 #include <core/geometry/hex_symmetry.hpp>
+#include <search/alphabeta/symmetry_transposition_table.hpp>
 #include <training/dataset/symmetry_augmentation.hpp>
 
 #include <gtest/gtest.h>
@@ -18,6 +19,7 @@ void check_permutations() {
         for (std::uint8_t i = 0; i < Geometry::board_size; ++i) {
             const Move mapped = symmetry.transform(Move{i});
             ASSERT_LT(mapped.hole, Geometry::board_size);
+            EXPECT_EQ(symmetry.inverse_transform(mapped), Move{i});
             mapping[i] = mapped.hole;
             destinations |= Bitboard{1} << mapped.hole;
             EXPECT_EQ(symmetry.transform(Geometry::neighbour_masks[i]), Geometry::neighbour_masks[mapped.hole]);
@@ -65,6 +67,69 @@ TEST(HexSymmetryTest, PlayingThenTransformingAgreesWithTransformingThenPlaying) 
                 EXPECT_EQ(mapped_after.second_stones(), symmetry.transform(original_after.second_stones()));
             }
         }
+    }
+}
+
+TEST(SymmetryTableTest, ReusesBoundsAndTheOnlyWinningMoveInEveryOrientation) {
+    using G = HexGeometry<1>;
+    // Two empty holes. Playing 2 wins 4–3; playing 3 loses 3–4.
+    const PositionKey key{0b0010011, 0b1100000, G::board_size};
+    SymmetryTranspositionTable<G> table(TranspositionTable::bytes_per_slot);
+    for (auto bound : {ScoreBound::exact, ScoreBound::lower, ScoreBound::upper}) {
+        table.store({key, 2, bound, 1, Move{2}});
+        for (const auto& symmetry : HexSymmetry<G>::all()) {
+            const PositionKey image{symmetry.transform(key.own), symmetry.transform(key.opponent), G::board_size};
+            const auto hit = table.lookup(image);
+            ASSERT_TRUE(hit);
+            EXPECT_EQ(hit->key, image);
+            EXPECT_EQ(hit->depth, 2);
+            EXPECT_EQ(hit->bound, bound);
+            EXPECT_EQ(hit->score, 1);
+            EXPECT_EQ(hit->best_move, symmetry.transform(Move{2}));
+        }
+    }
+    EXPECT_FALSE(table.lookup({key.opponent, key.own, G::board_size}));
+    table.store({key, 2, ScoreBound::upper, -1, std::nullopt});
+    const auto hit = table.lookup(key);
+    ASSERT_TRUE(hit);
+    EXPECT_FALSE(hit->best_move);
+}
+
+TEST(SymmetryTableTest, EquivalentNeighboursRemainLegalWhenTwoOrientationsTie) {
+    using G = HexGeometry<1>;
+    // The corner at 0 and center at 3 share a reflection axis. Either adjacent
+    // empty corner is an equivalent reply.
+    const PositionKey key{1, 1 << 3, G::board_size};
+    SymmetryTranspositionTable<G> table(TranspositionTable::bytes_per_slot);
+    table.store({key, 1, ScoreBound::exact, 1, Move{1}});
+    for (const auto& symmetry : HexSymmetry<G>::all()) {
+        const PositionKey image{symmetry.transform(key.own), symmetry.transform(key.opponent), G::board_size};
+        const auto hit = table.lookup(image);
+        ASSERT_TRUE(hit && hit->best_move);
+        const auto reply = Bitboard{1} << hit->best_move->hole;
+        EXPECT_EQ(reply & (image.own | image.opponent), 0u);
+        EXPECT_NE(reply & G::neighbour_masks[std::countr_zero(image.own)], 0u);
+    }
+}
+
+TEST(SymmetryTableTest, BothSidesMustMatchUnderTheSameTransformation) {
+    using G = HexGeometry<1>;
+    SymmetryTranspositionTable<G> table(TranspositionTable::bytes_per_slot);
+    // Both positions have one corner per player. Adjacent and opposite corners
+    // cannot map to one another, even though each player's mask alone can.
+    table.store({{1, 1 << 1, G::board_size}, 1, ScoreBound::exact, 1, Move{3}});
+    EXPECT_FALSE(table.lookup({1, 1 << 6, G::board_size}));
+}
+
+TEST(SymmetryTableTest, MatchesMasksAcrossBytesOnTheLargestSupportedBoard) {
+    using G = HexGeometry<4>;
+    const PositionKey key{(1ULL << 60) | (1ULL << 48) | (1ULL << 11), (1ULL << 28) | 1, G::board_size};
+    SymmetryTranspositionTable<G> table(TranspositionTable::bytes_per_slot);
+    table.store({key, 1, ScoreBound::exact, 1, Move{57}});
+    for (const auto& symmetry : HexSymmetry<G>::all()) {
+        const auto hit = table.lookup({symmetry.transform(key.own), symmetry.transform(key.opponent), G::board_size});
+        ASSERT_TRUE(hit);
+        EXPECT_EQ(hit->best_move, symmetry.transform(Move{57}));
     }
 }
 

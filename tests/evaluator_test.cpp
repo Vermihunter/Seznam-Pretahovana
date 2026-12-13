@@ -1,4 +1,7 @@
 #include <evaluation/evaluator.hpp>
+#include <evaluation/material_evaluator.hpp>
+#include <evaluation/phase_evaluator.hpp>
+#include <evaluation/weighted_evaluator.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -14,6 +17,17 @@ class HoleZeroEvaluator final : public IEvaluator<Geometry> {
         return 0;
     }
 };
+
+TEST(EvaluatorDeadlineTest, OnlyBuiltInClassicalEvaluatorsOptInByDefault) {
+    using Geometry = HexGeometry<1>;
+    const auto periodic = [](const ILeafEvaluator<Geometry>& evaluator) {
+        return evaluator.supports_periodic_deadline_checks();
+    };
+    EXPECT_FALSE(periodic(HoleZeroEvaluator<Geometry>{}));
+    EXPECT_TRUE(periodic(MaterialEvaluator<Geometry>{}));
+    EXPECT_TRUE(periodic(WeightedEvaluator<Geometry>{}));
+    EXPECT_TRUE(periodic(PhaseEvaluator<Geometry>{}));
+}
 
 template<class Geometry>
 class EvaluatorTest : public testing::Test {};

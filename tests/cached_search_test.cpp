@@ -1,5 +1,6 @@
 #include <players/classical/alpha_beta_player.hpp>
 #include <search/alphabeta/depth_limited_negamax.hpp>
+#include <search/alphabeta/symmetry_transposition_table.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -54,6 +55,40 @@ TEST(CachedSearchTest, PlayerReusesTranspositionsWithinAMove) {
     EXPECT_EQ(cached.completed_depth, 6);
     EXPECT_EQ(cached.move, uncached.move);
     EXPECT_LT(cached.nodes_visited, uncached.nodes_visited);
+}
+
+TEST(CachedSearchTest, ReplaysAWarmExactLineInEveryOrientation) {
+    const auto board = SmallBoard::from_stones(0b0001010, 0b0010000).value();
+    const int depth = std::popcount(board.legal_moves());
+    SymmetryTranspositionTable<Geometry> table(64 * 1024);
+    const auto search = [&](const SmallBoard& position, SearchLimits limits) {
+        return detail::alpha_beta_iteration<Geometry, decltype(table)>(
+            position, Side::first, depth, material, limits, -8, 8, {}, &table);
+    };
+    const auto expected = depth_limited_negamax(board, Side::first, depth, material).score;
+    ASSERT_EQ(std::get<AlphaBetaResult>(search(board, {})).score, expected);
+
+    for (const auto& orientation : HexSymmetry<Geometry>::all()) {
+        auto position = SmallBoard::from_stones(orientation.transform(board.first_stones()),
+                                                orientation.transform(board.second_stones())).value();
+        const auto result = search(position, {.node_limit = 1});
+        ASSERT_TRUE(std::holds_alternative<AlphaBetaResult>(result));
+        const auto& hit = std::get<AlphaBetaResult>(result);
+        ASSERT_EQ(hit.principal_variation.size(), depth);
+        EXPECT_EQ(hit.move, hit.principal_variation.front());
+        EXPECT_EQ(hit.score, expected);
+
+        auto turn = Side::first;
+        int remaining = depth;
+        int score = expected;
+        for (auto move : hit.principal_variation) {
+            const auto next = position.play(turn, move);
+            ASSERT_TRUE(next);
+            turn = *next;
+            score = -score;
+            EXPECT_EQ(depth_limited_negamax(position, turn, --remaining, material).score, score);
+        }
+    }
 }
 
 TEST(CachedSearchTest, MatchesUnprunedSearchAtEveryHorizonAndReturnsACompleteLine) {

@@ -3,6 +3,7 @@
 #include <neural/inference/policy_value_predictor.hpp>
 
 #include <gtest/gtest.h>
+#include <thread>
 
 namespace pretahovana {
 namespace {
@@ -59,6 +60,24 @@ TEST(PolicyMoveOrderTest, HintCutoffAndForcedMoveNeedNoPolicyInference) {
     const auto last = TestBoard::from_stones(Geo::valid_cell_mask ^ 1, 0).value();
     detail::alpha_beta_iteration(last, Side::first, 1, trace, {}, -8, 8, {}, nullptr, &policy);
     EXPECT_EQ(policy.calls, 0u);
+}
+
+TEST(PolicyMoveOrderTest, PolicyFinishingAtTheDeadlineStopsBeforeSearchingItsChildren) {
+    struct PausedPolicy final : PolicyValuePredictor<Geo> {
+        PausedPolicy() : PolicyValuePredictor("slow-policy") {}
+        using Clock = std::chrono::steady_clock;
+        const Clock::time_point deadline = Clock::now() + std::chrono::milliseconds(100);
+        Prediction predict_nonterminal(const Position& position) const override {
+            if (position.board.occupancy()) std::this_thread::sleep_until(deadline);
+            Prediction prediction;
+            prediction.priors[std::countr_zero(position.board.legal_moves())] = 1;
+            return prediction;
+        }
+    } policy;
+    const auto result = alpha_beta_negamax(TestBoard{}, Side::first, 2, MaterialEvaluator<Geo>{},
+                                           SearchLimits{.deadline = policy.deadline}, -8, 8, {}, &policy);
+    ASSERT_TRUE(std::holds_alternative<AbortedSearch>(result));
+    EXPECT_EQ(std::get<AbortedSearch>(result).nodes_visited, 2u);
 }
 
 TEST(PolicyMoveOrderTest, FallsBackToClassicalOrderingOnInvalidOrUnavailablePriors) {
