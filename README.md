@@ -13,9 +13,9 @@ This C++23 project implements the game, compares players using alpha-beta search
 From the repository root, build and run a game between the random and greedy players. The executable prints the final board and both stone counts. [Build prerequisites and tests](docs/build.md)
 
 ```sh
-cmake -S . -B build
-cmake --build build --target local-game
-./build/app/local-game/local-game
+cmake --preset release
+cmake --build --preset release --target local-game
+./build/presets/release/app/local-game/local-game
 ```
 
 ## Repository guide

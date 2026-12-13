@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/presets/${presetName}",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "PRETAHOVANA_ENABLE_NEURAL": "OFF"
+      }
+    },
+    {
+      "name": "debug",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "release",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "neural-debug",
+      "inherits": "debug",
+      "cacheVariables": {
+        "PRETAHOVANA_ENABLE_NEURAL": "ON"
+      }
+    },
+    {
+      "name": "neural-release",
+      "inherits": "release",
+      "cacheVariables": {
+        "PRETAHOVANA_ENABLE_NEURAL": "ON"
+      }
+    },
+    {
+      "name": "asan",
+      "inherits": "debug",
+      "cacheVariables": {
+        "PRETAHOVANA_SANITIZER": "address,undefined"
+      }
+    },
+    {
+      "name": "tsan",
+      "inherits": "debug",
+      "cacheVariables": {
+        "PRETAHOVANA_SANITIZER": "thread"
+      }
+    },
+    {
+      "name": "analysis",
+      "inherits": "debug",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {"name": "debug", "configurePreset": "debug"},
+    {"name": "release", "configurePreset": "release"},
+    {"name": "neural-debug", "configurePreset": "neural-debug"},
+    {"name": "neural-release", "configurePreset": "neural-release"},
+    {"name": "asan", "configurePreset": "asan"},
+    {"name": "tsan", "configurePreset": "tsan"},
+    {"name": "analysis", "configurePreset": "analysis"}
+  ],
+  "testPresets": [
+    {
+      "name": "tests",
+      "hidden": true,
+      "output": {"outputOnFailure": true},
+      "execution": {"noTestsAction": "error"}
+    },
+    {"name": "debug", "inherits": "tests", "configurePreset": "debug"},
+    {"name": "release", "inherits": "tests", "configurePreset": "release"},
+    {"name": "neural-debug", "inherits": "tests", "configurePreset": "neural-debug"},
+    {"name": "neural-release", "inherits": "tests", "configurePreset": "neural-release"},
+    {"name": "asan", "inherits": "tests", "configurePreset": "asan"},
+    {"name": "tsan", "inherits": "tests", "configurePreset": "tsan"},
+    {"name": "analysis", "inherits": "tests", "configurePreset": "analysis"}
+  ]
+}

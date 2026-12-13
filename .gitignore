@@ -43,6 +43,9 @@
 [Bb]uild-*/
 cmake-build-*/
 
+# Machine-specific preset overrides
+/CMakeUserPresets.json
+
 # CMake generated files
 CMakeFiles/
 CMakeCache.txt

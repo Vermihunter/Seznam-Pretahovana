@@ -9,13 +9,13 @@ The normal build enables `-Wall -Wextra -Wpedantic` for project C++ libraries, e
 From the repository root, configure a Makefiles or Ninja build with a compilation database. Build once so generated fixture and revision headers exist. These commands use the default classical configuration.
 
 ```sh
-cmake -S . -B build-analysis -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-cmake --build build-analysis --parallel 2
-run-clang-tidy-21 -clang-tidy-binary clang-tidy-21 -p build-analysis -j 2 \
+cmake --preset analysis
+cmake --build --preset analysis --parallel 2
+run-clang-tidy-21 -clang-tidy-binary clang-tidy-21 -p build/presets/analysis -j 2 \
   "^$PWD/(app|benchmarks|src|tests)/"
 ```
 
-For one file, use `clang-tidy-21 -p build-analysis src/protocol/json/move.cpp`. To include neural targets, enable the [LibTorch build](../build.md#optional-neural-build) in the analysis directory. The compilation database covers the targets enabled at configure time. Standalone benchmark drivers built outside CMake need their own compile commands.
+For one file, use `clang-tidy-21 -p build/presets/analysis src/protocol/json/move.cpp`. To include neural targets, enable the [LibTorch build](../build.md#optional-neural-build) in the analysis directory. The compilation database covers the targets enabled at configure time. Standalone benchmark drivers built outside CMake need their own compile commands.
 
 ## What to review
 
