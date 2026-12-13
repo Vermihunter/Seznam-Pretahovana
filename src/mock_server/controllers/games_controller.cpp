@@ -9,27 +9,16 @@
 namespace pretahovana::mock_server {
 namespace {
 
-// Encode input errors using the protocol error envelope.
-drogon::HttpResponsePtr bad_request(std::string code, std::string message) {
-    protocol::Error error{};
-    error.error = std::move(code);
-    error.message = std::move(message);
-    return json_response(drogon::k400BadRequest, error);
-}
-
 // Return the same missing-session response for lookups and moves.
 drogon::HttpResponsePtr unknown_game() {
-    protocol::Error error{};
-    error.error = "no_game";
-    error.message = "Unknown game ID";
-    return json_response(drogon::k404NotFound, error);
+    return error_response(drogon::k404NotFound, "no_game", "Unknown game ID");
 }
 
 // Decode the common JSON envelope before checking endpoint-specific fields.
 std::optional<nlohmann::json> request_object(const drogon::HttpRequestPtr& req, drogon::AdviceCallback& reply) {
     auto json = nlohmann::json::parse(req->body(), nullptr, false);
     if (!json.is_object()) {
-        reply(bad_request("bad_json", "Expected a JSON object"));
+        reply(error_response(drogon::k400BadRequest, "bad_json", "Expected a JSON object"));
         return std::nullopt;
     }
 
@@ -88,7 +77,7 @@ void GamesController::list(const drogon::HttpRequestPtr& req, drogon::AdviceCall
     const auto level = number_parameter(req, "level", 0, 14);
     const auto status = req->getParameter("status");
     if (!limit || !before || !level || (!status.empty() && status != "playing" && status != "finished")) {
-        reply(bad_request("bad_query", "Invalid game listing filter or cursor"));
+        reply(error_response(drogon::k400BadRequest, "bad_query", "Invalid game listing filter or cursor"));
         return;
     }
 
@@ -140,9 +129,9 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
     } catch (const std::exception&) {
         const auto level = json->find("level");
         if (level == json->end() || !level->is_number_integer() || *level < 1 || *level > 13) {
-            reply(bad_request("bad_level", "Training level must be an integer from 1 to 13"));
+            reply(error_response(drogon::k400BadRequest, "bad_level", "Training level must be an integer from 1 to 13"));
         } else {
-            reply(bad_request("bad_side", "Side must be first, second or random"));
+            reply(error_response(drogon::k400BadRequest, "bad_side", "Side must be first, second or random"));
         }
         return;
     }
@@ -154,15 +143,10 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
         return;
     }
 
-    protocol::Error error{};
     if (std::get<TrainingGameError>(result) == TrainingGameError::quota_exhausted) {
-        error.error = "games_used_up";
-        error.message = "Training game budget exhausted";
-        reply(json_response(drogon::k403Forbidden, error));
+        reply(error_response(drogon::k403Forbidden, "games_used_up", "Training game budget exhausted"));
     } else {
-        error.error = "too_many_games";
-        error.message = "Active game limit reached";
-        reply(json_response(drogon::k429TooManyRequests, error));
+        reply(error_response(drogon::k429TooManyRequests, "too_many_games", "Active game limit reached"));
     }
 }
 
@@ -189,7 +173,7 @@ void GamesController::move(const drogon::HttpRequestPtr& req, drogon::AdviceCall
     }
     for (const auto* key : {"hole", "ply"}) {
         if (!json->contains(key)) {
-            reply(bad_request(std::string("missing_") + key, std::string("Missing ") + key));
+            reply(error_response(drogon::k400BadRequest, std::string("missing_") + key, std::string("Missing ") + key));
             return;
         }
     }
@@ -199,9 +183,9 @@ void GamesController::move(const drogon::HttpRequestPtr& req, drogon::AdviceCall
     } catch (const std::exception&) {
         const auto& hole = json->at("hole");
         if (!hole.is_number_integer() || hole < 0 || hole >= board_size) {
-            reply(bad_request("bad_hole", "Expected a hole from 0 to 36"));
+            reply(error_response(drogon::k400BadRequest, "bad_hole", "Expected a hole from 0 to 36"));
         } else {
-            reply(bad_request("bad_json", "Expected an integer ply from 0 to 37"));
+            reply(error_response(drogon::k400BadRequest, "bad_json", "Expected an integer ply from 0 to 37"));
         }
         return;
     }

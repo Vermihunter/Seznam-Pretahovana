@@ -1,7 +1,8 @@
 #pragma once
 
-#include <http/competition/remote_game.hpp>
-#include <protocol/json/game.hpp>
+#include <http/competition/submission_timing.hpp>
+#include <protocol/game.hpp>
+#include <nlohmann/json.hpp>
 
 #include <map>
 #include <utility>

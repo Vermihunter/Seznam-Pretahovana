@@ -1,4 +1,5 @@
 #include <cli/remote/train/report.hpp>
+#include <protocol/json/game.hpp>
 
 namespace pretahovana::train {
 

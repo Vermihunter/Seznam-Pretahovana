@@ -67,7 +67,7 @@ set_tests_properties(Http.PersistentConnections PROPERTIES TIMEOUT 10)
 
 add_executable(http_response_tests http_response_test.cpp search_budget_test.cpp remote_player_options_test.cpp score_player_test.cpp win_proof_player_test.cpp)
 target_sources(http_response_tests PRIVATE training_report_test.cpp)
-target_link_libraries(http_response_tests PRIVATE GTest::gtest_main training_report pretahovana_search)
+target_link_libraries(http_response_tests PRIVATE GTest::gtest_main training_report pretahovana_http pretahovana_search)
 target_compile_definitions(http_response_tests PRIVATE PROTOCOL_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/protocol")
 gtest_discover_tests(http_response_tests)
 
