@@ -67,6 +67,9 @@ MctsSearchResult<Geometry> search_mcts_tree(MctsTree<Geometry>& tree, Board<Geom
 /**
  * @brief Search one position and select a move using retained and newly completed visits.
  * @param tree Previous search tree for this game, or an empty tree for a fresh search.
+ * @param board Root position copied into the search.
+ * @param side Player to move at the root.
+ * @param options Simulation cap and exploration settings.
  * @param limits Absolute deadline and maximum tree size, including the root.
  *        An iteration adds at most one node. Its rollout can finish in the last slot.
  * @param rng Generator for expansion, which the rollout policy may also share.
