@@ -1,0 +1,239 @@
+{
+  "base_revision": "16c76021272f96e931bfb9d7e918e9bddba87efc",
+  "machine": "AMD Ryzen 7 5800H",
+  "kernel": "Linux 6.8.0-149-generic",
+  "clocksource": "hpet",
+  "workers": 1,
+  "canonical_shared_permutation_bytes": 122880,
+  "ply_15": {
+    "board": "x.o...o.o...ooo..x.oxx....xx..o.....o",
+    "build_type": "Release",
+    "compiler": "GNU 11.4.0",
+    "cxx_flags": " -O3 -DNDEBUG",
+    "results": [
+      {
+        "canonical": {
+          "cache_hits": 5086108,
+          "cache_probes": 208552261,
+          "elapsed_ms": 60000.003236,
+          "nodes": 290014080,
+          "status": "unknown"
+        },
+        "first_variant": "raw",
+        "hole": 4,
+        "raw": {
+          "cache_hits": 5306398,
+          "cache_probes": 269893448,
+          "elapsed_ms": 60000.005449,
+          "nodes": 376552256,
+          "status": "unknown"
+        }
+      },
+      {
+        "canonical": {
+          "cache_hits": 5022787,
+          "cache_probes": 206817751,
+          "elapsed_ms": 60000.003671,
+          "nodes": 288391360,
+          "status": "unknown"
+        },
+        "first_variant": "canonical",
+        "hole": 9,
+        "raw": {
+          "cache_hits": 5248627,
+          "cache_probes": 279123231,
+          "elapsed_ms": 60000.005765,
+          "nodes": 388909568,
+          "status": "unknown"
+        }
+      },
+      {
+        "canonical": {
+          "cache_hits": 4955936,
+          "cache_probes": 207131676,
+          "elapsed_ms": 60000.00367,
+          "nodes": 289264704,
+          "status": "unknown"
+        },
+        "first_variant": "raw",
+        "hole": 16,
+        "raw": {
+          "cache_hits": 5214927,
+          "cache_probes": 278623856,
+          "elapsed_ms": 60000.002204,
+          "nodes": 389561280,
+          "status": "unknown"
+        }
+      },
+      {
+        "canonical": {
+          "cache_hits": 4952840,
+          "cache_probes": 202332178,
+          "elapsed_ms": 60000.021759,
+          "nodes": 282025408,
+          "status": "unknown"
+        },
+        "first_variant": "canonical",
+        "hole": 22,
+        "raw": {
+          "cache_hits": 5251853,
+          "cache_probes": 278598163,
+          "elapsed_ms": 60000.001296,
+          "nodes": 390837504,
+          "status": "unknown"
+        }
+      },
+      {
+        "canonical": {
+          "cache_hits": 5012755,
+          "cache_probes": 205893580,
+          "elapsed_ms": 60000.002343,
+          "nodes": 287119296,
+          "status": "unknown"
+        },
+        "first_variant": "raw",
+        "hole": 28,
+        "raw": {
+          "cache_hits": 5230498,
+          "cache_probes": 276219050,
+          "elapsed_ms": 60000.004718,
+          "nodes": 386656384,
+          "status": "unknown"
+        }
+      },
+      {
+        "canonical": {
+          "cache_hits": 4970050,
+          "cache_probes": 207087796,
+          "elapsed_ms": 60000.001898,
+          "nodes": 288661248,
+          "status": "unknown"
+        },
+        "first_variant": "canonical",
+        "hole": 32,
+        "raw": {
+          "cache_hits": 5126322,
+          "cache_probes": 280190516,
+          "elapsed_ms": 60000.002935,
+          "nodes": 390809216,
+          "status": "unknown"
+        }
+      },
+      {
+        "canonical": {
+          "cache_hits": 4971099,
+          "cache_probes": 202104008,
+          "elapsed_ms": 60000.011175,
+          "nodes": 280891712,
+          "status": "unknown"
+        },
+        "first_variant": "raw",
+        "hole": 33,
+        "raw": {
+          "cache_hits": 5255846,
+          "cache_probes": 280083007,
+          "elapsed_ms": 60000.012503,
+          "nodes": 389440192,
+          "status": "unknown"
+        }
+      }
+    ],
+    "side_to_move": "x",
+    "table_bytes_per_search": 50331648,
+    "time_limit_ms": 60000
+  },
+  "ply_21": {
+    "board": "x.o...o.o..oooo..xooxx.xxxxx..oo....o",
+    "build_type": "Release",
+    "compiler": "GNU 11.4.0",
+    "cxx_flags": " -O3 -DNDEBUG",
+    "results": [
+      {
+        "canonical": {
+          "cache_hits": 34996,
+          "cache_probes": 98404,
+          "elapsed_ms": 29.189273,
+          "nodes": 109252,
+          "status": "loss"
+        },
+        "first_variant": "raw",
+        "hole": 35,
+        "raw": {
+          "cache_hits": 34559,
+          "cache_probes": 96860,
+          "elapsed_ms": 20.887386,
+          "nodes": 107368,
+          "status": "loss"
+        }
+      },
+      {
+        "canonical": {
+          "cache_hits": 39683,
+          "cache_probes": 112106,
+          "elapsed_ms": 33.899407,
+          "nodes": 124973,
+          "status": "loss"
+        },
+        "first_variant": "canonical",
+        "hole": 29,
+        "raw": {
+          "cache_hits": 37442,
+          "cache_probes": 104977,
+          "elapsed_ms": 23.299373,
+          "nodes": 116816,
+          "status": "loss"
+        }
+      },
+      {
+        "canonical": {
+          "cache_hits": 24463,
+          "cache_probes": 70925,
+          "elapsed_ms": 21.617582,
+          "nodes": 80080,
+          "status": "loss"
+        },
+        "first_variant": "raw",
+        "hole": 28,
+        "raw": {
+          "cache_hits": 24360,
+          "cache_probes": 70787,
+          "elapsed_ms": 16.262041,
+          "nodes": 79949,
+          "status": "loss"
+        }
+      }
+    ],
+    "side_to_move": "x",
+    "table_bytes_per_search": 50331648,
+    "time_limit_ms": 60000
+  },
+  "symmetric_control": {
+    "board": "o..o.xxx..xoox.oxo.oxo.xoox..xxx.o..o",
+    "build_type": "Release",
+    "compiler": "GNU 11.4.0",
+    "cxx_flags": " -O3 -DNDEBUG",
+    "results": [
+      {
+        "canonical": {
+          "cache_hits": 344,
+          "cache_probes": 1062,
+          "elapsed_ms": 0.448804,
+          "nodes": 1250,
+          "status": "win"
+        },
+        "first_variant": "raw",
+        "hole": 18,
+        "raw": {
+          "cache_hits": 3028,
+          "cache_probes": 10527,
+          "elapsed_ms": 2.383423,
+          "nodes": 12374,
+          "status": "win"
+        }
+      }
+    ],
+    "side_to_move": "x",
+    "table_bytes_per_search": 50331648,
+    "time_limit_ms": 60000
+  }
+}

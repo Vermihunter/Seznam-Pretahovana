@@ -13,6 +13,8 @@ public:
     PhaseEvaluator(EvaluationWeights opening, EvaluationWeights midgame, EvaluationWeights endgame)
         : opening_(opening), midgame_(midgame), endgame_(endgame) {}
 
+    bool supports_periodic_deadline_checks() const override { return true; }
+
     EvaluationBreakdown breakdown(const Board<Geometry>& board, Side side) const {
         return evaluator_for(board).breakdown(board, side);
     }

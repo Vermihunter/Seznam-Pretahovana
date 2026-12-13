@@ -5,6 +5,8 @@
 #include "neural_player_options.hpp"
 #include <config/mcts_config.hpp>
 #include <core/alpha_beta_player.hpp>
+#include <core/win_proof_player.hpp>
+#include <core/score_player.hpp>
 #include <core/greedy_player.hpp>
 #include <core/mcts_player.hpp>
 #include <core/random_player.hpp>
@@ -13,7 +15,7 @@
 namespace pretahovana::cli {
 
 inline constexpr std::string_view offline_player_help =
-    " [--player-a random|greedy|alpha-beta|mcts|llm] [--player-b random|greedy|alpha-beta|mcts|llm]"
+    " [--player-a random|greedy|alpha-beta|alpha-beta-vulnerability|alpha-beta-proof|alpha-beta-score|mcts|llm] [--player-b random|greedy|alpha-beta|alpha-beta-vulnerability|alpha-beta-proof|alpha-beta-score|mcts|llm]"
     " [--mcts-config FILE] [--max-depth N] [--endgame-empties N] [--node-limit N]";
 
 struct PlayerSeat {
@@ -37,7 +39,7 @@ struct OfflinePlayerOptions {
         }
         if (key != "--player-a" && key != "--player-b") return false;
         if (value != "random" && value != "greedy" && value != "alpha-beta" && value != "mcts"
-            && value != "llm" && !is_neural_player(value))
+            && value != "alpha-beta-vulnerability" && value != "alpha-beta-proof" && value != "alpha-beta-score" && value != "llm" && !is_neural_player(value))
             throw std::invalid_argument("Unknown player: " + std::string(value));
         (key == "--player-a" ? a : b).type = value;
         return true;
@@ -86,6 +88,21 @@ inline std::pair<ConfiguredPlayer, ConfiguredPlayer> prepare_offline_players(
         if (seat.type == "alpha-beta") {
             config.search = options.search;
             return {config, [search = options.search](std::uint32_t) { return std::make_unique<AlphaBetaPlayer<>>(search); }};
+        }
+        if (seat.type == "alpha-beta-score") {
+            config.search = options.search;
+            return {config, [search = options.search](std::uint32_t) { return std::make_unique<ScorePlayer>(search); }};
+        }
+        if (seat.type == "alpha-beta-proof") {
+            config.search = options.search;
+            return {config, [search = options.search](std::uint32_t) { return std::make_unique<WinProofPlayer>(search); }};
+        }
+        if (seat.type == "alpha-beta-vulnerability") {
+            config.search = options.search;
+            return {config, [search = options.search](std::uint32_t) {
+                using Player = AlphaBetaPlayer<CompetitionGeometry, WeightedEvaluator<>>;
+                return std::make_unique<Player>(search, WeightedEvaluator<>({.material = 1, .vulnerability = 1}));
+            }};
         }
         if (seat.type == "mcts") {
             config.seed = mcts->seed;

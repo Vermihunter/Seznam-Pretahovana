@@ -344,6 +344,8 @@ The tournament's `--move-time-ms` sets the per-move deadline; the remote clients
 use the server deadline and their configured submission reserve.
 The training and competition clients also accept `--player alpha-beta-vulnerability`,
 which uses the same search with material and vulnerability both weighted at 1.
+To try retaining the 1 MiB search table between turns, select
+`--player alpha-beta-vulnerability-reuse`. Each game starts with an empty table.
 
 ```sh
 ./build/app/tournament/tournament --player-a alpha-beta --player-b greedy --max-depth 4 --games 10 --seed 42
@@ -446,6 +448,12 @@ To simulate network latency, set `MOCK_REQUEST_DELAY_MS` and `MOCK_RESPONSE_DELA
 Set `MOCK_MOVE_FAULTS=unavailable,malformed,drop` to exercise three successive move requests. The first returns HTTP 503; the second sends invalid JSON. Both leave the board unchanged. The third applies a valid move and closes the connection before sending its response. Retry with the original ply to recover the current game. Use `pass` for a normal request. The sequence runs once per server process and is empty by default.
 
 To resume a match, call authenticated `GET /matches/{id}`. Its `list` contains every issued game. For each entry with `status: "playing"`, use its `game` ID with `GET /games/{id}` to recover the current board.
+
+The `alpha-beta-proof` player uses material and vulnerability alpha-beta. With 18 or fewer empty holes it saves a fallback, then searches for a forced win within the same move deadline. A completed proof is recorded as `forced_win` in the turn log. Use a Release build with CPU-native optimizations for timed local or server runs.
+
+```bash
+./build/app/train/train --url https://pretahovana.prcek.io --player alpha-beta-proof --max-depth 37 --level 13 --side second --games 1 --concurrency 1
+```
 
 Training levels range from 1 to 13. Select the local opponent at server startup with `--opponent greedy` (default) or `--opponent random`. The chosen strategy applies at every training level.
 

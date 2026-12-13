@@ -19,7 +19,8 @@ struct Options {
 
 constexpr std::string_view usage =
     "train [--url URL] [--level 1..13|all] [--side first|second|random] "
-    "[--games N] [--player greedy|random|alpha-beta|alpha-beta-vulnerability|mcts] [--mcts-config FILE] [--max-depth N] [--endgame-empties N] [--node-limit N] [--concurrency 1..20]";
+    "[--games N] [--player greedy|random|alpha-beta|alpha-beta-vulnerability|alpha-beta-vulnerability-reuse|alpha-beta-proof|alpha-beta-score|mcts] "
+    "[--mcts-config FILE] [--max-depth N] [--endgame-empties N] [--node-limit N] [--concurrency 1..20]";
 
 Options parse_options(int argc, char** argv);
 

@@ -38,6 +38,7 @@ struct SearchResult {
     std::optional<int> exact_score{}; // Final stone margin for the side to move when solved.
     std::optional<MctsSearchStatistics> mcts; // Populated only by an MCTS search.
     std::shared_ptr<const llm::MoveDecision> llm; // Only LLM players allocate turn telemetry.
+    std::optional<bool> forced_win; // Completed endgame proof for the side to move.
 };
 
 template<class Geometry = CompetitionGeometry>

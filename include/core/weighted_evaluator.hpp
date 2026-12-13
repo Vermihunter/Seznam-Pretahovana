@@ -18,6 +18,8 @@ public:
     WeightedEvaluator() = default;
     explicit WeightedEvaluator(EvaluationWeights weights) : weights_(weights) {}
 
+    bool supports_periodic_deadline_checks() const override { return true; }
+
     // Report the same terms used by search. On a full board only the actual margin counts.
     EvaluationBreakdown breakdown(const Board<Geometry>& board, Side side) const {
         if (board.is_terminal()) return {.material = board.score(side)};
