@@ -9,6 +9,7 @@
 
 namespace pretahovana {
 
+// Report new simulations separately from the visits inherited at the root.
 template<class Geometry>
 struct MctsSearchResult : MctsRootResult<Geometry> {
     std::uint64_t completed_simulations{};
@@ -17,21 +18,33 @@ struct MctsSearchResult : MctsRootResult<Geometry> {
     std::array<std::uint64_t, Geometry::board_size> previous_visits{}; // By root move before this search.
 };
 
+// Snapshot child visits before either strategy starts adding new simulations.
+template<class Geometry>
+auto retained_root_visits(const MctsNodePool<Geometry>& nodes) {
+    std::array<std::uint64_t, Geometry::board_size> visits{};
+    for (const auto id : nodes.front().children) {
+        const auto& child = nodes[id];
+        visits[child.incoming_move->hole] = child.visits;
+    }
+    return visits;
+}
+
 // Drive either search strategy with the same retained tree, deadlines and visit accounting.
 template<class Geometry, class Now, class Simulate>
 MctsSearchResult<Geometry> search_mcts_tree(MctsTree<Geometry>& tree, Board<Geometry> board, Side side,
                                             const MctsOptions& options, SearchLimits limits, Now now, Simulate simulate) {
     const auto budget = options.budget_for(limits);
     const auto fallback = unvisited_mcts_root(board);
+    // Tree preparation and simulations share one absolute deadline.
     const auto deadline_reached = [&] { return now() >= limits.deadline; };
     const auto reused_nodes = tree.prepare(board, side, limits.node_limit, deadline_reached);
     auto& nodes = tree.nodes;
-    if (nodes.empty()) return {fallback};
-    std::array<std::uint64_t, Geometry::board_size> previous_visits{};
-    for (const auto id : nodes.front().children) {
-        const auto& child = nodes[id];
-        previous_visits[child.incoming_move->hole] = child.visits;
+
+    if (nodes.empty()) {
+        return {fallback};
     }
+
+    const auto previous_visits = retained_root_visits(nodes);
 
     std::vector<MctsNodeId> path;
     std::uint64_t completed = 0;
@@ -40,7 +53,11 @@ MctsSearchResult<Geometry> search_mcts_tree(MctsTree<Geometry>& tree, Board<Geom
         // Expansion appends one node. Each new occupied hole is one ply from the root.
         const auto added_stones = nodes.back().board.occupancy() & ~board.occupancy();
         tree.max_depth = std::max(tree.max_depth, std::popcount(added_stones));
-        if (iteration == MctsIterationResult::aborted) break;
+        // An interrupted expansion consumes space but earns no visit.
+        if (iteration == MctsIterationResult::aborted) {
+            break;
+        }
+
         ++completed;
     }
 
@@ -64,6 +81,7 @@ MctsSearchResult<Geometry> run_mcts_search(MctsTree<Geometry>& tree, Board<Geome
                                            SearchLimits limits, std::mt19937& rng, MovePickPolicy&& move_pick,
                                            Now now = std::chrono::steady_clock::now,
                                            const MctsPolicies<Geometry>& policies = {}) {
+    // Classical simulations share the expansion RNG and caller-selected rollout policy.
     const auto simulate = [&](auto& nodes, auto& path, const auto& stop) {
         return run_mcts_iteration(nodes, 0, path, options.uct_exploration, rng, move_pick, stop,
                                   NormalizedStoneMarginReward{}, policies);
