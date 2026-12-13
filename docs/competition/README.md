@@ -13,6 +13,8 @@
 - [Exercise the mock game API](mock-games.md)
 - [Simulate network faults](mock-faults.md)
 
-[Saved competition evidence](../refactoring-baseline.md#saved-official-competition)
+## Review the official match
+
+[Final score, results by seat and submission provenance](results.md)
 
 [Documentation index](../README.md)
