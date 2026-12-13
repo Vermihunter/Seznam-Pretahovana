@@ -3,7 +3,6 @@
 #include <core/types.hpp>
 
 #include <array>
-#include <bit>
 
 namespace pretahovana {
 
@@ -47,9 +46,8 @@ public:
     constexpr Bitboard transform(Bitboard mask) const {
         Bitboard mapped = 0;
         while (mask) {
-            const auto hole = std::countr_zero(mask);
+            const auto hole = detail::pop_lowest_hole(mask);
             mapped |= Bitboard{1} << destinations_.at(hole);
-            mask &= mask - 1;
         }
         return mapped;
     }

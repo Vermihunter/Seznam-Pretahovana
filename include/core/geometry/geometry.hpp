@@ -1,13 +1,12 @@
 #pragma once
 
+#include <core/board/bitboard.hpp>
+
 #include <algorithm>
 #include <array>
-#include <cstdint>
 #include <optional>
 
 namespace pretahovana {
-
-using Bitboard = std::uint64_t;
 
 struct Axial {
     int q;
@@ -25,6 +24,7 @@ private:
     static constexpr int first_q(int r) { return std::max(-Radius, -Radius - r); }
     static constexpr int last_q(int r) { return std::min(Radius, Radius - r); }
 
+    // Holes increase with r, then q. The final row offset is one past the last hole.
     static constexpr auto row_start = [] {
         std::array<int, 2 * Radius + 2> starts{};
         for (int r = -Radius; r <= Radius; ++r) {
