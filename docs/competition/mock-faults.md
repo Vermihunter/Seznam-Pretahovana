@@ -6,6 +6,6 @@ To simulate network latency, set `MOCK_REQUEST_DELAY_MS` and `MOCK_RESPONSE_DELA
 
 ## Inject failed moves
 
-Set `MOCK_MOVE_FAULTS=unavailable,malformed,drop` to exercise three successive move requests. The first returns HTTP 503; the second sends invalid JSON. Both leave the board unchanged. The third applies a valid move and closes the connection before sending its response. Retry with the original ply to recover the current game. Use `pass` for a normal request. The sequence runs once per server process and is empty by default.
+Set `MOCK_MOVE_FAULTS=unavailable,malformed,drop` to exercise three successive move requests. The first returns HTTP 503; the second sends invalid JSON. Both leave the board unchanged. The third applies a valid move and closes the connection before sending its response. After a dropped reply the client fetches the game. If the ply has advanced it continues from that snapshot. [Move reconciliation](recovery.md) Use `pass` for a normal request. The sequence runs once per server process and is empty by default.
 
 [Competition index](README.md) · [Documentation index](../README.md)

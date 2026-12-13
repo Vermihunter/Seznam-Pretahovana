@@ -2,18 +2,25 @@
 
 ## Start the server
 
-Start the local Drogon mock server and check it from another terminal:
+Start the local Drogon server in one terminal. Leave it running while using the client.
 
 ```sh
-./build/app/mock_server/mock_server --address 127.0.0.1 --port 8080
-curl http://127.0.0.1:8080/health
+. ./.env.client.example
+./build/app/mock_server/mock_server --address 127.0.0.1 --port 8080 --test-token "$CLIENT_TOKEN"
 ```
 
 The address and port above are the defaults. Port 0 selects an available port. Use Ctrl-C to stop the server. CMake uses an installed Drogon package or fetches Drogon on the first build. Running the server is offline.
 
-## Authenticate requests
+## Play one loopback game
 
-Protected mock routes expect `Authorization: Bearer local-test-token`. Choose a different dummy token with `--test-token TOKEN`. The mock uses local credentials only. The public paths are `/`, `/health`, `/rules`, and `/openapi.json`.
+In a second terminal at the repository root, run the following against a mock using the example credentials. The example file supplies a dummy local token. The explicit URL keeps the game on loopback.
+
+```sh
+. ./.env.client.example
+CLIENT_TOKEN="$CLIENT_TOKEN" ./build/app/train/train --url http://127.0.0.1:8080 --games 1 --player greedy
+```
+
+The public routes include `/health` and `/rules`. Game and match routes require bearer authentication. The mock plays a greedy opponent by default. `--opponent random` selects a random player. It exercises scheduling, legal moves and scoring. Use official match records to assess playing strength against Sova. [Mock game settings](mock-games.md) · [Saved competition evidence](../refactoring-baseline.md#saved-official-competition)
 
 ## Configure move deadlines
 
@@ -27,6 +34,14 @@ where you launch the server. Edit the numeric `KEY=value` entries and restart.
 To select another file, run `./build/app/mock_server/mock_server --env-file path/to/server.env`.
 cpp-dotenv loads the server file at startup. CLI flags override environment variables, which override the file. With no
 overrides the competition defaults apply. Check the effective values at `GET /rules`.
+
+## Test an interrupted submission
+
+The mock can drop a reply after accepting a move. Run the loopback recovery fixture to exercise reconciliation and resume. [Fault settings](mock-faults.md) · [Recovery decisions](recovery.md)
+
+```sh
+ctest --test-dir build -R '^CompetitionCli\.FaultRecovery$' --output-on-failure
+```
 
 ## Test a full match
 

@@ -5,6 +5,7 @@
 - [Configure the competition client](client.md)
 - [Play remote training games](training-games.md)
 - [Play a competition match](competition-match.md)
+- [Reconcile a move or recover a match](recovery.md)
 
 ## Run a local fixture
 

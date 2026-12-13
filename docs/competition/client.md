@@ -4,24 +4,23 @@
 
 The C++ HTTP client uses `CLIENT_BASE_URL` (an HTTP or HTTPS origin), `CLIENT_USER_AGENT`, and `CLIENT_TOKEN`. Requests select public or bearer-authenticated access and return redirects to the caller.
 
-For a local HTTP client such as curl, copy `.env.client.example` to
-`.env.client.local` and load it in the client shell:
+For the mock server, use the local values in [.env.client.example](../../.env.client.example). For official play, set the intended origin and supply its token through the environment or the ignored `.env.client.local` file. The C++ client reads that file from its working directory on first use. Exported variables take precedence. Keep real tokens out of commands, checkpoints and shared logs.
 
-```sh
-. ./.env.client.local
-curl -s "$CLIENT_BASE_URL/games" -H "Authorization: Bearer $CLIENT_TOKEN" -H "Content-Type: application/json" -d '{"level":1}'
-```
+## Connection reuse
 
-Set `CLIENT_TOKEN` to the server's local test token. Both local env files are
-ignored by Git.
+Each game worker owns one HTTP client and sends requests sequentially through its libcurl handle. Request options and headers are reset after each transfer. The connection cache survives, so a later request to the same origin can reuse a connection the server kept open. The default connection timeout is 2000 ms and the whole-request timeout is 5000 ms, configured with `CLIENT_CONNECT_TIMEOUT_MS` and `CLIENT_REQUEST_TIMEOUT_MS`. [Transport implementation](../../src/http/client/transport.cpp)
 
-## Set timeouts and concurrency
+## Turn deadline
 
-The C++ client reads `.env.client.local` from its working directory on first use. Set `CLIENT_CONNECT_TIMEOUT_MS` for connection setup and `CLIENT_REQUEST_TIMEOUT_MS` for the whole request. Use positive integers in milliseconds. Exported variables take precedence over the file. The defaults are 2000 ms and 5000 ms respectively.
+At receipt, the runner compares the server’s UTC deadline with the local wall clock, caps the remaining time at the advertised move limit, and subtracts `CLIENT_SUBMIT_RESERVE_MS` (default 2000 ms). It converts the result to a steady-clock search deadline. For example, with 4300 ms remaining on a 5000 ms turn, search gets up to 2300 ms from receipt. If the budget is exhausted the runner submits a legal fallback. [Budget calculation](../../src/http/competition/search_budget.cpp)
 
-The remote game runner reserves `CLIENT_SUBMIT_RESERVE_MS` (default 2000 ms) for submitting the move. If no search time remains, it immediately submits the first legal move.
+## Concurrent games
 
-Set `CLIENT_CONCURRENCY` to the number of remote games to play at once (1–20, default 1). Each worker requests its next game when free.
+`CLIENT_CONCURRENCY` allows 1–20 workers, default 1. Each free worker requests a game through a serialized scheduler, then plays its turns independently. If the match server returns `wait_for_games`, issuance pauses until a local game finishes. Games already in flight can continue. [Scheduler](../../src/http/competition/game_scheduler.cpp)
+
+## Uncertain submissions
+
+A lost response can mean a move was accepted. The client checks the server position before deciding whether to retry. Match creation and restart use a saved match ID. [Move reconciliation and match recovery](recovery.md)
 
 ## Inspect game logs
 
