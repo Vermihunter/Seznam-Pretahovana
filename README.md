@@ -6,7 +6,9 @@ This C++23 project implements the game, compares players using alpha-beta search
 
 ## Official competition result
 
-**1,732 stones in 100 games** against the level-14 opponent. Total stones determined the competition score. The client won 34 of 50 games playing first and 1 of 50 playing second, for 35 wins and zero recorded timeouts. The saved logs do not identify the submitted player, Git revision or search settings. [Match report and evidence](docs/competition/results.md)
+![Competition overview showing 1,732 awarded stones, 100 completed games, 35 wins and zero timeouts](docs/competition/results/overview.svg)
+
+The client logs cover all 100 games against the level-14 opponent. Total awarded stones determined the competition score. [Match report, charts and evidence](docs/competition/results.md)
 
 ## Play a local game
 

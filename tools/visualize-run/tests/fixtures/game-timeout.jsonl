@@ -1,0 +1,2 @@
+{"event":"game_started","game_id":"timeout","timestamp_ms":100,"ply":4,"level":14,"you_are":"first"}
+{"event":"game_finished","game_id":"timeout","timestamp_ms":150,"ply":4,"status":"lost_on_time","stones":{"you":2,"owl":2}}
