@@ -1,12 +1,14 @@
 #include <search/mcts/mcts_node.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
 namespace {
 
-template<class Geometry>
+template <class Geometry>
 class MctsNodeTest : public testing::Test {};
-using Geometries = testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
+using Geometries =
+    testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
 TYPED_TEST_SUITE(MctsNodeTest, Geometries);
 
 TYPED_TEST(MctsNodeTest, RootStartsWithExactlyTheVacantHolesAndUniformPriors) {
@@ -49,7 +51,8 @@ TEST(MctsTreeLinksTest, LinksAndNodeReferencesSurvivePoolGrowth) {
     const auto* original_root = &tree.front();
     tree.emplace_back(child_id, next, next_side, move);
     const auto* original_child = &tree.back();
-    for (int i = 0; i < 1024; ++i) tree.emplace_back(tree.size(), next, next_side, move);
+    for (int i = 0; i < 1024; ++i)
+        tree.emplace_back(tree.size(), next, next_side, move);
     ASSERT_EQ(&tree.front(), original_root);
     ASSERT_EQ(&tree.at(child_id), original_child);
 

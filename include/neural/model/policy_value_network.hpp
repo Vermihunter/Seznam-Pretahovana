@@ -16,7 +16,9 @@ public:
     explicit PolicyValueNetworkImpl(PolicyValueOptions options = {});
 
     // Architecture used to construct the registered layers.
-    PolicyValueOptions options() const { return options_; }
+    PolicyValueOptions options() const {
+        return options_;
+    }
 
     // Predict raw move scores and a value in [-1, 1] for one encoded board or a batch.
     PolicyValueOutput forward(const at::Tensor& features);

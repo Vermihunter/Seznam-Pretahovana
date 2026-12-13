@@ -1,6 +1,7 @@
 #include <llm/inference_budget.hpp>
 
 #include <gtest/gtest.h>
+
 #include <thread>
 
 namespace pretahovana::llm {
@@ -38,12 +39,16 @@ TEST(InferenceBudget, ExpiredOrCancelledWorkSkipsPromptConstruction) {
     const auto now = Clock::now();
     RecordingProvider provider;
     int builds = 0;
-    auto build = [&] { ++builds; return InferenceRequest{}; };
+    auto build = [&] {
+        ++builds;
+        return InferenceRequest{};
+    };
     // A turn that arrived late, an exhausted local cap, and work that sat in the queue.
     for (const auto& budget : {InferenceBudget({.deadline = now}, 5s, now),
                                InferenceBudget({}, 0ms, now), InferenceBudget({}, 1s, now - 2s)}) {
         const auto result = budget.infer(provider, build);
-        EXPECT_EQ(std::get<ProviderError>(result.outcome).code, ProviderErrorCode::deadline_exceeded);
+        EXPECT_EQ(std::get<ProviderError>(result.outcome).code,
+                  ProviderErrorCode::deadline_exceeded);
     }
     std::stop_source source;
     source.request_stop();
@@ -71,7 +76,8 @@ TEST(InferenceBudget, PromptConstructionCanUseUpTheBudgetBeforeDispatch) {
 TEST(InferenceBudget, PreservesAnEarlierRequestDeadline) {
     RecordingProvider provider;
     const auto deadline = Clock::now() + 1s;
-    const auto result = InferenceBudget({}, 5s).infer(provider, [deadline] { return InferenceRequest{.deadline = deadline}; });
+    const auto result = InferenceBudget({}, 5s).infer(
+        provider, [deadline] { return InferenceRequest{.deadline = deadline}; });
     EXPECT_EQ(std::get<ProviderError>(result.outcome).code, ProviderErrorCode::unavailable);
     EXPECT_EQ(provider.calls, 1);
     EXPECT_EQ(provider.deadline, deadline);

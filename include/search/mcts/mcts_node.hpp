@@ -7,8 +7,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
-#include <optional>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace pretahovana {
@@ -16,10 +16,12 @@ namespace pretahovana {
 // Index into the tree's node storage. Appending nodes keeps existing IDs valid.
 using MctsNodeId = std::size_t;
 
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 struct MctsNode {
-    MctsNode(MctsNodeId id, Board<Geometry> board, Side to_move, std::optional<Move> incoming_move = std::nullopt)
-        : id(id), board(board), to_move(to_move), incoming_move(incoming_move), unexpanded_moves(board.legal_moves()) {}
+    MctsNode(MctsNodeId id, Board<Geometry> board, Side to_move,
+             std::optional<Move> incoming_move = std::nullopt)
+        : id(id), board(board), to_move(to_move), incoming_move(incoming_move),
+          unexpanded_moves(board.legal_moves()) {}
 
     const MctsNodeId id;
     const Board<Geometry> board;
@@ -51,7 +53,7 @@ struct MctsNode {
 };
 
 // Nodes grow in blocks. IDs and node references survive appends and expire on reroot or reset.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 using MctsNodePool = std::deque<MctsNode<Geometry>>;
 
 } // namespace pretahovana

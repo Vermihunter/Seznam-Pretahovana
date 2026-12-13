@@ -1,5 +1,6 @@
 #include <core/geometry/geometry.hpp>
 #include <search/mcts/mcts_reward.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {

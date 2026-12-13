@@ -6,13 +6,15 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
-#include <optional>
 #include <limits>
 #include <memory>
+#include <optional>
 
 namespace pretahovana {
 
-namespace llm { struct MoveDecision; }
+namespace llm {
+struct MoveDecision;
+}
 
 /// Time and node budgets for a single move decision.
 struct SearchLimits {
@@ -38,13 +40,13 @@ struct SearchResult {
     std::uint64_t cutoffs{};
     int completed_depth{};
     std::optional<int> exact_score{}; ///< Final stone margin for the side to move when solved.
-    std::optional<MctsSearchStatistics> mcts; ///< Populated only by an MCTS search.
+    std::optional<MctsSearchStatistics> mcts;     ///< Populated only by an MCTS search.
     std::shared_ptr<const llm::MoveDecision> llm; ///< Only LLM players allocate turn telemetry.
-    std::optional<bool> forced_win; ///< Completed endgame proof for the side to move.
+    std::optional<bool> forced_win;               ///< Completed endgame proof for the side to move.
 };
 
 /// A move selector that may retain search state between turns of one game.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class IPlayer {
 public:
     virtual ~IPlayer() = default;
@@ -53,7 +55,8 @@ public:
     virtual void reset() {}
 
     /// Choose a legal move for side within the search limits, leaving board unchanged.
-    virtual SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) = 0;
+    virtual SearchResult choose_move(const Board<Geometry>& board, Side side,
+                                     SearchLimits limits) = 0;
 };
 
 } // namespace pretahovana

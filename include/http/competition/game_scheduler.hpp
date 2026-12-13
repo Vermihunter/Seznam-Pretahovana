@@ -1,13 +1,13 @@
 #pragma once
 
-#include <players/player_factory.hpp>
 #include <http/client/client.hpp>
 #include <http/competition/remote_game.hpp>
+#include <players/player_factory.hpp>
 
 #include <functional>
 #include <stop_token>
-#include <vector>
 #include <variant>
+#include <vector>
 
 namespace pretahovana::http {
 
@@ -22,6 +22,7 @@ using GameFinished = std::function<void(const protocol::Game&, const SubmissionT
 /// Completion callbacks are serialized. Results are returned in unspecified order.
 /// On stop or failure, finish games already issued and join all workers.
 std::vector<protocol::Game> run_remote_games(const ClientConfig& config, PlayerFactory make_player,
-                                             GameSource next_game, std::stop_token stop = {}, GameFinished on_finished = {});
+                                             GameSource next_game, std::stop_token stop = {},
+                                             GameFinished on_finished = {});
 
 } // namespace pretahovana::http

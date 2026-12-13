@@ -1,0 +1,27 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+AccessModifierOffset: -4
+AlwaysBreakTemplateDeclarations: Yes
+BreakStringLiterals: false
+ContinuationIndentWidth: 4
+UseTab: Never
+ColumnLimit: 100
+BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+PointerAlignment: Left
+ReflowComments: false
+FixNamespaceComments: false
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^"'
+    Priority: 1
+  - Regex: '^<(cli|config|core|evaluation|http|llm|mock_server|neural|players|protocol|search|tournament|training)/'
+    CaseSensitive: true
+    Priority: 1
+  - Regex: '^<(ATen/|c10/|CLI/|curl/|drogon/|gtest/|nlohmann/|torch/|trantor/|dotenv\.h>|zlib\.h>)'
+    Priority: 2
+  - Regex: '.*'
+    Priority: 3

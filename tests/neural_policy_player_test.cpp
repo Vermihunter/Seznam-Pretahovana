@@ -1,4 +1,5 @@
 #include <players/neural/neural_policy_player.hpp>
+
 #include <gtest/gtest.h>
 
 #include <thread>
@@ -29,7 +30,8 @@ protected:
     NeuralPolicyPlayer<Geometry> player;
     const TestBoard board = TestBoard::from_stones(1, 2).value();
 
-    explicit NeuralPolicyPlayerTest(std::unique_ptr<FakePredictor> predictor = std::make_unique<FakePredictor>())
+    explicit NeuralPolicyPlayerTest(
+        std::unique_ptr<FakePredictor> predictor = std::make_unique<FakePredictor>())
         : fake(*predictor), player(std::move(predictor)) {}
 };
 
@@ -52,14 +54,17 @@ TEST_F(NeuralPolicyPlayerTest, SkipsInferenceForFullBoardsAndExhaustedBudgets) {
     const auto full = TestBoard::from_stones(Geometry::valid_cell_mask, 0).value();
     EXPECT_FALSE(player.choose_move(full, Side::first, {}).move);
     EXPECT_EQ(player.choose_move(board, Side::first, {.node_limit = 0}).move, Move{2});
-    const auto expired = player.choose_move(board, Side::first, {.deadline = Clock::time_point::min()});
+    const auto expired =
+        player.choose_move(board, Side::first, {.deadline = Clock::time_point::min()});
     EXPECT_EQ(expired.move, Move{2});
     EXPECT_EQ(expired.nodes_visited, 0u);
     EXPECT_EQ(fake.calls, 0u);
 }
 
 TEST_F(NeuralPolicyPlayerTest, ReturnsFirstLegalMoveOnInferenceError) {
-    fake.evaluate = [](const auto&) -> FakePredictor::Prediction { throw std::runtime_error("inference failed"); };
+    fake.evaluate = [](const auto&) -> FakePredictor::Prediction {
+        throw std::runtime_error("inference failed");
+    };
     EXPECT_EQ(player.choose_move(board, Side::first, {}).move, Move{2});
     EXPECT_EQ(fake.calls, 1u);
 }

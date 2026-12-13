@@ -1,8 +1,8 @@
 #pragma once
 
+#include <core/types.hpp>
 #include <mock_server/sessions/match_session.hpp>
 
-#include <core/types.hpp>
 #include <functional>
 
 namespace pretahovana::mock_server {
@@ -15,7 +15,8 @@ struct ScheduledMatchGame {
 };
 
 // Select a slot without consuming it. Record the game ID only after creation succeeds.
-std::optional<ScheduledMatchGame> next_match_game(
-    const MatchSession& match, const std::function<bool(const std::string&)>& is_finished);
+std::optional<ScheduledMatchGame>
+next_match_game(const MatchSession& match,
+                const std::function<bool(const std::string&)>& is_finished);
 
 } // namespace pretahovana::mock_server

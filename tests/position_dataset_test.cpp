@@ -1,4 +1,5 @@
 #include <core/board/board_text.hpp>
+
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
@@ -32,7 +33,8 @@ TEST(PositionDatasetTest, VersionOneSplitsAreDisjointAndReplayExactly) {
             Board<> board;
             Side side = Side::first;
             std::size_t ply = 0;
-            for (const auto& [phase, end] : {std::pair{"opening", 4}, {"midgame", 16}, {"endgame", 31}}) {
+            for (const auto& [phase, end] :
+                 {std::pair{"opening", 4}, {"midgame", 16}, {"endgame", 31}}) {
                 for (; ply < static_cast<std::size_t>(end); ++ply) {
                     const int hole = moves.at(ply);
                     ASSERT_GE(hole, 0);

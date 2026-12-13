@@ -24,7 +24,7 @@ inline Bitboard legal_move_bit(Move move, Bitboard legal) {
 }
 
 // Group capturing moves by the number of stones flipped and leave quiet moves in group zero.
-template<class Geometry>
+template <class Geometry>
 MoveGroups group_by_capture_count(const Board<Geometry>& board, Side side) {
     Bitboard captures = board.capturing_moves(side);
     MoveGroups groups{board.legal_moves() & ~captures};
@@ -37,10 +37,11 @@ MoveGroups group_by_capture_count(const Board<Geometry>& board, Side side) {
 }
 
 // Build the priority groups for this position, including history, killers, and search hints.
-template<class Geometry>
-MoveGroups classical_move_groups(const Board<Geometry>& board, Side side, Bitboard remaining, bool full_window_root,
-                                 const MoveHistory::Levels& history, Bitboard killers,
-                                 std::span<const Move> hint, Bitboard table_move) {
+template <class Geometry>
+MoveGroups classical_move_groups(const Board<Geometry>& board, Side side, Bitboard remaining,
+                                 bool full_window_root, const MoveHistory::Levels& history,
+                                 Bitboard killers, std::span<const Move> hint,
+                                 Bitboard table_move) {
     auto groups = full_window_root ? MoveGroups{remaining} : group_by_capture_count(board, side);
 
     // History and killers order quiet moves within the classical groups.
@@ -65,10 +66,12 @@ public:
           remaining_(legal) {}
 
     // Return the mask of legal moves the iterator has yet to yield.
-    Bitboard remaining() const { return remaining_; }
+    Bitboard remaining() const {
+        return remaining_;
+    }
 
     // Yield each legal move once, taking higher-priority groups first.
-    template<class RankByPolicy>
+    template <class RankByPolicy>
     std::optional<Move> next(RankByPolicy rank_by_policy) {
         // Every legal move has already been yielded, including moves shared by several groups.
         if (!remaining_) {

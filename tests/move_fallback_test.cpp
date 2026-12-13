@@ -1,6 +1,7 @@
 #include <llm/move_fallback.hpp>
 
 #include <gtest/gtest.h>
+
 #include <functional>
 #include <thread>
 
@@ -18,7 +19,8 @@ public:
 private:
     InferenceResult perform_inference(const InferenceRequest&, std::stop_token) override {
         ++calls;
-        if (on_call) on_call();
+        if (on_call)
+            on_call();
         return reply;
     }
 };
@@ -31,13 +33,17 @@ protected:
     int prompts{};
 
     MoveDecision choose(SearchLimits limits = {}, std::stop_token stop = {}) {
-        return choose_move_with_fallback(board, Side::first, limits, 5s, provider, [&] {
-            ++prompts;
-            return InferenceRequest{};
-        }, stop);
+        return choose_move_with_fallback(
+            board, Side::first, limits, 5s, provider,
+            [&] {
+                ++prompts;
+                return InferenceRequest{};
+            },
+            stop);
     }
 
-    void expect_fallback(const MoveDecision& decision, FallbackReason reason, Move expected = Move{5}) {
+    void expect_fallback(const MoveDecision& decision, FallbackReason reason,
+                         Move expected = Move{5}) {
         EXPECT_EQ(decision.move, expected);
         EXPECT_EQ(decision.source(), MoveSource::fallback);
         EXPECT_EQ(decision.fallback_reason, reason);
@@ -56,11 +62,10 @@ TEST_F(MoveFallback, UsesLegalModelChoiceEvenWhenItMatchesGreedy) {
 }
 
 TEST_F(MoveFallback, InvalidReplyUsesGreedyAndPreservesValidationReason) {
-    for (const auto& [text, reason] : {
-             std::pair{"broken", MoveResponseError::invalid_json},
-             {R"({"move":"5"})", MoveResponseError::invalid_format},
-             {R"({"move":0})", MoveResponseError::illegal_move},
-             {R"({"move":99})", MoveResponseError::illegal_move}}) {
+    for (const auto& [text, reason] : {std::pair{"broken", MoveResponseError::invalid_json},
+                                       {R"({"move":"5"})", MoveResponseError::invalid_format},
+                                       {R"({"move":0})", MoveResponseError::illegal_move},
+                                       {R"({"move":99})", MoveResponseError::illegal_move}}) {
         SCOPED_TRACE(text);
         provider.reply.outcome = std::string{text};
         expect_fallback(choose(), reason);
@@ -68,9 +73,11 @@ TEST_F(MoveFallback, InvalidReplyUsesGreedyAndPreservesValidationReason) {
 }
 
 TEST_F(MoveFallback, RefusalAndProviderFailuresKeepTheirReason) {
-    for (auto reason : {ProviderErrorCode::refused, ProviderErrorCode::incomplete, ProviderErrorCode::unavailable,
-                        ProviderErrorCode::http_error, ProviderErrorCode::model_error, ProviderErrorCode::invalid_request,
-                        ProviderErrorCode::invalid_response, ProviderErrorCode::deadline_exceeded, ProviderErrorCode::cancelled}) {
+    for (auto reason :
+         {ProviderErrorCode::refused, ProviderErrorCode::incomplete, ProviderErrorCode::unavailable,
+          ProviderErrorCode::http_error, ProviderErrorCode::model_error,
+          ProviderErrorCode::invalid_request, ProviderErrorCode::invalid_response,
+          ProviderErrorCode::deadline_exceeded, ProviderErrorCode::cancelled}) {
         provider.reply.outcome = ProviderError{reason, "fixture failure"};
         expect_fallback(choose(), reason);
     }
@@ -96,7 +103,8 @@ TEST_F(MoveFallback, CancellationBeforeAndDuringInferenceUsesFallback) {
 }
 
 TEST_F(MoveFallback, ExpiredTurnReturnsFirstLegalHoleWithoutPreparingARequest) {
-    expect_fallback(choose({.deadline = Clock::time_point::min()}), ProviderErrorCode::deadline_exceeded, Move{2});
+    expect_fallback(choose({.deadline = Clock::time_point::min()}),
+                    ProviderErrorCode::deadline_exceeded, Move{2});
     EXPECT_EQ(prompts, 0);
     EXPECT_EQ(provider.calls, 0);
 }

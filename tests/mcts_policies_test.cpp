@@ -1,4 +1,5 @@
 #include <players/classical/mcts_player.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -56,8 +57,9 @@ TEST(MctsPoliciesTest, BacksUpLeafValueForThePlayerToMoveAndDiscardsCanceledWork
         return reply;
     };
     const auto step = [&] {
-        return run_mcts_iteration(tree, 0, 1.0, rng, UniformRandomPolicy{rng}, [] { return false; },
-                                  NormalizedStoneMarginReward{}, policies);
+        return run_mcts_iteration(
+            tree, 0, 1.0, rng, UniformRandomPolicy{rng}, [] { return false; },
+            NormalizedStoneMarginReward{}, policies);
     };
     EXPECT_EQ(step(), MctsIterationResult::completed);
     ASSERT_EQ(requests.size(), 1u);

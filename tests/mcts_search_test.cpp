@@ -1,5 +1,6 @@
 #include <search/mcts/mcts_search.hpp>
 #include <search/mcts/uniform_random_policy.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -13,7 +14,8 @@ TEST(MctsSearchTest, CountsOnlyCompletedSimulationsUpToTheCap) {
     // With only one legal move, later simulations revisit the same terminal child.
     const auto board = Board<Geometry>::from_stones(Geometry::valid_cell_mask ^ 4, 0).value();
     std::mt19937 rng(31);
-    const auto result = run_mcts_search(board, Side::second, options, {}, rng, UniformRandomPolicy{rng});
+    const auto result =
+        run_mcts_search(board, Side::second, options, {}, rng, UniformRandomPolicy{rng});
     EXPECT_EQ(result.move, Move{2});
     EXPECT_EQ(result.visits[2], 5u);
 }
@@ -21,11 +23,13 @@ TEST(MctsSearchTest, CountsOnlyCompletedSimulationsUpToTheCap) {
 TEST(MctsSearchTest, ReturnsFallbackAtDeadlineOrWithNoRoomForAChild) {
     const auto board = Board<Geometry>::from_stones(3, 0).value();
     const auto now = [] { return Clock::time_point{}; };
-    for (const SearchLimits limits : {SearchLimits{.deadline = now()}, SearchLimits{.node_limit = 0},
-                                      SearchLimits{.node_limit = 1}}) {
+    for (const SearchLimits limits :
+         {SearchLimits{.deadline = now()}, SearchLimits{.node_limit = 0},
+          SearchLimits{.node_limit = 1}}) {
         std::mt19937 rng(31);
         const auto initial_rng = rng;
-        const auto result = run_mcts_search(board, Side::first, options, limits, rng, UniformRandomPolicy{rng}, now);
+        const auto result = run_mcts_search(board, Side::first, options, limits, rng,
+                                            UniformRandomPolicy{rng}, now);
         EXPECT_EQ(result.move, Move{2});
         EXPECT_FALSE(result.visit_distribution());
         EXPECT_EQ(rng, initial_rng);
@@ -35,7 +39,8 @@ TEST(MctsSearchTest, ReturnsFallbackAtDeadlineOrWithNoRoomForAChild) {
 TEST(MctsSearchTest, CompletesTheSimulationThatUsesTheLastTreeNode) {
     const Board<Geometry> board;
     std::mt19937 rng(31);
-    const auto result = run_mcts_search(board, Side::first, options, {.node_limit = 2}, rng, UniformRandomPolicy{rng});
+    const auto result = run_mcts_search(board, Side::first, options, {.node_limit = 2}, rng,
+                                        UniformRandomPolicy{rng});
     ASSERT_TRUE(result.move);
     ASSERT_EQ(result.visits[result.move->hole], 1u);
     const auto distribution = result.visit_distribution();
@@ -52,14 +57,16 @@ TEST(MctsSearchTest, DeadlineDuringSecondRolloutKeepsOnlyTheFirstRootVisit) {
     Move first_expansion{};
     auto pick = [&](const Board<Geometry>& position, Side) {
         const Move remaining{static_cast<std::uint8_t>(std::countr_zero(position.legal_moves()))};
-        if (++calls == 1) first_expansion = Move{static_cast<std::uint8_t>(1 - remaining.hole)};
-        else time = deadline;
+        if (++calls == 1)
+            first_expansion = Move{static_cast<std::uint8_t>(1 - remaining.hole)};
+        else
+            time = deadline;
         return remaining;
     };
 
     std::mt19937 rng(31);
-    const auto result = run_mcts_search(board, Side::first, options, {.deadline = deadline}, rng, pick,
-                                        [&] { return time; });
+    const auto result = run_mcts_search(board, Side::first, options, {.deadline = deadline}, rng,
+                                        pick, [&] { return time; });
     EXPECT_EQ(calls, 2);
     EXPECT_EQ(result.completed_simulations, 1u);
     EXPECT_EQ(result.tree_nodes, 3u);
@@ -72,7 +79,8 @@ TEST(MctsSearchTest, DeadlineDuringSecondRolloutKeepsOnlyTheFirstRootVisit) {
 TEST(MctsSearchTest, TerminalBoardReturnsNoMoveWithoutStartingASimulation) {
     const auto board = Board<Geometry>::from_stones(Geometry::valid_cell_mask, 0).value();
     std::mt19937 rng(31);
-    const auto result = run_mcts_search(board, Side::second, options, {}, rng, UniformRandomPolicy{rng});
+    const auto result =
+        run_mcts_search(board, Side::second, options, {}, rng, UniformRandomPolicy{rng});
     EXPECT_FALSE(result.move);
     EXPECT_FALSE(result.visit_distribution());
 }

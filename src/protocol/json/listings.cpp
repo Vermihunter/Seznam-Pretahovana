@@ -1,5 +1,5 @@
-#include <protocol/json/listings.hpp>
 #include <protocol/json/fields.hpp>
+#include <protocol/json/listings.hpp>
 
 namespace pretahovana::protocol {
 

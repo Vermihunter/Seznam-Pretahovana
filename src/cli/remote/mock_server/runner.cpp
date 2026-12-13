@@ -28,7 +28,8 @@ Options parse(int argc, char** argv) {
     pretahovana::mock_server::ServerOverrides overrides;
     for (int i = 1; i < argc; ++i) {
         const std::string_view flag = argv[i];
-        if (++i == argc) throw std::invalid_argument("Missing value for " + std::string(flag));
+        if (++i == argc)
+            throw std::invalid_argument("Missing value for " + std::string(flag));
         const std::string_view value = argv[i];
         if (flag == "--env-file") {
             env_file = value;
@@ -44,7 +45,8 @@ Options parse(int argc, char** argv) {
             opts.opponent = value;
         } else if (flag == "--test-token") {
             if (value.empty() || value.find_first_of(" \t\r\n") != value.npos)
-                throw std::invalid_argument("--test-token requires a nonempty token without whitespace");
+                throw std::invalid_argument(
+                    "--test-token requires a nonempty token without whitespace");
             opts.test_token = value;
         } else if (flag == "--move-limit-ms") {
             overrides.move_limit = value;
@@ -76,7 +78,9 @@ int pretahovana::apps::run_mock_server(int argc, char** argv) {
         configure_server(server, opts);
         server.run();
     } catch (const std::exception& e) {
-        std::cerr << e.what() << "\nUsage: mock_server [--env-file PATH] [--address IP] [--port N] [--max-games N] [--test-token TOKEN] [--opponent greedy|random] [--move-limit-ms N] [--move-grace-ms N]\n";
+        std::cerr
+            << e.what()
+            << "\nUsage: mock_server [--env-file PATH] [--address IP] [--port N] [--max-games N] [--test-token TOKEN] [--opponent greedy|random] [--move-limit-ms N] [--move-grace-ms N]\n";
         return 1;
     }
     return 0;

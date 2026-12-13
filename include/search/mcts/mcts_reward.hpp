@@ -13,7 +13,7 @@ constexpr bool is_valid_mcts_reward(double value) {
 }
 
 // Score a finished board from the supplied side's perspective in [-1, 1].
-template<class Policy, class Geometry>
+template <class Policy, class Geometry>
 concept TerminalRewardPolicy = requires(Policy& policy, const Board<Geometry>& board, Side side) {
     { policy(board, side) } -> std::convertible_to<double>;
 };
@@ -25,7 +25,7 @@ concept TerminalRewardPolicy = requires(Policy& policy, const Board<Geometry>& b
  *         Leaf evaluations use the leaf's side to move, including when the leaf is already terminal.
  * @throws std::invalid_argument If the margin exceeds the board's capacity in either direction.
  */
-template<class Geometry>
+template <class Geometry>
 constexpr double mcts_reward(int final_margin) {
     constexpr int cells = Geometry::board_size;
     static_assert(cells > 0);
@@ -37,7 +37,7 @@ constexpr double mcts_reward(int final_margin) {
 
 // Classical MCTS rewards the final stone margin as a fraction of all playable cells.
 struct NormalizedStoneMarginReward {
-    template<class Geometry>
+    template <class Geometry>
     constexpr double operator()(const Board<Geometry>& board, Side side) const {
         return mcts_reward<Geometry>(board.score(side));
     }

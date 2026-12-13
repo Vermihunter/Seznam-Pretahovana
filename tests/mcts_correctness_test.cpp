@@ -1,5 +1,6 @@
 #include <players/classical/mcts_player.hpp>
 #include <search/alphabeta/negamax.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -11,7 +12,8 @@ using Player = MctsPlayer<Geometry>;
 Board<Geometry> small_endgame() {
     Board<Geometry> board;
     Side side = Side::first;
-    for (const Move move : {Move{0}, Move{3}, Move{1}}) side = board.play(side, move).value();
+    for (const Move move : {Move{0}, Move{3}, Move{1}})
+        side = board.play(side, move).value();
     return board;
 }
 
@@ -22,7 +24,8 @@ TEST(MctsCorrectnessTest, CanceledEvaluationLeavesOnlyCompletedBackupsInTheRootD
     MctsPolicies<Geometry> policies;
     policies.leaf_value = [&](auto position, const auto&) -> std::optional<double> {
         EXPECT_EQ(position.to_move, Side::first);
-        if (++requests == 3) return std::nullopt;
+        if (++requests == 3)
+            return std::nullopt;
         return 0.25;
     };
     player.set_policies(policies);
@@ -83,7 +86,8 @@ TEST(MctsCorrectnessTest, FullRetainedSubtreeHasCumulativeVisitsButNoNewBackups)
 
 // Check every legal continuation, including terminal positions and both sides to move.
 void check_exact_subtree(Player& player, const Board<Geometry>& board, Side side) {
-    SCOPED_TRACE(::testing::Message() << "first=" << board.first_stones() << ", second=" << board.second_stones());
+    SCOPED_TRACE(::testing::Message()
+                 << "first=" << board.first_stones() << ", second=" << board.second_stones());
     const auto oracle = exhaustive_negamax(board, side);
     const auto result = player.choose_move(board, side, {});
     ASSERT_EQ(result.exact_score, oracle.score);
@@ -95,7 +99,8 @@ void check_exact_subtree(Player& player, const Board<Geometry>& board, Side side
 
     for (std::uint8_t hole = 0; hole < Geometry::board_size; ++hole) {
         auto child = board;
-        if (const auto opponent = child.play(side, Move{hole})) check_exact_subtree(player, child, *opponent);
+        if (const auto opponent = child.play(side, Move{hole}))
+            check_exact_subtree(player, child, *opponent);
     }
 }
 

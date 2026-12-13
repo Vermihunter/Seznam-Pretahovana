@@ -3,6 +3,7 @@
 #include <players/classical/greedy_player.hpp>
 
 #include <gtest/gtest.h>
+
 #include <cstdlib>
 
 namespace {
@@ -40,7 +41,8 @@ TEST(MatchClientTest, IssuesGamesAndReportsPendingAndCompletedMatch) {
         EXPECT_EQ(result.ply, board_size);
         EXPECT_EQ(result.stones.you + result.stones.owl, board_size);
         EXPECT_EQ(result.status, result.stones.you > result.stones.owl
-                                     ? protocol::GameStatus::won : protocol::GameStatus::lost);
+                                     ? protocol::GameStatus::won
+                                     : protocol::GameStatus::lost);
     }
 
     const auto done = client.next_game(match.id);

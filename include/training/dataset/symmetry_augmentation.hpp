@@ -8,8 +8,9 @@
 namespace pretahovana::training {
 
 // Reorient both relative masks and the move targets together. The mover and outcome stay paired.
-template<class Geometry>
-TrainingSample<Geometry> transform_sample(const TrainingSample<Geometry>& sample, const HexSymmetry<Geometry>& symmetry) {
+template <class Geometry>
+TrainingSample<Geometry> transform_sample(const TrainingSample<Geometry>& sample,
+                                          const HexSymmetry<Geometry>& symmetry) {
     auto result = sample;
     result.own = symmetry.transform(sample.own);
     result.opponent = symmetry.transform(sample.opponent);
@@ -21,7 +22,7 @@ TrainingSample<Geometry> transform_sample(const TrainingSample<Geometry>& sample
 }
 
 // Draw one orientation uniformly per call. Keep the seeded generator across samples for reproducible training.
-template<class Geometry, std::uniform_random_bit_generator Generator>
+template <class Geometry, std::uniform_random_bit_generator Generator>
 TrainingSample<Geometry> augment_sample(const TrainingSample<Geometry>& sample, Generator& rng) {
     const auto& symmetries = HexSymmetry<Geometry>::all();
     std::uniform_int_distribution<std::size_t> draw(0, symmetries.size() - 1);

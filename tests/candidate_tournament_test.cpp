@@ -1,10 +1,11 @@
-#include <training/reinforcement/candidate_tournament.hpp>
-#include <neural/model/model_checkpoint.hpp>
 #include <core/board/board_text.hpp>
 #include <core/geometry/hex_symmetry.hpp>
+#include <neural/model/model_checkpoint.hpp>
 #include <search/alphabeta/position_key.hpp>
+#include <training/reinforcement/candidate_tournament.hpp>
 
 #include <gtest/gtest.h>
+
 #include <cstdlib>
 
 namespace pretahovana::neural {
@@ -29,7 +30,10 @@ protected:
         options.alpha_beta.node_limit = 80;
         options.alpha_beta.max_depth = 2;
     }
-    void TearDown() override { if (!root.empty()) fs::remove_all(root); }
+    void TearDown() override {
+        if (!root.empty())
+            fs::remove_all(root);
+    }
     fs::path root, candidate, champion;
     CandidateTournamentOptions options;
 };
@@ -65,8 +69,9 @@ TEST_F(CandidateTournamentTest, SameModelFromBothSeatsScoresZeroPairedMargin) {
         EXPECT_EQ(stats.at("moves"), 66);
         EXPECT_GT(stats.at("mean_move_ms").get<double>(), 0);
         EXPECT_EQ(stats.at("wins"), candidate_wins);
-        EXPECT_EQ(stats.at("wins").get<unsigned>(), stats.at("as_first").at("wins").get<unsigned>()
-                                                  + stats.at("as_second").at("wins").get<unsigned>());
+        EXPECT_EQ(stats.at("wins").get<unsigned>(),
+                  stats.at("as_first").at("wins").get<unsigned>() +
+                      stats.at("as_second").at("wins").get<unsigned>());
         EXPECT_EQ(stats.at("timeouts"), 0);
     }
     const auto replay = evaluate_candidate(candidate, champion, options, {}).value();
@@ -77,11 +82,13 @@ TEST_F(CandidateTournamentTest, SameModelFromBothSeatsScoresZeroPairedMargin) {
     EXPECT_EQ(load_model_checkpoint(champion).payload_crc32, checksum);
 }
 
-TEST_F(CandidateTournamentTest, FiltersTrainingBoardsAndTheirSymmetriesBeforeSchedulingEveryOpponent) {
+TEST_F(CandidateTournamentTest,
+       FiltersTrainingBoardsAndTheirSymmetriesBeforeSchedulingEveryOpponent) {
     // First board from the frozen fixture. A rotated copy in training must also exclude this board.
     const auto board = decode_board("..x..............oo.................x", Side::first).value();
     const auto& rotation = HexSymmetry<>::all()[1];
-    const PositionKey key{rotation.transform(board.first_stones()), rotation.transform(board.second_stones()), board_size};
+    const PositionKey key{rotation.transform(board.first_stones()),
+                          rotation.transform(board.second_stones()), board_size};
     const std::set<std::uint64_t> excluded{key.hash()};
     PolicyValueNetworkImpl different({.hidden_width = 4, .hidden_depth = 1});
     save_model_checkpoint(candidate, different, "shared-id");

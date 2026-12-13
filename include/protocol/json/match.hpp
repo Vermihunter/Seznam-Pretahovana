@@ -1,7 +1,7 @@
 #pragma once
 
-#include <protocol/match.hpp>
 #include <protocol/json/game.hpp>
+#include <protocol/match.hpp>
 
 namespace pretahovana::protocol {
 

@@ -1,8 +1,9 @@
-#include <evaluation/features/vulnerability.hpp>
 #include <core/board/board.hpp>
 #include <evaluation/features/capture_potential.hpp>
 #include <evaluation/features/multi_capture_threats.hpp>
+#include <evaluation/features/vulnerability.hpp>
 #include <players/classical/random_player.hpp>
+
 #include <gtest/gtest.h>
 
 #include <initializer_list>
@@ -62,13 +63,15 @@ TEST(CapturesTest, CapturePlacementsAndVulnerableStonesMatchEverySmallBoardMove)
     for (Bitboard first = 0; first <= Geometry::valid_cell_mask; ++first) {
         for (Bitboard second = 0; second <= Geometry::valid_cell_mask; ++second) {
             const auto board = Board<Geometry>::from_stones(first, second);
-            if (!board) continue;
+            if (!board)
+                continue;
             for (Side side : {Side::first, Side::second}) {
                 Bitboard placements = 0;
                 Bitboard threatened = 0;
                 for (std::uint8_t hole = 0; hole < Geometry::board_size; ++hole) {
                     const Bitboard flips = board->captures(side, Move{hole});
-                    if (flips) placements |= Bitboard{1} << hole;
+                    if (flips)
+                        placements |= Bitboard{1} << hole;
                     threatened |= flips;
                 }
                 const Side defender = side == Side::first ? Side::second : Side::first;
@@ -111,7 +114,8 @@ TEST(CapturePotentialTest, MatchesEveryLegalPlacementInSeededGames) {
                 ASSERT_EQ(potential.total_opportunities, opportunities);
                 ASSERT_EQ(potential.distinct_stones, std::popcount(targets));
             }
-            if (board.is_terminal()) break;
+            if (board.is_terminal())
+                break;
             const auto move = player.choose_move(board, turn, {}).move.value();
             turn = board.play_unchecked(turn, move);
         }
@@ -123,7 +127,8 @@ TEST(MultiCaptureThreatsTest, DistinguishesLargestCaptureFromNumberOfPlacements)
     const auto defenders = stones({11, 12, 17});
     for (Side side : {Side::first, Side::second}) {
         const auto board = (side == Side::first ? Board<>::from_stones(attackers, defenders)
-                                                : Board<>::from_stones(defenders, attackers)).value();
+                                                : Board<>::from_stones(defenders, attackers))
+                               .value();
         // Hole 10 flips 11 and 17. Hole 18 also flips 12.
         const auto threats = multi_capture_threats(board, side);
         EXPECT_EQ(threats.largest_capture, 3);

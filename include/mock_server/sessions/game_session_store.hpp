@@ -28,7 +28,9 @@ struct GameSession {
     protocol::GameStatus status = protocol::GameStatus::playing;
 
     // Each accepted move fills exactly one hole, including opening moves.
-    int ply() const { return std::popcount(board.occupancy()); }
+    int ply() const {
+        return std::popcount(board.occupancy());
+    }
     // Match scoring forfeits the client stones on timeout; board counts remain available.
     int awarded_stones() const {
         return status == protocol::GameStatus::lost_on_time ? 0 : board.stone_count(you_are);

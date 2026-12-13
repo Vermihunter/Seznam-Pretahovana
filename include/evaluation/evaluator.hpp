@@ -1,12 +1,12 @@
 #pragma once
 
-#include <evaluation/score_perspective.hpp>
 #include <evaluation/leaf_evaluator.hpp>
+#include <evaluation/score_perspective.hpp>
 
 namespace pretahovana {
 
 /// Convert handcrafted first-player estimates into side-relative leaf scores.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class IEvaluator : public ILeafEvaluator<Geometry> {
 public:
     /// Evaluators can be owned through the shared interface.

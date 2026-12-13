@@ -1,6 +1,5 @@
-#include <mock_server/sessions/match_session_store.hpp>
-
 #include <mock_server/sessions/match_score.hpp>
+#include <mock_server/sessions/match_session_store.hpp>
 
 #include <utility>
 
@@ -39,7 +38,8 @@ std::optional<MatchSession> MatchSessionStore::get(const std::string& id) const 
     return it->second;
 }
 
-bool MatchSessionStore::update(const std::string& id, const std::function<void(MatchSession&)>& edit) {
+bool MatchSessionStore::update(const std::string& id,
+                               const std::function<void(MatchSession&)>& edit) {
     std::lock_guard lock(mutex_);
     const auto it = matches_.find(id);
     if (it == matches_.end()) {

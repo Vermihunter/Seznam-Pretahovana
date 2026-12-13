@@ -1,5 +1,7 @@
-#include <players/classical/greedy_player.hpp>
 #include <http/competition/game_scheduler.hpp>
+#include <players/classical/greedy_player.hpp>
+
+#include <gtest/gtest.h>
 
 #include <array>
 #include <condition_variable>
@@ -9,8 +11,6 @@
 #include <mutex>
 #include <set>
 #include <thread>
-
-#include <gtest/gtest.h>
 
 namespace {
 using namespace pretahovana;
@@ -57,6 +57,7 @@ public:
         }
         return greedy_.choose_move(board, side, limits);
     }
+
 private:
     SearchProbe& probe_;
     int index_;
@@ -71,13 +72,13 @@ TEST_F(GameSchedulerTest, RunsTwoGamesAtOnceWithIsolatedWorkersAndRefillsSlots) 
     std::set<const http::Client*> clients;
     auto source = [&](http::Client& client) -> std::optional<protocol::Game> {
         clients.insert(&client);
-        if (issued == 4) return std::nullopt;
+        if (issued == 4)
+            return std::nullopt;
         ++issued;
         return client.create_game({1});
     };
-    const auto games = http::run_remote_games(config, [&] {
-        return std::make_unique<ProbedPlayer>(probe, players++);
-    }, source);
+    const auto games = http::run_remote_games(
+        config, [&] { return std::make_unique<ProbedPlayer>(probe, players++); }, source);
 
     EXPECT_EQ(players, 2);
     EXPECT_EQ(clients.size(), 2u);
@@ -126,6 +127,7 @@ TEST_F(GameSchedulerTest, WaitsForACompletionBeforeRequestingAgain) {
             }
             return greedy_.choose_move(board, side, limits);
         }
+
     private:
         std::shared_future<void> ready_;
         GreedyPlayer<> greedy_;
@@ -147,7 +149,8 @@ TEST_F(GameSchedulerTest, WaitsForACompletionBeforeRequestingAgain) {
         EXPECT_NE(client.game(first_id).status, protocol::GameStatus::playing);
         return std::nullopt;
     };
-    const auto games = http::run_remote_games(config, [&] { return std::make_unique<WaitingPlayer>(ready); }, source);
+    const auto games = http::run_remote_games(
+        config, [&] { return std::make_unique<WaitingPlayer>(ready); }, source);
     EXPECT_EQ(requests, 3);
     ASSERT_EQ(games.size(), 1u);
     EXPECT_EQ(games.front().id, first_id);
@@ -156,13 +159,15 @@ TEST_F(GameSchedulerTest, WaitsForACompletionBeforeRequestingAgain) {
 TEST_F(GameSchedulerTest, StopDrainsIssuedGameAndPreventsNewRequests) {
     std::stop_source stop;
     int requests = 0;
-    const auto games = http::run_remote_games(config, [] { return std::make_unique<GreedyPlayer<>>(); },
+    const auto games = http::run_remote_games(
+        config, [] { return std::make_unique<GreedyPlayer<>>(); },
         [&](http::Client& client) {
             ++requests;
             auto game = client.create_game({1});
             stop.request_stop();
             return game;
-        }, stop.get_token());
+        },
+        stop.get_token());
     EXPECT_EQ(requests, 1);
     ASSERT_EQ(games.size(), 1u);
     EXPECT_EQ(games.front().ply, board_size);
@@ -172,12 +177,14 @@ TEST_F(GameSchedulerTest, StopDrainsIssuedGameAndPreventsNewRequests) {
 TEST_F(GameSchedulerTest, ReportsIssuanceFailureAfterDrainingOtherWorkers) {
     std::string issued;
     auto source = [&](http::Client& client) {
-        if (!issued.empty()) throw std::runtime_error("Issuance failed");
+        if (!issued.empty())
+            throw std::runtime_error("Issuance failed");
         auto game = client.create_game({1});
         issued = game.id;
         return game;
     };
-    EXPECT_THROW(http::run_remote_games(config, [] { return std::make_unique<GreedyPlayer<>>(); }, source),
+    EXPECT_THROW(http::run_remote_games(
+                     config, [] { return std::make_unique<GreedyPlayer<>>(); }, source),
                  std::runtime_error);
     ASSERT_FALSE(issued.empty());
     EXPECT_EQ(http::Client(config).game(issued).ply, board_size);
@@ -190,8 +197,12 @@ TEST_F(GameSchedulerTest, RejectsInvalidWorkerCountsAndAcceptsTwenty) {
     }
     config.concurrency = 20;
     int requests = 0;
-    auto games = http::run_remote_games(config, [] { return std::make_unique<GreedyPlayer<>>(); },
-        [&](http::Client&) { ++requests; return std::nullopt; });
+    auto games = http::run_remote_games(
+        config, [] { return std::make_unique<GreedyPlayer<>>(); },
+        [&](http::Client&) {
+            ++requests;
+            return std::nullopt;
+        });
     EXPECT_TRUE(games.empty());
     EXPECT_EQ(requests, 1);
 }

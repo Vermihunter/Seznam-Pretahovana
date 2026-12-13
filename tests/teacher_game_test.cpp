@@ -1,9 +1,9 @@
+#include <core/game/opening.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <players/classical/mcts_player.hpp>
 #include <training/self_play/self_play_game.hpp>
 #include <training/self_play/teacher_game.hpp>
 
-#include <players/classical/alpha_beta_player.hpp>
-#include <players/classical/mcts_player.hpp>
-#include <core/game/opening.hpp>
 #include <gtest/gtest.h>
 
 namespace pretahovana::training {
@@ -12,7 +12,8 @@ namespace {
 using Geometry = HexGeometry<2>;
 using Sample = TrainingSample<Geometry>;
 constexpr std::uint32_t opening_seed = 19;
-const MctsTeacherOptions mcts{.search = {.uct_exploration = 1.4, .simulation_limit = 24, .seed = 28}};
+const MctsTeacherOptions mcts{
+    .search = {.uct_exploration = 1.4, .simulation_limit = 24, .seed = 28}};
 
 // Every adjacent pair of snapshots identifies the played hole. The final board has one vacancy before play.
 Move played_move(const std::vector<Sample>& samples, std::size_t i) {
@@ -24,7 +25,7 @@ Move played_move(const std::vector<Sample>& samples, std::size_t i) {
     return Move{static_cast<std::uint8_t>(std::countr_zero(placed))};
 }
 
-template<class VerifyDecision>
+template <class VerifyDecision>
 void check_game(const TrainingGame<Geometry>& game, VerifyDecision verify) {
     auto board = generate_opening<Geometry>(opening_seed).board;
     Side side = Side::first;
@@ -50,7 +51,8 @@ void check_game(const TrainingGame<Geometry>& game, VerifyDecision verify) {
     ASSERT_TRUE(board.is_terminal());
     for (const auto& row : game.samples) {
         ASSERT_TRUE(row.value);
-        EXPECT_FLOAT_EQ(*row.value, static_cast<float>(board.score(row.to_move)) / Geometry::board_size);
+        EXPECT_FLOAT_EQ(*row.value,
+                        static_cast<float>(board.score(row.to_move)) / Geometry::board_size);
     }
 }
 
@@ -70,7 +72,8 @@ private:
 };
 
 TEST(TeacherGameTest, SelfPlayRecordsBothSeatsFromOneFrozenModelAndItsRootVisits) {
-    SelfPlayOptions<Geometry> options{.mcts = mcts, .noise = {.alpha = 0.4, .fraction = 0.25},
+    SelfPlayOptions<Geometry> options{.mcts = mcts,
+                                      .noise = {.alpha = 0.4, .fraction = 0.25},
                                       .model = std::make_shared<UniformSelfPlayModel>()};
     options.mcts.sample_visits = true;
     options.mcts.temperature.greedy_from_ply = 9;
@@ -88,7 +91,8 @@ TEST(TeacherGameTest, SelfPlayRecordsBothSeatsFromOneFrozenModelAndItsRootVisits
             EXPECT_FLOAT_EQ(row.policy[hole], static_cast<float>(target->probabilities[hole]));
         }
         if (row.ply >= 9) {
-            EXPECT_EQ(row.policy[played.hole], *std::max_element(row.policy.begin(), row.policy.end()));
+            EXPECT_EQ(row.policy[played.hole],
+                      *std::max_element(row.policy.begin(), row.policy.end()));
         }
     });
     int turns = 0;
@@ -145,7 +149,8 @@ TEST(TeacherGameTest, VisitSamplingIsReproducibleAndCanDepartFromMostVisited) {
         EXPECT_EQ(row.opponent, other.opponent);
         EXPECT_EQ(row.policy, other.policy);
         EXPECT_EQ(row.value, other.value);
-        const auto best = std::max_element(row.policy.begin(), row.policy.end()) - row.policy.begin();
+        const auto best =
+            std::max_element(row.policy.begin(), row.policy.end()) - row.policy.begin();
         different |= played.hole != best;
     });
     EXPECT_TRUE(different);
@@ -165,7 +170,8 @@ TEST(TeacherGameTest, ScheduledSamplingKeepsOriginalTargetsAndPlaysGreedilyAfter
         EXPECT_EQ(row.policy_simulations, target->simulations);
         for (std::size_t hole = 0; hole < row.policy.size(); ++hole)
             EXPECT_FLOAT_EQ(row.policy[hole], static_cast<float>(target->probabilities[hole]));
-        if (row.ply >= 9) EXPECT_EQ(played, result.move);
+        if (row.ply >= 9)
+            EXPECT_EQ(played, result.move);
     });
 }
 
@@ -179,15 +185,18 @@ TEST(TeacherGameTest, CancellationDuringTheLastDecisionDiscardsAllPendingRewards
         canceled = std::has_single_bit(legal);
         return std::optional{decision};
     };
-    const auto game = detail::play_teacher_game(GameMetadata<Geometry>{}, opening_seed, decide, [&] { return canceled; });
+    const auto game = detail::play_teacher_game(GameMetadata<Geometry>{}, opening_seed, decide,
+                                                [&] { return canceled; });
     EXPECT_TRUE(canceled);
     EXPECT_FALSE(game);
 }
 
 TEST(TeacherGameTest, DiscardsPartialGamesAndFallbacksWithoutSearchEvidence) {
     unsigned checks = 0;
-    EXPECT_FALSE(collect_teacher_game<Geometry>(0, opening_seed, mcts, [&] { return ++checks > 3; }));
-    EXPECT_FALSE(collect_teacher_game<Geometry>(0, opening_seed, AlphaBetaOptions{.node_limit = 0}));
+    EXPECT_FALSE(
+        collect_teacher_game<Geometry>(0, opening_seed, mcts, [&] { return ++checks > 3; }));
+    EXPECT_FALSE(
+        collect_teacher_game<Geometry>(0, opening_seed, AlphaBetaOptions{.node_limit = 0}));
     auto no_visits = mcts;
     no_visits.node_limit = 1;
     EXPECT_FALSE(collect_teacher_game<Geometry>(0, opening_seed, no_visits));

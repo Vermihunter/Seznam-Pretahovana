@@ -1,6 +1,6 @@
 #include <cli/common/command_output.hpp>
-#include <cli/runners.hpp>
 #include <cli/neural/nn-train/train.hpp>
+#include <cli/runners.hpp>
 
 #include <nlohmann/json.hpp>
 

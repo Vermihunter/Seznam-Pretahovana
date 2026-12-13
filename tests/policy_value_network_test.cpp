@@ -16,10 +16,8 @@ namespace {
 
 TEST(Neural, DefaultNetworkPredictsPolicyAndValueForEachCompetitionBoard) {
     using Position = MctsPosition<CompetitionGeometry>;
-    const std::array positions{
-        Position{Board<>{}, Side::first},
-        Position{Board<>::from_stones(1, 2).value(), Side::second}
-    };
+    const std::array positions{Position{Board<>{}, Side::first},
+                               Position{Board<>::from_stones(1, 2).value(), Side::second}};
     const auto features = encode_boards<CompetitionGeometry>(positions);
     at::manual_seed(42);
     PolicyValueNetwork network;
@@ -38,7 +36,8 @@ TEST(Neural, CustomNetworkMovesAndTrainsAllLayersOnSelectedDevice) {
     using Geometry = HexGeometry<1>;
     const auto device = select_device("auto");
     at::manual_seed(42);
-    PolicyValueNetwork network(PolicyValueOptions{.holes = Geometry::board_size, .hidden_width = 5, .hidden_depth = 2});
+    PolicyValueNetwork network(
+        PolicyValueOptions{.holes = Geometry::board_size, .hidden_width = 5, .hidden_depth = 2});
     network->to(device);
     const auto features = encode_board(MctsPosition{Board<Geometry>{}, Side::first}).to(device);
     const auto [logits, value] = network->forward(features);
@@ -62,7 +61,8 @@ TEST(Neural, CustomNetworkMovesAndTrainsAllLayersOnSelectedDevice) {
 
 TEST(Neural, NetworkReturnsRawPolicyScoresAndSquashesOnlyTheValue) {
     at::NoGradGuard no_grad;
-    PolicyValueNetwork network(PolicyValueOptions{.holes = 7, .hidden_width = 2, .hidden_depth = 1});
+    PolicyValueNetwork network(
+        PolicyValueOptions{.holes = 7, .hidden_width = 2, .hidden_depth = 1});
     for (auto& parameter : network->parameters()) {
         parameter.fill_(-2);
     }
@@ -75,9 +75,9 @@ TEST(Neural, NetworkReturnsRawPolicyScoresAndSquashesOnlyTheValue) {
 }
 
 TEST(Neural, NetworkRejectsInvalidArchitectureDimensions) {
-    for (const auto options : {PolicyValueOptions{.holes = 0},
-                               PolicyValueOptions{.hidden_width = -1},
-                               PolicyValueOptions{.hidden_depth = 0}}) {
+    for (const auto options :
+         {PolicyValueOptions{.holes = 0}, PolicyValueOptions{.hidden_width = -1},
+          PolicyValueOptions{.hidden_depth = 0}}) {
         EXPECT_THROW(PolicyValueNetwork{options}, std::invalid_argument);
     }
 }

@@ -1,6 +1,8 @@
-#include <mock_server/sessions/match_issuance.hpp>
 #include <mock_server/sessions/game_turn.hpp>
+#include <mock_server/sessions/match_issuance.hpp>
+
 #include <gtest/gtest.h>
+
 #include <set>
 
 namespace pretahovana::mock_server {
@@ -35,9 +37,8 @@ TEST(MatchIssuanceTest, WaitsForTheLastGameThenReturnsAStableFinishedMatch) {
     EXPECT_EQ(std::get<WaitForGames>(blocked).playing, std::vector<std::string>{last_id});
 
     // An expired turn also counts as finished if nobody fetched the game again.
-    ASSERT_TRUE(games.update(last_id, [](GameSession& game) {
-        game.deadline = std::chrono::steady_clock::now() - 1s;
-    }));
+    ASSERT_TRUE(games.update(
+        last_id, [](GameSession& game) { game.deadline = std::chrono::steady_clock::now() - 1s; }));
     auto done = std::get<protocol::Next>(issue_next_game("cup", match, games, "greedy", long_turn));
     EXPECT_FALSE(done.game);
     EXPECT_EQ(done.match.status, protocol::MatchStatus::finished);
@@ -46,7 +47,8 @@ TEST(MatchIssuanceTest, WaitsForTheLastGameThenReturnsAStableFinishedMatch) {
     EXPECT_EQ(done.match.first.lost_on_time, 50);
     ASSERT_TRUE(done.match.finished_at);
 
-    auto retry = std::get<protocol::Next>(issue_next_game("cup", match, games, "greedy", long_turn));
+    auto retry =
+        std::get<protocol::Next>(issue_next_game("cup", match, games, "greedy", long_turn));
     EXPECT_FALSE(retry.game);
     EXPECT_EQ(retry.match.finished_at, done.match.finished_at);
 }
@@ -54,7 +56,8 @@ TEST(MatchIssuanceTest, WaitsForTheLastGameThenReturnsAStableFinishedMatch) {
 TEST(MatchIssuanceTest, ClosingStopsIssuanceWhileTheLastGameRemainsPlayable) {
     GameSessionStore games;
     MatchSession match;
-    auto first = std::get<protocol::Next>(issue_next_game("cup", match, games, "greedy", long_turn));
+    auto first =
+        std::get<protocol::Next>(issue_next_game("cup", match, games, "greedy", long_turn));
     ASSERT_TRUE(first.game);
     const auto& game = *first.game;
     match.closes_at = MatchSession::Clock::now();
@@ -93,8 +96,10 @@ TEST(MatchIssuanceTest, FullTrainingCapacityLeavesTheNextPairAvailable) {
     EXPECT_EQ(match.games.issued, 0);
     EXPECT_FALSE(match.pairs[0].as_first);
 
-    ASSERT_TRUE(games.update(id, [](GameSession& game) { game.status = protocol::GameStatus::won; }));
-    auto retry = std::get<protocol::Next>(issue_next_game("cup", match, games, "greedy", long_turn));
+    ASSERT_TRUE(
+        games.update(id, [](GameSession& game) { game.status = protocol::GameStatus::won; }));
+    auto retry =
+        std::get<protocol::Next>(issue_next_game("cup", match, games, "greedy", long_turn));
     ASSERT_TRUE(retry.game);
     EXPECT_EQ(match.pairs[0].as_first, retry.game->id);
     EXPECT_EQ(games.training_statistics().games, 20u);

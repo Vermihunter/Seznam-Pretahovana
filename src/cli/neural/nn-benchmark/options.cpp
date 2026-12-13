@@ -1,6 +1,6 @@
+#include <cli/common/cli_arguments.hpp>
 #include <cli/neural/nn-benchmark/options.hpp>
 
-#include <cli/common/cli_arguments.hpp>
 #include <stdexcept>
 #include <string_view>
 

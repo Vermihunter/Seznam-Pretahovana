@@ -1,11 +1,10 @@
 #include "evaluation_match.hpp"
 #include "held_out_positions.hpp"
 #include "tuning_positions.hpp"
-
-#include <players/classical/alpha_beta_player.hpp>
 #include <core/board/board_text.hpp>
 #include <core/game/opening.hpp>
 #include <evaluation/weighted_evaluator.hpp>
+#include <players/classical/alpha_beta_player.hpp>
 
 #include <algorithm>
 #include <fstream>
@@ -25,12 +24,15 @@ struct Weights {
     int capture_opportunities;
 
     EvaluationWeights evaluation() const {
-        return {.vulnerability = vulnerability, .capture_opportunities = capture_opportunities,
+        return {.vulnerability = vulnerability,
+                .capture_opportunities = capture_opportunities,
                 .largest_capture = largest_capture};
     }
 
     Json report() const {
-        return {{"material", 1}, {"vulnerability", vulnerability}, {"largest_capture", largest_capture},
+        return {{"material", 1},
+                {"vulnerability", vulnerability},
+                {"largest_capture", largest_capture},
                 {"capture_opportunities", capture_opportunities}};
     }
 
@@ -42,7 +44,8 @@ constexpr Weights baseline_weights{1, 0, 0};
 int read_integer(const Json& value, const char* field) {
     if (value.is_number_unsigned()) {
         const auto n = value.get<std::uint64_t>();
-        if (n <= std::numeric_limits<int>::max()) return static_cast<int>(n);
+        if (n <= std::numeric_limits<int>::max())
+            return static_cast<int>(n);
     } else if (value.is_number_integer()) {
         const auto n = value.get<std::int64_t>();
         if (n >= std::numeric_limits<int>::min() && n <= std::numeric_limits<int>::max())
@@ -79,7 +82,8 @@ Experiment read_config(const Json& config, int available_pairs) {
     if (depth < 1 || depth > board_size || ms < 1 || pairs < 1 || pairs > available_pairs)
         throw std::invalid_argument("Check depth, move_budget_ms and available opening pairs");
     const auto& grid = config.at("grid");
-    if (config.size() != 4 || grid.size() != 3) throw std::invalid_argument("Unexpected configuration fields");
+    if (config.size() != 4 || grid.size() != 3)
+        throw std::invalid_argument("Unexpected configuration fields");
     const auto vulnerability_weights = axis(grid, "vulnerability");
     const auto largest_capture_weights = axis(grid, "largest_capture");
     const auto opportunity_weights = axis(grid, "capture_opportunities");
@@ -132,17 +136,21 @@ struct Measurement {
     }
 
     Json report() const {
-        return {{"weights", weights.report()}, {"selection_score", selection_score()},
-                {"mean_margin", mean_margin(stats, pairs)}, {"candidate", player_report(stats.a, pairs)},
+        return {{"weights", weights.report()},
+                {"selection_score", selection_score()},
+                {"mean_margin", mean_margin(stats, pairs)},
+                {"candidate", player_report(stats.a, pairs)},
                 {"baseline", player_report(stats.b, pairs)}};
     }
 };
 
-Measurement measure(const Experiment& experiment, Weights weights, const std::vector<MatchOpening>& openings) {
+Measurement measure(const Experiment& experiment, Weights weights,
+                    const std::vector<MatchOpening>& openings) {
     using Player = AlphaBetaPlayer<CompetitionGeometry, WeightedEvaluator<>>;
     Player candidate(experiment.search, WeightedEvaluator<>(weights.evaluation()));
     Player baseline(experiment.search, WeightedEvaluator<>(baseline_weights.evaluation()));
-    return {weights, play_pairs(candidate, baseline, openings, experiment.move_budget), openings.size()};
+    return {weights, play_pairs(candidate, baseline, openings, experiment.move_budget),
+            openings.size()};
 }
 
 Json run(const Json& config) {
@@ -162,13 +170,18 @@ Json run(const Json& config) {
     }
 
     Json seeds = Json::array();
-    for (const auto& opening : tuning) seeds.push_back(opening.seed);
+    for (const auto& opening : tuning)
+        seeds.push_back(opening.seed);
     Json fresh = Json::array();
     for (const auto& opening : validation)
-        fresh.push_back({{"seed", opening.seed}, {"board", encode_board(opening.board, Side::first)}});
+        fresh.push_back(
+            {{"seed", opening.seed}, {"board", encode_board(opening.board, Side::first)}});
     const auto confirmation = measure(experiment, best->weights, validation);
-    return {{"config", config}, {"dataset_version", dataset.at("version")}, {"baseline_weights", baseline_weights.report()},
-            {"timeout_penalty_stones", board_size}, {"selected", best->weights.report()},
+    return {{"config", config},
+            {"dataset_version", dataset.at("version")},
+            {"baseline_weights", baseline_weights.report()},
+            {"timeout_penalty_stones", board_size},
+            {"selected", best->weights.report()},
             {"tuning", {{"seeds", seeds}, {"candidates", candidates}}},
             {"validation", {{"openings", fresh}, {"result", confirmation.report()}}}};
 }
@@ -176,9 +189,11 @@ Json run(const Json& config) {
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 2) throw std::invalid_argument("Usage: weight_tuning <experiment.json>");
+        if (argc != 2)
+            throw std::invalid_argument("Usage: weight_tuning <experiment.json>");
         std::ifstream input(argv[1]);
-        if (!input) throw std::runtime_error(std::string("Could not read ") + argv[1]);
+        if (!input)
+            throw std::runtime_error(std::string("Could not read ") + argv[1]);
         std::cout << run(Json::parse(input)).dump(2) << '\n';
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

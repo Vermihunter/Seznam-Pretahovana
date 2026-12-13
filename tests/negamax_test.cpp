@@ -1,4 +1,5 @@
 #include <search/alphabeta/negamax.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -15,7 +16,8 @@ TEST(ExhaustiveNegamaxTest, UsesTheOpponentsBestReply) {
     EXPECT_EQ(result.score, 5);
     EXPECT_EQ(result.move, Move{6});
 
-    const auto swapped = SmallBoard::from_stones(board.second_stones(), board.first_stones()).value();
+    const auto swapped =
+        SmallBoard::from_stones(board.second_stones(), board.first_stones()).value();
     const auto second = exhaustive_negamax(swapped, Side::second);
     EXPECT_EQ(second.score, result.score);
     EXPECT_EQ(second.move, result.move);

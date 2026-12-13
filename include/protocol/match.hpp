@@ -52,7 +52,7 @@ struct Match {
     int stones;
 
     std::string created_at;
-    std::string closes_at; // Last time the server can issue another game.
+    std::string closes_at;                  // Last time the server can issue another game.
     std::optional<std::string> finished_at; // Omitted while playing.
 
     std::optional<std::vector<MatchGame>> list; // Match detail endpoint only.

@@ -9,7 +9,7 @@
 
 namespace pretahovana {
 
-template<class Geometry>
+template <class Geometry>
 struct TurnRecord {
     Side mover;
     Move move;
@@ -20,7 +20,7 @@ struct TurnRecord {
     std::shared_ptr<const llm::MoveDecision> llm;
 };
 
-template<class Geometry>
+template <class Geometry>
 struct GameResult {
     Board<Geometry> board;
     // Set only when a player returned an illegal move or omitted a required move.
@@ -39,10 +39,11 @@ struct GameResult {
 };
 
 // Play from the supplied position. Ownership and scores always use absolute sides.
-template<class Geometry = CompetitionGeometry>
-GameResult<Geometry> run_game(IPlayer<Geometry>& first, IPlayer<Geometry>& second,
-                              Board<Geometry> board = {}, Side to_move = Side::first,
-                              std::optional<std::chrono::steady_clock::duration> move_budget = std::nullopt) {
+template <class Geometry = CompetitionGeometry>
+GameResult<Geometry>
+run_game(IPlayer<Geometry>& first, IPlayer<Geometry>& second, Board<Geometry> board = {},
+         Side to_move = Side::first,
+         std::optional<std::chrono::steady_clock::duration> move_budget = std::nullopt) {
     using Clock = std::chrono::steady_clock;
     first.reset();
     second.reset();
@@ -74,8 +75,10 @@ GameResult<Geometry> run_game(IPlayer<Geometry>& first, IPlayer<Geometry>& secon
             break;
         }
         // Only previously occupied holes that changed owner were flipped.
-        const Bitboard flipped = before.occupancy() & (before.first_stones() ^ game.board.first_stones());
-        game.history.push_back({to_move, *choice.move, flipped, game.board, elapsed, std::move(choice.mcts), std::move(choice.llm)});
+        const Bitboard flipped =
+            before.occupancy() & (before.first_stones() ^ game.board.first_stones());
+        game.history.push_back({to_move, *choice.move, flipped, game.board, elapsed,
+                                std::move(choice.mcts), std::move(choice.llm)});
         to_move = *next;
     }
     return game;

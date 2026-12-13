@@ -1,9 +1,9 @@
+#include <cli/common/alpha_beta_options.hpp>
 #include <cli/common/cli_arguments.hpp>
 #include <cli/common/command_output.hpp>
 #include <cli/runners.hpp>
-#include <cli/common/alpha_beta_options.hpp>
-#include <training/reinforcement/candidate_tournament.hpp>
 #include <neural/inference/device.hpp>
+#include <training/reinforcement/candidate_tournament.hpp>
 #include <training/reinforcement/replay_buffer.hpp>
 
 #include <charconv>
@@ -12,7 +12,8 @@
 namespace {
 using namespace pretahovana;
 namespace fs = std::filesystem;
-constexpr std::string_view usage = R"(nn-evaluate --candidate FILE --champion FILE --replay DIR [options]
+constexpr std::string_view usage =
+    R"(nn-evaluate --candidate FILE --champion FILE --replay DIR [options]
   --pairs N              Held-out opening pairs per opponent (default 20, at most 50)
   --simulations N        Simulation cap per MCTS move (default 10000)
   --node-limit N         Common per-move node cap (default 10000)
@@ -28,7 +29,8 @@ unsigned positive(std::string_view flag, std::string_view value) {
     unsigned result{};
     const auto end = value.data() + value.size();
     const auto [pos, error] = std::from_chars(value.data(), end, result);
-    if (error != std::errc{} || pos != end || !result) throw std::invalid_argument("Invalid value for " + std::string(flag));
+    if (error != std::errc{} || pos != end || !result)
+        throw std::invalid_argument("Invalid value for " + std::string(flag));
     return result;
 }
 
@@ -43,16 +45,25 @@ Arguments parse(int argc, char** argv) {
     std::set<std::string_view> seen;
     for (int i = 1; i < argc; ++i) {
         const std::string_view flag = argv[i];
-        if (!seen.insert(flag).second && flag != "--exclude-dataset") throw std::invalid_argument("Duplicate " + std::string(flag));
+        if (!seen.insert(flag).second && flag != "--exclude-dataset")
+            throw std::invalid_argument("Duplicate " + std::string(flag));
         const auto value = pretahovana::cli::option_value(argc, argv, i, flag);
-        if (flag == "--candidate") args.candidate = value;
-        else if (flag == "--champion") args.champion = value;
-        else if (flag == "--replay") args.replay = value;
-        else if (flag == "--exclude-dataset") args.exclude.emplace_back(value);
-        else if (flag == "--device") args.tournament.device = neural::select_device(value);
-        else if (flag == "--pairs") args.tournament.opening_pairs = positive(flag, value);
-        else if (flag == "--simulations") args.tournament.mcts.simulation_limit = positive(flag, value);
-        else if (flag == "--move-time-ms") args.tournament.move_time = std::chrono::milliseconds(positive(flag, value));
+        if (flag == "--candidate")
+            args.candidate = value;
+        else if (flag == "--champion")
+            args.champion = value;
+        else if (flag == "--replay")
+            args.replay = value;
+        else if (flag == "--exclude-dataset")
+            args.exclude.emplace_back(value);
+        else if (flag == "--device")
+            args.tournament.device = neural::select_device(value);
+        else if (flag == "--pairs")
+            args.tournament.opening_pairs = positive(flag, value);
+        else if (flag == "--simulations")
+            args.tournament.mcts.simulation_limit = positive(flag, value);
+        else if (flag == "--move-time-ms")
+            args.tournament.move_time = std::chrono::milliseconds(positive(flag, value));
         else if (!cli::parse_alpha_beta_option(flag, value, args.tournament.alpha_beta))
             throw std::invalid_argument("Unknown option " + std::string(flag));
     }
@@ -73,13 +84,16 @@ int pretahovana::apps::run_nn_evaluate(int argc, char** argv) {
         auto excluded = training::ReplayBuffer<>::training_openings(args.replay);
         for (const auto& source : args.exclude) {
             training::TrainingDataset<> dataset(source);
-            for (const auto& [id, info] : dataset.index()) excluded.insert(dataset.load_game(id).metadata.opening_group);
+            for (const auto& [id, info] : dataset.index())
+                excluded.insert(dataset.load_game(id).metadata.opening_group);
         }
-        auto report = neural::evaluate_candidate(args.candidate, args.champion, args.tournament, excluded);
+        auto report =
+            neural::evaluate_candidate(args.candidate, args.champion, args.tournament, excluded);
         auto& sources = report.value()["training_sources"];
         sources["replay"] = fs::canonical(args.replay);
         sources["excluded_datasets"] = nlohmann::json::array();
-        for (const auto& source : args.exclude) sources["excluded_datasets"].push_back(fs::canonical(source));
+        for (const auto& source : args.exclude)
+            sources["excluded_datasets"].push_back(fs::canonical(source));
         std::cout << report.value().dump(2) << '\n';
     } catch (const std::exception& error) {
         return pretahovana::cli::report_error(error);

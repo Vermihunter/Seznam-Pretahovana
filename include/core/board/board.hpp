@@ -17,7 +17,7 @@ constexpr bool can_flip_from_adjacent_hole(Bitboard neighbours, Bitboard friendl
 } // namespace detail
 
 /// A position owns two disjoint stone masks containing only playable holes.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class Board {
 public:
     constexpr Board() = default;
@@ -31,17 +31,27 @@ public:
         return Board(first, second);
     }
 
-    constexpr Bitboard first_stones() const { return first_; }
+    constexpr Bitboard first_stones() const {
+        return first_;
+    }
 
-    constexpr Bitboard second_stones() const { return second_; }
+    constexpr Bitboard second_stones() const {
+        return second_;
+    }
 
-    constexpr Bitboard occupancy() const { return first_ | second_; }
+    constexpr Bitboard occupancy() const {
+        return first_ | second_;
+    }
 
     /// Return the empty holes available for placement.
-    constexpr Bitboard legal_moves() const { return Geometry::valid_cell_mask & ~occupancy(); }
+    constexpr Bitboard legal_moves() const {
+        return Geometry::valid_cell_mask & ~occupancy();
+    }
 
     /// The game ends when every playable hole is occupied.
-    constexpr bool is_terminal() const { return legal_moves() == 0; }
+    constexpr bool is_terminal() const {
+        return legal_moves() == 0;
+    }
 
     constexpr int stone_count(Side side) const {
         return std::popcount(stones_for(side));
@@ -65,7 +75,8 @@ public:
         Bitboard placements = 0;
         while (enemies) {
             const auto neighbours = Geometry::neighbour_masks[detail::pop_lowest_hole(enemies)];
-            if (detail::can_flip_from_adjacent_hole(neighbours, friendly)) placements |= neighbours;
+            if (detail::can_flip_from_adjacent_hole(neighbours, friendly))
+                placements |= neighbours;
         }
         return placements & legal_moves();
     }
@@ -91,10 +102,13 @@ public:
     }
 
 private:
-    constexpr Bitboard stones_for(Side side) const { return side == Side::first ? first_ : second_; }
+    constexpr Bitboard stones_for(Side side) const {
+        return side == Side::first ? first_ : second_;
+    }
 
     constexpr bool is_legal(Move move) const {
-        return move.hole < Geometry::board_size && (legal_moves() & (Bitboard{1} << move.hole)) != 0;
+        return move.hole < Geometry::board_size &&
+               (legal_moves() & (Bitboard{1} << move.hole)) != 0;
     }
 
     // Captures are simultaneous. A flipped stone cannot help capture another on this turn.

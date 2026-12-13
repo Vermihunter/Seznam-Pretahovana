@@ -1,12 +1,12 @@
 #pragma once
 
-#include <search/mcts/mcts_node.hpp>
 #include <core/random_move.hpp>
+#include <search/mcts/mcts_node.hpp>
 
 namespace pretahovana {
 
 // Append the child of a legal, previously unexplored move.
-template<class Geometry>
+template <class Geometry>
 MctsNodeId append_mcts_child(MctsNodePool<Geometry>& tree, MctsNodeId parent_id, Move move) {
     auto& parent = tree.at(parent_id);
     auto board = parent.board;
@@ -26,11 +26,13 @@ MctsNodeId append_mcts_child(MctsNodePool<Geometry>& tree, MctsNodeId parent_id,
 }
 
 // Expand one randomly chosen legal move for classical MCTS.
-template<class Geometry>
-std::optional<MctsNodeId> expand_mcts_node(MctsNodePool<Geometry>& tree, MctsNodeId parent_id, std::mt19937& rng) {
+template <class Geometry>
+std::optional<MctsNodeId> expand_mcts_node(MctsNodePool<Geometry>& tree, MctsNodeId parent_id,
+                                           std::mt19937& rng) {
     const auto& parent = tree.at(parent_id);
     const auto move = random_move(parent.unexpanded_moves & parent.board.legal_moves(), rng);
-    if (!move) return std::nullopt;
+    if (!move)
+        return std::nullopt;
     return append_mcts_child(tree, parent_id, *move);
 }
 

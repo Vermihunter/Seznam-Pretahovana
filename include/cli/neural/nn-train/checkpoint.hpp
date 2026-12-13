@@ -2,6 +2,7 @@
 
 #include <cli/neural/nn-train/options.hpp>
 #include <training/supervised/supervised_training.hpp>
+
 #include <nlohmann/json.hpp>
 #include <torch/serialize/archive.h>
 
@@ -28,10 +29,12 @@ struct SavedTraining {
 
 SavedTraining open_training(const std::filesystem::path& path, std::optional<c10::Device> device);
 
-void restore_training(SavedTraining& saved, neural::PolicyValueNetworkImpl& model, torch::optim::AdamW& optimizer,
-                      neural::PolicyValueNetworkImpl& best);
+void restore_training(SavedTraining& saved, neural::PolicyValueNetworkImpl& model,
+                      torch::optim::AdamW& optimizer, neural::PolicyValueNetworkImpl& best);
 
-void save_training(const std::filesystem::path& path, const TrainState& state, const neural::PolicyValueNetworkImpl& model,
-                   const torch::optim::AdamW& optimizer, const neural::PolicyValueNetworkImpl& best);
+void save_training(const std::filesystem::path& path, const TrainState& state,
+                   const neural::PolicyValueNetworkImpl& model,
+                   const torch::optim::AdamW& optimizer,
+                   const neural::PolicyValueNetworkImpl& best);
 
 } // namespace pretahovana::cli

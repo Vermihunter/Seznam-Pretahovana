@@ -7,11 +7,12 @@
 
 namespace pretahovana {
 
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class GreedyPlayer final : public IPlayer<Geometry> {
 public:
     // Search one ply in hole order. Equal scores keep the lowest legal index.
-    SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) override {
+    SearchResult choose_move(const Board<Geometry>& board, Side side,
+                             SearchLimits limits) override {
         using Clock = std::chrono::steady_clock;
         const auto start = Clock::now();
         SearchResult result;

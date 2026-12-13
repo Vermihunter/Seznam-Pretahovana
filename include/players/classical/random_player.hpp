@@ -1,13 +1,13 @@
 #pragma once
 
+#include <core/random_move.hpp>
 #include <players/player.hpp>
 
-#include <core/random_move.hpp>
 #include <random>
 
 namespace pretahovana {
 
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class RandomPlayer final : public IPlayer<Geometry> {
 public:
     explicit RandomPlayer(std::uint32_t seed) : rng_(seed) {}

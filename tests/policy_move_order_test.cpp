@@ -1,8 +1,9 @@
+#include <neural/inference/policy_value_predictor.hpp>
 #include <players/classical/alpha_beta_player.hpp>
 #include <search/alphabeta/depth_limited_negamax.hpp>
-#include <neural/inference/policy_value_predictor.hpp>
 
 #include <gtest/gtest.h>
+
 #include <thread>
 
 namespace pretahovana {
@@ -17,10 +18,12 @@ public:
     Priors priors{};
     bool fail = false;
     mutable unsigned calls = 0;
+
 private:
     Prediction predict_nonterminal(const Position&) const override {
         ++calls;
-        if (fail) throw std::runtime_error("inference failed");
+        if (fail)
+            throw std::runtime_error("inference failed");
         return {.priors = priors};
     }
 };
@@ -43,7 +46,8 @@ TEST(PolicyMoveOrderTest, TriesCachedThenPvThenLegalPriorsIncludingZero) {
     TranspositionTable table(1024);
     table.store({PositionKey::from(board, Side::first), 0, ScoreBound::exact, 0, Move{3}});
     const std::array hint{Move{4}};
-    auto search = detail::alpha_beta_iteration(board, Side::first, 1, trace, {}, -8, 8, hint, &table, &policy);
+    auto search = detail::alpha_beta_iteration(board, Side::first, 1, trace, {}, -8, 8, hint,
+                                               &table, &policy);
     ASSERT_TRUE(std::holds_alternative<AlphaBetaResult>(search));
     EXPECT_EQ(trace.holes, (std::vector<int>{3, 4, 5, 6, 2}));
     EXPECT_EQ(std::get<AlphaBetaResult>(search).move, Move{2});
@@ -68,14 +72,16 @@ TEST(PolicyMoveOrderTest, PolicyFinishingAtTheDeadlineStopsBeforeSearchingItsChi
         using Clock = std::chrono::steady_clock;
         const Clock::time_point deadline = Clock::now() + std::chrono::milliseconds(100);
         Prediction predict_nonterminal(const Position& position) const override {
-            if (position.board.occupancy()) std::this_thread::sleep_until(deadline);
+            if (position.board.occupancy())
+                std::this_thread::sleep_until(deadline);
             Prediction prediction;
             prediction.priors[std::countr_zero(position.board.legal_moves())] = 1;
             return prediction;
         }
     } policy;
-    const auto result = alpha_beta_negamax(TestBoard{}, Side::first, 2, MaterialEvaluator<Geo>{},
-                                           SearchLimits{.deadline = policy.deadline}, -8, 8, {}, &policy);
+    const auto result =
+        alpha_beta_negamax(TestBoard{}, Side::first, 2, MaterialEvaluator<Geo>{},
+                           SearchLimits{.deadline = policy.deadline}, -8, 8, {}, &policy);
     ASSERT_TRUE(std::holds_alternative<AbortedSearch>(result));
     EXPECT_EQ(std::get<AbortedSearch>(result).nodes_visited, 2u);
 }
@@ -113,7 +119,8 @@ TEST(PolicyMoveOrderTest, PreservesFixedDepthResultsAndExactEndgames) {
         for (int depth = 1; depth <= std::popcount(board.legal_moves()); ++depth) {
             MaterialEvaluator<Geo> material;
             const auto oracle = depth_limited_negamax(board, side, depth, material);
-            const auto guided = iterative_deepening(board, side, material, {}, depth, 65536, policy.get());
+            const auto guided =
+                iterative_deepening(board, side, material, {}, depth, 65536, policy.get());
             EXPECT_EQ(guided.completed_depth, depth);
             EXPECT_EQ(guided.score, oracle.score);
             EXPECT_EQ(guided.move, oracle.move);

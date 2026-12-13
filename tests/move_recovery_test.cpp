@@ -2,8 +2,9 @@
 #include <http/competition/game_log.hpp>
 #include <http/competition/move_recovery.hpp>
 
-#include <cstdlib>
 #include <gtest/gtest.h>
+
+#include <cstdlib>
 
 namespace {
 using namespace pretahovana;

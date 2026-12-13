@@ -1,6 +1,7 @@
 #pragma once
 
 #include <training/dataset/dataset_split.hpp>
+
 #include <ATen/core/Tensor.h>
 
 #include <functional>
@@ -32,7 +33,7 @@ struct TrainingBatch {
 TrainingBatch encode_replay_batch(const std::vector<training::TrainingSample<>>& samples);
 
 // Stream one partition for one epoch. Emit the final partial batch, and no batches for an empty split.
-template<class Geometry>
+template <class Geometry>
 void for_each_batch(const training::DatasetSplit<Geometry>& data, training::Partition partition,
                     BatchOptions options, const std::function<void(const TrainingBatch&)>& consume);
 

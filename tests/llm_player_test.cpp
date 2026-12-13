@@ -30,7 +30,8 @@ TEST(LLMPlayerTest, SendsOnlyRulesAndCurrentPositionWithLegalMoveSchema) {
     const auto deadline = Clock::now() + 1s;
 
     for (Side side : {Side::first, Side::second}) {
-        const auto result = strategy.choose_move(board, side, {.deadline = deadline, .node_limit = 1});
+        const auto result =
+            strategy.choose_move(board, side, {.deadline = deadline, .node_limit = 1});
         ASSERT_EQ(result.move, Move{6});
         EXPECT_EQ(result.nodes_visited, 1u);
         EXPECT_GT(result.elapsed, Clock::duration::zero());
@@ -65,12 +66,15 @@ TEST(LLMPlayerTest, ZeroNodesExpiredTurnsAndFullBoardsSkipInference) {
     const auto zero = player.choose_move(board, Side::first, {.node_limit = 0});
     EXPECT_EQ(zero.move, Move{2});
     EXPECT_EQ(zero.nodes_visited, 0u);
-    EXPECT_EQ(player.last_decision()->fallback_reason, FallbackReason{SearchLimitReason::node_limit});
+    EXPECT_EQ(player.last_decision()->fallback_reason,
+              FallbackReason{SearchLimitReason::node_limit});
 
-    const auto expired = player.choose_move(board, Side::first, {.deadline = Clock::time_point::min()});
+    const auto expired =
+        player.choose_move(board, Side::first, {.deadline = Clock::time_point::min()});
     EXPECT_EQ(expired.move, Move{2});
     EXPECT_EQ(expired.nodes_visited, 0u);
-    EXPECT_EQ(player.last_decision()->fallback_reason, FallbackReason{ProviderErrorCode::deadline_exceeded});
+    EXPECT_EQ(player.last_decision()->fallback_reason,
+              FallbackReason{ProviderErrorCode::deadline_exceeded});
 
     const auto full = Board<>::from_stones(valid_cell_mask, 0).value();
     const auto terminal = player.choose_move(full, Side::second, {});
@@ -91,7 +95,8 @@ TEST(LLMPlayerTest, ResetClearsOnlyThisPlayersDecision) {
 
     const auto fallback = first.choose_move(board, Side::first, {});
     EXPECT_EQ(fallback.move, (GreedyPlayer<Geometry>{}.choose_move(board, Side::first, {}).move));
-    EXPECT_EQ(first.last_decision()->fallback_reason, FallbackReason{MoveResponseError::illegal_move});
+    EXPECT_EQ(first.last_decision()->fallback_reason,
+              FallbackReason{MoveResponseError::illegal_move});
     EXPECT_EQ(second.choose_move(board, Side::second, {}).move, Move{6});
 
     first.reset();

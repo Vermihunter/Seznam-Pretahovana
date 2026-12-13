@@ -1,4 +1,5 @@
 #include <search/alphabeta/transposition_table.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -28,8 +29,8 @@ TEST(TranspositionTableTest, StoresScoreDepthBoundAndOptionalMove) {
 TEST(TranspositionTableTest, ComparesFullPositionEvenWhenHashesAreIdentical) {
     using LargeBoard = Board<HexGeometry<4>>;
     const auto empty = PositionKey::from(LargeBoard{}, Side::first);
-    const auto collision = PositionKey::from(
-        LargeBoard::from_stones(0x08d6aaf34b5613c0ULL, 2).value(), Side::first);
+    const auto collision =
+        PositionKey::from(LargeBoard::from_stones(0x08d6aaf34b5613c0ULL, 2).value(), Side::first);
     ASSERT_NE(empty, collision);
     ASSERT_EQ(empty.hash(), collision.hash());
     TranspositionTable table(8 * slot_bytes);
@@ -40,7 +41,8 @@ TEST(TranspositionTableTest, ComparesFullPositionEvenWhenHashesAreIdentical) {
 TEST(TranspositionTableTest, DepthPolicyKeepsDeeperEntriesAndReplacesOnTies) {
     TranspositionTable table(slot_bytes, TranspositionTable::Replacement::prefer_deeper);
     table.store({first, 5, ScoreBound::exact, 3, Move{2}});
-    for (auto key : {first, second}) table.store({key, 3, ScoreBound::upper, -1, Move{4}});
+    for (auto key : {first, second})
+        table.store({key, 3, ScoreBound::upper, -1, Move{4}});
     ASSERT_TRUE(table.lookup(first));
     EXPECT_EQ(table.lookup(first)->score, 3);
     EXPECT_FALSE(table.lookup(second));

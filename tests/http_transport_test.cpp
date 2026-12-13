@@ -1,6 +1,7 @@
 #include <http/client/client.hpp>
 
 #include <gtest/gtest.h>
+
 #include <cstdlib>
 #include <future>
 #include <type_traits>
@@ -35,9 +36,8 @@ TEST(HttpConnectionTest, ReusesAConnectionWithinEachWorker) {
     const auto connection = pretahovana::http::get(url).body;
     ASSERT_FALSE(connection.empty());
     EXPECT_EQ(pretahovana::http::get(url).body, connection);
-    auto worker = std::async(std::launch::async, [url] {
-        return pretahovana::http::get(url).body;
-    });
+    auto worker =
+        std::async(std::launch::async, [url] { return pretahovana::http::get(url).body; });
     EXPECT_NE(worker.get(), connection);
 }
 
@@ -123,7 +123,8 @@ TEST(HttpConnectionTest, KeepsCredentialsOnTheConfiguredOrigin) {
     pretahovana::http::Client client;
     EXPECT_EQ(client.get("/redirect", Access::authenticated).status, 307);
     EXPECT_EQ(client.get("/redirect-count", Access::public_route).body, "0");
-    EXPECT_THROW(client.get("https://elsewhere.test/me", Access::authenticated), std::invalid_argument);
+    EXPECT_THROW(client.get("https://elsewhere.test/me", Access::authenticated),
+                 std::invalid_argument);
     EXPECT_THROW(client.get("//elsewhere.test/me", Access::authenticated), std::invalid_argument);
 
     auto config = pretahovana::http::client_config();

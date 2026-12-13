@@ -1,8 +1,8 @@
 #pragma once
 
-#include <players/player.hpp>
-#include <players/legal_fallback.hpp>
 #include <neural/inference/policy_value_predictor.hpp>
+#include <players/legal_fallback.hpp>
+#include <players/player.hpp>
 
 #include <bit>
 #include <memory>
@@ -10,12 +10,13 @@
 namespace pretahovana {
 
 // Choose a move using the predicted priors at the current position.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class NeuralPolicyPlayer final : public IPlayer<Geometry> {
 public:
     // Bind this player to one predictor and its per-move node cap.
-    explicit NeuralPolicyPlayer(std::shared_ptr<const PolicyValuePredictor<Geometry>> predictor,
-                               std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max())
+    explicit NeuralPolicyPlayer(
+        std::shared_ptr<const PolicyValuePredictor<Geometry>> predictor,
+        std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max())
         : predictor_(std::move(predictor)), node_limit_(node_limit) {
         if (!predictor_) {
             throw std::invalid_argument("A neural policy player needs a predictor");
@@ -24,7 +25,8 @@ public:
 
     // Evaluate the board once. Equal priors favor the lower hole index.
     // On an inference error or expired budget, return the first legal hole.
-    SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) override {
+    SearchResult choose_move(const Board<Geometry>& board, Side side,
+                             SearchLimits limits) override {
         using Clock = std::chrono::steady_clock;
         const auto start = Clock::now();
         limits.reserve_return_time(start);
@@ -63,7 +65,8 @@ private:
     }
 
     // Visit legal holes in increasing order and keep the first maximum.
-    static Move highest_prior(Bitboard legal, const std::array<double, Geometry::board_size>& priors) {
+    static Move highest_prior(Bitboard legal,
+                              const std::array<double, Geometry::board_size>& priors) {
         auto best = static_cast<std::uint8_t>(std::countr_zero(legal));
         for (legal &= legal - 1; legal; legal &= legal - 1) {
             const auto hole = static_cast<std::uint8_t>(std::countr_zero(legal));

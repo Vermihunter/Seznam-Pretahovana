@@ -1,4 +1,5 @@
 #include <llm/prompt/move_response_validator.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana::llm {
@@ -20,21 +21,26 @@ TEST(MoveResponseValidator, ReturnsLegalMoveWithoutPlayingIt) {
 TEST(MoveResponseValidator, RequiresOneCompleteJsonDocument) {
     SmallBoard board;
     MoveResponseValidator validator(board, Side::first);
-    for (auto text : {"", "{", "{\"move\":2} trailing", "{\"move\":2}{\"move\":4}", "```json\n{\"move\":2}\n```"}) {
+    for (auto text : {"", "{", "{\"move\":2} trailing", "{\"move\":2}{\"move\":4}",
+                      "```json\n{\"move\":2}\n```"}) {
         SCOPED_TRACE(text);
-        EXPECT_EQ(std::get<MoveResponseError>(validator.validate(text, board, Side::first)), MoveResponseError::invalid_json);
+        EXPECT_EQ(std::get<MoveResponseError>(validator.validate(text, board, Side::first)),
+                  MoveResponseError::invalid_json);
     }
     const std::string embedded_null = std::string("{\"move\":1}") + '\0' + "extra";
-    EXPECT_EQ(std::get<MoveResponseError>(validator.validate(embedded_null, board, Side::first)), MoveResponseError::invalid_json);
+    EXPECT_EQ(std::get<MoveResponseError>(validator.validate(embedded_null, board, Side::first)),
+              MoveResponseError::invalid_json);
 }
 
 TEST(MoveResponseValidator, RejectsInvalidShapeAndAmbiguousKeys) {
     SmallBoard board;
     MoveResponseValidator validator(board, Side::first);
-    for (auto text : {"[]", "{}", R"({"hole":3})", R"({"move":true})", R"({"move":"3"})", R"({"move":2.5})",
-                      R"({"move":3,"why":"corner"})", R"({"move":2,"move":3})"}) {
+    for (auto text :
+         {"[]", "{}", R"({"hole":3})", R"({"move":true})", R"({"move":"3"})", R"({"move":2.5})",
+          R"({"move":3,"why":"corner"})", R"({"move":2,"move":3})"}) {
         SCOPED_TRACE(text);
-        EXPECT_EQ(std::get<MoveResponseError>(validator.validate(text, board, Side::first)), MoveResponseError::invalid_format);
+        EXPECT_EQ(std::get<MoveResponseError>(validator.validate(text, board, Side::first)),
+                  MoveResponseError::invalid_format);
     }
 }
 
@@ -44,10 +50,11 @@ TEST(MoveResponseValidator, ChecksTheIndexBeforeNarrowingAndRequiresAnEmptyHole)
     for (auto text : {R"({"move":0})", R"({"move":1})", R"({"move":-1})", R"({"move":7})",
                       R"({"move":258})", R"({"move":18446744073709551615})"}) {
         SCOPED_TRACE(text);
-        EXPECT_EQ(std::get<MoveResponseError>(validator.validate(text, board, Side::first)), MoveResponseError::illegal_move);
+        EXPECT_EQ(std::get<MoveResponseError>(validator.validate(text, board, Side::first)),
+                  MoveResponseError::illegal_move);
     }
-    EXPECT_TRUE(std::holds_alternative<MoveResponseError>(validator.validate(
-        R"({"move":18446744073709551616})", board, Side::first)));
+    EXPECT_TRUE(std::holds_alternative<MoveResponseError>(
+        validator.validate(R"({"move":18446744073709551616})", board, Side::first)));
 }
 
 TEST(MoveResponseValidator, RejectsChangesToTheBoardOrMovingSideEvenIfTheHoleIsStillLegal) {

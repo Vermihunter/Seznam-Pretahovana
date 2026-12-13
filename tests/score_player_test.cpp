@@ -1,7 +1,9 @@
 #include <cli/remote/remote_player_options.hpp>
 #include <core/board/board_text.hpp>
 #include <core/game/opening.hpp>
+
 #include <gtest/gtest.h>
+
 #include <numeric>
 #include <random>
 
@@ -34,7 +36,8 @@ TEST(ScorePlayer, MaximizesFinalStoneMarginForEitherSeat) {
             ASSERT_TRUE(result.move);
             auto child = board;
             const auto next = child.play(mover, *result.move).value();
-            EXPECT_EQ(-alpha_beta_negamax(child, next, remaining - 1, MaterialEvaluator<>{}).score, optimum.score);
+            EXPECT_EQ(-alpha_beta_negamax(child, next, remaining - 1, MaterialEvaluator<>{}).score,
+                      optimum.score);
             EXPECT_EQ(result.exact_score, optimum.score);
         }
         player->reset();
@@ -49,7 +52,8 @@ TEST(ScorePlayer, MatchesChampionAtFixedOpeningDepth) {
     for (unsigned seed = 0; seed < 8; ++seed) {
         const auto board = generate_opening(seed).board;
         for (auto mover : {Side::first, Side::second}) {
-            EXPECT_EQ(player->choose_move(board, mover, {}).move, champion.choose_move(board, mover, {}).move);
+            EXPECT_EQ(player->choose_move(board, mover, {}).move,
+                      champion.choose_move(board, mover, {}).move);
         }
     }
 }
@@ -58,12 +62,14 @@ TEST(ScorePlayer, ReturnsLegalMoveOnInterruption) {
     const auto board = decode_board(".oo.x.oo.xx.....xxo....xxx.o..xx..ooo", Side::second).value();
     auto player = score_player(37);
     for (const std::uint64_t nodes : {0, 1, 200}) {
-        const auto result = player->choose_move(board, Side::second, {std::chrono::steady_clock::time_point::max(), nodes});
+        const auto result = player->choose_move(
+            board, Side::second, {std::chrono::steady_clock::time_point::max(), nodes});
         ASSERT_TRUE(result.move);
         EXPECT_TRUE(board.legal_moves() & (Bitboard{1} << result.move->hole));
         EXPECT_LE(result.nodes_visited, nodes);
     }
-    const auto expired = player->choose_move(board, Side::second, {std::chrono::steady_clock::now()});
+    const auto expired =
+        player->choose_move(board, Side::second, {std::chrono::steady_clock::now()});
     ASSERT_TRUE(expired.move);
     EXPECT_TRUE(board.legal_moves() & (Bitboard{1} << expired.move->hole));
 }

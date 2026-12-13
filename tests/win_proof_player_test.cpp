@@ -1,5 +1,6 @@
 #include <cli/remote/remote_player_options.hpp>
 #include <core/board/board_text.hpp>
+
 #include <gtest/gtest.h>
 
 #include <numeric>
@@ -51,7 +52,8 @@ TEST(WinProofPlayerTest, MatchesExactEndgamesAndKeepsTheFallbackOnLosses) {
         } else {
             const auto next = board.play(side, *result.move);
             ASSERT_TRUE(next);
-            EXPECT_LT(alpha_beta_negamax(board, *next, remaining - 1, MaterialEvaluator<>{}).score, 0);
+            EXPECT_LT(alpha_beta_negamax(board, *next, remaining - 1, MaterialEvaluator<>{}).score,
+                      0);
         }
     }
 }

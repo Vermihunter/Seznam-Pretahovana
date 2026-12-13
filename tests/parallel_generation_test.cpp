@@ -1,7 +1,8 @@
-#include <training/self_play/parallel_generation.hpp>
 #include <training/dataset/dataset.hpp>
+#include <training/self_play/parallel_generation.hpp>
 
 #include <gtest/gtest.h>
+
 #include <cstdlib>
 #include <fstream>
 
@@ -17,11 +18,19 @@ protected:
         ASSERT_NE(mkdtemp(pattern.data()), nullptr);
         root = pattern;
     }
-    void TearDown() override { if (!root.empty()) fs::remove_all(root); }
+    void TearDown() override {
+        if (!root.empty())
+            fs::remove_all(root);
+    }
     fs::path root;
-    GenerationOptions options{.games = 7, .workers = 1, .seed = 19,
-        .teacher = MctsTeacherOptions{.search = {.uct_exploration = 1.4, .simulation_limit = 24, .seed = 71},
-                                      .node_limit = 100, .sample_visits = true}};
+    GenerationOptions options{
+        .games = 7,
+        .workers = 1,
+        .seed = 19,
+        .teacher = MctsTeacherOptions{
+            .search = {.uct_exploration = 1.4, .simulation_limit = 24, .seed = 71},
+            .node_limit = 100,
+            .sample_visits = true}};
 };
 
 TEST_F(ParallelGenerationTest, WorkerCountDoesNotChangeSeedsOrShards) {
@@ -45,12 +54,16 @@ TEST_F(ParallelGenerationTest, WorkerCountDoesNotChangeSeedsOrShards) {
 
 TEST_F(ParallelGenerationTest, AbruptExitResumesFinishedGamesExactlyOnce) {
     const auto path = root / "resume";
-    ASSERT_EXIT({
-        generate_teacher_dataset<Geo>(path, options, {}, [](const GenerationProgress& progress) {
-            if (progress.generated == 2) std::_Exit(0);
-        });
-        std::_Exit(1);
-    }, testing::ExitedWithCode(0), "");
+    ASSERT_EXIT(
+        {
+            generate_teacher_dataset<Geo>(path, options, {},
+                                          [](const GenerationProgress& progress) {
+                                              if (progress.generated == 2)
+                                                  std::_Exit(0);
+                                          });
+            std::_Exit(1);
+        },
+        testing::ExitedWithCode(0), "");
     EXPECT_FALSE(fs::exists(path / "manifest.json"));
     auto incompatible = options;
     ++incompatible.seed;
@@ -77,11 +90,12 @@ TEST_F(ParallelGenerationTest, TimeBudgetIsRecordedAndCancellationLeavesOnlyComp
     options.teacher = AlphaBetaOptions{.max_depth = 2, .node_limit = 4000};
     options.move_time = std::chrono::milliseconds(750);
     std::stop_source stop;
-    const auto part = generate_teacher_dataset<Geo>(path, options, stop.get_token(), [&](const auto&) {
-        // A second process or caller cannot own the output while this run is active.
-        EXPECT_THROW(generate_teacher_dataset<Geo>(path, options), std::system_error);
-        stop.request_stop();
-    });
+    const auto part =
+        generate_teacher_dataset<Geo>(path, options, stop.get_token(), [&](const auto&) {
+            // A second process or caller cannot own the output while this run is active.
+            EXPECT_THROW(generate_teacher_dataset<Geo>(path, options), std::system_error);
+            stop.request_stop();
+        });
     EXPECT_EQ(part.generated, 1u);
     EXPECT_FALSE(fs::exists(path / "manifest.json"));
     const auto done = generate_teacher_dataset<Geo>(path, options);

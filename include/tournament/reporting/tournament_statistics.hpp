@@ -20,8 +20,7 @@ struct PlayerStatistics {
 
     // Combine the results from both seats.
     TournamentScore total() const {
-        return {as_first.stones + as_second.stones,
-                as_first.wins + as_second.wins,
+        return {as_first.stones + as_second.stones, as_first.wins + as_second.wins,
                 as_first.timeouts + as_second.timeouts};
     }
 };
@@ -32,7 +31,7 @@ struct TournamentStatistics {
 };
 
 // Summarize games in run_paired_tournament order: A starts even-indexed games.
-template<class Geometry>
+template <class Geometry>
 TournamentStatistics summarize_tournament(const std::vector<GameResult<Geometry>>& games) {
     TournamentStatistics stats{};
     for (std::size_t i = 0; i < games.size(); ++i) {

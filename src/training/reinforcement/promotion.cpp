@@ -1,5 +1,5 @@
-#include <training/reinforcement/promotion.hpp>
 #include <core/board/board.hpp>
+#include <training/reinforcement/promotion.hpp>
 
 #include <cmath>
 #include <set>
@@ -26,12 +26,15 @@ PromotionDecision assess_promotion(const Json& tournament, const PromotionPolicy
         throw std::invalid_argument("Unknown candidate tournament format");
 
     const auto& openings = tournament.at("openings");
-    if (!openings.is_array() || openings.empty() || tournament.at("settings").at("pairs") != openings.size())
+    if (!openings.is_array() || openings.empty() ||
+        tournament.at("settings").at("pairs") != openings.size())
         throw std::invalid_argument("Incomplete tournament opening list");
     std::set<std::uint64_t> groups;
     for (const auto& opening : openings) {
         const auto& group = opening.at("opening_group");
-        if (!group.is_number_integer() || (!group.is_number_unsigned() && group.get<std::int64_t>() < 0) || !groups.insert(group.get<std::uint64_t>()).second)
+        if (!group.is_number_integer() ||
+            (!group.is_number_unsigned() && group.get<std::int64_t>() < 0) ||
+            !groups.insert(group.get<std::uint64_t>()).second)
             throw std::invalid_argument("Invalid or duplicate tournament opening");
     }
 
@@ -39,15 +42,19 @@ PromotionDecision assess_promotion(const Json& tournament, const PromotionPolicy
     for (const std::string_view name : {"champion", "mcts", "alpha-beta-vulnerability"}) {
         const auto& match = tournament.at("matches").at(name);
         const auto& pairs = match.at("pairs");
-        if (!pairs.is_array() || pairs.size() != openings.size() || match.at("games") != 2 * pairs.size())
+        if (!pairs.is_array() || pairs.size() != openings.size() ||
+            match.at("games") != 2 * pairs.size())
             throw std::invalid_argument("Incomplete candidate match");
         for (std::size_t i = 0; i < pairs.size(); ++i) {
             const auto& pair = pairs[i];
             if (pair.at("opening_group") != openings[i].at("opening_group"))
                 throw std::invalid_argument("Candidate match used a different opening");
-            const auto margin = (stones(pair.at("candidate_first")) - stones(pair.at("opponent_second"))
-                               + stones(pair.at("candidate_second")) - stones(pair.at("opponent_first"))) / 2.0;
-            if (name == "champion") champion_margin += margin;
+            const auto margin =
+                (stones(pair.at("candidate_first")) - stones(pair.at("opponent_second")) +
+                 stones(pair.at("candidate_second")) - stones(pair.at("opponent_first"))) /
+                2.0;
+            if (name == "champion")
+                champion_margin += margin;
         }
     }
 
@@ -55,8 +62,10 @@ PromotionDecision assess_promotion(const Json& tournament, const PromotionPolicy
     using Outcome = PromotionDecision::Outcome;
     auto outcome = Outcome::inconclusive;
     if (openings.size() >= policy.minimum_pairs) {
-        if (mean >= policy.minimum_mean_margin) outcome = Outcome::accepted;
-        else if (mean <= 0) outcome = Outcome::rejected;
+        if (mean >= policy.minimum_mean_margin)
+            outcome = Outcome::accepted;
+        else if (mean <= 0)
+            outcome = Outcome::rejected;
     }
     return {outcome, openings.size(), mean};
 }

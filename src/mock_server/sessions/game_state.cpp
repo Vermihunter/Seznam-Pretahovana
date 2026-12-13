@@ -1,5 +1,5 @@
-#include <mock_server/sessions/game_state.hpp>
 #include <core/board/board_render.hpp>
+#include <mock_server/sessions/game_state.hpp>
 #include <mock_server/sessions/timestamp.hpp>
 
 #include <algorithm>
@@ -18,7 +18,8 @@ protocol::Game game_state(const std::string& id, const GameSession& session, boo
     state.ply = session.ply();
     state.board = encode_board(session.board, session.you_are);
     std::istringstream picture(render_board(session.board, session.you_are));
-    for (std::string row; std::getline(picture, row);) state.picture.push_back(row);
+    for (std::string row; std::getline(picture, row);)
+        state.picture.push_back(row);
     state.stones = {session.board.stone_count(session.you_are),
                     session.board.stone_count(first ? Side::second : Side::first)};
     if (session.status == protocol::GameStatus::playing) {
@@ -27,17 +28,18 @@ protocol::Game game_state(const std::string& id, const GameSession& session, boo
         for (auto mask = session.board.legal_moves(); mask; mask &= mask - 1)
             state.legal_moves.push_back(std::countr_zero(mask));
         if (session.deadline)
-            state.deadline = timestamp(session.created_at + (*session.deadline - session.started_at));
+            state.deadline =
+                timestamp(session.created_at + (*session.deadline - session.started_at));
     }
-    auto last = std::find_if(session.history.rbegin(), session.history.rend(), [](const auto& move) {
-        return move.by == protocol::MoveAuthor::you;
-    });
+    auto last = std::find_if(session.history.rbegin(), session.history.rend(),
+                             [](const auto& move) { return move.by == protocol::MoveAuthor::you; });
     auto begin = last == session.history.rend() ? session.history.begin() : std::prev(last.base());
     state.last_moves.assign(begin, session.history.end());
     if (include_details) {
         state.moves = session.history;
         state.created_at = timestamp(session.created_at);
-        if (session.finished_at) state.finished_at = timestamp(*session.finished_at);
+        if (session.finished_at)
+            state.finished_at = timestamp(*session.finished_at);
         protocol::ThinkMs times{};
         for (const auto& move : session.history) {
             if (move.by == protocol::MoveAuthor::you && move.ms) {

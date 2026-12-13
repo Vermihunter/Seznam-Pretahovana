@@ -23,12 +23,14 @@ constexpr Bitboard padded(Bitboard compact) {
 }
 static_assert([] {
     for (int h = 0; h < CompetitionGeometry::board_size; ++h)
-        if (padded(Bitboard{1} << h) != (Bitboard{1} << cell_index(h))) return false;
+        if (padded(Bitboard{1} << h) != (Bitboard{1} << cell_index(h)))
+            return false;
     return true;
 }());
 
 constexpr Bitboard adjacent(Bitboard stones) {
-    return (stones << 8) | (stones >> 8) | (stones << 7) | (stones >> 7) | (stones << 1) | (stones >> 1);
+    return (stones << 8) | (stones >> 8) | (stones << 7) | (stones >> 7) | (stones << 1) |
+           (stones >> 1);
 }
 
 constexpr Bitboard board_mask = padded(CompetitionGeometry::valid_cell_mask);
@@ -41,7 +43,8 @@ constexpr auto neighbours = [] {
 static_assert([] {
     for (int h = 0; h < CompetitionGeometry::board_size; ++h) {
         const int cell = cell_index(h);
-        if ((adjacent(Bitboard{1} << cell) & board_mask) != neighbours[cell]) return false;
+        if ((adjacent(Bitboard{1} << cell) & board_mask) != neighbours[cell])
+            return false;
     }
     return true;
 }());
@@ -52,8 +55,8 @@ constexpr Bitboard supported_twice(Bitboard stones) {
     const auto north = stones << 8, south = stones >> 8;
     const auto diagonal = stones << 7, opposite = stones >> 7;
     const auto horizontal = east | west, vertical = north | south;
-    return (east & west) | (north & south) | (diagonal & opposite) |
-           (horizontal & vertical) | ((horizontal | vertical) & (diagonal | opposite));
+    return (east & west) | (north & south) | (diagonal & opposite) | (horizontal & vertical) |
+           ((horizontal | vertical) & (diagonal | opposite));
 }
 
 } // namespace pretahovana::padded_hex

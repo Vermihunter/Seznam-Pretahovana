@@ -1,6 +1,7 @@
-#include <players/classical/random_player.hpp>
-#include <players/classical/alpha_beta_player.hpp>
 #include <core/game/opening.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <players/classical/random_player.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -37,7 +38,8 @@ TEST(AlphaBetaPlayerTest, UsesTheTighterNodeLimitAndResetsBetweenTurns) {
     EXPECT_EQ(player.choose_move(SmallBoard{}, Side::first, {.node_limit = 3}).nodes_visited, 3u);
     EXPECT_EQ(player.choose_move(SmallBoard{}, Side::first, {}).nodes_visited, 10u);
 
-    const auto expired = player.choose_move(SmallBoard{}, Side::first, {std::chrono::steady_clock::now()});
+    const auto expired =
+        player.choose_move(SmallBoard{}, Side::first, {std::chrono::steady_clock::now()});
     EXPECT_EQ(expired.move, Move{0});
     EXPECT_EQ(expired.completed_depth, 0);
     EXPECT_EQ(expired.nodes_visited, 0u);
@@ -102,7 +104,8 @@ TEST(AlphaBetaPlayerTest, ReusesDescendantPositionsUntilTheNextGame) {
     const auto warm = player.choose_move(board, Side::first, {});
     player.reset();
     const auto cold = player.choose_move(board, Side::first, {});
-    const auto fresh = AlphaBetaPlayer<Geometry>({.max_depth = 7}).choose_move(board, Side::first, {});
+    const auto fresh =
+        AlphaBetaPlayer<Geometry>({.max_depth = 7}).choose_move(board, Side::first, {});
     EXPECT_EQ(warm.move, oracle.move);
     EXPECT_EQ(warm.exact_score, oracle.score);
     EXPECT_EQ(cold.nodes_visited, fresh.nodes_visited);
@@ -126,7 +129,8 @@ TEST(AlphaBetaPlayerTest, InteriorCacheHitCannotChangeTheRootTieBreak) {
     TranspositionTable table(1024);
     // At depth one all seven moves score +1. An interior search may store any of them.
     table.store({PositionKey::from(board, Side::first), 1, ScoreBound::exact, 1, Move{6}});
-    const auto search = iterative_deepening(board, Side::first, material, {}, 1, 0, nullptr, &table);
+    const auto search =
+        iterative_deepening(board, Side::first, material, {}, 1, 0, nullptr, &table);
     EXPECT_EQ(search.move, Move{0});
     EXPECT_EQ(search.score, 1);
     EXPECT_EQ(search.principal_variation, (std::vector<Move>{{0}}));

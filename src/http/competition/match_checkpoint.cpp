@@ -18,7 +18,8 @@ protocol::Match create_saved_match(Client& client, const fs::path& checkpoint) {
     protocol::Match match;
     bool creation_started = false;
     try {
-        if (fs::exists(checkpoint)) throw std::runtime_error("Match checkpoint already exists");
+        if (fs::exists(checkpoint))
+            throw std::runtime_error("Match checkpoint already exists");
         std::ofstream output;
         output.exceptions(std::ios::badbit | std::ios::failbit);
         output.open(staged);
@@ -27,7 +28,8 @@ protocol::Match create_saved_match(Client& client, const fs::path& checkpoint) {
             match = client.create_match();
         } catch (const HttpError& error) {
             // Authentication and quota rejections are definitive. A lost reply is not.
-            if (error.status == 401 || error.status == 403 || error.status == 409) creation_started = false;
+            if (error.status == 401 || error.status == 403 || error.status == 409)
+                creation_started = false;
             throw;
         }
         output << nlohmann::json{{"match_id", match.id}} << '\n';
@@ -41,19 +43,23 @@ protocol::Match create_saved_match(Client& client, const fs::path& checkpoint) {
             throw;
         }
         if (match.id.empty()) {
-            std::throw_with_nested(std::runtime_error("Match creation outcome unknown; checkpoint pending at " + pending.string()));
+            std::throw_with_nested(std::runtime_error(
+                "Match creation outcome unknown; checkpoint pending at " + pending.string()));
         }
         // Preserve the staged file and identify the already-created match.
-        std::throw_with_nested(std::runtime_error("Could not save match " + match.id + " to " + checkpoint.string()));
+        std::throw_with_nested(
+            std::runtime_error("Could not save match " + match.id + " to " + checkpoint.string()));
     }
     std::error_code ignored;
     fs::remove(pending, ignored);
     return match;
 }
 
-MatchResult resume_saved_match(const ClientConfig& config, const fs::path& checkpoint, PlayerFactory make_player) {
+MatchResult resume_saved_match(const ClientConfig& config, const fs::path& checkpoint,
+                               PlayerFactory make_player) {
     std::ifstream input(checkpoint);
-    if (!input) throw std::runtime_error("Cannot open match checkpoint: " + checkpoint.string());
+    if (!input)
+        throw std::runtime_error("Cannot open match checkpoint: " + checkpoint.string());
     const auto saved = nlohmann::json::parse(input);
     const auto id = saved.at("match_id").get<std::string>();
     return run_remote_match(config, id, std::move(make_player));

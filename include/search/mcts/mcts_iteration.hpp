@@ -1,7 +1,7 @@
 #pragma once
 
-#include <search/mcts/mcts_iteration_result.hpp>
 #include <search/mcts/mcts_expansion.hpp>
+#include <search/mcts/mcts_iteration_result.hpp>
 #include <search/mcts/mcts_selection.hpp>
 #include <search/mcts/rollout.hpp>
 
@@ -21,11 +21,12 @@ namespace pretahovana {
  * @return Aborted iterations leave visit counts and rewards untouched. A newly expanded child
  *         remains in the tree with zero visits.
  */
-template<class Geometry, class MovePickPolicy, class ShouldStop,
-         TerminalRewardPolicy<Geometry> Reward = NormalizedStoneMarginReward>
+template <class Geometry, class MovePickPolicy, class ShouldStop,
+          TerminalRewardPolicy<Geometry> Reward = NormalizedStoneMarginReward>
 MctsIterationResult run_mcts_iteration(MctsNodePool<Geometry>& tree, MctsNodeId root,
-                                       std::vector<MctsNodeId>& path, double exploration_constant, std::mt19937& rng,
-                                       MovePickPolicy&& move_pick, ShouldStop&& should_stop, Reward&& reward = {},
+                                       std::vector<MctsNodeId>& path, double exploration_constant,
+                                       std::mt19937& rng, MovePickPolicy&& move_pick,
+                                       ShouldStop&& should_stop, Reward&& reward = {},
                                        const MctsPolicies<Geometry>& policies = {}) {
     if (should_stop()) {
         return MctsIterationResult::aborted;
@@ -52,13 +53,15 @@ MctsIterationResult run_mcts_iteration(MctsNodePool<Geometry>& tree, MctsNodeId 
 }
 
 // A standalone iteration owns its path. A multi-iteration search supplies a reusable one.
-template<class Geometry, class MovePickPolicy, class ShouldStop,
-         TerminalRewardPolicy<Geometry> Reward = NormalizedStoneMarginReward>
-MctsIterationResult run_mcts_iteration(MctsNodePool<Geometry>& tree, MctsNodeId root, double exploration_constant,
-                                       std::mt19937& rng, MovePickPolicy&& move_pick, ShouldStop&& should_stop,
-                                       Reward&& reward = {}, const MctsPolicies<Geometry>& policies = {}) {
+template <class Geometry, class MovePickPolicy, class ShouldStop,
+          TerminalRewardPolicy<Geometry> Reward = NormalizedStoneMarginReward>
+MctsIterationResult
+run_mcts_iteration(MctsNodePool<Geometry>& tree, MctsNodeId root, double exploration_constant,
+                   std::mt19937& rng, MovePickPolicy&& move_pick, ShouldStop&& should_stop,
+                   Reward&& reward = {}, const MctsPolicies<Geometry>& policies = {}) {
     std::vector<MctsNodeId> path;
-    return run_mcts_iteration(tree, root, path, exploration_constant, rng, move_pick, should_stop, reward, policies);
+    return run_mcts_iteration(tree, root, path, exploration_constant, rng, move_pick, should_stop,
+                              reward, policies);
 }
 
 } // namespace pretahovana

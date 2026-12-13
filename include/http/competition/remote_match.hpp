@@ -6,7 +6,9 @@ namespace pretahovana::http {
 
 struct MatchResult {
     protocol::Match match; // Final score and game list fetched after workers finish.
-    int unissued_games() const { return match.games.total - match.games.issued; }
+    int unissued_games() const {
+        return match.games.total - match.games.issued;
+    }
 };
 
 // Play a match by ID. Recover already issued games before requesting more.

@@ -1,5 +1,7 @@
 #include <http/client/response.hpp>
+
 #include <gtest/gtest.h>
+
 #include <fstream>
 
 namespace {
@@ -19,8 +21,10 @@ TEST(HttpResponseTest, DecodesSuccessfulMoveResponse) {
 
 TEST(HttpResponseTest, PreservesStatusAndOfficialRecoveryState) {
     const auto game = game_fixture();
-    const nlohmann::json body = {{"error", "illegal_move"}, {"message", "Hole occupied"},
-                                 {"game", game}, {"legal_moves", {1, 2}}};
+    const nlohmann::json body = {{"error", "illegal_move"},
+                                 {"message", "Hole occupied"},
+                                 {"game", game},
+                                 {"legal_moves", {1, 2}}};
     const Response response{409, body.dump()};
     try {
         response.decode<protocol::Game>();

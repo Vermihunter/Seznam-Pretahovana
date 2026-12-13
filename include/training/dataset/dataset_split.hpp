@@ -1,6 +1,7 @@
 #pragma once
 
 #include <training/dataset/dataset.hpp>
+
 #include <nlohmann/json_fwd.hpp>
 
 namespace pretahovana::training {
@@ -13,7 +14,7 @@ struct SplitOptions {
     unsigned test_percent = 10;
 };
 
-template<class Geometry>
+template <class Geometry>
 struct SplitGame {
     std::size_t source;
     GameMetadata<Geometry> metadata;
@@ -21,14 +22,20 @@ struct SplitGame {
 };
 
 // Index verified shards from one or more teacher datasets. Keep only game metadata in memory.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class DatasetSplit {
 public:
     DatasetSplit(std::vector<std::filesystem::path> sources, SplitOptions options = {});
 
-    const auto& sources() const { return sources_; }
-    const auto& games() const { return games_; }
-    SplitOptions options() const { return options_; }
+    const auto& sources() const {
+        return sources_;
+    }
+    const auto& games() const {
+        return games_;
+    }
+    SplitOptions options() const {
+        return options_;
+    }
 
     // Decode one game's samples using its recorded source and checksum.
     TrainingGame<Geometry> load_game(std::size_t game_index) const;

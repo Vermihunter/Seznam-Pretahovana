@@ -1,6 +1,7 @@
 #pragma once
 
 #include <training/dataset/dataset.hpp>
+
 #include <nlohmann/json.hpp>
 
 #include <bitset>
@@ -11,22 +12,23 @@ using Json = nlohmann::json;
 inline constexpr auto format = "pretahovana-training";
 
 // Reject signed and out-of-range values before narrowing a stored integer.
-template<class T>
+template <class T>
 T unsigned_field(const Json& number) {
-    if (!number.is_number_unsigned() || number.get<std::uint64_t>() > std::numeric_limits<T>::max()) {
+    if (!number.is_number_unsigned() ||
+        number.get<std::uint64_t>() > std::numeric_limits<T>::max()) {
         throw std::runtime_error("Invalid unsigned integer in training dataset");
     }
     return number.get<T>();
 }
 
 // Encode an absent target or metadata field as JSON null.
-template<class T>
+template <class T>
 Json optional_field(const std::optional<T>& value) {
     return value ? Json(*value) : Json(nullptr);
 }
 
 // Preserve the distinction between an absent limit and a zero limit.
-template<class T>
+template <class T>
 std::optional<T> optional_limit(const Json& value) {
     if (value.is_null()) {
         return std::nullopt;
@@ -36,8 +38,10 @@ std::optional<T> optional_limit(const Json& value) {
 
 // Encode all four optional teacher search limits.
 inline Json encode_budget(const SearchBudget& budget) {
-    return {{"simulations", optional_field(budget.simulations)}, {"nodes", optional_field(budget.nodes)},
-            {"depth", optional_field(budget.depth)}, {"move_time_ms", optional_field(budget.move_time_ms)}};
+    return {{"simulations", optional_field(budget.simulations)},
+            {"nodes", optional_field(budget.nodes)},
+            {"depth", optional_field(budget.depth)},
+            {"move_time_ms", optional_field(budget.move_time_ms)}};
 }
 
 // Reconstruct the search budget attached to a game.
@@ -59,12 +63,13 @@ inline unsigned check_header(const Json& object, unsigned holes) {
 }
 
 // Require one finalized sample per ply with the expected game identity.
-template<class Geometry>
+template <class Geometry>
 void check_sample(const TrainingSample<Geometry>& sample, std::uint64_t game_id,
                   std::bitset<Geometry::board_size>& seen_plies) {
     sample.validate();
     if (!sample.value || sample.game_id != game_id || seen_plies.test(sample.ply)) {
-        throw std::invalid_argument("Expected a finalized sample with matching game ID and unique ply");
+        throw std::invalid_argument(
+            "Expected a finalized sample with matching game ID and unique ply");
     }
     seen_plies.set(sample.ply);
 }
@@ -82,7 +87,7 @@ inline float target_value(const Json& field) {
 }
 
 // Decode the row layout for its schema version, including v2 visit counts.
-template<class Geometry>
+template <class Geometry>
 TrainingSample<Geometry> decode_sample(const Json& row, std::uint64_t game_id, unsigned version) {
     const unsigned fields = version == 1 ? 6 : 7;
     if (!row.is_array() || row.size() != fields) {
@@ -114,25 +119,34 @@ TrainingSample<Geometry> decode_sample(const Json& row, std::uint64_t game_id, u
 }
 
 // Encode a complete game using the current positional row layout.
-template<class Geometry>
-Json encode_game(const GameMetadata<Geometry>& game, std::span<const TrainingSample<Geometry>> samples) {
+template <class Geometry>
+Json encode_game(const GameMetadata<Geometry>& game,
+                 std::span<const TrainingSample<Geometry>> samples) {
     Json rows = Json::array();
     std::bitset<Geometry::board_size> plies;
     for (const auto& sample : samples) {
         check_sample(sample, game.game_id, plies);
         rows.push_back(Json::array({sample.ply, sample.to_move == Side::first ? 0u : 1u, sample.own,
-                                   sample.opponent, sample.policy, *sample.value, optional_field(sample.policy_simulations)}));
+                                    sample.opponent, sample.policy, *sample.value,
+                                    optional_field(sample.policy_simulations)}));
     }
 
-    return {{"format", format}, {"version", schema_version}, {"holes", Geometry::board_size},
-            {"game_id", game.game_id}, {"opening_group", game.opening_group}, {"seed", game.seed},
-            {"teacher", game.teacher}, {"model", optional_field(game.model)},
-            {"budget", encode_budget(game.budget)}, {"samples", std::move(rows)}};
+    return {{"format", format},
+            {"version", schema_version},
+            {"holes", Geometry::board_size},
+            {"game_id", game.game_id},
+            {"opening_group", game.opening_group},
+            {"seed", game.seed},
+            {"teacher", game.teacher},
+            {"model", optional_field(game.model)},
+            {"budget", encode_budget(game.budget)},
+            {"samples", std::move(rows)}};
 }
 
 // Decode metadata and validate every row before returning a game to the dataset reader.
-template<class Geometry>
-TrainingGame<Geometry> decode_game(const Json& shard, std::uint64_t game_id, const ShardInfo& info) {
+template <class Geometry>
+TrainingGame<Geometry> decode_game(const Json& shard, std::uint64_t game_id,
+                                   const ShardInfo& info) {
     const auto version = check_header(shard, Geometry::board_size);
     if (unsigned_field<std::uint64_t>(shard.at("game_id")) != game_id) {
         throw std::runtime_error("Training shard game ID mismatch");
@@ -176,7 +190,8 @@ inline ShardIndex decode_index(const Json& manifest, unsigned holes) {
         const ShardInfo info{unsigned_field<std::uint64_t>(shard.at("samples")),
                              unsigned_field<std::uint64_t>(shard.at("bytes")),
                              unsigned_field<std::uint32_t>(shard.at("crc32"))};
-        if (!info.samples || info.samples > holes || !info.bytes || !index.emplace(id, info).second) {
+        if (!info.samples || info.samples > holes || !info.bytes ||
+            !index.emplace(id, info).second) {
             throw std::runtime_error("Invalid training shard index entry");
         }
     }

@@ -5,8 +5,8 @@
 
 #include <array>
 #include <chrono>
-#include <optional>
 #include <cstdint>
+#include <optional>
 #include <random>
 
 namespace pretahovana::mock_server {
@@ -29,7 +29,9 @@ struct MatchSession {
     Clock::time_point closes_at = created_at + default_issue_window;
     std::optional<Clock::time_point> finished_at;
 
-    bool issue_window_closed() const { return Clock::now() >= closes_at; }
+    bool issue_window_closed() const {
+        return Clock::now() >= closes_at;
+    }
 };
 
 } // namespace pretahovana::mock_server

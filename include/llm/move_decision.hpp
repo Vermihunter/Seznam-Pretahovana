@@ -25,7 +25,8 @@ struct MoveDecision {
     std::optional<RequestMetrics> request;
 
     [[nodiscard]] MoveSource source() const {
-        if (!move) return MoveSource::terminal;
+        if (!move)
+            return MoveSource::terminal;
         return fallback_reason ? MoveSource::fallback : MoveSource::model;
     }
 };

@@ -1,7 +1,9 @@
-#include <search/alphabeta/iterative_deepening.hpp>
-#include <search/alphabeta/depth_limited_negamax.hpp>
 #include <evaluation/material_evaluator.hpp>
+#include <search/alphabeta/depth_limited_negamax.hpp>
+#include <search/alphabeta/iterative_deepening.hpp>
+
 #include <gtest/gtest.h>
+
 #include <vector>
 
 namespace pretahovana {
@@ -31,7 +33,8 @@ TEST(IterativeDeepeningTest, UsesTheHintOnlyAlongItsLegalPrefix) {
     const SmallBoard board;
     const auto first_leaf = [&](std::vector<Move> hint) {
         RecordingEvaluator evaluator;
-        const auto iteration = alpha_beta_negamax(board, Side::first, 2, evaluator, {}, -8, 8, hint);
+        const auto iteration =
+            alpha_beta_negamax(board, Side::first, 2, evaluator, {}, -8, 8, hint);
         EXPECT_TRUE(std::holds_alternative<AlphaBetaResult>(iteration));
         return evaluator.positions.at(0);
     };
@@ -44,8 +47,9 @@ TEST(IterativeDeepeningTest, UsesTheHintOnlyAlongItsLegalPrefix) {
     RecordingEvaluator evaluator;
     const std::array hint{Move{5}, Move{4}};
     alpha_beta_negamax(board, Side::first, 2, evaluator, {}, -8, 8, hint);
-    const auto sibling = std::find_if(evaluator.positions.begin(), evaluator.positions.end(),
-        [](const auto& position) { return position.first_stones() == 1u; });
+    const auto sibling =
+        std::find_if(evaluator.positions.begin(), evaluator.positions.end(),
+                     [](const auto& position) { return position.first_stones() == 1u; });
     ASSERT_NE(sibling, evaluator.positions.end());
     EXPECT_EQ(sibling->second_stones(), 1u << 1);
 }
@@ -70,7 +74,8 @@ TEST(IterativeDeepeningTest, InterruptedSecondIterationRetainsTheCompletedCaptur
     ASSERT_EQ(first.move, Move{6});
     const auto budget = first.nodes_visited + 3;
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::minutes(1);
-    const auto result = iterative_deepening(board, Side::first, material, {.deadline = deadline, .node_limit = budget});
+    const auto result = iterative_deepening(board, Side::first, material,
+                                            {.deadline = deadline, .node_limit = budget});
     EXPECT_EQ(result.completed_depth, 1);
     EXPECT_EQ(result.score, first.score);
     EXPECT_EQ(result.move, first.move);

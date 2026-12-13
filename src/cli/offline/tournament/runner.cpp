@@ -1,7 +1,7 @@
 #include <cli/common/command_output.hpp>
-#include <cli/runners.hpp>
 #include <cli/offline/offline_players.hpp>
 #include <cli/offline/offline_report.hpp>
+#include <cli/runners.hpp>
 #include <tournament/parallel_tournament.hpp>
 
 #include <iostream>
@@ -25,16 +25,25 @@ struct Options {
 Options parse(int argc, char** argv) {
     Options opts;
     cli::read_options(argc, argv, [&](std::string_view key, std::string_view value) {
-        if (opts.players.parse(key, value)) return;
-        if (key == "--games") opts.games = cli::unsigned_number(key, value);
-        else if (key == "--seed") opts.seed = cli::unsigned_number(key, value);
-        else if (key == "--threads") opts.threads = cli::unsigned_number(key, value);
-        else if (key == "--move-time-ms") opts.budget = std::chrono::milliseconds(cli::unsigned_number(key, value));
-        else if (key == "--output") opts.output = value;
-        else throw std::invalid_argument("Unknown option: " + std::string(key));
+        if (opts.players.parse(key, value))
+            return;
+        if (key == "--games")
+            opts.games = cli::unsigned_number(key, value);
+        else if (key == "--seed")
+            opts.seed = cli::unsigned_number(key, value);
+        else if (key == "--threads")
+            opts.threads = cli::unsigned_number(key, value);
+        else if (key == "--move-time-ms")
+            opts.budget = std::chrono::milliseconds(cli::unsigned_number(key, value));
+        else if (key == "--output")
+            opts.output = value;
+        else
+            throw std::invalid_argument("Unknown option: " + std::string(key));
     });
-    if (!opts.games || opts.games % 2) throw std::invalid_argument("--games requires a positive even count");
-    if (!opts.threads) throw std::invalid_argument("--threads requires a positive count");
+    if (!opts.games || opts.games % 2)
+        throw std::invalid_argument("--games requires a positive even count");
+    if (!opts.threads)
+        throw std::invalid_argument("--threads requires a positive count");
     return opts;
 }
 } // namespace

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <evaluation/score_perspective.hpp>
 #include <core/board/board.hpp>
+#include <evaluation/score_perspective.hpp>
 
 #include <bit>
 #include <cstdint>
@@ -16,8 +16,9 @@ struct PositionalWeights {
 };
 
 // Weighted value of this side's occupied holes minus its opponent's.
-template<class Geometry>
-constexpr std::int64_t positional_advantage(const Board<Geometry>& board, Side side, PositionalWeights weights) {
+template <class Geometry>
+constexpr std::int64_t positional_advantage(const Board<Geometry>& board, Side side,
+                                            PositionalWeights weights) {
     // Classify holes once for each geometry using the number of neighbours.
     constexpr auto holes_with_degree = [](int degree) {
         Bitboard mask = 0;
@@ -34,10 +35,11 @@ constexpr std::int64_t positional_advantage(const Board<Geometry>& board, Side s
 
     // Widen the margin before multiplying by a configured weight.
     const auto difference = [&](Bitboard holes) -> std::int64_t {
-        return std::popcount(board.first_stones() & holes) - std::popcount(board.second_stones() & holes);
+        return std::popcount(board.first_stones() & holes) -
+               std::popcount(board.second_stones() & holes);
     };
-    const auto score = weights.corner * difference(corners) + weights.edge * difference(edges)
-                     + weights.interior * difference(interior);
+    const auto score = weights.corner * difference(corners) + weights.edge * difference(edges) +
+                       weights.interior * difference(interior);
     return score_for_side(score, side);
 }
 

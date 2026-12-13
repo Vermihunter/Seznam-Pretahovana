@@ -1,4 +1,5 @@
 #include <config/mcts_config.hpp>
+
 #include <nlohmann/json.hpp>
 
 #include <fstream>
@@ -9,16 +10,19 @@ namespace pretahovana {
 namespace {
 
 RolloutStrategy read_rollout(const nlohmann::json& value) {
-    if (value == "uniform_random") return RolloutStrategy::uniform_random;
-    if (value == "capture_gain") return RolloutStrategy::capture_gain;
+    if (value == "uniform_random")
+        return RolloutStrategy::uniform_random;
+    if (value == "capture_gain")
+        return RolloutStrategy::capture_gain;
     throw std::invalid_argument("Unknown MCTS rollout strategy");
 }
 
 // JSON permits implicit narrowing. Check the range before converting budget and seed.
-template<class Integer>
+template <class Integer>
 Integer read_unsigned(const nlohmann::json& config, const char* key) {
     const auto& value = config.at(key);
-    if (!value.is_number_unsigned() || value.get<std::uint64_t>() > std::numeric_limits<Integer>::max()) {
+    if (!value.is_number_unsigned() ||
+        value.get<std::uint64_t>() > std::numeric_limits<Integer>::max()) {
         throw std::invalid_argument(std::string(key) + " must be a nonnegative integer in range");
     }
     return value.get<Integer>();
@@ -36,12 +40,14 @@ MctsOptions load_mcts_options() {
 
 MctsOptions load_mcts_options(const std::filesystem::path& config_file) {
     std::ifstream input(config_file);
-    if (!input) throw std::runtime_error("Could not open MCTS config: " + config_file.string());
+    if (!input)
+        throw std::runtime_error("Could not open MCTS config: " + config_file.string());
 
     try {
         const auto config = nlohmann::json::parse(input);
         const auto& exploration = config.at("uct_exploration");
-        if (!exploration.is_number()) throw std::invalid_argument("uct_exploration must be a number");
+        if (!exploration.is_number())
+            throw std::invalid_argument("uct_exploration must be a number");
 
         MctsOptions options{
             .uct_exploration = exploration.get<double>(),

@@ -1,9 +1,9 @@
-#include <players/classical/alpha_beta_player.hpp>
-#include <core/board/board_text.hpp>
 #include "evaluation_match.hpp"
-#include <evaluation/weighted_evaluator.hpp>
 #include "held_out_positions.hpp"
 #include "tuning_positions.hpp"
+#include <core/board/board_text.hpp>
+#include <evaluation/weighted_evaluator.hpp>
+#include <players/classical/alpha_beta_player.hpp>
 
 #include <nlohmann/json.hpp>
 
@@ -65,7 +65,8 @@ std::vector<Sample> read_samples(const Json& games, int pairs) {
         const auto& game = games.at(i);
         const auto& positions = game.at("positions");
         samples.push_back({game.at("seed"), read_position(positions.at("opening")),
-                           read_position(positions.at("midgame")), read_position(positions.at("endgame"))});
+                           read_position(positions.at("midgame")),
+                           read_position(positions.at("endgame"))});
     }
     return samples;
 }
@@ -86,19 +87,24 @@ EvaluationCost measure_cost(const IEvaluator<>& evaluator, const std::vector<Sam
                 checksum += evaluator.evaluate(position->board, position->side);
         }
     }
-    const std::chrono::duration<double, std::nano> elapsed = std::chrono::steady_clock::now() - start;
+    const std::chrono::duration<double, std::nano> elapsed =
+        std::chrono::steady_clock::now() - start;
     return {elapsed.count() / (repetitions * 3 * samples.size()), checksum};
 }
 
-Json compare(const Feature& feature, const std::vector<Sample>& samples, const std::vector<MatchOpening>& openings) {
+Json compare(const Feature& feature, const std::vector<Sample>& samples,
+             const std::vector<MatchOpening>& openings) {
     const WeightedEvaluator<> evaluator(feature.weights);
     AlphaBetaPlayer<CompetitionGeometry, WeightedEvaluator<>> candidate(search_options, evaluator);
     AlphaBetaPlayer<> baseline(search_options);
     const auto stats = play_pairs(candidate, baseline, openings, move_budget);
     const auto cost = measure_cost(evaluator, samples);
-    return {{"feature", feature.name}, {"candidate", player_report(stats.a, samples.size())},
-            {"baseline", player_report(stats.b, samples.size())}, {"mean_margin", mean_margin(stats, openings.size())},
-            {"ns_per_eval", cost.ns_per_eval}, {"eval_checksum", cost.checksum}};
+    return {{"feature", feature.name},
+            {"candidate", player_report(stats.a, samples.size())},
+            {"baseline", player_report(stats.b, samples.size())},
+            {"mean_margin", mean_margin(stats, openings.size())},
+            {"ns_per_eval", cost.ns_per_eval},
+            {"eval_checksum", cost.checksum}};
 }
 
 int parse_count(std::string_view text) {
@@ -113,31 +119,42 @@ int parse_count(std::string_view text) {
 int main(int argc, char** argv) {
     try {
         if (argc < 3 || argc > 4)
-            throw std::invalid_argument("Usage: evaluation_ablation <tuning|held-out> <all|feature> [opening-pairs]");
+            throw std::invalid_argument(
+                "Usage: evaluation_ablation <tuning|held-out> <all|feature> [opening-pairs]");
         const std::string_view split = argv[1];
         const std::string_view selection = argv[2];
-        if (split != "tuning" && split != "held-out") throw std::invalid_argument("Unknown dataset split");
+        if (split != "tuning" && split != "held-out")
+            throw std::invalid_argument("Unknown dataset split");
         if (split == "held-out" && selection == "all")
             throw std::invalid_argument("Select a single feature before held-out validation");
 
         const auto dataset = Json::parse(split == "tuning" ? tuning_positions : held_out_positions);
         const auto& games = dataset.at("games");
-        const auto samples = read_samples(games, argc == 4 ? parse_count(argv[3]) : static_cast<int>(games.size()));
+        const auto samples =
+            read_samples(games, argc == 4 ? parse_count(argv[3]) : static_cast<int>(games.size()));
         std::vector<MatchOpening> openings;
-        for (const auto& game : samples) openings.push_back({game.seed, game.opening.board, game.opening.side});
+        for (const auto& game : samples)
+            openings.push_back({game.seed, game.opening.board, game.opening.side});
         Json results = Json::array();
         for (const auto& feature : features) {
-            if (selection == "all" || selection == feature.name) results.push_back(compare(feature, samples, openings));
+            if (selection == "all" || selection == feature.name)
+                results.push_back(compare(feature, samples, openings));
         }
-        if (results.empty()) throw std::invalid_argument("Unknown evaluation feature");
+        if (results.empty())
+            throw std::invalid_argument("Unknown evaluation feature");
 
         Json seeds = Json::array();
-        for (const auto& sample : samples) seeds.push_back(sample.seed);
+        for (const auto& sample : samples)
+            seeds.push_back(sample.seed);
         const auto cost = measure_cost(MaterialEvaluator<>{}, samples);
-        const Json report{{"dataset_version", dataset.at("version")}, {"split", split}, {"seeds", seeds},
-                          {"games_per_feature", 2 * samples.size()}, {"depth", search_options.max_depth},
+        const Json report{{"dataset_version", dataset.at("version")},
+                          {"split", split},
+                          {"seeds", seeds},
+                          {"games_per_feature", 2 * samples.size()},
+                          {"depth", search_options.max_depth},
                           {"move_budget_ms", std::chrono::milliseconds(move_budget).count()},
-                          {"baseline_ns_per_eval", cost.ns_per_eval}, {"baseline_eval_checksum", cost.checksum},
+                          {"baseline_ns_per_eval", cost.ns_per_eval},
+                          {"baseline_eval_checksum", cost.checksum},
                           {"features", std::move(results)}};
         std::cout << report.dump(2) << '\n';
     } catch (const std::exception& error) {

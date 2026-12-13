@@ -85,7 +85,8 @@ void check_weight(const at::Tensor& tensor, const std::string& name) {
 
 void save_model_checkpoint(const fs::path& path, const PolicyValueNetworkImpl& network,
                            const std::string& model_id) {
-    if (model_id.empty()) throw std::invalid_argument("A checkpoint needs a nonempty model ID");
+    if (model_id.empty())
+        throw std::invalid_argument("A checkpoint needs a nonempty model ID");
     at::NoGradGuard guard;
     const auto options = network.options();
     OutputArchive archive;
@@ -109,7 +110,8 @@ void save_model_checkpoint(const fs::path& path, const PolicyValueNetworkImpl& n
 ModelCheckpoint load_model_checkpoint(const fs::path& path, std::optional<int> expected_holes) {
     const auto bytes = read_file(path);
     const auto newline = bytes.find('\n');
-    if (newline == std::string::npos) throw std::runtime_error("Missing model checkpoint header");
+    if (newline == std::string::npos)
+        throw std::runtime_error("Missing model checkpoint header");
     const auto payload = std::string_view(bytes).substr(newline + 1);
     const auto checksum = payload_checksum(payload);
     if (std::string_view(bytes).substr(0, newline) != file_header(checksum)) {
@@ -121,10 +123,13 @@ ModelCheckpoint load_model_checkpoint(const fs::path& path, std::optional<int> e
         throw std::runtime_error("Incompatible checkpoint board encoding");
     }
     const auto model_id = field(archive, "model_id").toStringRef();
-    if (model_id.empty()) throw std::runtime_error("Missing checkpoint model ID");
-    const PolicyValueOptions options{positive_dimension(archive, "holes"), positive_dimension(archive, "hidden_width"),
+    if (model_id.empty())
+        throw std::runtime_error("Missing checkpoint model ID");
+    const PolicyValueOptions options{positive_dimension(archive, "holes"),
+                                     positive_dimension(archive, "hidden_width"),
                                      positive_dimension(archive, "hidden_depth")};
-    if (expected_holes && options.holes != *expected_holes) throw std::runtime_error("Incompatible checkpoint board size");
+    if (expected_holes && options.holes != *expected_holes)
+        throw std::runtime_error("Incompatible checkpoint board size");
 
     const auto weights = field(archive, "weights").toGenericDict();
     if (weights.size() != 2ULL * (static_cast<unsigned>(options.hidden_depth) + 2)) {

@@ -6,4 +6,8 @@
 - [Pre-refactoring baseline](../refactoring-baseline.md)
 - [Future development](../future-development.md)
 
+## Format C++ sources
+
+From the repository root, run `scripts/format.sh check` to report formatting differences or `scripts/format.sh apply` to fix them. Both commands use `clang-format-14` and the project’s [.clang-format](../../.clang-format).
+
 [Documentation index](../README.md)

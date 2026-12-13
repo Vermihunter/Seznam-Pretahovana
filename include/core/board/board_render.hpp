@@ -8,7 +8,7 @@
 namespace pretahovana {
 
 // Format one hex row per line with a trailing newline, ready to print.
-template<int Radius>
+template <int Radius>
 std::string render_board(const Board<HexGeometry<Radius>>& board, Side perspective) {
     const auto cells = encode_board(board, perspective);
     std::string picture;

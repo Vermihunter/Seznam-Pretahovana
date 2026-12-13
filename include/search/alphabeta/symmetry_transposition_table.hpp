@@ -9,27 +9,31 @@ namespace pretahovana {
 
 // Use only when the search scores are invariant under rotations and reflections.
 // Callers always see keys and moves in their own board orientation.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class SymmetryTranspositionTable {
 public:
     explicit SymmetryTranspositionTable(std::size_t capacity_bytes) : table_(capacity_bytes) {}
 
     std::optional<TranspositionEntry> lookup(const PositionKey& key) const {
-        if (table_.slot_count() == 0 || key.hole_count != Geometry::board_size) return std::nullopt;
+        if (table_.slot_count() == 0 || key.hole_count != Geometry::board_size)
+            return std::nullopt;
         const auto image = canonicalize(key);
         auto hit = table_.lookup(image.key);
         if (hit) {
             hit->key = key;
-            if (hit->best_move) hit->best_move = image.symmetry->inverse_transform(*hit->best_move);
+            if (hit->best_move)
+                hit->best_move = image.symmetry->inverse_transform(*hit->best_move);
         }
         return hit;
     }
 
     void store(TranspositionEntry entry) {
-        if (table_.slot_count() == 0 || entry.key.hole_count != Geometry::board_size) return;
+        if (table_.slot_count() == 0 || entry.key.hole_count != Geometry::board_size)
+            return;
         const auto image = canonicalize(entry.key);
         entry.key = image.key;
-        if (entry.best_move) entry.best_move = image.symmetry->transform(*entry.best_move);
+        if (entry.best_move)
+            entry.best_move = image.symmetry->transform(*entry.best_move);
         table_.store(entry);
     }
 
@@ -75,7 +79,8 @@ private:
         CanonicalPosition best{key, &symmetries.front()}; // The first orientation is the identity.
         for (std::size_t i = 1; i < symmetries.size(); ++i) {
             const Bitboard own = transform_mask(permutations[i], key.own);
-            if (own > best.key.own) continue;
+            if (own > best.key.own)
+                continue;
             const Bitboard opponent = transform_mask(permutations[i], key.opponent);
             if (own < best.key.own || opponent < best.key.opponent) {
                 best = {{own, opponent, key.hole_count}, &symmetries[i]};

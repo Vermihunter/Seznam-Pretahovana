@@ -10,12 +10,14 @@ namespace pretahovana::detail {
 
 // Build groups in ascending priority: alpha-beta consumes them from the back.
 // Only rank holes still to be searched after trying the cached and PV moves.
-template<class Geometry>
-bool policy_move_groups(const Board<Geometry>& board, Side side, const PolicyValuePredictor<Geometry>& predictor,
+template <class Geometry>
+bool policy_move_groups(const Board<Geometry>& board, Side side,
+                        const PolicyValuePredictor<Geometry>& predictor,
                         const typename PolicyValuePredictor<Geometry>::ShouldStop& expired,
                         Bitboard remaining, std::vector<Bitboard>& groups) {
     const auto legal = board.legal_moves();
-    if (std::popcount(remaining) < 2) return false;
+    if (std::popcount(remaining) < 2)
+        return false;
 
     std::optional<PolicyValuePrediction<Geometry>> prediction;
     try {
@@ -23,7 +25,8 @@ bool policy_move_groups(const Board<Geometry>& board, Side side, const PolicyVal
     } catch (const std::exception&) {
         return false;
     }
-    if (!prediction) return false;
+    if (!prediction)
+        return false;
 
     const auto& priors = prediction->priors;
     double mass = 0;
@@ -31,12 +34,15 @@ bool policy_move_groups(const Board<Geometry>& board, Side side, const PolicyVal
     for (auto holes = legal; holes; holes &= holes - 1) {
         const auto hole = std::countr_zero(holes);
         const double probability = priors[hole];
-        if (!std::isfinite(probability) || probability < 0 || probability > 1) return false;
+        if (!std::isfinite(probability) || probability < 0 || probability > 1)
+            return false;
         mass += probability;
         const Bitboard bit = Bitboard{1} << hole;
-        if (remaining & bit) groups.push_back(bit);
+        if (remaining & bit)
+            groups.push_back(bit);
     }
-    if (std::abs(mass - 1.0) > 1e-6) return false;
+    if (std::abs(mass - 1.0) > 1e-6)
+        return false;
 
     std::sort(groups.begin(), groups.end(), [&](Bitboard a, Bitboard b) {
         const auto left = priors[std::countr_zero(a)];

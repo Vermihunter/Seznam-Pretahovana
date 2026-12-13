@@ -1,6 +1,7 @@
 #pragma once
 
 #include <mock_server/middleware/network_delay.hpp>
+
 #include <drogon/HttpMiddleware.h>
 
 namespace pretahovana::mock_server {

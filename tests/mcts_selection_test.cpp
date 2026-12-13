@@ -1,4 +1,5 @@
 #include <search/mcts/mcts_selection.hpp>
+
 #include <gtest/gtest.h>
 
 #include <limits>
@@ -15,7 +16,8 @@ Tree make_tree(Bitboard vacant) {
 }
 
 // Describe a legal edge in a hand-built tree, with statistics from the child's viewpoint.
-MctsNodeId add_child(Tree& tree, MctsNodeId parent_id, Move move, std::uint64_t visits, double value_sum) {
+MctsNodeId add_child(Tree& tree, MctsNodeId parent_id, Move move, std::uint64_t visits,
+                     double value_sum) {
     auto& parent = tree.at(parent_id);
     auto board = parent.board;
     const auto side = board.play(parent.to_move, move).value();
@@ -130,7 +132,8 @@ TEST(PuctSelectionTest, ReplacesMalformedPriorsWithUniformMassAcrossLegalHoles) 
     const auto policy = Policies::puct([&](auto) { return priors; });
     const auto expect_uniform = [&] {
         const auto distribution = policy.priors_for_selection(tree[0]);
-        EXPECT_DOUBLE_EQ(policy.selection_score(tree[0], tree[child], Move{2}, 1.0, distribution), 0.5);
+        EXPECT_DOUBLE_EQ(policy.selection_score(tree[0], tree[child], Move{2}, 1.0, distribution),
+                         0.5);
     };
 
     expect_uniform(); // No probability mass.

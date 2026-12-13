@@ -1,11 +1,12 @@
 #include <http/client/client.hpp>
 
 #include <curl/curl.h>
+
 #include <algorithm>
 #include <limits>
 #include <memory>
-#include <utility>
 #include <stdexcept>
+#include <utility>
 
 namespace pretahovana::http {
 namespace {
@@ -47,7 +48,9 @@ struct Headers {
         list = updated;
     }
     // Release the request headers after detaching them from the handle.
-    ~Headers() { curl_slist_free_all(list); }
+    ~Headers() {
+        curl_slist_free_all(list);
+    }
 };
 
 // Detach borrowed headers and request bodies before they go out of scope.
@@ -55,15 +58,21 @@ struct Headers {
 struct ResetOptions {
     CURL* handle;
     // Clear borrowed request settings while retaining reusable connections.
-    ~ResetOptions() { curl_easy_reset(handle); }
+    ~ResetOptions() {
+        curl_easy_reset(handle);
+    }
 };
 
 // Manage process-wide curl initialization before any easy handles are used.
 struct CurlRuntime {
     // Initialize curl once for all worker transports.
-    CurlRuntime() { check(curl_global_init(CURL_GLOBAL_DEFAULT)); }
+    CurlRuntime() {
+        check(curl_global_init(CURL_GLOBAL_DEFAULT));
+    }
     // Release process-wide curl resources at shutdown.
-    ~CurlRuntime() { curl_global_cleanup(); }
+    ~CurlRuntime() {
+        curl_global_cleanup();
+    }
 };
 
 // libcurl calls this with size == 1. Returning a short count aborts the transfer.
@@ -96,7 +105,8 @@ void configure_protocols(CURL* curl) {
     } else
 #endif
     {
-        check(curl_easy_setopt(curl, CURLOPT_PROTOCOLS, static_cast<long>(CURLPROTO_HTTP | CURLPROTO_HTTPS)));
+        check(curl_easy_setopt(curl, CURLOPT_PROTOCOLS,
+                               static_cast<long>(CURLPROTO_HTTP | CURLPROTO_HTTPS)));
     }
     check(curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L));
     check(curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L));
@@ -104,7 +114,8 @@ void configure_protocols(CURL* curl) {
 }
 
 // Attach only the credentials authorized for this request.
-void configure_client(CURL* curl, Headers& headers, const ClientConfig& config, bool authenticated) {
+void configure_client(CURL* curl, Headers& headers, const ClientConfig& config,
+                      bool authenticated) {
     if (!config.ca_bundle.empty()) {
         check(curl_easy_setopt(curl, CURLOPT_CAINFO, config.ca_bundle.c_str()));
     }
@@ -121,7 +132,8 @@ void configure_post(CURL* curl, Headers& headers, const std::string* json, bool&
     check(curl_easy_setopt(curl, CURLOPT_PREREQFUNCTION, allow_first_attempt));
     check(curl_easy_setopt(curl, CURLOPT_PREREQDATA, &post_started));
     headers.append(json ? "Content-Type: application/json" : "Content-Type:");
-    check(curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(json ? json->size() : 0)));
+    check(curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE,
+                           static_cast<curl_off_t>(json ? json->size() : 0)));
     check(curl_easy_setopt(curl, CURLOPT_POSTFIELDS, json ? json->c_str() : ""));
 }
 
@@ -139,7 +151,8 @@ void configure_limits(CURL* curl, RequestControl& control, long total_ms) {
         throw RequestTimeout("Request deadline expired");
     }
     if (control.deadline != std::chrono::steady_clock::time_point::max()) {
-        timeout = std::min(timeout, std::chrono::duration_cast<std::chrono::milliseconds>(control.deadline - now));
+        timeout = std::min(
+            timeout, std::chrono::duration_cast<std::chrono::milliseconds>(control.deadline - now));
         if (timeout.count() == 0) {
             throw RequestTimeout("Request deadline expired");
         }
@@ -184,7 +197,8 @@ Response Transport::get(const std::string& url) {
 
 // Configure and execute one transfer using the worker's reusable handle.
 Response Transport::perform(const std::string& url, bool post, const std::string* json,
-                            const ClientConfig* config, bool authenticated, RequestControl control) {
+                            const ClientConfig* config, bool authenticated,
+                            RequestControl control) {
     state_->body.clear();
     auto* curl = state_->handle.get();
     Headers headers;

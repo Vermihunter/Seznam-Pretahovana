@@ -1,4 +1,5 @@
 #include <config/mcts_config.hpp>
+
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
@@ -20,12 +21,17 @@ TEST(MctsConfigTest, ProjectConfigProvidesAUsableSimulationBudget) {
 class MctsConfigFileTest : public ::testing::Test {
 protected:
     std::filesystem::path path;
-    nlohmann::json config{{"uct_exploration", 0.25}, {"simulation_limit", 8},
-                          {"seed", 7}, {"rollout", "uniform_random"}};
+    nlohmann::json config{{"uct_exploration", 0.25},
+                          {"simulation_limit", 8},
+                          {"seed", 7},
+                          {"rollout", "uniform_random"}};
 
-    void save() const { std::ofstream(path) << config; }
+    void save() const {
+        std::ofstream(path) << config;
+    }
     void SetUp() override {
-        auto directory = (std::filesystem::temp_directory_path() / "pretahovana-mcts-XXXXXX").string();
+        auto directory =
+            (std::filesystem::temp_directory_path() / "pretahovana-mcts-XXXXXX").string();
         ASSERT_NE(mkdtemp(directory.data()), nullptr);
         path = std::filesystem::path(directory) / "mcts.json";
     }

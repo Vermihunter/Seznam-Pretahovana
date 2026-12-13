@@ -1,4 +1,5 @@
 #include <training/dataset/training_sample.hpp>
+
 #include <gtest/gtest.h>
 
 #include <limits>
@@ -10,11 +11,12 @@ using Geometry = HexGeometry<1>;
 using Sample = TrainingSample<Geometry>;
 
 TEST(TrainingSampleTest, RecordsRelativeMasksAndSharesProvenanceAcrossPlies) {
-    GameMetadata<Geometry> game{
-        .game_id = 42, .opening_group = 7, .seed = 123,
-        .teacher = "neural-mcts", .model = "checkpoint-5",
-        .budget = {.simulations = 200, .nodes = 500, .move_time_ms = 80}
-    };
+    GameMetadata<Geometry> game{.game_id = 42,
+                                .opening_group = 7,
+                                .seed = 123,
+                                .teacher = "neural-mcts",
+                                .model = "checkpoint-5",
+                                .budget = {.simulations = 200, .nodes = 500, .move_time_ms = 80}};
     const auto board = Board<Geometry>::from_stones(1, 2).value();
     Sample::Policy policy{};
     policy[2] = 0.75F;
@@ -54,7 +56,9 @@ TEST(TrainingSampleTest, EveryCompetitionStoneSplitGivesOppositeRewardsForTheTwo
     for (int first_count = 0; first_count <= holes; ++first_count) {
         SCOPED_TRACE(first_count);
         const Bitboard first_stones = (Bitboard{1} << first_count) - 1;
-        const auto final_board = Board<>::from_stones(first_stones, CompetitionGeometry::valid_cell_mask ^ first_stones).value();
+        const auto final_board =
+            Board<>::from_stones(first_stones, CompetitionGeometry::valid_cell_mask ^ first_stones)
+                .value();
         const int second_count = holes - first_count;
         const float margin = static_cast<float>(first_count - second_count) / holes;
 

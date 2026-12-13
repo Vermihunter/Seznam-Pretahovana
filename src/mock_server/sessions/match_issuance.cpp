@@ -1,6 +1,6 @@
-#include <mock_server/sessions/match_issuance.hpp>
 #include <mock_server/sessions/game_state.hpp>
 #include <mock_server/sessions/game_turn.hpp>
+#include <mock_server/sessions/match_issuance.hpp>
 #include <mock_server/sessions/match_schedule.hpp>
 #include <mock_server/sessions/match_score.hpp>
 #include <mock_server/sessions/timestamp.hpp>
@@ -21,7 +21,8 @@ protocol::Match match_state(const std::string& id, const MatchSession& session) 
     match.stones = match.first.stones + match.second.stones;
     match.created_at = timestamp(session.created_at);
     match.closes_at = timestamp(session.closes_at);
-    if (session.finished_at) match.finished_at = timestamp(*session.finished_at);
+    if (session.finished_at)
+        match.finished_at = timestamp(*session.finished_at);
     return match;
 }
 
@@ -37,13 +38,15 @@ NextGameResult issue_next_game(const std::string& id, MatchSession& match, GameS
 
     std::vector<std::string> playing;
     for (const auto& game : records) {
-        if (game.status == protocol::GameStatus::playing) playing.push_back(game.game);
+        if (game.status == protocol::GameStatus::playing)
+            playing.push_back(game.game);
     }
 
     auto scheduled = next_match_game(match, [&](const std::string& game_id) {
         return std::find(playing.begin(), playing.end(), game_id) == playing.end();
     });
-    if (!scheduled) return WaitForGames{std::move(playing)};
+    if (!scheduled)
+        return WaitForGames{std::move(playing)};
 
     auto game = start_match_game(*scheduled, opponent, timing);
     game.match = protocol::MatchReference{id, scheduled->pair};

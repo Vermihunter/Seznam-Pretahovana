@@ -1,5 +1,5 @@
-#include <protocol/json/training.hpp>
 #include <protocol/json/fields.hpp>
+#include <protocol/json/training.hpp>
 
 namespace pretahovana::protocol {
 

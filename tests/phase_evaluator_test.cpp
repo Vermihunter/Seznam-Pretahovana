@@ -1,11 +1,12 @@
-#include <players/classical/alpha_beta_player.hpp>
 #include <evaluation/phase_evaluator.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
 namespace {
 
-template<class Geometry>
+template <class Geometry>
 void check_boundaries(int first_midgame_empty, int first_endgame_empty) {
     const PhaseEvaluator<Geometry> evaluator({.material = 1}, {.material = 0}, {.material = -1});
     auto check = [&](int empty, int weight) {

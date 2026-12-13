@@ -13,8 +13,8 @@ std::string timestamp(std::chrono::system_clock::time_point time) {
     std::tm utc{};
     gmtime_r(&raw, &utc);
     std::ostringstream text;
-    text << std::put_time(&utc, "%Y-%m-%dT%H:%M:%S") << '.' << std::setfill('0')
-         << std::setw(3) << fraction.count() << 'Z';
+    text << std::put_time(&utc, "%Y-%m-%dT%H:%M:%S") << '.' << std::setfill('0') << std::setw(3)
+         << fraction.count() << 'Z';
     return text.str();
 }
 

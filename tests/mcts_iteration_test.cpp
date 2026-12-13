@@ -1,5 +1,6 @@
 #include <search/mcts/mcts_iteration.hpp>
 #include <search/mcts/uniform_random_policy.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -102,8 +103,10 @@ TEST(MctsIterationTest, CancellationDuringScoringDiscardsEvenACompletedReward) {
         stopped = true;
         return 1.0;
     };
-    EXPECT_EQ(run_mcts_iteration(tree, 0, 1.0, rng, UniformRandomPolicy{rng},
-                                 [&] { return stopped; }, cancel_during_scoring), MctsIterationResult::aborted);
+    EXPECT_EQ(run_mcts_iteration(
+                  tree, 0, 1.0, rng, UniformRandomPolicy{rng}, [&] { return stopped; },
+                  cancel_during_scoring),
+              MctsIterationResult::aborted);
     EXPECT_EQ(tree[0].visits, 0u);
     EXPECT_DOUBLE_EQ(tree[0].value_sum, 0.0);
 }

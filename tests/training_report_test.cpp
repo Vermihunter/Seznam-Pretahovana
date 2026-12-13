@@ -1,4 +1,5 @@
 #include <cli/remote/train/report.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana::train {

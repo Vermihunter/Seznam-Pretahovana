@@ -26,7 +26,7 @@ inline std::string_view option_value(int argc, char** argv, int& index, std::str
 }
 
 // Both offline executables take one value per option.
-template<class ParseOption>
+template <class ParseOption>
 void read_options(int argc, char** argv, ParseOption parse) {
     std::set<std::string_view> seen;
     for (int i = 1; i < argc; ++i) {

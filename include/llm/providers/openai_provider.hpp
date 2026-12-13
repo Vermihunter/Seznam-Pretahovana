@@ -9,11 +9,12 @@ namespace pretahovana::llm {
 // Successful replies carry raw assistant text for MoveResponseValidator at the caller boundary.
 class OpenAIProvider final : public Provider {
 public:
-    explicit OpenAIProvider(std::string origin = "https://api.openai.com", http::Timeouts timeouts = {},
-                            std::filesystem::path ca_bundle = {});
+    explicit OpenAIProvider(std::string origin = "https://api.openai.com",
+                            http::Timeouts timeouts = {}, std::filesystem::path ca_bundle = {});
 
 private:
-    InferenceResult perform_inference(const InferenceRequest& request, std::stop_token stop) override;
+    InferenceResult perform_inference(const InferenceRequest& request,
+                                      std::stop_token stop) override;
     http::Client client_;
 };
 

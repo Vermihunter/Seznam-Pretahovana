@@ -1,7 +1,6 @@
 #include <cli/common/command_output.hpp>
-#include <cli/runners.hpp>
 #include <cli/neural/nn-benchmark/options.hpp>
-
+#include <cli/runners.hpp>
 #include <neural/inference/device.hpp>
 #include <neural/model/model_checkpoint.hpp>
 
@@ -29,7 +28,8 @@ using Milliseconds = std::chrono::duration<double, std::milli>;
 // Generate empty, own, or opponent occupancy on CPU so each device sees the same batch.
 at::Tensor make_batch(const Options& options, int holes, c10::Device device) {
     at::manual_seed(options.seed);
-    const auto cells = at::randint(3, {options.batch_size, holes}, at::TensorOptions().device(at::kCPU));
+    const auto cells =
+        at::randint(3, {options.batch_size, holes}, at::TensorOptions().device(at::kCPU));
     return at::cat({cells.eq(1), cells.eq(2)}, 1).to(device, at::kFloat);
 }
 
@@ -37,19 +37,22 @@ nlohmann::json run(const Options& options) {
     const auto device = select_device(options.device);
     at::manual_seed(options.seed);
     auto model = options.model ? load_model_checkpoint(*options.model, std::nullopt)
-                               : ModelCheckpoint{"untrained-default", std::make_unique<PolicyValueNetworkImpl>()};
+                               : ModelCheckpoint{"untrained-default",
+                                                 std::make_unique<PolicyValueNetworkImpl>()};
     model.network->to(device);
     model.network->eval();
     c10::InferenceMode inference;
     const auto architecture = model.network->options();
     const auto features = make_batch(options, architecture.holes, device);
     const auto synchronize = [&] {
-        if (features.is_cuda()) torch::cuda::synchronize(features.device().index());
+        if (features.is_cuda())
+            torch::cuda::synchronize(features.device().index());
     };
 
     std::vector<double> samples;
     samples.reserve(options.repetitions);
-    for (std::uint32_t i = 0; i < options.warmup; ++i) model.network->forward(features);
+    for (std::uint32_t i = 0; i < options.warmup; ++i)
+        model.network->forward(features);
     synchronize();
     for (std::uint32_t i = 0; i < options.repetitions; ++i) {
         const auto start = Clock::now();
@@ -63,16 +66,27 @@ nlohmann::json run(const Options& options) {
     const auto percentile = [&](std::size_t percent) {
         return samples[(samples.size() * percent + 99) / 100 - 1];
     };
-    return {
-        {"model_id", model.model_id}, {"device", features.device().str()}, {"seed", options.seed},
-        {"architecture", {{"holes", architecture.holes}, {"hidden_width", architecture.hidden_width},
-                          {"hidden_depth", architecture.hidden_depth}}},
-        {"build", {{"configuration", BENCH_BUILD_TYPE}, {"compiler", BENCH_COMPILER}, {"libtorch", TORCH_VERSION}}},
-        {"batch_size", options.batch_size}, {"warmup", options.warmup}, {"repetitions", options.repetitions},
-        {"latency_ms", {{"mean", mean_ms}, {"p50", percentile(50)}, {"p95", percentile(95)},
-                        {"p99", percentile(99)}, {"max", samples.back()}}},
-        {"positions_per_second", options.batch_size * 1000.0 / mean_ms}
-    };
+    return {{"model_id", model.model_id},
+            {"device", features.device().str()},
+            {"seed", options.seed},
+            {"architecture",
+             {{"holes", architecture.holes},
+              {"hidden_width", architecture.hidden_width},
+              {"hidden_depth", architecture.hidden_depth}}},
+            {"build",
+             {{"configuration", BENCH_BUILD_TYPE},
+              {"compiler", BENCH_COMPILER},
+              {"libtorch", TORCH_VERSION}}},
+            {"batch_size", options.batch_size},
+            {"warmup", options.warmup},
+            {"repetitions", options.repetitions},
+            {"latency_ms",
+             {{"mean", mean_ms},
+              {"p50", percentile(50)},
+              {"p95", percentile(95)},
+              {"p99", percentile(99)},
+              {"max", samples.back()}}},
+            {"positions_per_second", options.batch_size * 1000.0 / mean_ms}};
 }
 } // namespace
 } // namespace pretahovana::benchmark

@@ -1,8 +1,10 @@
-#include <players/classical/random_player.hpp>
-#include <players/classical/greedy_player.hpp>
-#include <tournament/local_game.hpp>
 #include <core/game/opening.hpp>
+#include <players/classical/greedy_player.hpp>
+#include <players/classical/random_player.hpp>
+#include <tournament/local_game.hpp>
+
 #include <gtest/gtest.h>
+
 #include <thread>
 
 namespace pretahovana {
@@ -50,7 +52,8 @@ TEST(LocalGameTest, StartsWithSpecifiedSideAndKeepsAbsoluteScores) {
 
 TEST(LocalGameTest, RejectsOccupiedOutOfRangeAndMissingMoves) {
     const auto start = Board<>::from_stones(1, 0).value();
-    for (auto move : {std::optional<Move>{Move{0}}, std::optional<Move>{Move{255}}, std::optional<Move>{}}) {
+    for (auto move :
+         {std::optional<Move>{Move{0}}, std::optional<Move>{Move{255}}, std::optional<Move>{}}) {
         FixedPlayer first(Move{1}), second(move);
         const auto result = run_game(first, second, start, Side::second);
         EXPECT_EQ(result.illegal_move_by, Side::second);

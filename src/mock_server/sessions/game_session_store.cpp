@@ -23,7 +23,8 @@ std::optional<std::string> GameSessionStore::create_match_game(GameSession initi
     return insert_game_locked(std::move(initial), GameKind::match);
 }
 
-std::optional<std::string> GameSessionStore::insert_game_locked(GameSession initial, GameKind kind) {
+std::optional<std::string> GameSessionStore::insert_game_locked(GameSession initial,
+                                                                GameKind kind) {
     if (initial.status != protocol::GameStatus::playing && !initial.finished_at) {
         initial.finished_at = std::chrono::system_clock::now();
     }
@@ -55,7 +56,8 @@ TrainingStatistics GameSessionStore::training_statistics() {
 
     const auto now = TurnClock::now();
     for (auto& [id, entry] : sessions_) {
-        if (entry.kind == GameKind::match) continue;
+        if (entry.kind == GameKind::match)
+            continue;
 
         std::lock_guard session_lock(entry.mutex);
         auto& game = entry.session;
@@ -93,7 +95,8 @@ std::size_t GameSessionStore::count() const {
 std::optional<GameSession> GameSessionStore::get(const std::string& id) const {
     std::unique_lock index_lock(index_mutex_);
     const auto it = sessions_.find(id);
-    if (it == sessions_.end()) return std::nullopt;
+    if (it == sessions_.end())
+        return std::nullopt;
     const auto& entry = it->second;
     index_lock.unlock();
 
@@ -101,10 +104,12 @@ std::optional<GameSession> GameSessionStore::get(const std::string& id) const {
     return entry.session;
 }
 
-bool GameSessionStore::update(const std::string& id, const std::function<void(GameSession&)>& edit) {
+bool GameSessionStore::update(const std::string& id,
+                              const std::function<void(GameSession&)>& edit) {
     std::unique_lock index_lock(index_mutex_);
     const auto it = sessions_.find(id);
-    if (it == sessions_.end()) return false;
+    if (it == sessions_.end())
+        return false;
     auto& entry = it->second;
     index_lock.unlock();
 

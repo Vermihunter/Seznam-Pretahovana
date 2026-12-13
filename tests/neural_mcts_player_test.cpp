@@ -1,4 +1,5 @@
 #include <players/neural/neural_mcts_player.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -24,7 +25,9 @@ TEST(NeuralMctsTest, OnePredictionPerNodeGuidesExpansionAndAlternatesBackup) {
     Tree nodes{{0, {}, Side::first}};
     FixedModel model;
     std::vector<MctsNodeId> path;
-    const auto step = [&] { return run_neural_mcts_iteration(nodes, path, 4.0, model, [] { return false; }); };
+    const auto step = [&] {
+        return run_neural_mcts_iteration(nodes, path, 4.0, model, [] { return false; });
+    };
 
     ASSERT_EQ(step(), MctsIterationResult::completed);
     ASSERT_EQ(nodes.size(), 2u);
@@ -47,12 +50,14 @@ TEST(NeuralMctsTest, DiscardsLateLeafAndCanRetryWithoutCountingItTwice) {
     FixedModel model;
     std::vector<MctsNodeId> path;
     const auto late = [&] { return model.calls >= 2; };
-    ASSERT_EQ(run_neural_mcts_iteration(nodes, path, 1.0, model, late), MctsIterationResult::aborted);
+    ASSERT_EQ(run_neural_mcts_iteration(nodes, path, 1.0, model, late),
+              MctsIterationResult::aborted);
     ASSERT_EQ(nodes.size(), 2u);
     EXPECT_EQ(nodes[0].visits, 0u);
     EXPECT_EQ(nodes[1].visits, 0u);
     EXPECT_FALSE(nodes[1].prediction);
-    ASSERT_EQ(run_neural_mcts_iteration(nodes, path, 1.0, model, [] { return false; }), MctsIterationResult::completed);
+    ASSERT_EQ(run_neural_mcts_iteration(nodes, path, 1.0, model, [] { return false; }),
+              MctsIterationResult::completed);
     EXPECT_EQ(model.calls, 3);
     EXPECT_EQ(nodes.size(), 2u);
     EXPECT_EQ(nodes[1].visits, 1u);
@@ -63,7 +68,8 @@ TEST(NeuralMctsTest, UsesExactTerminalRewardAndRootEndgameSolver) {
     auto model = std::make_shared<FixedModel>();
     Tree nodes{{0, board, Side::first}};
     std::vector<MctsNodeId> path;
-    ASSERT_EQ(run_neural_mcts_iteration(nodes, path, 1.0, *model, [] { return false; }), MctsIterationResult::completed);
+    ASSERT_EQ(run_neural_mcts_iteration(nodes, path, 1.0, *model, [] { return false; }),
+              MctsIterationResult::completed);
     EXPECT_EQ(model->calls, 1); // Only the nonterminal root.
     EXPECT_DOUBLE_EQ(nodes[0].mean_value(), 1.0);
 
@@ -78,9 +84,11 @@ TEST(NeuralMctsTest, RootOverrideLeavesDescendantSelectionToTheModel) {
     Tree nodes{{0, {}, Side::first}};
     FixedModel model;
     std::vector<MctsNodeId> path;
-    std::array<double, Geometry::board_size> root_priors{1}; // Explore hole 0 instead of the model's hole 6.
+    std::array<double, Geometry::board_size> root_priors{
+        1}; // Explore hole 0 instead of the model's hole 6.
     for (int i = 0; i < 2; ++i) {
-        ASSERT_EQ(run_neural_mcts_iteration(nodes, path, 4, model, [] { return false; }, &root_priors),
+        ASSERT_EQ(run_neural_mcts_iteration(
+                      nodes, path, 4, model, [] { return false; }, &root_priors),
                   MctsIterationResult::completed);
     }
     ASSERT_EQ(nodes.size(), 3u);
@@ -104,12 +112,14 @@ TEST(NeuralMctsTest, EachSearchUsesOneFreshRootDrawAndKeepsCachedModelPriors) {
         Tree nodes{{0, board, Side::first}};
         std::vector<MctsNodeId> path;
         for (int i = 0; i < options.simulation_limit; ++i) {
-            ASSERT_EQ(run_neural_mcts_iteration(nodes, path, options.uct_exploration, *model, stop, &sampled),
+            ASSERT_EQ(run_neural_mcts_iteration(nodes, path, options.uct_exploration, *model, stop,
+                                                &sampled),
                       MctsIterationResult::completed);
         }
         for (const auto& node : nodes) {
             if (node.prediction) {
-                EXPECT_EQ(node.prediction->priors, model->predict({node.board, node.to_move})->priors);
+                EXPECT_EQ(node.prediction->priors,
+                          model->predict({node.board, node.to_move})->priors);
             }
         }
         const auto target = mcts_root_result(nodes, 0).policy_target().value();

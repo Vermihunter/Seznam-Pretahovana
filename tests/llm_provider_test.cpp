@@ -1,7 +1,8 @@
-#include <players/player.hpp>
 #include <llm/provider.hpp>
+#include <players/player.hpp>
 
 #include <gtest/gtest.h>
+
 #include <functional>
 #include <thread>
 
@@ -18,11 +19,14 @@ public:
     std::function<void()> before_return;
 
 private:
-    InferenceResult perform_inference(const InferenceRequest& request, std::stop_token stop) override {
+    InferenceResult perform_inference(const InferenceRequest& request,
+                                      std::stop_token stop) override {
         ++calls;
         last_stop = stop;
-        if (before_return) before_return();
-        return {.outcome = request.messages.back().content, .usage = TokenUsage{3, 5}, .latency = 7ms};
+        if (before_return)
+            before_return();
+        return {
+            .outcome = request.messages.back().content, .usage = TokenUsage{3, 5}, .latency = 7ms};
     }
 };
 
@@ -41,7 +45,8 @@ TEST(LlmProvider, ForwardsTheCallersStopTokenAndReturnsProviderMetadata) {
 
 TEST(LlmProvider, ExpiredSearchDeadlineSkipsInference) {
     SearchLimits limits{.deadline = std::chrono::steady_clock::now() - 1s};
-    InferenceRequest request{.messages = {{Role::user, "choose a move"}}, .deadline = limits.deadline};
+    InferenceRequest request{.messages = {{Role::user, "choose a move"}},
+                             .deadline = limits.deadline};
     EchoProvider provider;
 
     auto result = provider.infer(request);

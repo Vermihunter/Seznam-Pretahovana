@@ -3,8 +3,9 @@
 #include <mock_server/sessions/game_state.hpp>
 #include <mock_server/sessions/game_turn.hpp>
 #include <mock_server/sessions/timestamp.hpp>
-#include <charconv>
 #include <protocol/json/error.hpp>
+
+#include <charconv>
 
 namespace pretahovana::mock_server {
 namespace {
@@ -15,7 +16,8 @@ drogon::HttpResponsePtr unknown_game() {
 }
 
 // Decode the common JSON envelope before checking endpoint-specific fields.
-std::optional<nlohmann::json> request_object(const drogon::HttpRequestPtr& req, drogon::AdviceCallback& reply) {
+std::optional<nlohmann::json> request_object(const drogon::HttpRequestPtr& req,
+                                             drogon::AdviceCallback& reply) {
     auto json = nlohmann::json::parse(req->body(), nullptr, false);
     if (!json.is_object()) {
         reply(error_response(drogon::k400BadRequest, "bad_json", "Expected a JSON object"));
@@ -41,7 +43,8 @@ drogon::HttpResponsePtr move_response(TurnResult result, protocol::Game state) {
 
     // Conflicts include the authoritative game state for client reconciliation.
     error.error = result == TurnResult::finished ? "game_over" : "wrong_ply";
-    error.message = result == TurnResult::finished ? "Game has finished" : "Move refers to an earlier position";
+    error.message =
+        result == TurnResult::finished ? "Game has finished" : "Move refers to an earlier position";
     if (state.status == protocol::GameStatus::lost_on_time) {
         error.error = "lost_on_time";
         error.message = "Move deadline expired";
@@ -76,8 +79,10 @@ void GamesController::list(const drogon::HttpRequestPtr& req, drogon::AdviceCall
     const auto before = number_parameter(req, "before", count + 1, count + 1);
     const auto level = number_parameter(req, "level", 0, 14);
     const auto status = req->getParameter("status");
-    if (!limit || !before || !level || (!status.empty() && status != "playing" && status != "finished")) {
-        reply(error_response(drogon::k400BadRequest, "bad_query", "Invalid game listing filter or cursor"));
+    if (!limit || !before || !level ||
+        (!status.empty() && status != "playing" && status != "finished")) {
+        reply(error_response(drogon::k400BadRequest, "bad_query",
+                             "Invalid game listing filter or cursor"));
         return;
     }
 
@@ -100,11 +105,16 @@ void GamesController::list(const drogon::HttpRequestPtr& req, drogon::AdviceCall
                 return;
             }
             const bool first = session.you_are == Side::first;
-            const protocol::Stones stones{session.board.stone_count(session.you_are),
+            const protocol::Stones stones{
+                session.board.stone_count(session.you_are),
                 session.board.stone_count(first ? Side::second : Side::first)};
-            nlohmann::json row = {{"id", id}, {"level", session.level}, {"ply", session.ply()},
-                {"you_are", first ? "first" : "second"}, {"stones", stones}, {"status", session.status},
-                {"created_at", timestamp(session.created_at)}};
+            nlohmann::json row = {{"id", id},
+                                  {"level", session.level},
+                                  {"ply", session.ply()},
+                                  {"you_are", first ? "first" : "second"},
+                                  {"stones", stones},
+                                  {"status", session.status},
+                                  {"created_at", timestamp(session.created_at)}};
             if (session.match) {
                 row["match"] = *session.match;
             }
@@ -129,9 +139,11 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
     } catch (const std::exception&) {
         const auto level = json->find("level");
         if (level == json->end() || !level->is_number_integer() || *level < 1 || *level > 13) {
-            reply(error_response(drogon::k400BadRequest, "bad_level", "Training level must be an integer from 1 to 13"));
+            reply(error_response(drogon::k400BadRequest, "bad_level",
+                                 "Training level must be an integer from 1 to 13"));
         } else {
-            reply(error_response(drogon::k400BadRequest, "bad_side", "Side must be first, second or random"));
+            reply(error_response(drogon::k400BadRequest, "bad_side",
+                                 "Side must be first, second or random"));
         }
         return;
     }
@@ -144,20 +156,23 @@ void GamesController::create(const drogon::HttpRequestPtr& req, drogon::AdviceCa
     }
 
     if (std::get<TrainingGameError>(result) == TrainingGameError::quota_exhausted) {
-        reply(error_response(drogon::k403Forbidden, "games_used_up", "Training game budget exhausted"));
+        reply(error_response(drogon::k403Forbidden, "games_used_up",
+                             "Training game budget exhausted"));
     } else {
-        reply(error_response(drogon::k429TooManyRequests, "too_many_games", "Active game limit reached"));
+        reply(error_response(drogon::k429TooManyRequests, "too_many_games",
+                             "Active game limit reached"));
     }
 }
 
 // Return the latest session snapshot after accounting for its turn deadline.
-void GamesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply, std::string id) {
+void GamesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&& reply,
+                          std::string id) {
     protocol::Game state;
     // Expiration and snapshotting happen under the same session lock.
     if (store_->update(id, [&](GameSession& session) {
-        expire_turn(session, TurnClock::now());
-        state = game_state(id, session, true);
-    })) {
+            expire_turn(session, TurnClock::now());
+            state = game_state(id, session, true);
+        })) {
         reply(json_response(drogon::k200OK, state));
         return;
     }
@@ -165,7 +180,8 @@ void GamesController::get(const drogon::HttpRequestPtr&, drogon::AdviceCallback&
 }
 
 // Apply a validated move using the arrival time recorded before parsing.
-void GamesController::move(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply, std::string id) {
+void GamesController::move(const drogon::HttpRequestPtr& req, drogon::AdviceCallback&& reply,
+                           std::string id) {
     const auto received = std::chrono::steady_clock::now();
     const auto json = request_object(req, reply);
     if (!json) {
@@ -173,7 +189,8 @@ void GamesController::move(const drogon::HttpRequestPtr& req, drogon::AdviceCall
     }
     for (const auto* key : {"hole", "ply"}) {
         if (!json->contains(key)) {
-            reply(error_response(drogon::k400BadRequest, std::string("missing_") + key, std::string("Missing ") + key));
+            reply(error_response(drogon::k400BadRequest, std::string("missing_") + key,
+                                 std::string("Missing ") + key));
             return;
         }
     }
@@ -183,9 +200,11 @@ void GamesController::move(const drogon::HttpRequestPtr& req, drogon::AdviceCall
     } catch (const std::exception&) {
         const auto& hole = json->at("hole");
         if (!hole.is_number_integer() || hole < 0 || hole >= board_size) {
-            reply(error_response(drogon::k400BadRequest, "bad_hole", "Expected a hole from 0 to 36"));
+            reply(
+                error_response(drogon::k400BadRequest, "bad_hole", "Expected a hole from 0 to 36"));
         } else {
-            reply(error_response(drogon::k400BadRequest, "bad_json", "Expected an integer ply from 0 to 37"));
+            reply(error_response(drogon::k400BadRequest, "bad_json",
+                                 "Expected an integer ply from 0 to 37"));
         }
         return;
     }

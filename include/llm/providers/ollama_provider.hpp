@@ -11,7 +11,8 @@ public:
     explicit OllamaProvider(std::string base_url, http::Timeouts timeouts = {});
 
 private:
-    InferenceResult perform_inference(const InferenceRequest& request, std::stop_token stop) override;
+    InferenceResult perform_inference(const InferenceRequest& request,
+                                      std::stop_token stop) override;
     http::Client client_;
 };
 

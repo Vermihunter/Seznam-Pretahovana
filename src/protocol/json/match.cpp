@@ -1,5 +1,5 @@
-#include <protocol/json/match.hpp>
 #include <protocol/json/fields.hpp>
+#include <protocol/json/match.hpp>
 
 namespace pretahovana::protocol {
 
@@ -30,12 +30,10 @@ void from_json(const nlohmann::json& j, MatchStatus& value) {
 
 // Encode the match games in the wire format.
 void to_json(nlohmann::json& j, const MatchGames& value) {
-    j = {
-        {"total", value.total},
-        {"issued", value.issued},
-        {"finished", value.finished},
-        {"playing", value.playing}
-    };
+    j = {{"total", value.total},
+         {"issued", value.issued},
+         {"finished", value.finished},
+         {"playing", value.playing}};
 }
 
 // Decode the match games from the wire format.
@@ -50,13 +48,11 @@ void from_json(const nlohmann::json& j, MatchGames& value) {
 
 // Encode the match side in the wire format.
 void to_json(nlohmann::json& j, const MatchSide& value) {
-    j = {
-        {"games", value.games},
-        {"won", value.won},
-        {"lost_on_time", value.lost_on_time},
-        {"stones", value.stones},
-        {"avg_stones", detail::nullable(value.avg_stones)}
-    };
+    j = {{"games", value.games},
+         {"won", value.won},
+         {"lost_on_time", value.lost_on_time},
+         {"stones", value.stones},
+         {"avg_stones", detail::nullable(value.avg_stones)}};
 }
 
 // Decode the match side from the wire format.
@@ -78,13 +74,11 @@ void from_json(const nlohmann::json& j, MatchSide& value) {
 
 // Encode the match game in the wire format.
 void to_json(nlohmann::json& j, const MatchGame& value) {
-    j = {
-        {"pair", value.pair},
-        {"game", value.game},
-        {"you_are", value.you_are},
-        {"status", value.status},
-        {"stones", detail::nullable(value.stones)}
-    };
+    j = {{"pair", value.pair},
+         {"game", value.game},
+         {"you_are", value.you_are},
+         {"status", value.status},
+         {"stones", detail::nullable(value.stones)}};
 }
 
 // Decode the match game from the wire format.
@@ -102,18 +96,16 @@ void from_json(const nlohmann::json& j, MatchGame& value) {
 
 // Encode the match in the wire format.
 void to_json(nlohmann::json& j, const Match& value) {
-    j = {
-        {"id", value.id},
-        {"level", value.level},
-        {"pairs", value.pairs},
-        {"status", value.status},
-        {"games", value.games},
-        {"first", value.first},
-        {"second", value.second},
-        {"stones", value.stones},
-        {"created_at", value.created_at},
-        {"closes_at", value.closes_at}
-    };
+    j = {{"id", value.id},
+         {"level", value.level},
+         {"pairs", value.pairs},
+         {"status", value.status},
+         {"games", value.games},
+         {"first", value.first},
+         {"second", value.second},
+         {"stones", value.stones},
+         {"created_at", value.created_at},
+         {"closes_at", value.closes_at}};
     detail::put(j, "finished_at", value.finished_at);
     detail::put(j, "list", value.list);
 }
@@ -138,10 +130,7 @@ void from_json(const nlohmann::json& j, Match& value) {
 
 // Encode the next in the wire format.
 void to_json(nlohmann::json& j, const Next& value) {
-    j = {
-        {"game", detail::nullable(value.game)},
-        {"match", value.match}
-    };
+    j = {{"game", detail::nullable(value.game)}, {"match", value.match}};
 }
 
 // Decode the next from the wire format.

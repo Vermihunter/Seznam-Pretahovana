@@ -7,7 +7,7 @@
 namespace pretahovana {
 
 // One orientation of a hex board, mapping each source hole to its destination.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class HexSymmetry {
 public:
     // Six rotations (identity first), then the same rotations after reflecting across q = r.
@@ -20,7 +20,8 @@ public:
                     Axial cell = mirror ? Axial{source.r, source.q} : source;
                     for (int turn = 0; turn < 6; ++turn) {
                         auto& symmetry = result[6 * mirror + turn];
-                        const auto destination = static_cast<std::uint8_t>(Geometry::to_hole(cell).value());
+                        const auto destination =
+                            static_cast<std::uint8_t>(Geometry::to_hole(cell).value());
                         symmetry.destinations_[hole] = destination;
                         symmetry.sources_[destination] = hole;
                         cell = {-cell.r, cell.q + cell.r}; // Rotate by one sixth of a turn.

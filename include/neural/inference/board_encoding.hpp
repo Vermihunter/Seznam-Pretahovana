@@ -1,7 +1,7 @@
 #pragma once
 
-#include <search/mcts/mcts_position.hpp>
 #include <search/alphabeta/position_key.hpp>
+#include <search/mcts/mcts_position.hpp>
 
 #include <ATen/ops/empty.h>
 
@@ -11,7 +11,7 @@
 namespace pretahovana::neural {
 
 // Fill one feature row from already-relative bitboards.
-template<class Geometry>
+template <class Geometry>
 void encode_stone_planes(at::TensorAccessor<float, 1> row, Bitboard own, Bitboard opponent) {
     constexpr int holes = Geometry::board_size;
     for (int hole = 0; hole < holes; ++hole) {
@@ -22,7 +22,7 @@ void encode_stone_planes(at::TensorAccessor<float, 1> row, Bitboard own, Bitboar
 }
 
 // Encode one CPU float32 row per position: own stones, then opponent stones, in hole order.
-template<class Geometry>
+template <class Geometry>
 at::Tensor encode_boards(std::span<const MctsPosition<Geometry>> positions) {
     constexpr int holes = Geometry::board_size;
     const auto options = at::TensorOptions().device(at::kCPU).dtype(at::kFloat);
@@ -37,7 +37,7 @@ at::Tensor encode_boards(std::span<const MctsPosition<Geometry>> positions) {
 }
 
 // Encode a single position as a flat vector of twice the geometry's hole count.
-template<class Geometry>
+template <class Geometry>
 at::Tensor encode_board(const MctsPosition<Geometry>& position) {
     return encode_boards<Geometry>({&position, 1}).squeeze(0);
 }

@@ -8,14 +8,15 @@
 namespace pretahovana {
 
 // Node IDs are local to one root. Preparing a new root compacts the retained subtree.
-template<class Geometry>
+template <class Geometry>
 struct MctsTree {
     MctsNodePool<Geometry> nodes;
     int max_depth{};
 
     // Return the number of retained nodes. A miss starts a new tree at the requested position.
-    template<class ShouldStop>
-    std::size_t prepare(Board<Geometry> board, Side side, std::uint64_t node_limit, ShouldStop&& stop) {
+    template <class ShouldStop>
+    std::size_t prepare(Board<Geometry> board, Side side, std::uint64_t node_limit,
+                        ShouldStop&& stop) {
         // A terminal root or zero-node budget cannot own a tree.
         if (!node_limit || board.is_terminal()) {
             *this = {};
@@ -37,9 +38,9 @@ struct MctsTree {
 
 private:
     // Follow only placements consistent with the observed board and verify the side and colors.
-    template<class ShouldStop>
-    std::optional<MctsNodeId> find_descendant(MctsNodeId id, const Board<Geometry>& board, Side side,
-                                              ShouldStop& stop) const {
+    template <class ShouldStop>
+    std::optional<MctsNodeId> find_descendant(MctsNodeId id, const Board<Geometry>& board,
+                                              Side side, ShouldStop& stop) const {
         if (stop()) {
             return std::nullopt;
         }
@@ -47,7 +48,8 @@ private:
         const auto& node = nodes[id];
         const auto occupied = node.board.occupancy();
         if (occupied == board.occupancy()) {
-            if (id != 0 && node.to_move == side && node.board.first_stones() == board.first_stones() &&
+            if (id != 0 && node.to_move == side &&
+                node.board.first_stones() == board.first_stones() &&
                 node.board.second_stones() == board.second_stones()) {
                 return id;
             }
@@ -71,7 +73,7 @@ private:
     }
 
     // Publish the compacted subtree only after all descendants fit within the limits.
-    template<class ShouldStop>
+    template <class ShouldStop>
     bool retain(MctsNodeId root, std::uint64_t node_limit, ShouldStop& stop) {
         MctsTree retained;
         // The index in this breadth-first list is also the new node ID.

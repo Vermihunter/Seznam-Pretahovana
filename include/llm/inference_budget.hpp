@@ -1,7 +1,7 @@
 #pragma once
 
-#include <players/player.hpp>
 #include <llm/provider.hpp>
+#include <players/player.hpp>
 
 namespace pretahovana::llm {
 
@@ -11,7 +11,8 @@ class InferenceBudget {
     using Clock = std::chrono::steady_clock;
 
 public:
-    InferenceBudget(SearchLimits limits, Clock::duration max_duration, Clock::time_point start = Clock::now()) {
+    InferenceBudget(SearchLimits limits, Clock::duration max_duration,
+                    Clock::time_point start = Clock::now()) {
         limits.reserve_return_time(start); // Leave time to return the legal fallback.
         deadline_ = limits.deadline;
         const auto cap = std::max(max_duration, Clock::duration::zero());
@@ -26,8 +27,9 @@ public:
     }
 
     // Build the request only if time remains. The provider rechecks after construction.
-    template<class BuildRequest>
-    [[nodiscard]] InferenceResult infer(Provider& provider, BuildRequest build_request, std::stop_token stop = {}) const {
+    template <class BuildRequest>
+    [[nodiscard]] InferenceResult infer(Provider& provider, BuildRequest build_request,
+                                        std::stop_token stop = {}) const {
         if (auto error = interruption(stop)) {
             return {.outcome = std::move(*error)};
         }

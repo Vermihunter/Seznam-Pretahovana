@@ -1,8 +1,9 @@
 #include <training/reinforcement/json_file.hpp>
 
-#include <stdexcept>
-#include <fstream>
 #include <nlohmann/json.hpp>
+
+#include <fstream>
+#include <stdexcept>
 
 namespace pretahovana::training {
 

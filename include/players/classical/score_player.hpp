@@ -12,6 +12,7 @@ public:
     ~ScorePlayer() override;
     SearchResult choose_move(const Board<>& board, Side side, SearchLimits limits) override;
     void reset() override;
+
 private:
     struct State;
     std::unique_ptr<State> state_;

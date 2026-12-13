@@ -11,7 +11,8 @@ using namespace std::chrono;
 // The API uses UTC timestamps such as 2026-11-05T12:09:05.000Z.
 std::optional<sys_time<milliseconds>> utc_deadline(std::string_view text) {
     if (text.size() < 20 || text.back() != 'Z' || text[4] != '-' || text[7] != '-' ||
-        text[10] != 'T' || text[13] != ':' || text[16] != ':') return std::nullopt;
+        text[10] != 'T' || text[13] != ':' || text[16] != ':')
+        return std::nullopt;
 
     auto number = [text](int offset, int length) {
         const auto field = text.substr(offset, length);
@@ -29,7 +30,8 @@ std::optional<sys_time<milliseconds>> utc_deadline(std::string_view text) {
     int ms = 0;
     if (text.size() > 20) {
         const auto fraction = text.substr(20, text.size() - 21);
-        if (text[19] != '.' || fraction.empty() || fraction.find_first_not_of("0123456789") != fraction.npos)
+        if (text[19] != '.' || fraction.empty() ||
+            fraction.find_first_not_of("0123456789") != fraction.npos)
             return std::nullopt;
         int place = 100;
         for (char digit : fraction.substr(0, 3)) {
@@ -42,7 +44,8 @@ std::optional<sys_time<milliseconds>> utc_deadline(std::string_view text) {
 } // namespace
 
 SearchLimits search_limits(const protocol::Game& game, std::chrono::milliseconds reserve) {
-    if (!game.received_at || !game.deadline || !game.move_limit_ms) return {steady_clock::time_point::min()};
+    if (!game.received_at || !game.deadline || !game.move_limit_ms)
+        return {steady_clock::time_point::min()};
     const auto receipt = *game.received_at;
     const auto deadline = utc_deadline(*game.deadline);
     if (!deadline)

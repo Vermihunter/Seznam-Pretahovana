@@ -10,7 +10,7 @@ struct PositionKey {
     Bitboard opponent;
     int hole_count; // Each supported hex radius has a distinct hole count.
 
-    template<class Geometry>
+    template <class Geometry>
     static constexpr PositionKey from(const Board<Geometry>& board, Side to_move) {
         if (to_move == Side::first) {
             return {board.first_stones(), board.second_stones(), Geometry::board_size};

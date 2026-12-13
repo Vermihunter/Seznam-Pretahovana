@@ -1,7 +1,7 @@
 #pragma once
 
-#include <search/mcts/mcts_policies.hpp>
 #include <search/mcts/mcts_child_selection.hpp>
+#include <search/mcts/mcts_policies.hpp>
 #include <search/mcts/uct_score.hpp>
 
 #include <limits>
@@ -13,9 +13,10 @@ namespace pretahovana {
 
 // Follow the selection policy from root to the first terminal or expandable node.
 // Equal scores keep child insertion order, so a seeded expansion order gives repeatable paths.
-template<class Geometry>
-void select_mcts_path(const MctsNodePool<Geometry>& tree, MctsNodeId root, double exploration_constant,
-                      std::vector<MctsNodeId>& path, const MctsPolicies<Geometry>& policies = {}) {
+template <class Geometry>
+void select_mcts_path(const MctsNodePool<Geometry>& tree, MctsNodeId root,
+                      double exploration_constant, std::vector<MctsNodeId>& path,
+                      const MctsPolicies<Geometry>& policies = {}) {
     path.clear();
     path.push_back(root);
     for (;;) {
@@ -30,7 +31,8 @@ void select_mcts_path(const MctsNodePool<Geometry>& tree, MctsNodeId root, doubl
         const auto best = detail::highest_scoring_child(parent, [&](MctsNodeId id) {
             const auto& child = tree.at(id);
             const auto move = child.incoming_move;
-            if (!move || move->hole >= Geometry::board_size || (legal & (Bitboard{1} << move->hole)) == 0) {
+            if (!move || move->hole >= Geometry::board_size ||
+                (legal & (Bitboard{1} << move->hole)) == 0) {
                 return -std::numeric_limits<double>::infinity();
             }
 
@@ -46,7 +48,7 @@ void select_mcts_path(const MctsNodePool<Geometry>& tree, MctsNodeId root, doubl
 }
 
 // Return an owned path when the caller has no reusable scratch storage.
-template<class Geometry>
+template <class Geometry>
 std::vector<MctsNodeId> select_mcts_path(const MctsNodePool<Geometry>& tree, MctsNodeId root,
                                          double exploration_constant) {
     std::vector<MctsNodeId> path;

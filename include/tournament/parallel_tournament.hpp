@@ -9,7 +9,7 @@
 namespace pretahovana {
 
 // Run independent opening pairs concurrently and preserve pair and seat order in the result.
-template<class Geometry = CompetitionGeometry, class PlayPair>
+template <class Geometry = CompetitionGeometry, class PlayPair>
 std::vector<GameResult<Geometry>> run_parallel_pairs(std::size_t game_count,
                                                      std::size_t max_workers, PlayPair play_pair) {
     if (max_workers == 0 || game_count % 2 != 0) {
@@ -36,7 +36,7 @@ std::vector<GameResult<Geometry>> run_parallel_pairs(std::size_t game_count,
 }
 
 // Each factory returns a fresh player for the supplied pair seed.
-template<class Geometry = CompetitionGeometry, class MakeA, class MakeB>
+template <class Geometry = CompetitionGeometry, class MakeA, class MakeB>
 std::vector<GameResult<Geometry>> run_parallel_tournament(
     MakeA make_a, MakeB make_b, std::size_t game_count, std::uint32_t opening_seed,
     std::size_t max_workers,

@@ -1,8 +1,9 @@
 #include <mock_server/server_config.hpp>
 
+#include <dotenv.h>
+
 #include <charconv>
 #include <cstdlib>
-#include <dotenv.h>
 #include <stdexcept>
 #include <string>
 
@@ -10,9 +11,12 @@ namespace pretahovana::mock_server {
 
 namespace {
 
-std::optional<std::string_view> setting_value(const char* key, std::optional<std::string_view> override_value) {
-    if (override_value) return override_value;
-    if (const char* value = std::getenv(key)) return value;
+std::optional<std::string_view> setting_value(const char* key,
+                                              std::optional<std::string_view> override_value) {
+    if (override_value)
+        return override_value;
+    if (const char* value = std::getenv(key))
+        return value;
     return std::nullopt;
 }
 
@@ -31,29 +35,38 @@ std::chrono::milliseconds parse_milliseconds(std::string_view value, std::string
     const auto end = value.data() + value.size();
     const auto [pos, error] = std::from_chars(value.data(), end, ms);
     if (error != std::errc{} || pos != end || ms < 0)
-        throw std::invalid_argument("Expected nonnegative milliseconds for " + std::string(setting));
+        throw std::invalid_argument("Expected nonnegative milliseconds for " +
+                                    std::string(setting));
     return std::chrono::milliseconds(ms);
 }
 
 std::vector<MoveFault> parse_move_faults(std::string_view text) {
     std::vector<MoveFault> steps;
-    if (text.empty()) return steps;
+    if (text.empty())
+        return steps;
     while (true) {
         const auto comma = text.find(',');
         const auto step = text.substr(0, comma);
-        if (step == "pass") steps.push_back(MoveFault::pass);
-        else if (step == "unavailable") steps.push_back(MoveFault::unavailable);
-        else if (step == "malformed") steps.push_back(MoveFault::malformed);
-        else if (step == "drop") steps.push_back(MoveFault::drop);
-        else throw std::invalid_argument("Invalid step in MOCK_MOVE_FAULTS: " + std::string(step));
-        if (comma == text.npos) return steps;
+        if (step == "pass")
+            steps.push_back(MoveFault::pass);
+        else if (step == "unavailable")
+            steps.push_back(MoveFault::unavailable);
+        else if (step == "malformed")
+            steps.push_back(MoveFault::malformed);
+        else if (step == "drop")
+            steps.push_back(MoveFault::drop);
+        else
+            throw std::invalid_argument("Invalid step in MOCK_MOVE_FAULTS: " + std::string(step));
+        if (comma == text.npos)
+            return steps;
         text.remove_prefix(comma + 1);
     }
 }
 
 } // namespace
 
-void load_server_config(Options& options, const std::string& env_file, const ServerOverrides& overrides) {
+void load_server_config(Options& options, const std::string& env_file,
+                        const ServerOverrides& overrides) {
     dotenv::env.load_dotenv(env_file, false, false);
     if (auto limit = setting_value("MOCK_MOVE_LIMIT_MS", overrides.move_limit)) {
         options.timing.limit = parse_milliseconds(*limit, "MOCK_MOVE_LIMIT_MS");

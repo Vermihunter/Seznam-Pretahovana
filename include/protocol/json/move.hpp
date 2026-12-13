@@ -1,6 +1,7 @@
 #pragma once
 
 #include <protocol/move.hpp>
+
 #include <nlohmann/json.hpp>
 
 namespace pretahovana::protocol {

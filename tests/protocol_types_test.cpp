@@ -1,4 +1,5 @@
 #include <protocol/types.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana::protocol {
@@ -7,9 +8,13 @@ namespace {
 TEST(ProtocolTypesTest, ClientOwnsXWhenPlayingSecond) {
     const CreateGameRequest request{5};
     EXPECT_EQ(request.side, RequestedSide::random);
-    const Game game{.you_are = Side::second, .status = GameStatus::playing, .ply = 5,
-                    .to_move = ToMove::you, .board = ".....o.....xx.....o...........o......",
-                    .stones = {2, 3}, .last_moves = {{MoveAuthor::opening, Stone::x, 11, {}, {}}}};
+    const Game game{.you_are = Side::second,
+                    .status = GameStatus::playing,
+                    .ply = 5,
+                    .to_move = ToMove::you,
+                    .board = ".....o.....xx.....o...........o......",
+                    .stones = {2, 3},
+                    .last_moves = {{MoveAuthor::opening, Stone::x, 11, {}, {}}}};
     EXPECT_EQ(game.board[game.last_moves.front().hole], 'x');
     EXPECT_EQ(game.last_moves.front().stone, Stone::x);
     EXPECT_FALSE(game.last_moves.front().ms);

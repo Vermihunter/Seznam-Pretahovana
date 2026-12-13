@@ -1,31 +1,37 @@
 #pragma once
 
+#include <evaluation/material_evaluator.hpp>
 #include <search/alphabeta/alpha_beta_options.hpp>
 #include <search/alphabeta/iterative_deepening.hpp>
-#include <evaluation/material_evaluator.hpp>
+
 #include <memory>
 #include <utility>
 
 namespace pretahovana {
 
 // Each player owns its evaluator. Search work and counters are local to one move.
-template<class Geometry = CompetitionGeometry, class Evaluator = MaterialEvaluator<Geometry>>
+template <class Geometry = CompetitionGeometry, class Evaluator = MaterialEvaluator<Geometry>>
 class AlphaBetaPlayer final : public IPlayer<Geometry> {
 public:
-    explicit AlphaBetaPlayer(AlphaBetaOptions options = {}, Evaluator evaluator = {},
-                             std::shared_ptr<const PolicyValuePredictor<Geometry>> ordering_policy = {})
-        : options_(options), evaluator_(std::move(evaluator)), ordering_policy_(std::move(ordering_policy)) {
+    explicit AlphaBetaPlayer(
+        AlphaBetaOptions options = {}, Evaluator evaluator = {},
+        std::shared_ptr<const PolicyValuePredictor<Geometry>> ordering_policy = {})
+        : options_(options), evaluator_(std::move(evaluator)),
+          ordering_policy_(std::move(ordering_policy)) {
         options_.validate();
-        if (options_.reuse_table_between_moves && options_.table_bytes >= TranspositionTable::bytes_per_slot)
+        if (options_.reuse_table_between_moves &&
+            options_.table_bytes >= TranspositionTable::bytes_per_slot)
             game_table_.emplace(options_.table_bytes);
     }
 
     void reset() override {
-        if (first_moves_on_even_ply_) game_table_->clear();
+        if (first_moves_on_even_ply_)
+            game_table_->clear();
         first_moves_on_even_ply_.reset();
     }
 
-    SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) override {
+    SearchResult choose_move(const Board<Geometry>& board, Side side,
+                             SearchLimits limits) override {
         limits.node_limit = std::min(limits.node_limit, options_.node_limit);
         limits.reserve_return_time(std::chrono::steady_clock::now());
         const int empty = std::popcount(board.legal_moves());
@@ -35,13 +41,16 @@ public:
             // custom evaluators even if the caller switches who started the game.
             const bool even_ply = (Geometry::board_size - empty) % 2 == 0;
             const bool first_on_even_ply = (side == Side::first) == even_ply;
-            if (first_moves_on_even_ply_ && *first_moves_on_even_ply_ != first_on_even_ply) reset();
+            if (first_moves_on_even_ply_ && *first_moves_on_even_ply_ != first_on_even_ply)
+                reset();
             first_moves_on_even_ply_ = first_on_even_ply;
         }
-        const auto search = iterative_deepening(board, side, evaluator_, limits, target_depth, options_.table_bytes,
-                                                ordering_policy_.get(), game_table_ ? &*game_table_ : nullptr);
+        const auto search =
+            iterative_deepening(board, side, evaluator_, limits, target_depth, options_.table_bytes,
+                                ordering_policy_.get(), game_table_ ? &*game_table_ : nullptr);
         const auto exact_score = search.completed_depth == empty ? search.score : std::nullopt;
-        return {search.move, search.nodes_visited, search.elapsed, search.cutoffs, search.completed_depth, exact_score};
+        return {search.move,    search.nodes_visited,   search.elapsed,
+                search.cutoffs, search.completed_depth, exact_score};
     }
 
 private:

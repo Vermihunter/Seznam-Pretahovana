@@ -22,7 +22,8 @@ void save_model_checkpoint(const std::filesystem::path& path, const PolicyValueN
                            const std::string& model_id);
 
 // Check the format, encoding and weights. Pass nullopt to accept the checkpoint's own board size.
-ModelCheckpoint load_model_checkpoint(const std::filesystem::path& path,
-                                      std::optional<int> expected_holes = CompetitionGeometry::board_size);
+ModelCheckpoint
+load_model_checkpoint(const std::filesystem::path& path,
+                      std::optional<int> expected_holes = CompetitionGeometry::board_size);
 
 } // namespace pretahovana::neural

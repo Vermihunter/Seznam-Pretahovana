@@ -1,9 +1,10 @@
-#include <players/classical/greedy_player.hpp>
 #include <http/competition/match_checkpoint.hpp>
+#include <players/classical/greedy_player.hpp>
+
+#include <gtest/gtest.h>
 
 #include <cstdlib>
 #include <fstream>
-#include <gtest/gtest.h>
 
 namespace {
 using namespace pretahovana;

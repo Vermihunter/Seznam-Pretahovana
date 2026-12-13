@@ -1,6 +1,7 @@
-#include <tournament/reporting/tournament_export.hpp>
 #include <players/classical/random_player.hpp>
+#include <tournament/reporting/tournament_export.hpp>
 #include <tournament/tournament.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -9,7 +10,8 @@ TEST(TournamentExportTest, ParsedGamesReproduceScoresAcrossSwappedSeats) {
     RandomPlayer<> a(17), b(29);
     auto games = run_paired_tournament(a, b, 4, 42);
     games[1].timed_out_by = Side::second;
-    TournamentConfig config{42, {"Random A", 17}, {"Random B", 29}, std::chrono::milliseconds(30), 1};
+    TournamentConfig config{
+        42, {"Random A", 17}, {"Random B", 29}, std::chrono::milliseconds(30), 1};
     const auto doc = nlohmann::json::parse(export_tournament(config, games));
     EXPECT_EQ(doc.at("config").at("a").at("seed"), 17);
     EXPECT_EQ(doc.at("config").at("b").at("type"), "Random B");

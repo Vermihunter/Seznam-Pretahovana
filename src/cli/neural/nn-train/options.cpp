@@ -1,6 +1,6 @@
+#include <cli/common/cli_arguments.hpp>
 #include <cli/neural/nn-train/options.hpp>
 
-#include <cli/common/cli_arguments.hpp>
 #include <CLI/CLI.hpp>
 
 #include <cmath>
@@ -10,7 +10,7 @@ namespace pretahovana::cli {
 namespace {
 
 // Keep the decimal grammar and finite lower bounds used by training checkpoints.
-template<class Number, class Destination>
+template <class Number, class Destination>
 void add_number(CLI::App& app, const std::string& flag, Destination& destination, Number minimum) {
     auto assign = [flag, minimum, &destination](const std::string& text) {
         const auto value = option_number(flag, text, minimum);
@@ -27,9 +27,10 @@ void add_number(CLI::App& app, const std::string& flag, Destination& destination
 
 // Bind training paths and runtime controls directly to the application settings.
 void add_inputs(CLI::App& app, TrainOptions& options) {
-    app.add_option_function<std::string>("--dataset", [&options](const std::string& path) {
-        options.datasets.emplace_back(path);
-    })->trigger_on_parse();
+    app.add_option_function<std::string>(
+           "--dataset",
+           [&options](const std::string& path) { options.datasets.emplace_back(path); })
+        ->trigger_on_parse();
 
     app.add_option("--output", options.output);
     app.add_option("--warm-start", options.warm_start);
@@ -102,7 +103,8 @@ void validate_inputs(const TrainOptions& options, const std::set<std::string_vie
 
     for (const auto flag : seen) {
         if (flag != "--resume" && flag != "--output" && flag != "--epochs" && flag != "--device") {
-            throw std::invalid_argument("Resume restores " + std::string(flag) + " from the checkpoint");
+            throw std::invalid_argument("Resume restores " + std::string(flag) +
+                                        " from the checkpoint");
         }
     }
 }

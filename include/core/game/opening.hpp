@@ -9,14 +9,14 @@
 
 namespace pretahovana {
 
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 struct Opening {
     std::array<Move, 4> moves{};
     Board<Geometry> board;
 };
 
 // Play the server's four alternating opening moves. First plays again after the opening.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 Opening<Geometry> generate_opening(std::uint32_t seed) {
     Opening<Geometry> opening;
     std::mt19937 rng(seed);

@@ -1,6 +1,7 @@
 #include <search/mcts/mcts_backpropagation.hpp>
 #include <search/mcts/mcts_expansion.hpp>
 #include <search/mcts/mcts_selection.hpp>
+
 #include <gtest/gtest.h>
 
 #include <array>
@@ -53,8 +54,9 @@ TEST(MctsBackpropagationTest, CountsAZeroRewardButSkipsACanceledSimulation) {
 TEST(MctsBackpropagationTest, RejectsInvalidRewardsBeforeChangingStatistics) {
     MctsNodePool<Geometry> tree{{0, Board<Geometry>{}, Side::first}};
     const std::array path{MctsNodeId{0}};
-    for (double invalid : {std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity(),
-                           -std::numeric_limits<double>::infinity(), -1.01, 1.01}) {
+    for (double invalid :
+         {std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity(),
+          -std::numeric_limits<double>::infinity(), -1.01, 1.01}) {
         EXPECT_THROW(backpropagate(tree, path, invalid), std::invalid_argument);
     }
     EXPECT_EQ(tree[0].visits, 0u);

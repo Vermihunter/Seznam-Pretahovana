@@ -26,7 +26,8 @@ namespace pretahovana {
  * @return The policy's reward in [-1, 1], or `std::nullopt` if canceled.
  * @throws std::logic_error If the move is illegal or the reward is nonfinite or outside [-1, 1].
  */
-template<class Geometry, class MovePickPolicy, class ShouldStop, TerminalRewardPolicy<Geometry> Reward = NormalizedStoneMarginReward>
+template <class Geometry, class MovePickPolicy, class ShouldStop,
+          TerminalRewardPolicy<Geometry> Reward = NormalizedStoneMarginReward>
 std::optional<double> rollout(Board<Geometry> board, Side leaf_side, MovePickPolicy&& move_pick,
                               ShouldStop&& should_stop, Reward&& reward = {}) {
     Side to_move = leaf_side;
@@ -41,13 +42,15 @@ std::optional<double> rollout(Board<Geometry> board, Side leaf_side, MovePickPol
         Move move;
         if constexpr (std::invocable<MovePickPolicy&, const Board<Geometry>&, Side, ShouldStop&>) {
             const auto picked = move_pick(std::as_const(board), to_move, should_stop);
-            if (!picked) return std::nullopt;
+            if (!picked)
+                return std::nullopt;
             move = *picked;
         } else {
             move = move_pick(std::as_const(board), to_move);
         }
         const auto next = board.play(to_move, move);
-        if (!next) throw std::logic_error("Rollout policy chose an illegal move");
+        if (!next)
+            throw std::logic_error("Rollout policy chose an illegal move");
         to_move = *next;
     }
     return std::nullopt;

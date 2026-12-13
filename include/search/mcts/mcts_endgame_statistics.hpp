@@ -9,7 +9,8 @@ namespace pretahovana {
 struct MctsEndgameStatistics {
     std::uint64_t nodes_visited{}; // Includes nodes from an interrupted iteration.
     int completed_depth{};
-    std::optional<double> exact_reward; // Terminal margin from the mover's perspective, normalized to [-1, 1].
+    std::optional<double>
+        exact_reward; // Terminal margin from the mover's perspective, normalized to [-1, 1].
 };
 
 } // namespace pretahovana

@@ -3,12 +3,13 @@
 #include <training/dataset/symmetry_augmentation.hpp>
 
 #include <gtest/gtest.h>
+
 #include <set>
 
 namespace pretahovana {
 namespace {
 
-template<class Geometry>
+template <class Geometry>
 void check_permutations() {
     const auto& symmetries = HexSymmetry<Geometry>::all();
     ASSERT_EQ(symmetries.size(), 12u);
@@ -22,7 +23,8 @@ void check_permutations() {
             EXPECT_EQ(symmetry.inverse_transform(mapped), Move{i});
             mapping[i] = mapped.hole;
             destinations |= Bitboard{1} << mapped.hole;
-            EXPECT_EQ(symmetry.transform(Geometry::neighbour_masks[i]), Geometry::neighbour_masks[mapped.hole]);
+            EXPECT_EQ(symmetry.transform(Geometry::neighbour_masks[i]),
+                      Geometry::neighbour_masks[mapped.hole]);
             EXPECT_EQ(symmetries.front().transform(Move{i}), Move{i});
         }
         EXPECT_EQ(destinations, Geometry::valid_cell_mask);
@@ -56,15 +58,19 @@ TEST(HexSymmetryTest, PlayingThenTransformingAgreesWithTransformingThenPlaying) 
     const auto board = Board<>::from_stones(first, second).value();
     ASSERT_EQ(std::popcount(board.captures(Side::first, Move{18})), 2);
     for (const auto& symmetry : HexSymmetry<>::all()) {
-        const auto mapped = Board<>::from_stones(symmetry.transform(first), symmetry.transform(second)).value();
+        const auto mapped =
+            Board<>::from_stones(symmetry.transform(first), symmetry.transform(second)).value();
         EXPECT_EQ(mapped.legal_moves(), symmetry.transform(board.legal_moves()));
         for (Side side : {Side::first, Side::second}) {
             for (std::uint8_t i = 0; i < board_size; ++i) {
                 auto original_after = board;
                 auto mapped_after = mapped;
-                EXPECT_EQ(original_after.play(side, Move{i}), mapped_after.play(side, symmetry.transform(Move{i})));
-                EXPECT_EQ(mapped_after.first_stones(), symmetry.transform(original_after.first_stones()));
-                EXPECT_EQ(mapped_after.second_stones(), symmetry.transform(original_after.second_stones()));
+                EXPECT_EQ(original_after.play(side, Move{i}),
+                          mapped_after.play(side, symmetry.transform(Move{i})));
+                EXPECT_EQ(mapped_after.first_stones(),
+                          symmetry.transform(original_after.first_stones()));
+                EXPECT_EQ(mapped_after.second_stones(),
+                          symmetry.transform(original_after.second_stones()));
             }
         }
     }
@@ -78,7 +84,8 @@ TEST(SymmetryTableTest, ReusesBoundsAndTheOnlyWinningMoveInEveryOrientation) {
     for (auto bound : {ScoreBound::exact, ScoreBound::lower, ScoreBound::upper}) {
         table.store({key, 2, bound, 1, Move{2}});
         for (const auto& symmetry : HexSymmetry<G>::all()) {
-            const PositionKey image{symmetry.transform(key.own), symmetry.transform(key.opponent), G::board_size};
+            const PositionKey image{symmetry.transform(key.own), symmetry.transform(key.opponent),
+                                    G::board_size};
             const auto hit = table.lookup(image);
             ASSERT_TRUE(hit);
             EXPECT_EQ(hit->key, image);
@@ -103,7 +110,8 @@ TEST(SymmetryTableTest, EquivalentNeighboursRemainLegalWhenTwoOrientationsTie) {
     SymmetryTranspositionTable<G> table(TranspositionTable::bytes_per_slot);
     table.store({key, 1, ScoreBound::exact, 1, Move{1}});
     for (const auto& symmetry : HexSymmetry<G>::all()) {
-        const PositionKey image{symmetry.transform(key.own), symmetry.transform(key.opponent), G::board_size};
+        const PositionKey image{symmetry.transform(key.own), symmetry.transform(key.opponent),
+                                G::board_size};
         const auto hit = table.lookup(image);
         ASSERT_TRUE(hit && hit->best_move);
         const auto reply = Bitboard{1} << hit->best_move->hole;
@@ -123,11 +131,13 @@ TEST(SymmetryTableTest, BothSidesMustMatchUnderTheSameTransformation) {
 
 TEST(SymmetryTableTest, MatchesMasksAcrossBytesOnTheLargestSupportedBoard) {
     using G = HexGeometry<4>;
-    const PositionKey key{(1ULL << 60) | (1ULL << 48) | (1ULL << 11), (1ULL << 28) | 1, G::board_size};
+    const PositionKey key{(1ULL << 60) | (1ULL << 48) | (1ULL << 11), (1ULL << 28) | 1,
+                          G::board_size};
     SymmetryTranspositionTable<G> table(TranspositionTable::bytes_per_slot);
     table.store({key, 1, ScoreBound::exact, 1, Move{57}});
     for (const auto& symmetry : HexSymmetry<G>::all()) {
-        const auto hit = table.lookup({symmetry.transform(key.own), symmetry.transform(key.opponent), G::board_size});
+        const auto hit = table.lookup(
+            {symmetry.transform(key.own), symmetry.transform(key.opponent), G::board_size});
         ASSERT_TRUE(hit);
         EXPECT_EQ(hit->best_move, symmetry.transform(Move{57}));
     }

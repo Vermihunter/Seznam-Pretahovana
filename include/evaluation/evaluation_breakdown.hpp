@@ -16,8 +16,8 @@ struct EvaluationBreakdown {
     std::int64_t multi_capture_moves{};
 
     constexpr std::int64_t total() const {
-        return material + permanent + vulnerability + capture_opportunities + connectivity
-             + position + largest_capture + multi_capture_moves;
+        return material + permanent + vulnerability + capture_opportunities + connectivity +
+               position + largest_capture + multi_capture_moves;
     }
 };
 

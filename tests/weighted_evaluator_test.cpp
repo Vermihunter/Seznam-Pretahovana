@@ -1,5 +1,6 @@
-#include <players/classical/alpha_beta_player.hpp>
 #include <evaluation/weighted_evaluator.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+
 #include <gtest/gtest.h>
 
 #include <limits>
@@ -14,7 +15,8 @@ TEST(WeightedEvaluatorTest, DefaultMatchesMaterialOnEverySmallBoard) {
     for (Bitboard first = 0; first <= Small::valid_cell_mask; ++first) {
         for (Bitboard second = 0; second <= Small::valid_cell_mask; ++second) {
             const auto board = Board<Small>::from_stones(first, second);
-            if (!board) continue;
+            if (!board)
+                continue;
             for (const auto side : {Side::first, Side::second}) {
                 ASSERT_EQ(evaluator.evaluate(*board, side), baseline.evaluate(*board, side));
             }
@@ -25,9 +27,14 @@ TEST(WeightedEvaluatorTest, DefaultMatchesMaterialOnEverySmallBoard) {
 TEST(WeightedEvaluatorTest, ExplainsWeightedContributionsAndReversesPerspective) {
     // First has 5,6,7. Second has 11,12. First can flip both at 18.
     const auto board = Board<>::from_stones(0b11100000, Bitboard{3} << 11).value();
-    const WeightedEvaluator<> evaluator({.material = 2, .permanent = 7, .vulnerability = 3,
-        .capture_opportunities = 2, .connectivity = -1, .position = {.interior = 2},
-        .largest_capture = 4, .multi_capture_moves = -2});
+    const WeightedEvaluator<> evaluator({.material = 2,
+                                         .permanent = 7,
+                                         .vulnerability = 3,
+                                         .capture_opportunities = 2,
+                                         .connectivity = -1,
+                                         .position = {.interior = 2},
+                                         .largest_capture = 4,
+                                         .multi_capture_moves = -2});
     for (const Side side : {Side::first, Side::second}) {
         const int sign = side == Side::first ? 1 : -1;
         const auto parts = evaluator.breakdown(board, side);

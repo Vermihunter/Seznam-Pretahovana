@@ -1,10 +1,11 @@
-#include <training/reinforcement/reinforcement.hpp>
-#include <training/reinforcement/candidate_tournament.hpp>
-#include <neural/model/model_checkpoint.hpp>
 #include <neural/inference/device.hpp>
+#include <neural/model/model_checkpoint.hpp>
+#include <training/reinforcement/candidate_tournament.hpp>
+#include <training/reinforcement/reinforcement.hpp>
 #include <training/self_play/teacher_game.hpp>
 
 #include <gtest/gtest.h>
+
 #include <cstdlib>
 #include <fstream>
 
@@ -26,12 +27,18 @@ Json fake_tournament(const ReinforcementIteration& current, int candidate_stones
     const int other = CompetitionGeometry::board_size - candidate_stones;
     Json opening{{"opening_group", UINT64_MAX}};
     Json pair = opening;
-    pair.update(Json{{"candidate_first", candidate_stones}, {"candidate_second", candidate_stones},
-                     {"opponent_first", other}, {"opponent_second", other}});
+    pair.update(Json{{"candidate_first", candidate_stones},
+                     {"candidate_second", candidate_stones},
+                     {"opponent_first", other},
+                     {"opponent_second", other}});
     const Json match{{"games", 2}, {"pairs", {pair}}};
-    return {{"format", "pretahovana-candidate-evaluation-v1"}, {"settings", {{"pairs", 1}}},
-            {"openings", {opening}}, {"candidate", identity(current.candidate)}, {"champion", identity(current.champion)},
-            {"matches", {{"champion", match}, {"mcts", match}, {"alpha-beta-vulnerability", match}}}};
+    return {
+        {"format", "pretahovana-candidate-evaluation-v1"},
+        {"settings", {{"pairs", 1}}},
+        {"openings", {opening}},
+        {"candidate", identity(current.candidate)},
+        {"champion", identity(current.champion)},
+        {"matches", {{"champion", match}, {"mcts", match}, {"alpha-beta-vulnerability", match}}}};
 }
 
 class ReinforcementTest : public testing::Test {
@@ -50,7 +57,10 @@ protected:
         options.training_steps = 3;
         options.batch_size = 8;
     }
-    void TearDown() override { if (!root.empty()) fs::remove_all(root); }
+    void TearDown() override {
+        if (!root.empty())
+            fs::remove_all(root);
+    }
     fs::path root, run, initial;
     ReinforcementOptions options;
 };
@@ -70,16 +80,20 @@ TEST_F(ReinforcementTest, FrozenChampionGeneratesAndOnlyEvaluatedCandidatesAdvan
     const auto original_weights = original.network->named_parameters();
     bool changed = false;
     for (const auto& weight : candidate.network->named_parameters()) {
-        if (!weight.value().equal(original_weights[weight.key()])) changed = true;
+        if (!weight.value().equal(original_weights[weight.key()]))
+            changed = true;
     }
     EXPECT_TRUE(changed);
 
     // Cancel at the evaluation boundary, then retry with the already-published candidate.
     std::stop_source stop;
-    auto interrupted = run_reinforcement(run, initial, options, [&](const auto&, auto) {
-        stop.request_stop();
-        return std::nullopt;
-    }, stop.get_token());
+    auto interrupted = run_reinforcement(
+        run, initial, options,
+        [&](const auto&, auto) {
+            stop.request_stop();
+            return std::nullopt;
+        },
+        stop.get_token());
     EXPECT_FALSE(interrupted.front().promoted.has_value());
     EXPECT_FALSE(fs::exists(run / "iteration-1/evaluated.json"));
     const auto stamp = fs::last_write_time(first.front().candidate);
@@ -117,10 +131,15 @@ TEST_F(ReinforcementTest, PublishedDecisionRepairsInterruptedPointerWithoutReeva
     fs::remove(initial); // The run owns its initial checkpoint.
     const auto pointer = run / "champion.json";
     const auto staging = run / "champion.json.tmp";
-    EXPECT_THROW(run_reinforcement(run, initial, options, [&](const auto& current, auto) {
-        fs::create_directory(staging); // Fail only the pointer publication, after the decision rename.
-        return fake_tournament(current, 19);
-    }), std::ios_base::failure);
+    EXPECT_THROW(
+        run_reinforcement(
+            run, initial, options,
+            [&](const auto& current, auto) {
+                fs::create_directory(
+                    staging); // Fail only the pointer publication, after the decision rename.
+                return fake_tournament(current, 19);
+            }),
+        std::ios_base::failure);
     EXPECT_EQ(read_record(pointer).at("iteration"), 0);
     const auto decision = read_record(run / "iteration-1/evaluated.json");
     EXPECT_EQ(decision.at("outcome"), "accepted");
@@ -169,10 +188,11 @@ TEST_F(ReinforcementTest, RecordsAnOfflineTournamentAndUpgradesAPrePolicyRun) {
     match.opening_pairs = 1;
     match.mcts.simulation_limit = 3;
     match.alpha_beta.node_limit = 8;
-    const auto completed = run_reinforcement(run, initial, options, [&](const auto& current, auto stop) {
-        const auto excluded = training::ReplayBuffer<>::training_openings(run / "replay");
-        return evaluate_candidate(current.candidate, current.champion, match, excluded, stop);
-    }).front();
+    const auto completed =
+        run_reinforcement(run, initial, options, [&](const auto& current, auto stop) {
+            const auto excluded = training::ReplayBuffer<>::training_openings(run / "replay");
+            return evaluate_candidate(current.candidate, current.champion, match, excluded, stop);
+        }).front();
     const auto decision = read_record(run / "iteration-1/evaluated.json");
     const auto& champion_match = decision.at("tournament").at("matches").at("champion");
     EXPECT_EQ(decision.at("mean_paired_margin"), champion_match.at("mean_paired_margin"));
@@ -202,12 +222,14 @@ TEST_F(ReinforcementTest, ReplayingAnUnpublishedTrainingPhaseReproducesWeightsAn
 TEST_F(ReinforcementTest, TeacherHoldoutsRemainExcludedFromGeneratedReplay) {
     training::DatasetWriter<> writer(root / "teacher");
     for (unsigned id = 0; id < 2; ++id) {
-        auto game = training::collect_teacher_game<>(id, options.seed + id,
-            AlphaBetaOptions{.max_depth = 1, .table_bytes = 0}).value();
+        auto game = training::collect_teacher_game<>(
+                        id, options.seed + id, AlphaBetaOptions{.max_depth = 1, .table_bytes = 0})
+                        .value();
         writer.add_game(game.metadata, game.samples);
     }
     writer.publish();
-    training::DatasetSplit<> teachers({root / "teacher"}, {.validation_percent = 50, .test_percent = 0});
+    training::DatasetSplit<> teachers({root / "teacher"},
+                                      {.validation_percent = 50, .test_percent = 0});
     options.games = 2;
     options.mix = {.teacher = 0, .latest = 1, .older = 0};
     const auto report = run_reinforcement(run, initial, options, {}, {}, &teachers);

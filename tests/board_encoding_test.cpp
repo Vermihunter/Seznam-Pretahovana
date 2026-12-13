@@ -28,11 +28,9 @@ TEST(Neural, BoardFeaturesFollowHoleOrderFromTheSideToMove) {
 TEST(Neural, BatchPreservesRowOrderAndSideToMove) {
     using Geometry = HexGeometry<1>;
     using Position = MctsPosition<Geometry>;
-    const std::array positions{
-        Position{Board<Geometry>::from_stones(1, 2).value(), Side::first},
-        Position{Board<Geometry>::from_stones(4, 8).value(), Side::second},
-        Position{Board<Geometry>{}, Side::first}
-    };
+    const std::array positions{Position{Board<Geometry>::from_stones(1, 2).value(), Side::first},
+                               Position{Board<Geometry>::from_stones(4, 8).value(), Side::second},
+                               Position{Board<Geometry>{}, Side::first}};
 
     const auto features = encode_boards<Geometry>(positions);
     ASSERT_EQ(features.dim(), 2);

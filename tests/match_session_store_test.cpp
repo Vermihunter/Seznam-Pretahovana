@@ -1,6 +1,6 @@
+#include <mock_server/sessions/game_session_store.hpp>
 #include <mock_server/sessions/match_session_store.hpp>
 
-#include <mock_server/sessions/game_session_store.hpp>
 #include <gtest/gtest.h>
 
 #include <future>
@@ -86,10 +86,12 @@ TEST(MatchSessionStoreTest, FailedEditsLeaveTheMatchIntact) {
     EXPECT_FALSE(store.get("absent"));
     EXPECT_FALSE(store.update("absent", [](MatchSession&) { FAIL(); }));
 
-    EXPECT_THROW(store.update(id, [](MatchSession& match) {
-        match.pairs[0].as_first = "unissued";
-        throw std::runtime_error("edit failed");
-    }), std::runtime_error);
+    EXPECT_THROW(store.update(id,
+                              [](MatchSession& match) {
+                                  match.pairs[0].as_first = "unissued";
+                                  throw std::runtime_error("edit failed");
+                              }),
+                 std::runtime_error);
     EXPECT_FALSE(store.get(id).value().pairs[0].as_first);
 }
 

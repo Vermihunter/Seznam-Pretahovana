@@ -1,12 +1,14 @@
 #include <evaluation/material_evaluator.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
 namespace {
 
-template<class Geometry>
+template <class Geometry>
 class MaterialEvaluatorTest : public testing::Test {};
-using Geometries = testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
+using Geometries =
+    testing::Types<HexGeometry<1>, HexGeometry<2>, CompetitionGeometry, HexGeometry<4>>;
 TYPED_TEST_SUITE(MaterialEvaluatorTest, Geometries);
 
 TYPED_TEST(MaterialEvaluatorTest, EmptyBoardIsEven) {

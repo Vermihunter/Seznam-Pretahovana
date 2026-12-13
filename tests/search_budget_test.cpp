@@ -1,7 +1,9 @@
-#include <http/competition/search_budget.hpp>
 #include <http/client/response.hpp>
-#include <fstream>
+#include <http/competition/search_budget.hpp>
+
 #include <gtest/gtest.h>
+
+#include <fstream>
 
 namespace {
 using namespace std::chrono;
@@ -11,7 +13,7 @@ protocol::Game fresh_game() {
     protocol::Game game{};
     game.move_limit_ms = 5000;
     game.deadline = "2026-11-05T12:00:05.000Z";
-    const auto wall = sys_days{2026y/November/5} + 12h;
+    const auto wall = sys_days{2026y / November / 5} + 12h;
     game.received_at = protocol::ReceiptTime{steady_clock::time_point{10s}, wall};
     return game;
 }

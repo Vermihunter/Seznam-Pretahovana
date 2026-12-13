@@ -1,7 +1,8 @@
-#include <players/classical/random_player.hpp>
-#include <players/classical/alpha_beta_player.hpp>
-#include <search/alphabeta/negamax.hpp>
 #include <core/game/opening.hpp>
+#include <players/classical/alpha_beta_player.hpp>
+#include <players/classical/random_player.hpp>
+#include <search/alphabeta/negamax.hpp>
+
 #include <gtest/gtest.h>
 
 namespace pretahovana {
@@ -29,7 +30,8 @@ TEST(ExactSearchTest, MatchesEveryOptimalMoveOnSeededEndgamesWithCacheCollisions
         const int oracle_score = exhaustive_negamax(board, side).score;
         for (auto bytes : {one_slot, std::size_t{64 * 1024}}) {
             SCOPED_TRACE(bytes);
-            AlphaBetaPlayer<> solver({.max_depth = 1, .table_bytes = bytes, .endgame_empties = empties});
+            AlphaBetaPlayer<> solver(
+                {.max_depth = 1, .table_bytes = bytes, .endgame_empties = empties});
             const auto root = solver.choose_move(board, side, {});
             ASSERT_EQ(root.exact_score, oracle_score);
             ASSERT_TRUE(root.move);
@@ -39,12 +41,15 @@ TEST(ExactSearchTest, MatchesEveryOptimalMoveOnSeededEndgamesWithCacheCollisions
             for (std::uint8_t hole = 0; hole < board_size; ++hole) {
                 auto child = board;
                 const auto opponent = child.play(side, Move{hole});
-                if (!opponent) continue;
+                if (!opponent)
+                    continue;
                 const int oracle_reply = exhaustive_negamax(child, *opponent).score;
                 const auto reply = solver.choose_move(child, *opponent, {});
                 ASSERT_EQ(reply.exact_score, oracle_reply) << "hole " << int(hole);
-                if (-oracle_reply == oracle_score) expected_moves |= Bitboard{1} << hole;
-                if (-*reply.exact_score == *root.exact_score) optimized_moves |= Bitboard{1} << hole;
+                if (-oracle_reply == oracle_score)
+                    expected_moves |= Bitboard{1} << hole;
+                if (-*reply.exact_score == *root.exact_score)
+                    optimized_moves |= Bitboard{1} << hole;
             }
             EXPECT_EQ(optimized_moves, expected_moves);
             EXPECT_NE(expected_moves & (Bitboard{1} << root.move->hole), 0u);
@@ -88,7 +93,8 @@ TEST(ExactSearchTest, OneNodeShortOfSolvingPreservesTheLastCompletedDepth) {
     AlphaBetaPlayer<Small> solver({.max_depth = 1, .endgame_empties = 4});
     const auto solved = solver.choose_move(tied_board, Side::second, {});
     ASSERT_EQ(solved.exact_score, -3);
-    const auto interrupted = solver.choose_move(tied_board, Side::second, {.node_limit = solved.nodes_visited - 1});
+    const auto interrupted =
+        solver.choose_move(tied_board, Side::second, {.node_limit = solved.nodes_visited - 1});
     AlphaBetaPlayer<Small> depth_three({.max_depth = 3});
     const auto previous = depth_three.choose_move(tied_board, Side::second, {});
     EXPECT_EQ(interrupted.completed_depth, 3);

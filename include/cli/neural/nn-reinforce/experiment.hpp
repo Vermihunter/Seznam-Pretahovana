@@ -1,9 +1,10 @@
 #pragma once
 
+#include <nlohmann/json_fwd.hpp>
+
 #include <filesystem>
 #include <optional>
 #include <vector>
-#include <nlohmann/json_fwd.hpp>
 
 namespace pretahovana::cli {
 

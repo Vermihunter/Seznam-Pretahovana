@@ -1,8 +1,8 @@
 #pragma once
 
-#include <players/player.hpp>
-#include <players/legal_fallback.hpp>
 #include <neural/inference/policy_value_predictor.hpp>
+#include <players/legal_fallback.hpp>
+#include <players/player.hpp>
 
 #include <bit>
 #include <memory>
@@ -10,7 +10,7 @@
 namespace pretahovana {
 
 // Choose a move using the predicted opponent values of legal successors.
-template<class Geometry = CompetitionGeometry>
+template <class Geometry = CompetitionGeometry>
 class NeuralValuePlayer final : public IPlayer<Geometry> {
 public:
     // Bind this player to one predictor and its per-move node cap.
@@ -23,7 +23,8 @@ public:
     }
 
     // Score legal successor boards in hole order. Keep the best completed value, or the first legal move.
-    SearchResult choose_move(const Board<Geometry>& board, Side side, SearchLimits limits) override {
+    SearchResult choose_move(const Board<Geometry>& board, Side side,
+                             SearchLimits limits) override {
         using Clock = std::chrono::steady_clock;
         const auto start = Clock::now();
         limits.reserve_return_time(start);
@@ -52,10 +53,11 @@ public:
 
 private:
     // Generate successors in hole order so each prediction maps back to its legal move.
-    static std::vector<MctsPosition<Geometry>> legal_successors(const Board<Geometry>& board, Side side,
-                                                               Bitboard legal, SearchLimits limits) {
+    static std::vector<MctsPosition<Geometry>>
+    legal_successors(const Board<Geometry>& board, Side side, Bitboard legal, SearchLimits limits) {
         std::vector<MctsPosition<Geometry>> children;
-        while (legal && children.size() < limits.node_limit && std::chrono::steady_clock::now() < limits.deadline) {
+        while (legal && children.size() < limits.node_limit &&
+               std::chrono::steady_clock::now() < limits.deadline) {
             const Move move{static_cast<std::uint8_t>(detail::pop_lowest_hole(legal))};
             auto child = board;
             const Side next = child.play_unchecked(side, move);
@@ -66,7 +68,8 @@ private:
     }
 
     // Minimize the opponent's value, keeping the lowest hole on a tie.
-    static void select_completed_move(SearchResult& result, Bitboard legal, std::span<const double> values) {
+    static void select_completed_move(SearchResult& result, Bitboard legal,
+                                      std::span<const double> values) {
         double lowest = std::numeric_limits<double>::infinity();
         for (double value : values) {
             const Move move{static_cast<std::uint8_t>(detail::pop_lowest_hole(legal))};
@@ -84,15 +87,17 @@ private:
     }
 
     // Preserve the deterministic fallback if the backend cannot supply usable scores.
-    std::vector<double> evaluate(std::span<const MctsPosition<Geometry>> children,
-                                 const typename PolicyValuePredictor<Geometry>::ShouldStop& expired) const {
+    std::vector<double>
+    evaluate(std::span<const MctsPosition<Geometry>> children,
+             const typename PolicyValuePredictor<Geometry>::ShouldStop& expired) const {
         if (children.empty()) {
             return {};
         }
 
         try {
             auto values = predictor_->predict_values(children, expired);
-            if (values.size() <= children.size() && std::ranges::all_of(values, is_valid_mcts_reward)) {
+            if (values.size() <= children.size() &&
+                std::ranges::all_of(values, is_valid_mcts_reward)) {
                 return values;
             }
         } catch (const std::exception&) {

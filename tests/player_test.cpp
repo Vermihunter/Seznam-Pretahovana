@@ -1,4 +1,5 @@
 #include <players/player.hpp>
+
 #include <gtest/gtest.h>
 
 #include <bit>

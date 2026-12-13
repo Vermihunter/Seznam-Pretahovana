@@ -1,13 +1,15 @@
 #include <config/provider_config.hpp>
-#include <tournament/local_game.hpp>
-#include <llm/llm_player.hpp>
-#include <llm/providers/openai_provider.hpp>
 #include <llm/inference_budget.hpp>
+#include <llm/llm_player.hpp>
 #include <llm/prompt/board_state_prompt.hpp>
 #include <llm/prompt/move_response_schema.hpp>
 #include <llm/prompt/move_response_validator.hpp>
 #include <llm/prompt/rules_prompt.hpp>
+#include <llm/providers/openai_provider.hpp>
+#include <tournament/local_game.hpp>
+
 #include <gtest/gtest.h>
+
 #include <cstdlib>
 
 namespace pretahovana::llm {
@@ -16,7 +18,8 @@ using namespace std::chrono_literals;
 using SmallBoard = Board<HexGeometry<1>>;
 
 OpenAIProvider provider() {
-    return OpenAIProvider(std::getenv("OPENAI_FIXTURE_ORIGIN"), {}, std::getenv("OPENAI_FIXTURE_CA"));
+    return OpenAIProvider(std::getenv("OPENAI_FIXTURE_ORIGIN"), {},
+                          std::getenv("OPENAI_FIXTURE_CA"));
 }
 
 InferenceRequest request(const std::string& model, const SmallBoard& board = {}) {
@@ -50,15 +53,17 @@ TEST(OpenAIProviderTest, ExtractsStructuredTextAndChecksItAgainstTheCurrentBoard
     EXPECT_EQ(result.usage->output_tokens, 7);
 
     const auto illegal = client.infer(request("occupied", board));
-    EXPECT_EQ(std::get<MoveResponseError>(validator.validate(std::get<std::string>(illegal.outcome), board, Side::first)),
+    EXPECT_EQ(std::get<MoveResponseError>(
+                  validator.validate(std::get<std::string>(illegal.outcome), board, Side::first)),
               MoveResponseError::illegal_move);
 }
 
 TEST(OpenAIProviderTest, PlaysACompleteLocalGameThroughThePlayerInterface) {
     using Geometry = HexGeometry<1>;
-    auto backend = std::make_unique<OpenAIProvider>(std::getenv("OPENAI_FIXTURE_ORIGIN"), http::Timeouts{},
-                                                    std::getenv("OPENAI_FIXTURE_CA"));
-    LLMPlayer<Geometry> player(std::move(backend), {.name = "success", .max_output_tokens = 128}, 2s);
+    auto backend = std::make_unique<OpenAIProvider>(
+        std::getenv("OPENAI_FIXTURE_ORIGIN"), http::Timeouts{}, std::getenv("OPENAI_FIXTURE_CA"));
+    LLMPlayer<Geometry> player(std::move(backend), {.name = "success", .max_output_tokens = 128},
+                               2s);
     GreedyPlayer<Geometry> opponent;
     const auto game = run_game<Geometry>(player, opponent);
 
@@ -69,7 +74,8 @@ TEST(OpenAIProviderTest, PlaysACompleteLocalGameThroughThePlayerInterface) {
     EXPECT_EQ(game.history.front().move, Move{3});
     // The fixture keeps replying with hole 3 after it is occupied.
     ASSERT_TRUE(player.last_decision());
-    EXPECT_EQ(player.last_decision()->fallback_reason, FallbackReason{MoveResponseError::illegal_move});
+    EXPECT_EQ(player.last_decision()->fallback_reason,
+              FallbackReason{MoveResponseError::illegal_move});
 }
 
 TEST(OpenAIProviderTest, PreservesAvailableCountsWhenTheOtherCountIsMissing) {
@@ -83,10 +89,12 @@ TEST(OpenAIProviderTest, PreservesAvailableCountsWhenTheOtherCountIsMissing) {
 
 TEST(OpenAIProviderTest, DistinguishesRefusalIncompleteHttpAndMalformedOutput) {
     auto client = provider();
-    for (const auto& [model, code] : {
-             std::pair{"refused", ProviderErrorCode::refused}, {"incomplete", ProviderErrorCode::incomplete},
-             {"failed", ProviderErrorCode::model_error}, {"unauthorized", ProviderErrorCode::http_error},
-             {"bad-envelope", ProviderErrorCode::invalid_response}, {"empty", ProviderErrorCode::invalid_response}}) {
+    for (const auto& [model, code] : {std::pair{"refused", ProviderErrorCode::refused},
+                                      {"incomplete", ProviderErrorCode::incomplete},
+                                      {"failed", ProviderErrorCode::model_error},
+                                      {"unauthorized", ProviderErrorCode::http_error},
+                                      {"bad-envelope", ProviderErrorCode::invalid_response},
+                                      {"empty", ProviderErrorCode::invalid_response}}) {
         SCOPED_TRACE(model);
         auto result = client.infer(request(model));
         ASSERT_TRUE(std::holds_alternative<ProviderError>(result.outcome));
@@ -102,8 +110,12 @@ TEST(OpenAIProviderTest, DistinguishesRefusalIncompleteHttpAndMalformedOutput) {
 }
 
 TEST(OpenAIProviderTest, IdentifiesAnOptionRejectedByTheSelectedModel) {
-    const auto config = parse_provider_config({{"provider", "openai"}, {"model", "unsupported-option"},
-        {"temperature", 0.4}, {"top_p", 0.9}, {"reasoning_effort", "high"}, {"max_output_tokens", 128}});
+    const auto config = parse_provider_config({{"provider", "openai"},
+                                               {"model", "unsupported-option"},
+                                               {"temperature", 0.4},
+                                               {"top_p", 0.9},
+                                               {"reasoning_effort", "high"},
+                                               {"max_output_tokens", 128}});
     auto turn = request(config.model.name);
     turn.model = config.model;
     const auto result = provider().infer(turn);

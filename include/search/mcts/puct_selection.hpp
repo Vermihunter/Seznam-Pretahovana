@@ -8,7 +8,7 @@ namespace pretahovana::detail {
 
 // Compare existing children and unexplored moves with the same PUCT formula.
 // Equal scores keep an existing child first, then the lowest unexplored hole.
-template<class Geometry>
+template <class Geometry>
 MctsNodeId select_or_expand_puct(MctsNodePool<Geometry>& tree, MctsNodeId id, double exploration,
                                  const std::array<double, Geometry::board_size>& priors) {
     const auto& parent = tree[id];
