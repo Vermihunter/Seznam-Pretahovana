@@ -94,7 +94,7 @@ Json replay(const Json& fixture, milliseconds cap, bool warm_first) {
         // Both searches follow the recorded trajectory even after they choose differently.
         side = board.play_unchecked(side, Move{static_cast<std::uint8_t>(played)});
     }
-    if (encode_board(board, Side::second) != fixture.at("final_board")) throw std::runtime_error("Bad final board");
+    if (encode_board(board, Side::second) != fixture.at("final_board").get<std::string>()) throw std::runtime_error("Bad final board");
     std::cerr << "Replayed " << fixture.at("result") << '\n';
     return {{"recorded_result", fixture.at("result")}, {"turns", turns}};
 }
