@@ -1,4 +1,4 @@
-#include <http/client.hpp>
+#include <http/client/client.hpp>
 #include <protocol/json/training.hpp>
 
 #include <gtest/gtest.h>

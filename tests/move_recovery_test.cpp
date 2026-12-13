@@ -1,6 +1,6 @@
-#include <http/client.hpp>
-#include <http/game_log.hpp>
-#include <http/move_recovery.hpp>
+#include <http/client/client.hpp>
+#include <http/competition/game_log.hpp>
+#include <http/competition/move_recovery.hpp>
 
 #include <cstdlib>
 #include <gtest/gtest.h>

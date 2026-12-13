@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../remote_player_options.hpp"
-#include <http/client.hpp>
+#include <http/client/client.hpp>
 #include <optional>
 #include <string_view>
 

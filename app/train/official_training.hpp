@@ -1,6 +1,6 @@
 #pragma once
 
-#include <http/client.hpp>
+#include <http/client/client.hpp>
 
 namespace pretahovana::train {
 

@@ -1,5 +1,5 @@
 #include <players/classical/greedy_player.hpp>
-#include <http/game_scheduler.hpp>
+#include <http/competition/game_scheduler.hpp>
 
 #include <array>
 #include <condition_variable>

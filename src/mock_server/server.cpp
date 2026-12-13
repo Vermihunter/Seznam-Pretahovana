@@ -1,11 +1,11 @@
 #include <mock_server/server.hpp>
 
 #include <drogon/HttpAppFramework.h>
-#include <mock_server/bearer_auth.hpp>
-#include <mock_server/responses.hpp>
-#include <mock_server/games_controller.hpp>
-#include <mock_server/matches_controller.hpp>
-#include <mock_server/rules_controller.hpp>
+#include <mock_server/middleware/bearer_auth.hpp>
+#include <mock_server/controllers/responses.hpp>
+#include <mock_server/controllers/games_controller.hpp>
+#include <mock_server/controllers/matches_controller.hpp>
+#include <mock_server/controllers/rules_controller.hpp>
 
 #include <iostream>
 

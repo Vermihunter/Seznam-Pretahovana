@@ -2,7 +2,7 @@
 #include "official_training.hpp"
 #include "report.hpp"
 
-#include <http/game_scheduler.hpp>
+#include <http/competition/game_scheduler.hpp>
 
 #include <algorithm>
 #include <iostream>

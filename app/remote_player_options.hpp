@@ -9,7 +9,7 @@
 #include <players/player_factory.hpp>
 #include <players/classical/random_player.hpp>
 #include <evaluation/weighted_evaluator.hpp>
-#include <http/client.hpp>
+#include <http/client/client.hpp>
 
 #include <charconv>
 #include <string_view>

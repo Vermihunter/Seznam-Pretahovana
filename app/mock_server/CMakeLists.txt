@@ -20,15 +20,15 @@ endif()
 set(server_src "${PROJECT_SOURCE_DIR}/src/mock_server")
 add_executable(mock_server
     main.cpp
-    ${server_src}/move_fault_middleware.cpp
-    ${server_src}/network_delay_middleware.cpp
+    ${server_src}/middleware/move_fault_middleware.cpp
+    ${server_src}/middleware/network_delay_middleware.cpp
     ${server_src}/server_config.cpp
     ${server_src}/server.cpp
-    ${server_src}/health_controller.cpp
-    ${server_src}/games_controller.cpp
-    ${server_src}/account.cpp
-    ${server_src}/matches_controller.cpp
-    ${server_src}/rules_controller.cpp
-    ${server_src}/bearer_auth.cpp
-    ${server_src}/responses.cpp)
+    ${server_src}/controllers/health_controller.cpp
+    ${server_src}/controllers/games_controller.cpp
+    ${server_src}/controllers/account.cpp
+    ${server_src}/controllers/matches_controller.cpp
+    ${server_src}/controllers/rules_controller.cpp
+    ${server_src}/middleware/bearer_auth.cpp
+    ${server_src}/controllers/responses.cpp)
 target_link_libraries(mock_server PRIVATE cpp_dotenv mock_server_sessions ${mock_http_library})

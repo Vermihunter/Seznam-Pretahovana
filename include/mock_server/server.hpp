@@ -1,9 +1,9 @@
 #pragma once
 
-#include <mock_server/game_session_store.hpp>
-#include <mock_server/match_session.hpp>
-#include <mock_server/network_delay.hpp>
-#include <mock_server/move_fault.hpp>
+#include <mock_server/sessions/game_session_store.hpp>
+#include <mock_server/sessions/match_session.hpp>
+#include <mock_server/middleware/network_delay.hpp>
+#include <mock_server/middleware/move_fault.hpp>
 #include <cstdint>
 #include <string>
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <http/remote_game.hpp>
+#include <http/competition/remote_game.hpp>
 #include <protocol/json/game.hpp>
 
 #include <map>

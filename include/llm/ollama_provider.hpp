@@ -1,6 +1,6 @@
 #pragma once
 
-#include <http/client.hpp>
+#include <http/client/client.hpp>
 #include <llm/provider.hpp>
 
 namespace pretahovana::llm {

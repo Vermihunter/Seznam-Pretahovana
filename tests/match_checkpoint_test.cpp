@@ -1,5 +1,5 @@
 #include <players/classical/greedy_player.hpp>
-#include <http/match_checkpoint.hpp>
+#include <http/competition/match_checkpoint.hpp>
 
 #include <cstdlib>
 #include <fstream>
