@@ -1,8 +1,8 @@
 {
   "players": {
     "frozen": {
-      "cwd": "../../owl13-baseline",
-      "train": "build/stone-release/app/train/train",
+      "cwd": "..",
+      "train": "build/presets/release/app/train/train",
       "player": "alpha-beta-score",
       "options": {
         "max-depth": 37
