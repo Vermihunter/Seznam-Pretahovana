@@ -1,6 +1,7 @@
 #pragma once
 
 #include <players/player.hpp>
+#include <search/alphabeta/alpha_beta_options.hpp>
 #include <search/alphabeta/move_history.hpp>
 #include <search/alphabeta/transposition_table.hpp>
 
@@ -17,6 +18,7 @@ struct SearchContextFor {
     SearchLimits limits;
     Table* table; ///< Borrowed for this iteration. A null pointer disables caching.
     bool periodic_deadline_checks{};
+    RootTieBreak root_ties = RootTieBreak::lowest_hole;
     std::uint64_t nodes{};
     std::uint64_t cutoffs{};
     MoveHistory history{};

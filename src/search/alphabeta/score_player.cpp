@@ -1,5 +1,6 @@
-#include "padded_hex.hpp"
-#include <evaluation/evaluator.hpp>
+#include <core/geometry/padded_hex.hpp>
+#include <evaluation/features/stone_margin.hpp>
+#include <evaluation/leaf_evaluator.hpp>
 #include <players/classical/alpha_beta_player.hpp>
 #include <players/classical/score_player.hpp>
 
@@ -17,28 +18,29 @@ using namespace std::chrono_literals;
 constexpr int cells = CompetitionGeometry::board_size;
 constexpr int endgame_empties = 18;
 
-// Count the same material and vulnerable stones as the champion using six shifts.
-class VulnerabilityEvaluator final : public IEvaluator<> {
+class StoneMarginEvaluator final : public ILeafEvaluator<> {
 public:
     bool supports_periodic_deadline_checks() const override {
         return true;
     }
 
-private:
-    int estimate_for_first(const Board<>& board) const override {
-        const auto first = padded(board.first_stones());
-        const auto second = padded(board.second_stones());
-        const auto open = adjacent(board_mask ^ (first | second));
-        return board.score(Side::first) + std::popcount(second & supported_twice(first) & open) -
-               std::popcount(first & supported_twice(second) & open);
+    std::optional<int> evaluate_leaf(const Board<>& board, Side side, Deadline) const override {
+        return stone_margin::estimate_sixteenths(board, side);
     }
 };
 
 struct Bound {
-    Bitboard own{}, enemy{};
-    std::uint8_t lower{}, upper = cells;
-    Bitboard hint{}; // A placement that proved the current lower bound.
+    // Each padded mask occupies bits 0..51. Use the high bits of the two words
+    // for the proven interval and the index of its witnessing placement.
+    Bitboard own : 52 = 0;
+    Bitboard lower : 6 = 0;
+    Bitboard hint_index : 6 = 0;
+    Bitboard empty : 52 = 0;
+    Bitboard upper : 6 = cells;
 };
+
+static_assert((board_mask >> 52) == 0);
+static_assert(sizeof(Bound) == 2 * sizeof(Bitboard));
 
 struct Interrupted {};
 
@@ -92,11 +94,11 @@ private:
     SearchLimits limits_;
     std::uint64_t nodes_{};
 
-    Bound* slot(Bitboard own, Bitboard enemy) {
+    Bound* slot(Bitboard own, Bitboard empty) {
         if (table_.empty())
             return nullptr;
         const auto hash =
-            own * 0x9e3779b185ebca87ULL ^ std::rotl(enemy * 0xc2b2ae3d27d4eb4fULL, 23);
+            own * 0x9e3779b185ebca87ULL ^ std::rotl(empty * 0xc2b2ae3d27d4eb4fULL, 23);
         return &table_[(hash ^ (hash >> 31)) & (table_.size() - 1)];
     }
 
@@ -107,16 +109,24 @@ private:
             ((witness || !(nodes_ & 255)) && Clock::now() >= limits_.deadline))
             throw Interrupted{};
         ++nodes_;
-        auto* entry = slot(own, enemy);
+        // Only neighbours of a future placement can change colour. Their own
+        // neighbours determine their eligibility to flip. Outside both rings,
+        // colours contribute a constant to every continuation of this position.
+        const auto fringe = adjacent(empty);
+        const auto active = empty | fringe | adjacent(fringe & board_mask);
+        const auto active_own = own & active;
+        const auto offset = std::popcount(own & ~active);
+        const auto local_target = target - offset;
+        auto* entry = slot(active_own, empty);
         if (!witness) {
-            if (entry && entry->own == own && entry->enemy == enemy) {
-                if (entry->lower >= target)
+            if (entry && entry->own == active_own && entry->empty == empty) {
+                if (static_cast<int>(entry->lower) >= local_target)
                     return true;
-                if (entry->upper < target)
+                if (static_cast<int>(entry->upper) < local_target)
                     return false;
-                preferred = entry->hint;
+                preferred = Bitboard{1} << entry->hint_index;
             }
-            const auto sealed = ~adjacent(empty);
+            const auto sealed = ~fringe;
             if (std::popcount(own & sealed) >= target)
                 return true;
             if (cells - std::popcount(enemy & sealed) < target)
@@ -131,6 +141,29 @@ private:
             return final >= target;
         }
 
+        const auto first = empty & -empty;
+        const auto other = empty ^ first;
+        if (std::has_single_bit(other)) {
+            const auto wins_last_pair = [&](Bitboard move, Bitboard reply) {
+                const auto flips = eligible & neighbours[std::countr_zero(move)];
+                const auto gained = own | flips | move;
+                const auto lost =
+                    gained & neighbours[std::countr_zero(reply)] & supported_twice(enemy ^ flips);
+                return std::popcount(gained) - std::popcount(lost) >= target;
+            };
+            const auto a = preferred & empty ? preferred : first;
+            if (wins_last_pair(a, empty ^ a)) {
+                if (witness)
+                    *witness = a;
+                return true;
+            }
+            if (wins_last_pair(empty ^ a, a)) {
+                if (witness)
+                    *witness = empty ^ a;
+                return true;
+            }
+            return false;
+        }
         // If we need T stones, the opponent refutes this placement by securing 38 - T.
         auto succeeds = [&](Bitboard placement) {
             const auto flips = eligible & neighbours[std::countr_zero(placement)];
@@ -141,13 +174,21 @@ private:
         if ((preferred & empty) && succeeds(preferred))
             winner = preferred;
         if (!winner) {
-            std::array<Bitboard, 7> groups{};
+            // A neighbour with no second empty neighbour becomes permanent
+            // on this placement. Give friendly stones sealed this way a bonus.
+            const auto exclusive = ~supported_twice(empty);
+            std::array<Bitboard, 13> groups{};
+            int highest = 0;
             for (auto choices = empty & ~preferred; choices; choices &= choices - 1) {
-                const auto count = std::popcount(eligible & neighbours[std::countr_zero(choices)]);
-                groups[count] |= choices & -choices;
+                const auto near = neighbours[std::countr_zero(choices)];
+                const auto flips = near & eligible;
+                const auto rank =
+                    std::popcount(flips) + std::popcount((own | flips) & near & exclusive);
+                highest = std::max(highest, rank);
+                groups[rank] |= choices & -choices;
             }
-            for (auto it = groups.rbegin(); it != groups.rend() && !winner; ++it) {
-                for (auto choices = *it; choices; choices &= choices - 1) {
+            for (int rank = highest; rank >= 0 && !winner; --rank) {
+                for (auto choices = groups[rank]; choices; choices &= choices - 1) {
                     const auto placement = choices & -choices;
                     if (succeeds(placement)) {
                         winner = placement;
@@ -158,13 +199,14 @@ private:
         }
         if (entry) {
             // Recursion may have replaced this slot with a colliding position.
-            if (entry->own != own || entry->enemy != enemy)
-                *entry = Bound{own, enemy};
-            if (winner && target >= entry->lower) {
-                entry->lower = static_cast<std::uint8_t>(target);
-                entry->hint = winner;
+            if (entry->own != active_own || entry->empty != empty)
+                *entry = Bound{.own = active_own, .empty = empty};
+            if (winner && local_target >= static_cast<int>(entry->lower)) {
+                entry->lower = static_cast<std::uint8_t>(local_target);
+                entry->hint_index = std::countr_zero(winner);
             } else if (!winner) {
-                entry->upper = static_cast<std::uint8_t>(std::min<int>(entry->upper, target - 1));
+                entry->upper =
+                    static_cast<std::uint8_t>(std::min<int>(entry->upper, local_target - 1));
             }
         }
         if (witness)
@@ -177,7 +219,7 @@ private:
 struct ScorePlayer::State {
     explicit State(AlphaBetaOptions options)
         : search(options), proof(options.table_bytes), node_limit(options.node_limit) {}
-    AlphaBetaPlayer<CompetitionGeometry, VulnerabilityEvaluator> search;
+    AlphaBetaPlayer<CompetitionGeometry, StoneMarginEvaluator, RootTieBreak::first_searched> search;
     ScoreProof proof;
     std::uint64_t node_limit;
 };
@@ -199,6 +241,19 @@ SearchResult ScorePlayer::choose_move(const Board<>& board, Side side, SearchLim
     auto fallback_limits = limits;
     const auto slice = empty >= 17 ? 800ms : 250ms;
     fallback_limits.deadline = std::min(limits.deadline, start + slice);
+    // On the frozen positions, typical proof work roughly triples per extra
+    // empty hole. Share short budgets only when a proof is within reach.
+    std::uint64_t estimated_nodes = 3000;
+    for (int holes = 10; holes < empty; ++holes)
+        estimated_nodes *= 3;
+    const auto estimated_time = std::chrono::nanoseconds(estimated_nodes * 40);
+    if (limits.node_limit >= estimated_nodes && limits.deadline >= start + estimated_time) {
+        if (limits.deadline != Clock::time_point::max()) {
+            const auto fallback_time = (limits.deadline - start) / 3;
+            fallback_limits.deadline = std::min(fallback_limits.deadline, start + fallback_time);
+        }
+        fallback_limits.node_limit = limits.node_limit / 3;
+    }
     auto result = state_->search.choose_move(board, side, fallback_limits);
     if (result.exact_score || result.nodes_visited >= limits.node_limit)
         return result;

@@ -9,7 +9,7 @@
 namespace pretahovana {
 
 struct NegamaxResult {
-    int score;                // Stone margin for the side to move, estimated if search stops early.
+    int score; // Terminal stone margin or a horizon score in the evaluator’s units.
     std::optional<Move> move; // Empty when no move was searched.
 };
 

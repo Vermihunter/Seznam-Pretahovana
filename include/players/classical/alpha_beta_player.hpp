@@ -10,7 +10,8 @@
 namespace pretahovana {
 
 // Each player owns its evaluator. Search work and counters are local to one move.
-template <class Geometry = CompetitionGeometry, class Evaluator = MaterialEvaluator<Geometry>>
+template <class Geometry = CompetitionGeometry, class Evaluator = MaterialEvaluator<Geometry>,
+          RootTieBreak RootTies = RootTieBreak::lowest_hole>
 class AlphaBetaPlayer final : public IPlayer<Geometry> {
 public:
     explicit AlphaBetaPlayer(
@@ -45,9 +46,9 @@ public:
                 reset();
             first_moves_on_even_ply_ = first_on_even_ply;
         }
-        const auto search =
-            iterative_deepening(board, side, evaluator_, limits, target_depth, options_.table_bytes,
-                                ordering_policy_.get(), game_table_ ? &*game_table_ : nullptr);
+        const auto search = iterative_deepening(board, side, evaluator_, limits, target_depth,
+                                                options_.table_bytes, ordering_policy_.get(),
+                                                game_table_ ? &*game_table_ : nullptr, RootTies);
         const auto exact_score = search.completed_depth == empty ? search.score : std::nullopt;
         return {search.move,    search.nodes_visited,   search.elapsed,
                 search.cutoffs, search.completed_depth, exact_score};

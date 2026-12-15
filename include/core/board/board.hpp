@@ -92,7 +92,11 @@ public:
     /// Place the stone, flip captures, and return the next side.
     /// @pre move.hole is in range and empty on this board (a bit in legal_moves()).
     constexpr Side play_unchecked(Side side, Move move) {
-        const Bitboard flipped = captures_unchecked(side, move);
+        return play_unchecked(side, move, captures_unchecked(side, move));
+    }
+
+    /// Apply a legal placement with the already computed set of simultaneous flips.
+    constexpr Side play_unchecked(Side side, Move move, Bitboard flipped) {
         const Bitboard gained = flipped | (Bitboard{1} << move.hole);
         Bitboard& friendly = side == Side::first ? first_ : second_;
         Bitboard& enemy = side == Side::first ? second_ : first_;

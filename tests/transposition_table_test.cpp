@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
+
 namespace pretahovana {
 namespace {
 constexpr auto slot_bytes = TranspositionTable::bytes_per_slot;
@@ -73,6 +75,25 @@ TEST(TranspositionTableTest, ByteBudgetRoundsDownAndClearAllowsReuse) {
     EXPECT_EQ(table.slot_count(), 2u);
     table.store({first, 1, ScoreBound::exact, 0, std::nullopt});
     EXPECT_TRUE(table.lookup(first));
+}
+
+TEST(TranspositionTableTest, ArbitraryCapacityUsesEverySlotAndErasesOnlyTheMatchingKey) {
+    constexpr std::size_t count = 5;
+    TranspositionTable table(count * slot_bytes);
+    std::array<std::optional<PositionKey>, count> keys{};
+    for (Bitboard stones = 0; stones < 64; ++stones) {
+        const PositionKey key{stones, 0, board_size};
+        keys[key.hash() % count] = key;
+    }
+    for (const auto& key : keys) {
+        ASSERT_TRUE(key);
+        table.store({*key, 7, ScoreBound::exact, -37, Move{36}});
+    }
+    for (const auto& key : keys) {
+        ASSERT_TRUE(table.lookup(*key));
+        table.erase(*key);
+        EXPECT_FALSE(table.lookup(*key));
+    }
 }
 
 TEST(TranspositionTableTest, LessThanOneSlotDisablesStorage) {

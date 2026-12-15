@@ -7,6 +7,8 @@
 
 namespace pretahovana {
 
+enum class RootTieBreak { lowest_hole, first_searched };
+
 struct AlphaBetaOptions {
     int max_depth = 4;
     std::uint64_t node_limit = std::numeric_limits<std::uint64_t>::max();

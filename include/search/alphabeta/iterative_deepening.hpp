@@ -19,12 +19,11 @@ struct IterativeDeepeningResult {
 // Search one ply deeper per iteration, sharing one deadline and one node budget.
 // A supplied table must belong to this evaluator and the same alternating turn order.
 template <class Geometry>
-IterativeDeepeningResult
-iterative_deepening(const Board<Geometry>& board, Side side,
-                    const ILeafEvaluator<Geometry>& evaluator, SearchLimits limits,
-                    int max_depth = Geometry::board_size, std::size_t table_bytes = 0,
-                    std::type_identity_t<const PolicyValuePredictor<Geometry>*> policy = nullptr,
-                    TranspositionTable* game_table = nullptr) {
+IterativeDeepeningResult iterative_deepening(
+    const Board<Geometry>& board, Side side, const ILeafEvaluator<Geometry>& evaluator,
+    SearchLimits limits, int max_depth = Geometry::board_size, std::size_t table_bytes = 0,
+    std::type_identity_t<const PolicyValuePredictor<Geometry>*> policy = nullptr,
+    TranspositionTable* game_table = nullptr, RootTieBreak root_ties = RootTieBreak::lowest_hole) {
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
     IterativeDeepeningResult result;
@@ -48,9 +47,9 @@ iterative_deepening(const Board<Geometry>& board, Side side,
         table.erase(PositionKey::from(board, side));
     for (int depth = 1; depth <= target_depth && limits.node_limit > 0; ++depth) {
         auto iteration = detail::alpha_beta_iteration(
-            board, side, depth, evaluator, limits, -Geometry::board_size - 1,
-            Geometry::board_size + 1, result.principal_variation,
-            table.slot_count() ? &table : nullptr, policy);
+            board, side, depth, evaluator, limits, -detail::full_search_bound,
+            detail::full_search_bound, result.principal_variation,
+            table.slot_count() ? &table : nullptr, policy, root_ties);
         if (const auto* aborted = std::get_if<AbortedSearch>(&iteration)) {
             result.nodes_visited += aborted->nodes_visited;
             result.cutoffs += aborted->cutoffs;

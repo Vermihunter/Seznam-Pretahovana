@@ -3,6 +3,7 @@
 #include <evaluation/features/multi_capture_threats.hpp>
 #include <evaluation/features/vulnerability.hpp>
 #include <players/classical/random_player.hpp>
+#include <search/alphabeta/classical_move_order.hpp>
 
 #include <gtest/gtest.h>
 
@@ -103,10 +104,13 @@ TEST(CapturePotentialTest, MatchesEveryLegalPlacementInSeededGames) {
         RandomPlayer<> player(seed);
         for (;;) {
             for (Side attacker : {Side::first, Side::second}) {
+                const auto eligible = detail::capture_targets(board, attacker);
                 int opportunities = 0;
                 Bitboard targets = 0;
                 for (std::uint8_t hole = 0; hole < board_size; ++hole) {
                     const Bitboard flips = board.captures(attacker, Move{hole});
+                    if (board.legal_moves() & (Bitboard{1} << hole))
+                        ASSERT_EQ(eligible & CompetitionGeometry::neighbour_masks[hole], flips);
                     opportunities += std::popcount(flips);
                     targets |= flips;
                 }
@@ -119,6 +123,34 @@ TEST(CapturePotentialTest, MatchesEveryLegalPlacementInSeededGames) {
             const auto move = player.choose_move(board, turn, {}).move.value();
             turn = board.play_unchecked(turn, move);
         }
+    }
+}
+
+TEST(CapturesTest, MoveOrderingGroupsMatchSimultaneousFlipsFromZeroThroughSix) {
+    constexpr std::uint8_t center = 18;
+    const auto ring = CompetitionGeometry::neighbour_masks[center];
+    const auto outside = valid_cell_mask & ~(ring | (Bitboard{1} << center));
+    for (Bitboard enemies = ring;; enemies = (enemies - 1) & ring) {
+        const auto board = Board<>::from_stones(outside, enemies).value();
+        for (auto side : {Side::first, Side::second}) {
+            const auto groups =
+                detail::group_by_capture_count(board, detail::capture_targets(board, side));
+            const auto legal = board.legal_moves();
+            Bitboard grouped = 0;
+            for (int count = 0; count <= 6; ++count) {
+                const auto group = groups[count ? detail::killer_group + count : 0];
+                EXPECT_EQ(grouped & group, 0u);
+                grouped |= group;
+                auto moves = group;
+                while (moves) {
+                    const Move move{static_cast<std::uint8_t>(detail::pop_lowest_hole(moves))};
+                    EXPECT_EQ(std::popcount(board.captures(side, move)), count);
+                }
+            }
+            EXPECT_EQ(grouped, legal);
+        }
+        if (enemies == 0)
+            break;
     }
 }
 
