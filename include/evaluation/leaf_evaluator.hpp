@@ -19,7 +19,10 @@ public:
         return false;
     }
 
-    /// One point is one stone of margin for the side to move. A missing score interrupts this iteration.
+    /// Score from the mover's perspective. Classical evaluators may rank nonterminal leaves
+    /// in fractions of a stone. All leaves at a fixed horizon have the same number of empties,
+    /// so a terminal search compares only actual stone margins. Absolute scores must be strictly
+    /// less than INT_MAX to allow open search windows and negation. A missing score interrupts search.
     virtual std::optional<int> evaluate_leaf(const Board<Geometry>& board, Side side,
                                              Deadline deadline) const = 0;
 };

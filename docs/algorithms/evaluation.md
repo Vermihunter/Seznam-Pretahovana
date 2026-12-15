@@ -4,6 +4,15 @@
 
 The default material evaluator returns the mover’s stone count minus the opponent’s. A 7–5 lead is +2 for the leading side and −2 for the other. On an unfinished board this is a snapshot: a later placement can flip several stones. Early in the game a shallow search can miss the reply that reverses a lead. [Material evaluator](../../include/evaluation/material_evaluator.hpp) · [Capture rules](../engine/rules.md)
 
+## Estimate final stones in the score player
+
+`alpha-beta-score` uses four sets of fitted weights. It changes sets at 14, 20
+and 26 occupied holes. The 31 features include material, support, vulnerable
+stones and boundary control. Six rotated views of the corners add local shape
+information. The evaluator expresses its estimate in sixteenths of a stone.
+This lets search distinguish close moves. Completed searches to a full board
+still report the exact integer margin. [Evaluator](../../include/evaluation/features/stone_margin.hpp) · [Fitting and measurements](../../benchmarks/final-alpha-beta/README.md)
+
 ## Estimate exposure to capture
 
 The vulnerability term counts distinct enemy stones the mover could flip next, minus friendly stones vulnerable to the opponent. Two legal placements threatening the same enemy stone count once for vulnerability. The separate capture-opportunities term counts both placements. [Weighted evaluator](../../include/evaluation/weighted_evaluator.hpp)
@@ -28,7 +37,7 @@ auto games = run_paired_tournament(strategic, material, 100, 42);
 ```
 
 `evaluator.breakdown(board, side)` gives each feature's signed contribution.
-The search clamps their sum to the possible stone margin. A finished board
+The weighted evaluator clamps their sum to the possible stone margin. A finished board
 always uses the actual margin.
 
 ## Change weights by game phase

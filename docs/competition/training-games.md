@@ -76,8 +76,7 @@ The server chooses the opening independently for each game.
 Edit `config/owl-players.json`, or supply `--config PATH`. Each named entry
 sets the working directory relative to the config file, the training executable
 relative to that directory, the client’s player selector, and optional search
-flags. An optional `env` object sets per-player environment variables such as the opening book path. Omit `--players` to run the full roster in config order. The sample roster
-uses the existing frozen, final-openings and two-turn-book builds.
+flags. An optional `env` object sets per-player environment variables such as the opening book path. Omit `--players` to run the full roster in config order. The `frozen` entry runs this checkout’s Release build of `alpha-beta-score`. The two experimental entries refer to separate worktrees. On a fresh clone, use `--players frozen` or configure paths to your other player builds.
 
 Each invocation gets its own directory under `logs/owl-runs`; use `--out DIR`
 to change the parent. `summary.json` contains quota snapshots, wins, losses,

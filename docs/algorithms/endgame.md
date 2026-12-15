@@ -20,4 +20,11 @@ The `alpha-beta-proof` player uses material and vulnerability alpha-beta. With 1
 
 On the 37-hole board, guaranteeing 19 stones proves a win. The `alpha-beta-score` player starts from a fallback at 18 or fewer empty holes and probes achievable stone totals. A successful probe supplies a move and raises the lower bound. A failed probe lowers the upper bound. When both meet at `s`, the exact margin is `2 * s - 37`. An interrupted probe leaves the latest completed guarantee or fallback in place. [Score player](../../src/search/alphabeta/score_player.cpp)
 
+The release solver reuses a proof bound when the relevant local position repeats.
+A stone outside the empty holes and their first two neighbour rings can neither
+flip nor affect a future flip. Its owner contributes a fixed offset to the
+target stone count. The solver removes that offset before caching the bound and
+handles the last two placements directly. Tests compare both the exact score
+and the selected move with exhaustive play. [Proof regression tests](../../tests/score_proof_test.cpp)
+
 The score and win-proof players can prefer different moves. In one 20-game comparison the score player won nine games but collected 381 stones, against 359 for the win-proof player. [Paired results and replay analysis](../../benchmarks/score-search/README.md)

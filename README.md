@@ -4,6 +4,22 @@ Přetahovaná is a two-player game on a 37-hole hexagonal board. Place a stone a
 
 This C++23 project implements the game, compares players using alpha-beta search, Monte Carlo tree search and neural networks, and runs matches through a competition client.
 
+## Run the recommended classical player
+
+Use `alpha-beta-score` to play for final stone count. Here is a local match against
+the greedy player, with each player taking each seat once:
+
+```sh
+cmake --preset release
+cmake --build --preset release --target tournament
+./build/presets/release/app/tournament/tournament --player-a alpha-beta-score --player-b greedy --max-depth 37 --move-time-ms 3000 --games 2 --seed 42
+```
+
+In the level-13 training comparison, all three finalists won every first-seat
+game. The score player earned the most stones as second, the seat where the
+two experimental players changed their opening decisions.
+[Player choice, results and reproducible comparison](benchmarks/final-alpha-beta/README.md)
+
 ## Official competition result
 
 ![Competition overview showing 1,732 awarded stones, 100 completed games, 35 wins and zero timeouts](docs/competition/results/overview.svg)

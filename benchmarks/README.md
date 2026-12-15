@@ -6,6 +6,7 @@ Choose a study below for its command, inputs and recorded findings. Run commands
 
 | Study | Question |
 | --- | --- |
+| [Final classical player](final-alpha-beta/README.md) | How did the release change score search, and how did the finalists perform against level 13? |
 | [Search throughput](search-throughput/README.md) | How does a transposition table affect search speed and node count at fixed depth? |
 | [Capture ordering](capture-ordering/README.md) | How does changing move order affect the work needed to search the same positions? |
 | [Cache reuse](cache-reuse/README.md) | Does retaining search results between turns improve decisions or match scores? |

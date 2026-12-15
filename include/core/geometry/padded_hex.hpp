@@ -1,9 +1,14 @@
 #pragma once
 
-#include <core/board/board.hpp>
+#include <core/types.hpp>
+
+#if defined(__BMI2__) && defined(__x86_64__)
+#include <immintrin.h>
+#endif
 
 #include <array>
 #include <bit>
+#include <type_traits>
 
 namespace pretahovana::padded_hex {
 // An 8-bit row stride lets six shifts find neighbours of every stone at once.
@@ -13,13 +18,23 @@ constexpr int cell_index(int hole) {
 }
 
 // The seven rows occupy consecutive bits in hole order. Insert one gap pattern per row.
-constexpr Bitboard padded(Bitboard compact) {
+constexpr Bitboard pad_rows(Bitboard compact) {
     constexpr auto row = [](Bitboard bits, int offset, int width, int target) {
         return ((bits >> offset) & ((Bitboard{1} << width) - 1)) << target;
     };
     return row(compact, 0, 4, 3) | row(compact, 4, 5, 10) | row(compact, 9, 6, 17) |
            row(compact, 15, 7, 24) | row(compact, 22, 6, 32) | row(compact, 28, 5, 40) |
            row(compact, 33, 4, 48);
+}
+
+constexpr Bitboard board_mask = pad_rows(CompetitionGeometry::valid_cell_mask);
+
+constexpr Bitboard padded(Bitboard compact) {
+#if defined(__BMI2__) && defined(__x86_64__)
+    if (!std::is_constant_evaluated())
+        return _pdep_u64(compact, board_mask);
+#endif
+    return pad_rows(compact);
 }
 
 // Verify that every compact hole maps to its designated padded bit.
@@ -37,8 +52,6 @@ constexpr Bitboard adjacent(Bitboard stones) {
     return (stones << 8) | (stones >> 8) | (stones << 7) | (stones >> 7) | (stones << 1) |
            (stones >> 1);
 }
-
-constexpr Bitboard board_mask = padded(CompetitionGeometry::valid_cell_mask);
 
 // Expand each compact neighbour mask into its padded row.
 constexpr auto make_neighbour_masks() {

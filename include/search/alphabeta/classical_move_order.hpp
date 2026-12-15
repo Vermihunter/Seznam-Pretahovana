@@ -1,10 +1,12 @@
 #pragma once
 
 #include <core/board/board.hpp>
+#include <core/geometry/padded_hex.hpp>
 #include <search/alphabeta/move_history.hpp>
 
 #include <limits>
 #include <span>
+#include <type_traits>
 
 namespace pretahovana::detail {
 
@@ -23,26 +25,57 @@ inline Bitboard legal_move_bit(Move move, Bitboard legal) {
     return legal & (Bitboard{1} << move.hole);
 }
 
+// A placement can flip exactly those adjacent enemies that already touch two friendly stones.
+template <class Geometry>
+Bitboard capture_targets(const Board<Geometry>& board, Side side) {
+    const Bitboard friendly = side == Side::first ? board.first_stones() : board.second_stones();
+    Bitboard enemies = board.occupancy() ^ friendly;
+#if defined(__BMI2__) && defined(__x86_64__)
+    if constexpr (std::is_same_v<Geometry, CompetitionGeometry>) {
+        const auto supported = padded_hex::supported_twice(padded_hex::padded(friendly));
+        return enemies & _pext_u64(supported, padded_hex::board_mask);
+    }
+#endif
+    Bitboard targets = 0;
+    while (enemies) {
+        const auto hole = pop_lowest_hole(enemies);
+        if (can_flip_from_adjacent_hole(Geometry::neighbour_masks[hole], friendly)) {
+            targets |= Bitboard{1} << hole;
+        }
+    }
+    return targets;
+}
+
 // Group capturing moves by the number of stones flipped and leave quiet moves in group zero.
 template <class Geometry>
-MoveGroups group_by_capture_count(const Board<Geometry>& board, Side side) {
-    Bitboard captures = board.capturing_moves(side);
-    MoveGroups groups{board.legal_moves() & ~captures};
-    for (; captures; captures &= captures - 1) {
-        const Move move{static_cast<std::uint8_t>(std::countr_zero(captures))};
-        const int count = std::popcount(board.captures(side, move));
-        groups[killer_group + count] |= Bitboard{1} << move.hole;
+MoveGroups group_by_capture_count(const Board<Geometry>& board, Bitboard targets) {
+    Bitboard once = 0, twice = 0, four = 0;
+    while (targets) {
+        const auto neighbours = Geometry::neighbour_masks[pop_lowest_hole(targets)];
+        // Add one capture to every adjacent placement in parallel. At most six stones flip.
+        const auto carry = once & neighbours;
+        four |= twice & carry;
+        twice ^= carry;
+        once ^= neighbours;
     }
+    const auto legal = board.legal_moves();
+    MoveGroups groups{legal & ~(once | twice | four)};
+    groups[killer_group + 1] = legal & once & ~twice & ~four;
+    groups[killer_group + 2] = legal & ~once & twice & ~four;
+    groups[killer_group + 3] = legal & once & twice & ~four;
+    groups[killer_group + 4] = legal & ~once & ~twice & four;
+    groups[killer_group + 5] = legal & once & ~twice & four;
+    groups[killer_group + 6] = legal & ~once & twice & four;
     return groups;
 }
 
 // Build the priority groups for this position, including history, killers, and search hints.
 template <class Geometry>
-MoveGroups classical_move_groups(const Board<Geometry>& board, Side side, Bitboard remaining,
+MoveGroups classical_move_groups(const Board<Geometry>& board, Bitboard targets, Bitboard remaining,
                                  bool full_window_root, const MoveHistory::Levels& history,
                                  Bitboard killers, std::span<const Move> hint,
                                  Bitboard table_move) {
-    auto groups = full_window_root ? MoveGroups{remaining} : group_by_capture_count(board, side);
+    auto groups = full_window_root ? MoveGroups{remaining} : group_by_capture_count(board, targets);
 
     // History and killers order quiet moves within the classical groups.
     for (std::size_t i = 0; i < history.size(); ++i) {

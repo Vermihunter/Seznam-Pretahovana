@@ -1,4 +1,4 @@
-#include "padded_hex.hpp"
+#include <core/geometry/padded_hex.hpp>
 #include <players/classical/win_proof_player.hpp>
 #include <search/alphabeta/position_key.hpp>
 

@@ -11,6 +11,34 @@ namespace {
 using Geometry = HexGeometry<1>;
 using SmallBoard = Board<Geometry>;
 
+TEST(AlphaBetaTest, FullWindowOrdersFractionalStoneEstimatesAndPreservesTerminalMargins) {
+    struct Fractional final : ILeafEvaluator<Geometry> {
+        std::optional<int> evaluate_leaf(const SmallBoard& board, Side, Deadline) const override {
+            return -100 - std::countr_zero(board.first_stones());
+        }
+    } evaluator;
+    const auto one = alpha_beta_negamax(SmallBoard{}, Side::first, 1, evaluator);
+    EXPECT_EQ(one.bound, ScoreBound::exact);
+    EXPECT_EQ(one.move, Move{6});
+    EXPECT_EQ(one.score, 106);
+    const auto board = SmallBoard::from_stones(0b0000111, 0b1110000).value();
+    const auto end = alpha_beta_negamax(board, Side::first, 1, evaluator);
+    EXPECT_EQ(end.score, exhaustive_negamax(board, Side::first).score);
+}
+
+TEST(AlphaBetaTest, KeepsTheHintOnAFirstSearchedTieButResolvesStandaloneTiesByHole) {
+    const std::array hint{Move{5}};
+    const MaterialEvaluator<Geometry> evaluator;
+    for (auto ties : {RootTieBreak::first_searched, RootTieBreak::lowest_hole}) {
+        const auto iteration = detail::alpha_beta_iteration<Geometry>(
+            SmallBoard{}, Side::first, 1, evaluator, {}, -detail::full_search_bound,
+            detail::full_search_bound, hint, nullptr, nullptr, ties);
+        const auto& result = std::get<AlphaBetaResult>(iteration);
+        EXPECT_EQ(result.score, 1);
+        EXPECT_EQ(result.move, ties == RootTieBreak::first_searched ? Move{5} : Move{0});
+    }
+}
+
 TEST(AlphaBetaTest, ReusesAQuietCutoffAtTheSamePlyInSiblingPositions) {
     struct Trace final : IEvaluator<Geometry> {
         mutable std::array<std::vector<int>, Geometry::board_size> replies;
@@ -58,6 +86,21 @@ TEST(AlphaBetaTest, TriesTheLargestSimultaneousCaptureFirstAtACutoff) {
     EXPECT_EQ(result.score, 7);
     EXPECT_EQ(result.nodes_visited, 2u);
     EXPECT_EQ(result.cutoffs, 1u);
+}
+
+TEST(AlphaBetaTest, FinalPlacementBypassesAnUnavailableHorizonEvaluator) {
+    struct Unavailable final : ILeafEvaluator<Geometry> {
+        std::optional<int> evaluate_leaf(const SmallBoard&, Side, Deadline) const override {
+            ADD_FAILURE() << "A terminal horizon must use the final stone count";
+            return std::nullopt;
+        }
+    } evaluator;
+    const auto board = SmallBoard::from_stones(0b0001011, 0b0110100).value();
+    const auto exact = exhaustive_negamax(board, Side::first);
+    const auto result = alpha_beta_negamax(board, Side::first, 7, evaluator);
+    EXPECT_EQ(result.score, exact.score);
+    EXPECT_EQ(result.principal_variation, (std::vector<Move>{Move{6}}));
+    EXPECT_EQ(result.nodes_visited, 2u);
 }
 
 TEST(AlphaBetaTest, NarrowWindowsBoundTheFullDepthScore) {

@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
+#include <limits>
 #include <span>
 #include <stdexcept>
 #include <type_traits>
@@ -22,6 +23,8 @@
 namespace pretahovana {
 
 namespace detail {
+
+inline constexpr int full_search_bound = std::numeric_limits<int>::max();
 
 // Pass the rest of the hinted line to the child only when its first move matches.
 inline std::span<const Move> continuation_hint(std::span<const Move> hint, Move move) {
@@ -64,29 +67,16 @@ struct AlphaBetaNode {
     std::span<SearchPly> plies;
     const PolicyValuePredictor<Geometry>* policy;
 
+    Bitboard targets{};
+
     // Search this position within its window, returning an empty result if interrupted.
     std::optional<NegamaxResult> search() {
-        // Leave this node unvisited once the shared search budget is spent.
-        if (context.budget_exhausted()) {
-            return std::nullopt;
-        }
-
-        // Count terminal positions and evaluated leaves as visited nodes.
         const bool at_root = context.nodes == 0;
-        ++context.nodes;
-        auto& line = plies.front().line;
-        line.clear();
+        if (!visit())
+            return std::nullopt;
 
         const Bitboard legal = board.legal_moves();
-        // A full board gives the final score even at the depth limit.
-        if (legal == 0) {
-            return NegamaxResult{board.score(side), std::nullopt};
-        }
-
-        // At the search horizon, estimate the position before expanding another move.
-        if (depth == 0) {
-            return evaluate_leaf();
-        }
+        auto& line = plies.front().line;
 
         // A cache miss can still supply the first move to try.
         const auto key = PositionKey::from(board, side);
@@ -107,9 +97,13 @@ struct AlphaBetaNode {
         return best;
     }
 
-private:
-    // Ask the evaluator for a horizon score within the remaining time.
-    std::optional<NegamaxResult> evaluate_leaf() const {
+    // A placement consumes exactly one empty cell. The clamped horizon can therefore
+    // be dispatched directly, including the final placement on the board.
+    std::optional<NegamaxResult> search_horizon() {
+        if (!visit())
+            return std::nullopt;
+        if (board.is_terminal())
+            return NegamaxResult{board.score(side), std::nullopt};
         const auto score = evaluator.evaluate_leaf(board, side, context.limits.deadline);
         // A missing leaf estimate makes this iteration incomplete.
         if (!score) {
@@ -117,6 +111,15 @@ private:
         }
 
         return NegamaxResult{*score, std::nullopt};
+    }
+
+private:
+    bool visit() {
+        if (context.budget_exhausted())
+            return false;
+        ++context.nodes;
+        plies.front().line.clear();
+        return true;
     }
 
     // Rank the remaining moves with the policy, returning an empty span for classical fallback.
@@ -134,13 +137,14 @@ private:
 
     // Search legal moves in priority order until the node finishes, cuts off, or is interrupted.
     std::optional<NegamaxResult> search_moves(Bitboard legal, Bitboard table_move, bool at_root) {
-        // At a full-window root, equal scores must favor the lowest hole.
-        const bool full_window_root =
-            at_root && alpha < -Geometry::board_size && beta > Geometry::board_size;
+        // Standalone search resolves root ties by hole. The score player keeps its first best move.
+        const bool full_window_root = at_root && context.root_ties == RootTieBreak::lowest_hole &&
+                                      alpha < -Geometry::board_size && beta > Geometry::board_size;
         const auto& ply = plies.front();
         const auto killers = ply.latest_killer | ply.previous_killer;
+        targets = capture_targets(board, side);
         const auto groups =
-            classical_move_groups(board, side, legal, full_window_root,
+            classical_move_groups(board, targets, legal, full_window_root,
                                   context.history.levels(side), killers, hint, table_move);
 
         OrderedMoves moves(groups, legal, policy != nullptr);
@@ -206,7 +210,8 @@ private:
     // Apply the move to a board copy and search one ply deeper from the opponent's perspective.
     std::optional<NegamaxResult> search_child(Move move, std::int64_t child_beta) {
         auto child_board = board;
-        const Side opponent = child_board.play_unchecked(side, move);
+        const Side opponent =
+            child_board.play_unchecked(side, move, targets & Geometry::neighbour_masks[move.hole]);
 
         AlphaBetaNode child{child_board,
                             opponent,
@@ -218,7 +223,7 @@ private:
                             continuation_hint(hint, move),
                             plies.subspan(1),
                             policy};
-        return child.search();
+        return depth == 1 ? child.search_horizon() : child.search();
     }
 };
 
@@ -232,7 +237,7 @@ alpha_beta_search(const Board<Geometry>& board, Side side, int depth,
                   const PolicyValuePredictor<Geometry>* policy = nullptr) {
     AlphaBetaNode<Geometry, Table> root{board, side,    depth, evaluator, alpha,
                                         beta,  context, hint,  plies,     policy};
-    return root.search();
+    return depth == 0 ? root.search_horizon() : root.search();
 }
 
 // Run one fixed-depth iteration and report its result or the work completed before interruption.
@@ -242,7 +247,8 @@ std::variant<AlphaBetaResult, AbortedSearch>
 alpha_beta_iteration(const Board<Geometry>& board, Side side, int depth,
                      const ILeafEvaluator<Geometry>& evaluator, SearchLimits limits, int alpha,
                      int beta, std::span<const Move> hint, std::type_identity_t<Table>* table,
-                     const PolicyValuePredictor<Geometry>* policy = nullptr) {
+                     const PolicyValuePredictor<Geometry>* policy = nullptr,
+                     RootTieBreak root_ties = RootTieBreak::lowest_hole) {
     if (depth < 0) {
         throw std::invalid_argument("Search depth must be nonnegative");
     }
@@ -254,7 +260,8 @@ alpha_beta_iteration(const Board<Geometry>& board, Side side, int depth,
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
     SearchContextFor<Table> context{
-        limits, table, policy == nullptr && evaluator.supports_periodic_deadline_checks()};
+        limits, table, policy == nullptr && evaluator.supports_periodic_deadline_checks(),
+        root_ties};
 
     // Reserve one ply for each placement, plus the leaf.
     const int horizon = std::min(depth, std::popcount(board.legal_moves()));
@@ -284,10 +291,12 @@ alpha_beta_iteration(const Board<Geometry>& board, Side side, int depth,
 
 // Standalone fixed-depth search. Only the legal prefix of the hint affects move ordering.
 template <class Geometry>
-std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_negamax(
-    const Board<Geometry>& board, Side side, int depth, const ILeafEvaluator<Geometry>& evaluator,
-    SearchLimits limits, int alpha = -Geometry::board_size - 1, int beta = Geometry::board_size + 1,
-    std::span<const Move> hint = {}, const PolicyValuePredictor<Geometry>* policy = nullptr) {
+std::variant<AlphaBetaResult, AbortedSearch>
+alpha_beta_negamax(const Board<Geometry>& board, Side side, int depth,
+                   const ILeafEvaluator<Geometry>& evaluator, SearchLimits limits,
+                   int alpha = -detail::full_search_bound, int beta = detail::full_search_bound,
+                   std::span<const Move> hint = {},
+                   const PolicyValuePredictor<Geometry>* policy = nullptr) {
     return detail::alpha_beta_iteration(board, side, depth, evaluator, limits, alpha, beta, hint,
                                         nullptr, policy);
 }
@@ -296,8 +305,8 @@ std::variant<AlphaBetaResult, AbortedSearch> alpha_beta_negamax(
 template <class Geometry>
 AlphaBetaResult alpha_beta_negamax(const Board<Geometry>& board, Side side, int depth,
                                    const ILeafEvaluator<Geometry>& evaluator,
-                                   int alpha = -Geometry::board_size - 1,
-                                   int beta = Geometry::board_size + 1) {
+                                   int alpha = -detail::full_search_bound,
+                                   int beta = detail::full_search_bound) {
 
     auto result = alpha_beta_negamax(board, side, depth, evaluator, SearchLimits{}, alpha, beta);
     if (auto* completed = std::get_if<AlphaBetaResult>(&result)) {
