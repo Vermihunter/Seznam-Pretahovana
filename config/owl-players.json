@@ -1,0 +1,31 @@
+{
+  "players": {
+    "frozen": {
+      "cwd": "../../owl13-baseline",
+      "train": "build/stone-release/app/train/train",
+      "player": "alpha-beta-score",
+      "options": {
+        "max-depth": 37
+      }
+    },
+    "owl-response": {
+      "cwd": "../../owl13-final-openings",
+      "train": "build/release/app/train/train",
+      "player": "owl-response",
+      "options": {
+        "max-depth": 37
+      }
+    },
+    "two-turn-book": {
+      "cwd": "../../owl13-two-turn",
+      "train": "build/book/app/train/train",
+      "player": "owl-two-turn",
+      "options": {
+        "max-depth": 37
+      },
+      "env": {
+        "OWL_TWO_TURN_BOOK": "build/opening-book/two-turn.bin"
+      }
+    }
+  }
+}
