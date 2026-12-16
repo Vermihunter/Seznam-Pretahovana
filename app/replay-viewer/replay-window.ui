@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <requires lib="gtk+" version="3.24"/>
-  <object class="GtkAdjustment" id="delay_range">
-    <property name="lower">100</property>
-    <property name="upper">10000</property>
-    <property name="step-increment">50</property>
-    <property name="page-increment">250</property>
-    <property name="value">1000</property>
-  </object>
   <object class="GtkApplicationWindow" id="replay_window">
     <property name="title">Přetahovaná Replay</property>
     <property name="default-width">880</property>
@@ -16,7 +9,13 @@
       <object class="GtkHeaderBar" id="header">
         <property name="title">Přetahovaná Replay</property>
         <property name="show-close-button">True</property>
-        <property name="subtitle">No game loaded</property>
+        <property name="subtitle">Game catalog</property>
+        <child>
+          <object class="GtkButton" id="catalog_back">
+            <property name="label">← Catalog</property>
+            <property name="no-show-all">True</property>
+          </object>
+        </child>
         <child>
           <object class="GtkButton" id="open_game">
             <property name="label">_Open…</property>
@@ -26,100 +25,9 @@
       </object>
     </child>
     <child>
-      <object class="GtkBox" id="layout">
-        <property name="orientation">vertical</property>
-        <property name="spacing">16</property>
-        <property name="margin">24</property>
-        <child>
-          <object class="GtkDrawingArea" id="board_area">
-            <property name="width-request">300</property>
-            <property name="height-request">280</property>
-            <property name="hexpand">True</property>
-            <property name="vexpand">True</property>
-          </object>
-        </child>
-        <child>
-          <object class="GtkLabel" id="highlight_legend">
-            <property name="label">Solid ring · placed      Dashed ring · flipped</property>
-            <style><class name="dim-label"/></style>
-          </object>
-        </child>
-        <child>
-          <object class="GtkBox" id="game_status">
-            <property name="spacing">20</property>
-            <property name="halign">center</property>
-            <child>
-              <object class="GtkLabel" id="first_score"/>
-            </child>
-            <child>
-              <object class="GtkLabel" id="player">
-                <property name="width-chars">12</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkLabel" id="second_score"/>
-            </child>
-          </object>
-        </child>
-        <child>
-          <object class="GtkBox" id="playback_controls">
-            <property name="orientation">vertical</property>
-            <property name="spacing">8</property>
-            <property name="halign">center</property>
-            <child>
-              <object class="GtkLabel" id="move_number">
-                <property name="width-chars">14</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkBox" id="transport_buttons">
-                <property name="spacing">8</property>
-                <property name="halign">center</property>
-                <child>
-                  <object class="GtkButton" id="previous">
-                    <property name="label">Previous</property>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkButton" id="play">
-                    <property name="label">Play</property>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkButton" id="pause">
-                    <property name="label">Pause</property>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkButton" id="next">
-                    <property name="label">Next</property>
-                  </object>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="GtkBox" id="delay_controls">
-                <property name="spacing">8</property>
-                <property name="halign">center</property>
-                <child>
-                  <object class="GtkLabel" id="delay_label">
-                    <property name="label">_Delay (ms)</property>
-                    <property name="use-underline">True</property>
-                    <property name="mnemonic-widget">delay</property>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkSpinButton" id="delay">
-                    <property name="adjustment">delay_range</property>
-                    <property name="numeric">True</property>
-                    <property name="width-chars">5</property>
-                    <property name="tooltip-text">Time between placements in milliseconds</property>
-                  </object>
-                </child>
-              </object>
-            </child>
-          </object>
-        </child>
+      <object class="GtkStack" id="pages">
+        <property name="transition-type">crossfade</property>
+        <property name="transition-duration">120</property>
       </object>
     </child>
   </object>

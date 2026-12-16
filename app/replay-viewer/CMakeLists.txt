@@ -8,8 +8,8 @@ add_custom_command(
     COMMAND "${GLIB_COMPILE_RESOURCES}" replay.gresource.xml
             --generate-source --target "${resources}"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-    DEPENDS replay.gresource.xml replay-window.ui open-game.ui
+    DEPENDS replay.gresource.xml replay-window.ui replay-page.ui catalog-page.ui collection-row.ui open-game.ui
     VERBATIM)
 
-add_executable(replay-viewer main.cpp board_view.cpp "${resources}")
+add_executable(replay-viewer main.cpp catalog_page.cpp board_view.cpp "${resources}")
 target_link_libraries(replay-viewer PRIVATE pretahovana_replay PkgConfig::GTKMM)

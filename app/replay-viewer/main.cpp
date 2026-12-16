@@ -1,4 +1,6 @@
 #include "board_view.hpp"
+#include "catalog_page.hpp"
+#include "widget.hpp"
 
 #include <fstream>
 #include <glibmm/convert.h>
@@ -13,30 +15,29 @@
 #include <gtkmm/label.h>
 #include <gtkmm/messagedialog.h>
 #include <gtkmm/spinbutton.h>
+#include <gtkmm/stack.h>
 #include <iostream>
 #include <memory>
 #include <replay/playback.hpp>
 #include <stdexcept>
 
 namespace {
-template <class T>
-T* widget(const Glib::RefPtr<Gtk::Builder>& builder, const char* id) {
-    T* result = nullptr;
-    builder->get_widget(id, result);
-    if (!result)
-        throw std::runtime_error(std::string("Missing UI widget: ") + id);
-    return result;
-}
-
 class Viewer {
-    Glib::RefPtr<Gtk::Builder> builder =
+    Glib::RefPtr<Gtk::Builder> shell =
         Gtk::Builder::create_from_resource("/org/pretahovana/replay/replay-window.ui");
+    Glib::RefPtr<Gtk::Builder> builder =
+        Gtk::Builder::create_from_resource("/org/pretahovana/replay/replay-page.ui");
     pretahovana::replay::Playback playback;
     sigc::connection timer;
     std::unique_ptr<Gtk::ApplicationWindow> window{
-        widget<Gtk::ApplicationWindow>(builder, "replay_window")};
+        widget<Gtk::ApplicationWindow>(shell, "replay_window")};
     Gtk::DrawingArea* area = widget<Gtk::DrawingArea>(builder, "board_area");
-    Gtk::HeaderBar* header = widget<Gtk::HeaderBar>(builder, "header");
+    Gtk::HeaderBar* header = widget<Gtk::HeaderBar>(shell, "header");
+
+    Gtk::Stack* pages = widget<Gtk::Stack>(shell, "pages");
+    Gtk::Button* back = widget<Gtk::Button>(shell, "catalog_back");
+    CatalogPage catalog{
+        [this](const std::string& path, const std::string& title) { load(path, title); }};
 
     Gtk::SpinButton* delay = widget<Gtk::SpinButton>(builder, "delay");
     Gtk::Button* play = widget<Gtk::Button>(builder, "play");
@@ -97,7 +98,7 @@ class Viewer {
         area->queue_draw();
     }
 
-    void load(const std::string& path) {
+    void load(const std::string& path, const std::string& title = {}) {
         try {
             std::ifstream input(path);
             if (!input)
@@ -105,7 +106,10 @@ class Viewer {
                     "Check that the file exists and you have permission to read it.");
             auto history = pretahovana::replay::load_history(input);
             pretahovana::replay::Playback loaded(history);
-            header->set_subtitle(Glib::filename_display_basename(path));
+            header->set_subtitle(title.empty() ? Glib::filename_display_basename(path)
+                                               : Glib::ustring(title));
+            pages->set_visible_child("replay");
+            back->show();
             timer.disconnect();
             playback = std::move(loaded);
             refresh();
@@ -135,6 +139,14 @@ class Viewer {
 
 public:
     Viewer() {
+        pages->add(catalog.view(), "catalog");
+        pages->add(*widget<Gtk::Box>(builder, "layout"), "replay");
+        back->signal_clicked().connect([this] {
+            pause_playback();
+            pages->set_visible_child("catalog");
+            header->set_subtitle("Game catalog");
+            back->hide();
+        });
         window->signal_hide().connect([this] { timer.disconnect(); });
         delay->signal_value_changed().connect([this] {
             if (timer.connected()) {
@@ -154,7 +166,7 @@ public:
             advance();
         });
         refresh();
-        widget<Gtk::Button>(builder, "open_game")->signal_clicked().connect([this] {
+        widget<Gtk::Button>(shell, "open_game")->signal_clicked().connect([this] {
             choose_file();
         });
         area->signal_draw().connect([this](const Cairo::RefPtr<Cairo::Context>& context) {

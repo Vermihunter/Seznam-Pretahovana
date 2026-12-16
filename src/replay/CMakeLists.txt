@@ -1,2 +1,2 @@
-add_library(pretahovana_replay STATIC game_history.cpp frames.cpp)
+add_library(pretahovana_replay STATIC game_history.cpp frames.cpp catalog.cpp)
 target_link_libraries(pretahovana_replay PUBLIC pretahovana_protocol)
