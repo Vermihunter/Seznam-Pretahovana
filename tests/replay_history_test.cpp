@@ -6,6 +6,7 @@
 #include <fstream>
 #include <replay/frames.hpp>
 #include <replay/game_history.hpp>
+#include <replay/playback.hpp>
 #include <sstream>
 #include <stdexcept>
 
@@ -140,5 +141,48 @@ TEST(ReplayFrames, IdentifiesInconsistentCapturesByHistoryIndex) {
             EXPECT_NE(std::string(e.what()).find("moves[6]"), std::string::npos);
         }
     }
+}
+
+TEST(Playback, EmptyAndOpeningOnlyCannotStep) {
+    replay::Playback playback;
+    playback.next();
+    playback.previous();
+    EXPECT_EQ(playback.current(), nullptr);
+    EXPECT_FALSE(playback.can_previous());
+    EXPECT_FALSE(playback.can_next());
+    auto history = load(fixture());
+    history.moves.clear();
+    playback = replay::Playback(history);
+    ASSERT_NE(playback.current(), nullptr);
+    EXPECT_FALSE(playback.can_previous());
+    EXPECT_FALSE(playback.can_next());
+}
+
+TEST(Playback, RoundTripsEveryPlacementIncludingCapturesAndOwlReplies) {
+    const auto history = load(fixture());
+    const auto frames = replay::build_frames(history);
+    replay::Playback playback(history);
+    playback.previous();
+    ASSERT_EQ(playback.move_count(), history.moves.size());
+    for (std::size_t i = 0; i < frames.size(); ++i) {
+        ASSERT_EQ(playback.index(), i);
+        EXPECT_EQ(playback.can_previous(), i != 0);
+        EXPECT_EQ(playback.can_next(), i + 1 < frames.size());
+        if (i > 0) {
+            ASSERT_TRUE(playback.current()->placement);
+            EXPECT_EQ(playback.current()->placement->by, history.moves[i - 1].by);
+        }
+        playback.next();
+    }
+    for (std::size_t i = frames.size(); i-- > 0;) {
+        ASSERT_EQ(playback.index(), i);
+        const auto& current = *playback.current();
+        EXPECT_EQ(current.board.first_stones(), frames[i].board.first_stones());
+        EXPECT_EQ(current.board.second_stones(), frames[i].board.second_stones());
+        EXPECT_EQ(current.first_count, frames[i].first_count);
+        EXPECT_EQ(current.second_count, frames[i].second_count);
+        playback.previous();
+    }
+    EXPECT_EQ(playback.index(), 0u);
 }
 } // namespace

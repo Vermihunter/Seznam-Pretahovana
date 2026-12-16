@@ -10,10 +10,11 @@
 #include <gtkmm/drawingarea.h>
 #include <gtkmm/filechooserdialog.h>
 #include <gtkmm/headerbar.h>
+#include <gtkmm/label.h>
 #include <gtkmm/messagedialog.h>
 #include <iostream>
 #include <memory>
-#include <replay/frames.hpp>
+#include <replay/playback.hpp>
 #include <stdexcept>
 
 namespace {
@@ -29,11 +30,43 @@ T* widget(const Glib::RefPtr<Gtk::Builder>& builder, const char* id) {
 class Viewer {
     Glib::RefPtr<Gtk::Builder> builder =
         Gtk::Builder::create_from_resource("/org/pretahovana/replay/replay-window.ui");
-    std::vector<pretahovana::replay::Frame> frames;
+    pretahovana::replay::Playback playback;
     std::unique_ptr<Gtk::ApplicationWindow> window{
         widget<Gtk::ApplicationWindow>(builder, "replay_window")};
     Gtk::DrawingArea* area = widget<Gtk::DrawingArea>(builder, "board_area");
     Gtk::HeaderBar* header = widget<Gtk::HeaderBar>(builder, "header");
+
+    Gtk::Button* previous = widget<Gtk::Button>(builder, "previous");
+    Gtk::Button* next = widget<Gtk::Button>(builder, "next");
+    Gtk::Label* number = widget<Gtk::Label>(builder, "move_number");
+    Gtk::Label* player = widget<Gtk::Label>(builder, "player");
+    Gtk::Label* first = widget<Gtk::Label>(builder, "first_score");
+    Gtk::Label* second = widget<Gtk::Label>(builder, "second_score");
+
+    void refresh() {
+        previous->set_sensitive(playback.can_previous());
+        next->set_sensitive(playback.can_next());
+        const auto* frame = playback.current();
+        if (!frame) {
+            number->set_text("Move —");
+            return;
+        }
+        number->set_text("Move " + std::to_string(playback.index()) + " / " +
+                         std::to_string(playback.move_count()));
+        const auto& move = frame->placement;
+        if (move) {
+            const std::string author =
+                move->by == pretahovana::protocol::MoveAuthor::you ? "You" : "Owl";
+            player->set_text(author + " · hole " + std::to_string(move->hole));
+        } else {
+            player->set_text("Opening");
+        }
+        first->set_text((playback.client_first() ? "Blue · You  " : "Blue · Owl  ") +
+                        std::to_string(frame->first_count));
+        second->set_text((playback.client_first() ? "Gold · Owl  " : "Gold · You  ") +
+                         std::to_string(frame->second_count));
+        area->queue_draw();
+    }
 
     void load(const std::string& path) {
         try {
@@ -42,10 +75,10 @@ class Viewer {
                 throw std::runtime_error(
                     "Check that the file exists and you have permission to read it.");
             auto history = pretahovana::replay::load_history(input);
-            auto next = pretahovana::replay::build_frames(history);
+            pretahovana::replay::Playback loaded(history);
             header->set_subtitle(Glib::filename_display_basename(path));
-            frames = std::move(next);
-            area->queue_draw();
+            playback = std::move(loaded);
+            refresh();
         } catch (const std::exception& e) {
             Gtk::MessageDialog error(*window,
                                      "Could not open " + Glib::filename_display_basename(path),
@@ -71,14 +104,23 @@ class Viewer {
 
 public:
     Viewer() {
+        previous->signal_clicked().connect([this] {
+            playback.previous();
+            refresh();
+        });
+        next->signal_clicked().connect([this] {
+            playback.next();
+            refresh();
+        });
+        refresh();
         widget<Gtk::Button>(builder, "open_game")->signal_clicked().connect([this] {
             choose_file();
         });
         area->signal_draw().connect([this](const Cairo::RefPtr<Cairo::Context>& context) {
             const pretahovana::Board<> empty;
-            pretahovana::replay::draw_board(context, frames.empty() ? empty : frames.front().board,
-                                            area->get_allocated_width(),
-                                            area->get_allocated_height());
+            pretahovana::replay::draw_board(
+                context, playback.current() ? playback.current()->board : empty,
+                area->get_allocated_width(), area->get_allocated_height());
             return true;
         });
     }

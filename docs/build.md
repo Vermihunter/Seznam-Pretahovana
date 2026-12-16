@@ -42,7 +42,9 @@ viewer="$PWD/build/viewer/app/replay-viewer/replay-viewer"
 Run `"$viewer"` without a path to start with an empty board. Use **Open…** to
 select a saved game JSON file with its full move history. The board shows the
 four opening stones. Cancelling or selecting an invalid file keeps the previous
-game. Playback controls are still under development.
+game. Use **Next** and **Previous** to step through individual placements, including
+Owl replies. Move 0 is the opening. The centre label identifies the last player
+and hole. Blue represents the first seat and gold the second.
 
 The window and chooser layouts live in `app/replay-viewer/replay-window.ui` and
 `open-game.ui`. Rebuild after editing them to refresh the embedded resources.
