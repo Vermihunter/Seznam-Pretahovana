@@ -1,7 +1,10 @@
+#include <core/board/board_text.hpp>
+
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
 #include <fstream>
+#include <replay/frames.hpp>
 #include <replay/game_history.hpp>
 #include <sstream>
 #include <stdexcept>
@@ -85,4 +88,57 @@ TEST(ReplayHistory, ReportsInvalidJson) {
     std::istringstream input("{");
     EXPECT_THROW(replay::load_history(input), std::invalid_argument);
 }
+TEST(ReplayFrames, ReproducesServerResultAndEveryPlacement) {
+    const auto game = fixture();
+    const auto history = load(game);
+    const auto frames = replay::build_frames(history);
+    ASSERT_EQ(frames.size(), 34u);
+    EXPECT_FALSE(frames.front().placement);
+    EXPECT_EQ(frames.front().first_count, 2);
+    EXPECT_EQ(frames.front().second_count, 2);
+    for (size_t i = 1; i < frames.size(); ++i) {
+        const auto& frame = frames[i];
+        ASSERT_TRUE(frame.placement);
+        EXPECT_EQ(frame.placement->hole, history.moves[i - 1].hole);
+        EXPECT_EQ(frame.placement->flipped, history.moves[i - 1].flipped);
+        EXPECT_EQ(frame.first_count + frame.second_count, static_cast<int>(i) + 4);
+    }
+    const auto& last = frames.back();
+    EXPECT_EQ(encode_board(last.board, Side::first), game.at("board").get<std::string>());
+    EXPECT_EQ(last.first_count, game.at("stones").at("you").get<int>());
+    EXPECT_EQ(last.second_count, game.at("stones").at("owl").get<int>());
 }
+
+TEST(ReplayFrames, StopsAtLastConfirmedMoveFromSecondSeat) {
+    auto history = load(fixture());
+    history.you_are = protocol::Side::second;
+    history.moves.resize(3);
+    for (auto& move : history.opening)
+        move.stone = move.stone == protocol::Stone::x ? protocol::Stone::o : protocol::Stone::x;
+    for (auto& move : history.moves) {
+        move.by = move.by == protocol::MoveAuthor::you ? protocol::MoveAuthor::owl
+                                                       : protocol::MoveAuthor::you;
+        move.stone = move.stone == protocol::Stone::x ? protocol::Stone::o : protocol::Stone::x;
+    }
+    auto frames = replay::build_frames(history);
+    ASSERT_EQ(frames.size(), 4u);
+    EXPECT_EQ(frames.back().first_count, 5);
+    EXPECT_EQ(frames.back().second_count, 2);
+    EXPECT_TRUE(frames.back().board.first_stones() & (Bitboard{1} << 13));
+    history.moves.clear();
+    EXPECT_EQ(replay::build_frames(history).size(), 1u);
+}
+
+TEST(ReplayFrames, IdentifiesInconsistentCapturesByHistoryIndex) {
+    for (const auto& flips : std::vector<std::vector<int>>{{}, {0}, {13, 13}}) {
+        auto history = load(fixture());
+        history.moves[2].flipped = flips;
+        try {
+            replay::build_frames(history);
+            FAIL() << "Accepted invalid flips";
+        } catch (const std::invalid_argument& e) {
+            EXPECT_NE(std::string(e.what()).find("moves[6]"), std::string::npos);
+        }
+    }
+}
+} // namespace
