@@ -26,6 +26,23 @@ ctest --preset release
 
 Omit the hole number to print the game’s name. Use the same preset name for configure, build and test. To see the available names, run `cmake --list-presets=all`.
 
+## Optional replay viewer
+
+The standard build and replay model have no GTK dependency. To build the window,
+install gtkmm 3.24, pkg-config, a C compiler and glib-compile-resources. On Ubuntu
+the development packages include `libgtkmm-3.0-dev` and `libglib2.0-dev-bin`.
+
+```sh
+cmake -S . -B build/viewer -DCMAKE_BUILD_TYPE=Release -DPRETAHOVANA_ENABLE_REPLAY_VIEWER=ON
+cmake --build build/viewer --target replay-viewer
+viewer="$PWD/build/viewer/app/replay-viewer/replay-viewer"
+(cd /tmp && "$viewer")
+```
+
+The window opens with “No game loaded”. File selection and playback are still
+under development. Edit `app/replay-viewer/replay-window.ui` and rebuild to
+update the embedded GResource. The executable can run from any directory.
+
 ## Instrument a debug build
 
 The sanitizer presets instrument project targets and link the corresponding runtime into project executables. Use a GCC or GNU-style Clang toolchain with the sanitizer runtime available on your host.
