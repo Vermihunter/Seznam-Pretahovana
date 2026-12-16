@@ -1,0 +1,277 @@
+{
+  "id": "training-example",
+  "level": 13,
+  "you_are": "first",
+  "status": "won",
+  "ply": 37,
+  "to_move": null,
+  "board": "oxxxooxxxooxxxxxooxxxoxooxxoxxoxxxoox",
+  "picture": [
+    "   o x x x",
+    "  o o x x x",
+    " o o x x x x",
+    "x o o x x x o",
+    " x o o x x o",
+    "  x x o x x",
+    "   x o o x"
+  ],
+  "stones": {
+    "you": 23,
+    "owl": 14
+  },
+  "legal_moves": [],
+  "last_moves": [
+    {
+      "by": "you",
+      "hole": 18,
+      "flipped": [
+        25,
+        11
+      ],
+      "stone": "x"
+    }
+  ],
+  "moves": [
+    {
+      "by": "opening",
+      "hole": 14,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "opening",
+      "hole": 0,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "opening",
+      "hole": 32,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "opening",
+      "hole": 13,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 12,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 24,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 19,
+      "flipped": [
+        13
+      ],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 17,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 33,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 35,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 36,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 34,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 9,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 10,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 15,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 16,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 22,
+      "flipped": [
+        16
+      ],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 23,
+      "flipped": [
+        16
+      ],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 28,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 29,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 2,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 4,
+      "flipped": [
+        9
+      ],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 30,
+      "flipped": [
+        29
+      ],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 25,
+      "flipped": [
+        30
+      ],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 1,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 21,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 20,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 5,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 6,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 7,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 3,
+      "flipped": [
+        7
+      ],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 31,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 26,
+      "flipped": [
+        31
+      ],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 27,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 8,
+      "flipped": [],
+      "stone": "x"
+    },
+    {
+      "by": "owl",
+      "hole": 11,
+      "flipped": [],
+      "stone": "o"
+    },
+    {
+      "by": "you",
+      "hole": 18,
+      "flipped": [
+        25,
+        11
+      ],
+      "stone": "x"
+    }
+  ]
+}
