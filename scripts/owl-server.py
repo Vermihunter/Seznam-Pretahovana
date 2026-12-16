@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check account allowances or benchmark a roster of players against the training Owl."""
+"""Play local tournaments, train against the Owl, or enter an official competition."""
 import argparse
 import json
 import os
@@ -10,7 +10,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -93,7 +93,7 @@ class Server:
                 "competition_matches": budget("matches", "max_matches")}
 
 
-def load_players(path, selection):
+def load_players(path, selection, executable="train"):
     roster = json.loads(path.read_text())["players"]
     if not isinstance(roster, dict) or not roster:
         raise ValueError("Expected a nonempty players object in the config")
@@ -107,19 +107,19 @@ def load_players(path, selection):
         spec = roster[name]
         if not isinstance(spec, dict) or not isinstance(spec.get("player"), str) or not spec["player"]:
             raise ValueError(f"{name}: expected a player selector")
-        if not isinstance(spec.get("train"), str) or not isinstance(spec.get("cwd", "."), str):
-            raise ValueError(f"{name}: expected a training executable and optional working directory")
+        if not isinstance(spec.get(executable), str) or not isinstance(spec.get("cwd", "."), str):
+            raise ValueError(f"{name}: expected a {executable} executable and optional working directory")
         extra_env = spec.get("env", {})
         if not isinstance(extra_env, dict) or not all(isinstance(v, str) for v in extra_env.values()):
             raise ValueError(f"{name}: env must map environment names to strings")
         cwd = (path.parent / spec.get("cwd", ".")).resolve()
-        binary = (cwd / spec["train"]).resolve()
+        binary = (cwd / spec[executable]).resolve()
         if not cwd.is_dir() or not binary.is_file() or not os.access(binary, os.X_OK):
-            raise ValueError(f"Cannot run {name}: check cwd and train in {path}")
+            raise ValueError(f"Cannot run {name}: check cwd and {executable} in {path}")
         options = spec.get("options", {})
         if not isinstance(options, dict):
             raise ValueError(f"{name}: options must be an object")
-        blocked = {"url", "player", "games", "side", "level", "concurrency"}
+        blocked = {"url", "player", "games", "side", "level", "concurrency", "checkpoint", "confirm-start"}
         flags = ["--player", spec["player"]]
         for key, value in options.items():
             if not re.fullmatch(r"[a-z][a-z0-9-]*", key) or key in blocked:
@@ -220,24 +220,85 @@ def run(args, server):
         save(file, summary)
 
 
+def compete(args, server):
+    from competition_runner import supervise
+
+    if args.stall_seconds <= 0:
+        raise ValueError("--stall-seconds must be positive")
+    (player,) = load_players(args.config.resolve(), [args.player], executable="compete")
+    supervise(args, server, player)
+
+
 def main():
     connection = argparse.ArgumentParser(add_help=False, argument_default=argparse.SUPPRESS)
     connection.add_argument("--url", help="Override the server URL")
     connection.add_argument("--env-file", type=Path, help="Client .env file for the selected server")
-    parser = argparse.ArgumentParser(description=__doc__, parents=[connection])
+    fmt = argparse.RawDescriptionHelpFormatter
+    local_example = "./scripts/owl-server.py tournament --player-a alpha-beta-score --player-b greedy --games 20 --seed 42"
+    train_example = "./scripts/owl-server.py train --env-file .env.client.official --level 13 --players frozen --games 20 --side balanced"
+    match_example = ("./scripts/owl-server.py compete --env-file .env.client.official2 --player frozen "
+                     "--checkpoint logs/competition/next-match.json --service")
+    examples = (f"Play two engines locally (no Owl token needed)\n  {local_example}\n\n"
+                f"Train against level 13 (10 games per seat)\n  {train_example}\n\n"
+                f"Start an official match (spends one competition attempt)\n  {match_example} --confirm-start\n\n"
+                "Use the env file for your account. Run any command with --help for its options.")
+    parser = argparse.ArgumentParser(description=__doc__, parents=[connection], epilog=examples,
+                                     formatter_class=fmt)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("me", parents=[connection], help="Show used, limit and remaining counts")
-    train = commands.add_parser("train", parents=[connection], help="Run each configured player against one Owl level")
+    local = commands.add_parser("tournament", help="Play two engines against each other locally",
+                                formatter_class=fmt, epilog=f"Example\n  {local_example}\n\n"
+                                "Build the engine with: cmake --build --preset release --target tournament")
+    local.add_argument("--binary", type=Path, default=ROOT/"build/presets/release/app/tournament/tournament",
+                       help="Local tournament executable (defaults to the release preset build)")
+    local.add_argument("--player-a", help="Engine selector for player A, e.g. alpha-beta-score")
+    local.add_argument("--player-b", help="Engine selector for player B, e.g. greedy")
+    for option, description in (("games", "Total games"), ("seed", "Random seed for openings"),
+                                ("threads", "Tournament workers"), ("move-time-ms", "Time per move in milliseconds"),
+                                ("max-depth", "Maximum search depth"), ("node-limit", "Search nodes per move")):
+        local.add_argument("--" + option, type=int, help=description)
+    local.add_argument("--output", help="Write tournament results to this file")
+    train = commands.add_parser("train", parents=[connection], help="Run each configured player against one Owl level",
+                                formatter_class=fmt, epilog=f"Example\n  {train_example}")
     train.add_argument("--config", type=Path, default=ROOT/"config/owl-players.json")
     train.add_argument("--players", nargs="+", metavar="NAME", help="Default: every player in config order")
     train.add_argument("--games", type=int, required=True, help="Total games per player")
     train.add_argument("--level", type=int, choices=range(1,14), required=True)
     train.add_argument("--side", choices=["balanced","first","second","random"], default="balanced")
     train.add_argument("--out", type=Path, default=ROOT/"logs/owl-runs")
+    match = commands.add_parser("compete", parents=[connection], help="Start or resume one competition match",
+                                formatter_class=fmt, epilog=f"Start with a fresh checkpoint\n  {match_example} --confirm-start\n\n"
+                                f"Resume the same match\n  {match_example} --resume")
+    mode = match.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--confirm-start", action="store_true", help="Start a match and spend one attempt")
+    mode.add_argument("--resume", action="store_true", help="Continue the match ID stored in the checkpoint")
+    match.add_argument("--checkpoint", type=Path, default=ROOT/"logs/competition/match.json",
+                       help="Saved match ID (default: logs/competition/match.json)")
+    match.add_argument("--config", type=Path, default=ROOT/"config/owl-players.json")
+    match.add_argument("--player", default="frozen", help="Player name from the roster (default: frozen)")
+    match.add_argument("--concurrency", type=int, choices=range(1, 21), metavar="1..20")
+    match.add_argument("--stall-seconds", type=int, default=90, help="Restart after this long without game log progress")
+    match.add_argument("--service", action="store_true", help="Run under a persistent systemd user service")
+    match.add_argument("--service-worker", action="store_true", help=argparse.SUPPRESS)
+    match.add_argument("--take-authorization", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.action == "tournament":
+        if not args.binary.is_file():
+            raise ValueError(f"Tournament executable missing at {args.binary}. "
+                             "Run cmake --preset release and cmake --build --preset release --target tournament")
+        flags = []
+        for option in ("player_a", "player_b", "games", "seed", "threads", "move_time_ms", "max_depth",
+                       "node_limit", "output"):
+            value = getattr(args, option)
+            if value is not None:
+                flags.extend(["--" + option.replace("_", "-"), str(value)])
+        subprocess.run([args.binary.resolve(), *flags], check=True)
+        return
     server = Server(getattr(args, "url", None), getattr(args, "env_file", None))
     if args.action == "me":
         print(json.dumps(server.quota(), indent=2))
+    elif args.action == "compete":
+        compete(args, server)
     else:
         run(args, server)
 
@@ -246,4 +307,6 @@ if __name__ == "__main__":
     try:
         main()
     except (ValueError, KeyError, OSError, subprocess.SubprocessError, URLError) as error:
-        sys.exit(f"owl-server: {error}")
+        print(f"owl-server: {error}", file=sys.stderr)
+        permanent = isinstance(error, (ValueError, KeyError, HTTPError))
+        sys.exit(78 if "--service-worker" in sys.argv and permanent else 1)

@@ -76,6 +76,13 @@ add_test(NAME CompetitionCli.StartAndResume
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/compete_cli_test.sh $<TARGET_FILE:mock_server> $<TARGET_FILE:compete> $<TARGET_FILE:train>)
 set_tests_properties(CompetitionCli.StartAndResume PROPERTIES TIMEOUT 60)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_test(NAME CompetitionCli.SupervisorRecovery
+        COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/owl_competition_recovery.py
+            $<TARGET_FILE:mock_server> $<TARGET_FILE:compete>)
+    set_tests_properties(CompetitionCli.SupervisorRecovery PROPERTIES TIMEOUT 180)
+endif()
+
 add_test(NAME TrainingCli.SchedulesLevelsAndSeats
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/training_schedule_test.sh $<TARGET_FILE:mock_server> $<TARGET_FILE:train>)
 set_tests_properties(TrainingCli.SchedulesLevelsAndSeats PROPERTIES TIMEOUT 30)

@@ -6,7 +6,8 @@
       "player": "alpha-beta-score",
       "options": {
         "max-depth": 37
-      }
+      },
+      "compete": "build/presets/release/app/compete/compete"
     },
     "owl-response": {
       "cwd": "../../owl13-final-openings",
@@ -14,7 +15,8 @@
       "player": "owl-response",
       "options": {
         "max-depth": 37
-      }
+      },
+      "compete": "build/release/app/compete/compete"
     },
     "two-turn-book": {
       "cwd": "../../owl13-two-turn",
@@ -25,7 +27,8 @@
       },
       "env": {
         "OWL_TWO_TURN_BOOK": "build/opening-book/two-turn.bin"
-      }
+      },
+      "compete": "build/book/app/compete/compete"
     }
   }
 }
