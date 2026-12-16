@@ -64,6 +64,16 @@
               </object>
             </child>
             <child>
+              <object class="GtkButton" id="play">
+                <property name="label">Play</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="pause">
+                <property name="label">Pause</property>
+              </object>
+            </child>
+            <child>
               <object class="GtkLabel" id="move_number">
                 <property name="width-chars">14</property>
               </object>

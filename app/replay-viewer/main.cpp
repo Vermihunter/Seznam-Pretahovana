@@ -31,11 +31,14 @@ class Viewer {
     Glib::RefPtr<Gtk::Builder> builder =
         Gtk::Builder::create_from_resource("/org/pretahovana/replay/replay-window.ui");
     pretahovana::replay::Playback playback;
+    sigc::connection timer;
     std::unique_ptr<Gtk::ApplicationWindow> window{
         widget<Gtk::ApplicationWindow>(builder, "replay_window")};
     Gtk::DrawingArea* area = widget<Gtk::DrawingArea>(builder, "board_area");
     Gtk::HeaderBar* header = widget<Gtk::HeaderBar>(builder, "header");
 
+    Gtk::Button* play = widget<Gtk::Button>(builder, "play");
+    Gtk::Button* pause = widget<Gtk::Button>(builder, "pause");
     Gtk::Button* previous = widget<Gtk::Button>(builder, "previous");
     Gtk::Button* next = widget<Gtk::Button>(builder, "next");
     Gtk::Label* number = widget<Gtk::Label>(builder, "move_number");
@@ -43,7 +46,31 @@ class Viewer {
     Gtk::Label* first = widget<Gtk::Label>(builder, "first_score");
     Gtk::Label* second = widget<Gtk::Label>(builder, "second_score");
 
+    void advance() {
+        playback.next();
+        refresh();
+    }
+
+    void start_playback() {
+        if (timer.connected() || !playback.can_next())
+            return;
+        timer = Glib::signal_timeout().connect(
+            [this] {
+                advance();
+                return playback.can_next();
+            },
+            1000);
+        refresh();
+    }
+
+    void pause_playback() {
+        timer.disconnect();
+        refresh();
+    }
+
     void refresh() {
+        play->set_sensitive(playback.can_next() && !timer.connected());
+        pause->set_sensitive(playback.can_next() && timer.connected());
         previous->set_sensitive(playback.can_previous());
         next->set_sensitive(playback.can_next());
         const auto* frame = playback.current();
@@ -77,6 +104,7 @@ class Viewer {
             auto history = pretahovana::replay::load_history(input);
             pretahovana::replay::Playback loaded(history);
             header->set_subtitle(Glib::filename_display_basename(path));
+            timer.disconnect();
             playback = std::move(loaded);
             refresh();
         } catch (const std::exception& e) {
@@ -90,6 +118,7 @@ class Viewer {
     }
 
     void choose_file() {
+        pause_playback();
         auto ui = Gtk::Builder::create_from_resource("/org/pretahovana/replay/open-game.ui");
         std::unique_ptr<Gtk::FileChooserDialog> dialog{
             widget<Gtk::FileChooserDialog>(ui, "chooser")};
@@ -104,13 +133,17 @@ class Viewer {
 
 public:
     Viewer() {
+        window->signal_hide().connect([this] { timer.disconnect(); });
+        play->signal_clicked().connect([this] { start_playback(); });
+        pause->signal_clicked().connect([this] { pause_playback(); });
         previous->signal_clicked().connect([this] {
+            timer.disconnect();
             playback.previous();
             refresh();
         });
         next->signal_clicked().connect([this] {
-            playback.next();
-            refresh();
+            timer.disconnect();
+            advance();
         });
         refresh();
         widget<Gtk::Button>(builder, "open_game")->signal_clicked().connect([this] {
@@ -123,6 +156,10 @@ public:
                 area->get_allocated_width(), area->get_allocated_height());
             return true;
         });
+    }
+
+    ~Viewer() {
+        timer.disconnect();
     }
 
     int run(const Glib::RefPtr<Gtk::Application>& app, const char* path) {

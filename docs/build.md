@@ -48,6 +48,10 @@ and hole. Blue represents the first seat and gold the second.
 A solid ring marks the stone just placed. Dashed rings mark stones flipped on
 that move. The opening has no rings.
 
+**Play** advances one placement per second and stops at the last confirmed move.
+**Pause** keeps the displayed position. Stepping manually or opening the file
+chooser also pauses playback. Press **Play** to resume from the displayed move.
+
 The window and chooser layouts live in `app/replay-viewer/replay-window.ui` and
 `open-game.ui`. Rebuild after editing them to refresh the embedded resources.
 The executable can run from any directory.
