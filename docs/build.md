@@ -36,12 +36,17 @@ the development packages include `libgtkmm-3.0-dev` and `libglib2.0-dev-bin`.
 cmake -S . -B build/viewer -DCMAKE_BUILD_TYPE=Release -DPRETAHOVANA_ENABLE_REPLAY_VIEWER=ON
 cmake --build build/viewer --target replay-viewer
 viewer="$PWD/build/viewer/app/replay-viewer/replay-viewer"
-(cd /tmp && "$viewer")
+"$viewer" tests/fixtures/replay/training.json
 ```
 
-The window opens with “No game loaded”. File selection and playback are still
-under development. Edit `app/replay-viewer/replay-window.ui` and rebuild to
-update the embedded GResource. The executable can run from any directory.
+Run `"$viewer"` without a path to start with an empty board. Use **Open…** to
+select a saved game JSON file with its full move history. The board shows the
+four opening stones. Cancelling or selecting an invalid file keeps the previous
+game. Playback controls are still under development.
+
+The window and chooser layouts live in `app/replay-viewer/replay-window.ui` and
+`open-game.ui`. Rebuild after editing them to refresh the embedded resources.
+The executable can run from any directory.
 
 ## Instrument a debug build
 

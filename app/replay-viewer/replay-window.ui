@@ -9,6 +9,13 @@
       <object class="GtkHeaderBar" id="header">
         <property name="title">Přetahovaná Replay</property>
         <property name="show-close-button">True</property>
+        <property name="subtitle">No game loaded</property>
+        <child>
+          <object class="GtkButton" id="open_game">
+            <property name="label">_Open…</property>
+            <property name="use-underline">True</property>
+          </object>
+        </child>
       </object>
     </child>
     <child>
