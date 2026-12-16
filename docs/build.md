@@ -48,7 +48,9 @@ and hole. Blue represents the first seat and gold the second.
 A solid ring marks the stone just placed. Dashed rings mark stones flipped on
 that move. The opening has no rings.
 
-**Play** advances one placement per second and stops at the last confirmed move.
+**Play** advances one placement per second by default and stops at the last
+confirmed move. Set **Delay (ms)** between 100 and 10,000 before or during play.
+Changing the delay starts a fresh interval from the current frame.
 **Pause** keeps the displayed position. Stepping manually or opening the file
 chooser also pauses playback. Press **Play** to resume from the displayed move.
 

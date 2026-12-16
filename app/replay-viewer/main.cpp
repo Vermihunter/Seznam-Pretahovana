@@ -12,6 +12,7 @@
 #include <gtkmm/headerbar.h>
 #include <gtkmm/label.h>
 #include <gtkmm/messagedialog.h>
+#include <gtkmm/spinbutton.h>
 #include <iostream>
 #include <memory>
 #include <replay/playback.hpp>
@@ -37,6 +38,7 @@ class Viewer {
     Gtk::DrawingArea* area = widget<Gtk::DrawingArea>(builder, "board_area");
     Gtk::HeaderBar* header = widget<Gtk::HeaderBar>(builder, "header");
 
+    Gtk::SpinButton* delay = widget<Gtk::SpinButton>(builder, "delay");
     Gtk::Button* play = widget<Gtk::Button>(builder, "play");
     Gtk::Button* pause = widget<Gtk::Button>(builder, "pause");
     Gtk::Button* previous = widget<Gtk::Button>(builder, "previous");
@@ -59,7 +61,7 @@ class Viewer {
                 advance();
                 return playback.can_next();
             },
-            1000);
+            static_cast<unsigned int>(delay->get_value_as_int()));
         refresh();
     }
 
@@ -134,6 +136,12 @@ class Viewer {
 public:
     Viewer() {
         window->signal_hide().connect([this] { timer.disconnect(); });
+        delay->signal_value_changed().connect([this] {
+            if (timer.connected()) {
+                timer.disconnect();
+                start_playback();
+            }
+        });
         play->signal_clicked().connect([this] { start_playback(); });
         pause->signal_clicked().connect([this] { pause_playback(); });
         previous->signal_clicked().connect([this] {
