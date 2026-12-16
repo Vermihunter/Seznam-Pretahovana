@@ -4,6 +4,7 @@
 #include <cmath>
 #include <numbers>
 #include <string>
+#include <vector>
 
 namespace pretahovana::replay {
 namespace {
@@ -11,7 +12,7 @@ constexpr double row_spacing = std::numbers::sqrt3 / 2;
 constexpr double radius = 0.55;
 
 void draw_cell(const Cairo::RefPtr<Cairo::Context>& cr, double x, double y, double pitch, int hole,
-               const Board<>& board) {
+               const Frame& frame) {
     for (int corner = 0; corner < 6; ++corner) {
         const double angle = corner * std::numbers::pi / 3;
         cr->line_to(x + pitch * radius * std::sin(angle), y - pitch * radius * std::cos(angle));
@@ -19,15 +20,36 @@ void draw_cell(const Cairo::RefPtr<Cairo::Context>& cr, double x, double y, doub
     cr->close_path();
     const auto bit = Bitboard{1} << hole;
     // Match the first and second player colours in the board-analysis diagrams.
-    if (board.first_stones() & bit)
+    if (frame.board.first_stones() & bit)
         cr->set_source_rgb(167. / 255, 216. / 255, 237. / 255);
-    else if (board.second_stones() & bit)
+    else if (frame.board.second_stones() & bit)
         cr->set_source_rgb(249. / 255, 216. / 255, 149. / 255);
     else
         cr->set_source_rgb(1, 1, 1);
     cr->fill_preserve();
     cr->set_source_rgb(148. / 255, 163. / 255, 184. / 255);
     cr->stroke();
+
+    if (frame.placement) {
+        const auto& move = *frame.placement;
+        const bool placed = move.hole == hole;
+        if (placed || std::ranges::find(move.flipped, hole) != move.flipped.end()) {
+            cr->save();
+            const double ring = pitch * 0.37;
+            cr->set_line_width(pitch * 0.055);
+            if (placed) {
+                cr->set_source_rgb(0.02, 0.32, 0.28);
+            } else {
+                cr->set_source_rgb(0.39, 0.16, 0.56);
+                // Fit eight complete dashes around the ring at every zoom level.
+                const double segment = 2 * std::numbers::pi * ring / 8;
+                cr->set_dash(std::vector<double>{segment * 0.65, segment * 0.35}, 0);
+            }
+            cr->arc(x, y, ring, 0, 2 * std::numbers::pi);
+            cr->stroke();
+            cr->restore();
+        }
+    }
 
     const auto label = std::to_string(hole);
     Cairo::TextExtents bounds{};
@@ -39,7 +61,7 @@ void draw_cell(const Cairo::RefPtr<Cairo::Context>& cr, double x, double y, doub
 }
 }
 
-void draw_board(const Cairo::RefPtr<Cairo::Context>& cr, const Board<>& board, int width,
+void draw_board(const Cairo::RefPtr<Cairo::Context>& cr, const Frame& frame, int width,
                 int height) {
     if (width <= 0 || height <= 0)
         return;
@@ -56,7 +78,7 @@ void draw_board(const Cairo::RefPtr<Cairo::Context>& cr, const Board<>& board, i
     for (int hole = 0; hole < board_size; ++hole) {
         const auto [q, r] = *CompetitionGeometry::to_axial(hole);
         draw_cell(cr, width / 2. + pitch * (q + r / 2.), height / 2. + pitch * row_spacing * r,
-                  pitch, hole, board);
+                  pitch, hole, frame);
     }
     cr->restore();
 }

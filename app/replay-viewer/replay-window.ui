@@ -32,6 +32,12 @@
           </object>
         </child>
         <child>
+          <object class="GtkLabel" id="highlight_legend">
+            <property name="label">Solid ring · placed      Dashed ring · flipped</property>
+            <style><class name="dim-label"/></style>
+          </object>
+        </child>
+        <child>
           <object class="GtkBox" id="game_status">
             <property name="spacing">20</property>
             <property name="halign">center</property>

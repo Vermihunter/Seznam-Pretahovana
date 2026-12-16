@@ -117,9 +117,9 @@ public:
             choose_file();
         });
         area->signal_draw().connect([this](const Cairo::RefPtr<Cairo::Context>& context) {
-            const pretahovana::Board<> empty;
+            const pretahovana::replay::Frame empty{};
             pretahovana::replay::draw_board(
-                context, playback.current() ? playback.current()->board : empty,
+                context, playback.current() ? *playback.current() : empty,
                 area->get_allocated_width(), area->get_allocated_height());
             return true;
         });
