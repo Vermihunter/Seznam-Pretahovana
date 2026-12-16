@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk+" version="3.24"/>
+  <object class="GtkFileChooserDialog" id="chooser">
+    <property name="title">Open saved game</property>
+    <property name="use-header-bar">0</property>
+    <property name="action">open</property>
+    <property name="local-only">True</property>
+    <property name="modal">True</property>
+    <child internal-child="vbox">
+      <object class="GtkBox">
+        <child internal-child="action_area">
+          <object class="GtkButtonBox">
+            <child>
+              <object class="GtkButton" id="cancel">
+                <property name="label">Cancel</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="open">
+                <property name="label">Open</property>
+                <property name="can-default">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <action-widgets>
+      <action-widget response="cancel">cancel</action-widget>
+      <action-widget response="accept" default="true">open</action-widget>
+    </action-widgets>
+  </object>
+</interface>

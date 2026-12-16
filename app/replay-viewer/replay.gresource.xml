@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/org/pretahovana/replay">
+    <file>replay-window.ui</file>
+    <file>replay-page.ui</file>
+    <file>catalog-page.ui</file>
+    <file>collection-row.ui</file>
+    <file>open-game.ui</file>
+  </gresource>
+</gresources>

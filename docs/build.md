@@ -26,6 +26,55 @@ ctest --preset release
 
 Omit the hole number to print the game’s name. Use the same preset name for configure, build and test. To see the available names, run `cmake --list-presets=all`.
 
+## Optional replay viewer
+
+The standard build and replay model have no GTK dependency. To build the window,
+install gtkmm 3.24, pkg-config, a C compiler and glib-compile-resources. On Ubuntu
+the development packages include `libgtkmm-3.0-dev` and `libglib2.0-dev-bin`.
+
+```sh
+cmake -S . -B build/viewer -DCMAKE_BUILD_TYPE=Release -DPRETAHOVANA_ENABLE_REPLAY_VIEWER=ON
+cmake --build build/viewer --target replay-viewer
+viewer="$PWD/build/viewer/app/replay-viewer/replay-viewer"
+"$viewer"
+```
+
+The catalog groups saved competitions by match and training games by run and
+player. Select a collection, filter by result or seat, and click a column heading
+to sort. Totals describe the whole collection. Win rate uses completed games,
+including timeouts. Double-click a replayable row or choose **Review game**.
+**← Catalog** pauses playback and returns to the same selection and filters.
+
+The viewer scans `CLIENT_LOG_DIR` at startup, falling back to `./logs` and then
+a `logs` directory above the executable on Linux. For example, run
+`CLIENT_LOG_DIR=/path/to/logs "$viewer"` to browse another archive.
+
+- Competition summaries in `competition/<match>.json` and event logs in
+  `competition/<match>/*.jsonl` provide results. A matching full game JSON
+  in `competition/<match>/games/` enables replay by game ID.
+- Training histories come from `owl-runs/<run>/<player>/<seat>/games/*.json`.
+- **Result only** means the viewer could not reconstruct a full move history
+  through the saved position. Local move choices alone cannot confirm a turn.
+
+Use **Open…** or run `"$viewer" tests/fixtures/replay/training.json` to open a
+game directly. Cancelling or selecting an invalid file keeps the previous game.
+
+Use **Next** and **Previous** to step through individual placements, including
+Owl replies. Move 0 is the opening. The centre label identifies the last player
+and hole. Blue represents the first seat and gold the second.
+A solid ring marks the stone just placed. Dashed rings mark stones flipped on
+that move. The opening has no rings.
+
+**Play** advances one placement per second by default and stops at the last
+confirmed move. Set **Delay (ms)** between 100 and 10,000 before or during play.
+Changing the delay starts a fresh interval from the current frame.
+**Pause** keeps the displayed position. Stepping manually or opening the file
+chooser also pauses playback. Press **Play** to resume from the displayed move.
+
+The window, catalog, replay page and chooser use the `.ui` files under
+`app/replay-viewer/`. Rebuild after editing them to refresh the embedded resources.
+The executable can run from any directory.
+
 ## Instrument a debug build
 
 The sanitizer presets instrument project targets and link the corresponding runtime into project executables. Use a GCC or GNU-style Clang toolchain with the sanitizer runtime available on your host.

@@ -137,3 +137,8 @@ endif()
 
 add_test(NAME SymmetryProof.ClassifiesForcedMovesAndInterruptions
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/symmetry_proof_test.sh $<TARGET_FILE:symmetry_proof>)
+
+add_executable(replay_tests replay_history_test.cpp catalog_test.cpp)
+target_link_libraries(replay_tests PRIVATE GTest::gtest_main pretahovana_replay)
+target_compile_definitions(replay_tests PRIVATE REPLAY_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/replay")
+gtest_discover_tests(replay_tests)

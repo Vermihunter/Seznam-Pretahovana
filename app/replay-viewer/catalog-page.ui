@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk+" version="3.24"/>
+  <object class="GtkBox" id="catalog">
+    <child>
+      <object class="GtkScrolledWindow">
+        <property name="width-request">210</property>
+        <property name="hscrollbar-policy">never</property>
+        <child>
+          <object class="GtkListBox" id="collections">
+            <property name="selection-mode">browse</property>
+            <style><class name="sidebar"/></style>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparator">
+        <property name="orientation">vertical</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+        <property name="margin">22</property>
+        <property name="spacing">12</property>
+        <property name="hexpand">True</property>
+        <child>
+          <object class="GtkLabel" id="collection_title">
+            <property name="label">No saved games found</property>
+            <property name="xalign">0</property>
+            <property name="ellipsize">end</property>
+            <attributes><attribute name="weight" value="bold"/><attribute name="scale" value="1.45"/></attributes>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="stats">
+            <property name="label">Open a saved game or set CLIENT_LOG_DIR to your logs folder.</property>
+            <property name="xalign">0</property>
+            <property name="wrap">True</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox">
+            <property name="spacing">10</property>
+            <child>
+              <object class="GtkComboBoxText" id="result_filter">
+                <items><item>All results</item><item>Win</item><item>Loss</item><item>Timeout</item><item>Incomplete</item></items>
+                <property name="active">0</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkComboBoxText" id="seat_filter">
+                <items><item>Both seats</item><item>First</item><item>Second</item></items>
+                <property name="active">0</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="shown">
+                <property name="hexpand">True</property>
+                <property name="xalign">1</property>
+                <style><class name="dim-label"/></style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkScrolledWindow" id="game_scroll">
+            <property name="vexpand">True</property>
+            <property name="shadow-type">in</property>
+            <child>
+              <object class="GtkTreeView" id="games">
+                <property name="enable-search">False</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox">
+            <property name="spacing">12</property>
+            <child>
+              <object class="GtkLabel" id="availability">
+                <property name="hexpand">True</property>
+                <property name="xalign">0</property>
+                <property name="wrap">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="review">
+                <property name="label">Review game</property>
+                <property name="sensitive">False</property>
+                <style><class name="suggested-action"/></style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

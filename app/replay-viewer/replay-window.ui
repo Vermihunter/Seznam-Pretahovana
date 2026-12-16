@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk+" version="3.24"/>
+  <object class="GtkApplicationWindow" id="replay_window">
+    <property name="title">Přetahovaná Replay</property>
+    <property name="default-width">880</property>
+    <property name="default-height">640</property>
+    <child type="titlebar">
+      <object class="GtkHeaderBar" id="header">
+        <property name="title">Přetahovaná Replay</property>
+        <property name="show-close-button">True</property>
+        <property name="subtitle">Game catalog</property>
+        <child>
+          <object class="GtkButton" id="catalog_back">
+            <property name="label">← Catalog</property>
+            <property name="no-show-all">True</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="open_game">
+            <property name="label">_Open…</property>
+            <property name="use-underline">True</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkStack" id="pages">
+        <property name="transition-type">crossfade</property>
+        <property name="transition-duration">120</property>
+      </object>
+    </child>
+  </object>
+</interface>
