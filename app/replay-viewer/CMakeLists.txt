@@ -11,5 +11,5 @@ add_custom_command(
     DEPENDS replay.gresource.xml replay-window.ui
     VERBATIM)
 
-add_executable(replay-viewer main.cpp "${resources}")
+add_executable(replay-viewer main.cpp board_view.cpp "${resources}")
 target_link_libraries(replay-viewer PRIVATE pretahovana_replay PkgConfig::GTKMM)
